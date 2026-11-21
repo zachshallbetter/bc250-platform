@@ -171,6 +171,31 @@
         "Validate mapping against physical fan and tach response safely",
         "No synthetic fan count beyond model claims"
       ]
+    },
+    {
+      "id": "CONNECTOR-I2C-001",
+      "component": "I2C_HEADER1",
+      "kind": "pin_naming_vs_orientation",
+      "severity": "high",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "Pin 1 = SMB0_DA_ISO; pin 2 = SMB0_CL_ISO; pin 3 = GND",
+        "interpretation": "SDA/data on source pad 1; SCL/clock on source pad 2"
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "> [ SCL SDA GND ]; SCL is on lower board side closer to power connectors",
+        "interpretation": "Sketch supplies visual ordering and placement, not necessarily the same GenCAD pad numbering/orientation"
+      },
+      "requirements": [
+        "Match physical silk triangle/pin 1 to GenCAD component orientation",
+        "Do not attach I2C devices or apply voltage based on either description alone",
+        "Retain data/clock designations and photographed orientation separately"
+      ]
     }
   ]
 }
