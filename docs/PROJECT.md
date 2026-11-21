@@ -22,3 +22,6 @@ The 16 GB physical GDDR6 and board wiring cannot be upgraded in software. Disabl
 
 ## Success
 A stable gaming environment, separate recoverable research environment, measurable improvements with correctness tests, auditable autonomous experiments and upstream-ready reproducible findings. Console research can succeed with a defensible negative conclusion or smaller independently verified compatibility milestones. See CONSOLE-COMPATIBILITY.md.
+
+## Execution governance
+Before grouping into projects, technical work remains tracked by workstream and issue ID. The [review](REVIEW-2026-11-21.md) records refined dependency gates, overlap corrections and unresolved engineering risks. [Ownership boundaries](WORK-OWNERSHIP.md) distinguish implementation owners from evidence, tooling and integration support. The authoritative planning record is [backlog/issues.json](../backlog/issues.json). Risk levels in it describe review requirements, not executable permissions.
