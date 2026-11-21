@@ -1,0 +1,57 @@
+# Macronix MX25L12872F BIOS Flash
+
+> **Engineering reference, not a wiring or firmware-flashing guide.** All pin/net rows are extracted from an internally consistent GenCAD file; their meanings and electrical characteristics are **not** verified on a physical BC-250. The original CAD is kept privately in the BC250 Research Library.
+
+## Part identification
+
+| Field | Value |
+|---|---|
+| Manufacturer | Macronix |
+| Board part / family | `MX25L12872FM2I-10G` |
+| GenCAD designator(s) | `BIOS_A1` |
+| Device role | 128-Mbit (16 MiB) serial NOR flash |
+| Identity evidence | GenCAD part explicitly MX25L12872FM2I-10G; older community source lists a different Winbond part. Physical board markings unverified. |
+| Firmware / programming | Stores platform BIOS/UEFI/AGESA and potentially related firmware regions; flash device itself does not run code. No binary is included. |
+| Vendor documentation | [Macronix official MX25L12872F product page](https://www.mxic.com.tw/en-us/products/NOR-Flash/Serial-NOR-Flash/Pages/spec.aspx?m=Serial+NOR+Flash&n=PM2541&p=MX25L12872F) |
+| Source revision | Full GenCAD SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8` |
+| Physical board status | **Not visually or electrically verified** |
+
+## Selected GenCAD connections
+
+| Boardview pin / instance | GenCAD net label | Interpretation (source-level only) |
+|---|---|---|
+| `1` | `SB_RSPI_CS#` | Flash chip select; also J4004 pin 3 |
+| `2` | `SB_SPI_DI` | SPI data-in label; also J4004 pin 5 |
+| `3` | `BIOS_ROM_WP#` | Write protection signal |
+| `4` | `GND` | Ground node |
+| `5` | `SB_SPI_DO` | SPI data-out label; also J4004 pin 6 |
+| `6` | `SB_SPI_CLK` | SPI clock; also J4004 pin 4 |
+| `7` | `SB_SPI_HOLD#` | Hold signal |
+| `8` | `+3.3V_SB` | Standby rail designation; also J4004 pin 1 |
+
+This is a **selected subset** of the device's   connections, not a full pinout or validated schematic. `NC` is an unconnected-pin label, not a common conductive net. All net labels are source names; they do not establish levels, direction, current, timing or safety.
+
+## Firmware and model plan
+
+| Aspect | Research position |
+|---|---|
+| Firmware availability | Stores platform BIOS/UEFI/AGESA and potentially related firmware regions; flash device itself does not run code. No binary is included. |
+| Simulator first pass | Synthetic 16 MiB NOR state with read/write-protect/status/busy/fault behavior, but firmware content replaced with original test data. |
+| Physical calibration | Observe actual board revision/markings and safe, approved read-only diagnostics before promoting to reproduced evidence. |
+| Restricted content policy | Link to vendor/upstream documentation; do not commit proprietary firmware, datasheet files or production programming images without explicit rights. |
+
+## Open questions
+
+| # | Unknown / validation requirement |
+|---|---|
+| 1 | Why older documentation labels a Winbond 25Q128JV-family BIOS flash |
+| 2 | Exact physical board part marking and JEDEC ID |
+| 3 | Safe recovery architecture and flash read/write authorization |
+
+## References
+
+- [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
+- [Community BC-250 component identification](https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md)
+- [Macronix MX25L12872F datasheet](https://www.macronix.com/Lists/Datasheet/Attachments/8935/MX25L12872F%2C%203V%2C%20128Mb%2C%20v1.1.pdf)
+
+See the [chip index](INDEX.md), [complete GenCAD report](../board/CONNECTIVITY-REPORT.md), and [safety policy](../../docs/SAFETY.md).
