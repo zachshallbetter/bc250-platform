@@ -37,7 +37,7 @@ Each linked reference has four standardized sections: **part identification**, *
 
 ## Source-specific variants (no automatic winner)
 
-The [variant ledger](VARIANTS.md) preserves raw strings for **six open disagreements or terminology differences**, including a literal Winbond `25Q168JVSQ` that must not be silently interpreted as a real `25Q128JVSQ` product marking. It also documents why the two different Macronix 4-Mbit flash families cannot be assumed identical, and how the Nuvoton / Renesas chip documentation maps to actual board-named nets.
+The [variant ledger](VARIANTS.md) preserves raw strings for **seven open disagreements or terminology differences**, including a literal Winbond `25Q168JVSQ` that must not be silently interpreted as a real `25Q128JVSQ` product marking. It also documents why the two different Macronix 4-Mbit flash families cannot be assumed identical, and how the Nuvoton / Renesas chip documentation maps to actual board-named nets.
 
 ## Highest-impact discrepancies
 
@@ -54,6 +54,7 @@ The [variant ledger](VARIANTS.md) preserves raw strings for **six open disagreem
 | `J4004` | Pin 8 `PROGRAM#` net | `UNK` descriptor / possible grounding via resistor | [Variant register](VARIANTS.md) |
 | `PUIO1` | `+VMEMIO`-named regulator nets | ISL95712 described as core supply PMIC | [Variant register](VARIANTS.md) |
 | `J4003` | CPU, AUX and SYS fan signal names | F1–F5 and BIOS↔Linux numbering map | [Variant register](VARIANTS.md) |
+| `I2C_HEADER1` | Pad 1 is data, pad 2 is clock | Illustration orders SCL, SDA, GND | [Variant register](VARIANTS.md) |
 
 ## Engineering priorities
 
