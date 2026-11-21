@@ -44,7 +44,7 @@ These are design targets, **not** implemented components. A power-good failure o
 
 1. Preserve original source hash and import status. Check truncation and missing sections before parsing component relationships.
 2. Parse `$HEADER`, `$BOARD`, `$SHAPES`, `$COMPONENTS` and `$DEVICES` with structured errors and fixture coverage. Do not infer missing pins or nets.
-3. When a complete, authorized source is available, add `$SIGNALS`/`NODE` parsing with orphan/duplicate validation; never infer power supply safety from a net name.
+3. Use the complete privately archived GenCAD to parse `$SIGNALS`/`NODE` records with orphan/duplicate validation; never infer power supply safety from a net name.
 4. Produce a reviewable board topology view with selected connectors and evidence status.
 5. Specify a deterministic power/reset/fan/flash state machine using *original synthetic fixtures*; label physical timings as unknown.
 6. Build a comparison API that grades trace matches and discrepancies, even before real hardware is available.
@@ -91,10 +91,15 @@ See [experiment schema](../schemas/experiment.schema.json), [evidence schema](..
 
 ## Inputs still missing
 
-- Complete net-bearing GenCAD file with assessed redistribution rights
+- Redistribution permission and physical board-revision match for the now-available complete GenCAD file
 - Detailed power sequencing and actual fan/power-good voltage levels
 - Controlled captures from exact reference firmware and PCB revision
 - Meaningful verified SMU/VCN command responses and AMDGPU fault traces
 - Independent recovery mechanism prior to unattended risky experiments
 
 This plan deliberately does **not** introduce SIM issues or GitHub project boards yet. It establishes evidence and design boundaries for the next refinement discussion.
+
+
+## Full netlist importer progress
+
+The expanded read-only analyzer now parses 1,446 signals and 9,617 nodes from the complete user-uploaded GenCAD and checks each membership against declared component/shape pins. No structural errors were found. It supports targeted `--component` and `--net` inspection and synthetic integrity tests. Do not infer power sequencing, safe GPIO operation, firmware behavior, or connector voltage from net labels. See [connectivity findings](../research/board/CONNECTIVITY-REPORT.md).
