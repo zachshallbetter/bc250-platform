@@ -3,7 +3,7 @@
 **Date:** 2026-11-21  
 **Scope:** Source inspection and engineering model design only. No physical wiring or flash instructions are approved. Source IDs refer to [sources.json](sources.json).
 
-## Verified from available GenCAD text
+## Online boardview inspection (separate evidence; must be reconciled with uploaded partial file)
 
 - File begins with `$HEADER`, `GENCAD 1.4`, and `REVISION "NA"`; filename says `r1.00`. These are different metadata fields, not proof that the model matches a future purchased board.
 - The top-level board outline is a rectangle; `$PADS`, `$COMPONENTS`, `$SHAPES`, `$DEVICES`, and `$SIGNALS` sections are present.
@@ -11,6 +11,24 @@
 - `$SIGNALS` includes `+VDDCR_S5_PG` with `AUTO_PWRON1` pin 1 and a separate unnamed net for `AUTO_PWRON1` pin 2 and `UIO1` pin 4. This is evidence of net affiliation, **not** a complete power-sequencing specification.
 - `GND` includes `BIOS_A1` pin 4, consistent with a conventional 8-pin SPI flash package; actual programming pin orientation/voltage remain unverified.
 - Device names for power-domain testpoints include VCORE, VGFX, MEMIO, MEMVPP, SOC and other rails. These labels do not establish normal voltage, current limit or safe measurement locations.
+
+## User-uploaded GenCAD analysis (verified for this exact file)
+
+The uploaded `ASRock AMD BC-250_ISL_X5R r1.00.cad.txt` was saved to the private **BC250 Research** Library along with a machine-readable inspection report. Exact SHA-256: `abbf5760362b17639883afaa5d9dc27833a1e1eb743c7f08b72226a893e13132`.
+
+| Data | Observed |
+|---|---:|
+| Bytes | 1,627,673 |
+| Lines | 65,478 |
+| Components | 2,163 |
+| Shapes | 2,163 |
+| Shape pins | 9,617 |
+| Device entries before truncation | 29 |
+| Signals / nodes | **0 / 0** |
+
+The file **ends inside `$DEVICES`**, omits `$SIGNALS`, and lacks the final `$END` marker. Therefore it cannot support any electrical connectivity proof; the preceding online boardview observations may refer to a different/complete export and should not be presented as established findings from the upload.
+
+The board's component/footprint inventory is useful for modeling placement. Pin quantities reported by the parser include footprint/mechanical pins; they are not validated connector contact counts.
 
 ## Community source material (unverified on our board)
 
@@ -49,7 +67,7 @@ The report also identifies the Nuvoton NCT6686D Super I/O, separate BIOS and Sup
 
 ## Open limitations
 
-- Raw GenCAD file was inspected via web but **not downloaded into this workspace**, so no full automated netlist extraction or SHA-256 checksum is claimed.
+- A separate **user-uploaded partial GenCAD** was archived in the private Research Library and SHA-256 hashed. It lacks signal nets and cannot be used for topology extraction. A complete net-bearing source remains a requirement.
 - Manufacturer datasheet PDFs were identified but not inspected in full here.
 - Boardview is not a full schematic, and nets do not reveal every component's internal truth table or rail sequencing.
 - Third-party source licensing is not yet resolved. The repository preserves metadata and our research notes; it does not vendor copyrighted board files or firmware.
