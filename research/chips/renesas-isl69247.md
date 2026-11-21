@@ -49,6 +49,18 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | 2 | Which measured rail corresponds to each controller channel |
 | 3 | PMBus addresses, page layout, write protections and safe read methods |
 
+## Controller configuration evidence and gaps
+
+| Topic | GenCAD / public reference | Not yet demonstrated |
+|---|---|---|
+| Controller identity | `PUA1` lists `ISL69247IRAZ-T-C51` | Physical marking, exact C51 configuration and full register map |
+| Command/telemetry signals | `CORE_GFX_PMSCL`, `CORE_GFX_PMSDA`, `CORE_GFX_PMALERT` | PMBus address, readable pages, access through I2C_HEADER1 |
+| Enable/power-good | `CORE_GFX_EN`, `VDDCR_CORE_RUN_PG`, `VDDCR_GFX_RUN_PG` | Logic thresholds, rail ordering, real power-on time |
+| PWM phase control | Four GFX PWM and two CORE PWM labels | Confirmed actual stage assignment, board-current limits and failure response |
+| Firmware/configuration | Digital controller may use programmed settings | No board-specific programming package or authorized binary acquired |
+
+A distributor lists the ISL69247 controller, but we have **not confirmed a complete public C51-specific programming reference**. Do not interpret a pin label or part number as a known safe command. [Renesas controller/role comparison](VARIANTS.md).
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
