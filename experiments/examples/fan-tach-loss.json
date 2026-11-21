@@ -1,0 +1,21 @@
+{
+  "id": "LAB-003-E002",
+  "title": "Synthetic loss of fan tachometer",
+  "hypothesis": "A modeled fan tach loss leads to a modeled safe shutdown.",
+  "permission_level": 0,
+  "target_environment": "simulation",
+  "source_revision": "synthetic-model-v0.1",
+  "timeout_seconds": 30,
+  "measurements": [
+    "virtual_ticks",
+    "fan_tach",
+    "trace_events"
+  ],
+  "success_criteria": [
+    "fault_detected",
+    "safe_shutdown",
+    "no_hardware_writes"
+  ],
+  "rollback": "No real hardware is touched; delete the synthetic output artifact.",
+  "scenario": "fan_tach_loss"
+}
