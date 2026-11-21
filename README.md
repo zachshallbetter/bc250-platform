@@ -147,3 +147,8 @@ A repository-wide software license has **not yet been selected**. Preserve exter
 ## Chip-level hardware references
 
 The [chip documentation index](research/chips/INDEX.md) links **11 individual component-model reference files** for the APU, eight Micron GDDR6 packages, Renesas power controllers and stages, Nuvoton eSIO, two distinct SPI NOR flash chips, AMD FCH, Realtek Ethernet and NXP PCIe mux. Each file has identity, selected net connections, firmware relevance, simulation strategy, source links and unresolved validation questions in tables. The GenCAD part list is source-derived, not a guarantee of physical population. No firmware binaries have been added.
+
+
+### Source variant policy
+
+When a GenCAD part number, signal name or function differs from community accounts, **retain both exact claims**, their source revisions, manufacturer cross-references and an explicit unresolved status. [Chip variants and discrepancies](research/chips/VARIANTS.md) · [Structured variant records](research/chips/VARIANTS.json) · [Winbond community BIOS alternative](research/chips/winbond-w25q128jv-community.md) · [Macronix community SIO alternative](research/chips/macronix-mx25l4006e-community.md). No firmware binaries or physical wiring actions are authorized by these records.
