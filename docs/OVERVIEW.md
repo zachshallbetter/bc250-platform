@@ -66,11 +66,11 @@ The **digital twin** is intended as a software-first tool to test interfaces, ag
 
 ![GenCAD data coverage and limitations](assets/board-data.svg)
 
-The user-provided file `ASRock AMD BC-250_ISL_X5R r1.00.cad.txt` is **1,627,673 bytes / 65,478 lines** with SHA-256 `abbf5760362b17639883afaa5d9dc27833a1e1eb743c7f08b72226a893e13132`. The source was archived to the private **BC250 Research** Library folder, not copied into GitHub pending redistribution review. The parser found **2,163 component placements, 2,163 shapes, 9,617 footprint pins**, and **no `$SIGNALS` section**. It ends in `$DEVICES` without a complete closing marker. Its metadata says `REVISION "NA"`, while the filename refers to r1.00.
+The first uploaded `ASRock AMD BC-250_ISL_X5R r1.00.cad.txt` was truncated after 1,627,673 bytes, ending in `$DEVICES`. The subsequent **complete** `bc250-complete.cad` extends it byte-for-byte to **1,923,019 bytes / 80,813 logical lines**, with SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8`.
 
-**What is supported:** board geometry, placement, footprint/pin enumeration and partial part metadata. **What is not supported by this particular upload:** nets, verified signal routes, power rail sequencing, or safe electrical wiring.
+The complete export contains **2,163 components**, **2,163 shapes**, **9,617 footprint pins**, **2,163 device definitions**, **1,446 signals** and **9,617 signal-node memberships**. All `NODE` references resolve to declared component pins; no duplicate memberships or unresolved references were detected. The file ends at `$ENDSIGNALS` without a separate `$END` marker, an accepted final section closure for this importer.
 
-A separately browsed online boardview apparently exposes connectivity, but those net observations cannot be treated as validated against this partial uploaded export. Reconcile the full source and revision before deriving topology.
+**What is now supported:** a source-derived component-to-net connectivity graph for research and simulation input. **Still unverified:** PCB revision match, physical pin orientation, voltage/current ratings, safe power wiring, rail timing, and real firmware behavior. In particular, J2001 pin 4 is named `PWR_SW` in this GenCAD, not confirmed `PGD`. See the [connectivity analysis](../research/board/CONNECTIVITY-REPORT.md) before interpreting pinout claims.
 
 ### Board interfaces to investigate
 
@@ -115,10 +115,3 @@ The **twelve workstreams are engineering disciplines**, not final project bounda
 ## Source and intellectual property policy
 
 Third-party boardviews, copyrighted datasheets and firmware binaries are not automatically redistributable. The repository stores original diagrams, notes, code, and source metadata. Do not commit game files, console firmware, security keys, or unlicensed SDK materials. See [Licensing](LICENSING.md) and [Security](../SECURITY.md).
-
-
-## Complete GenCAD follow-up — connectivity recovered
-
-The subsequent `bc250-complete.cad` upload contains **1,446 named signals and 9,617 component-pin memberships**, with no unresolved pin references or duplicate memberships in the source graph. It is 1,923,019 bytes, SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8`, and is privately archived in the BC250 Research Library. The first export was an exact prefix, truncated before signals. The complete upload closes `$SIGNALS` at the end of the file.
-
-These are source-level connectivity records; rail electrical ratings and physical revision matching remain unresolved. J2001 pin 4 is identified as `PWR_SW` in this GenCAD and must not be assumed identical to community references to PGD. [Detailed connectivity report](../research/board/CONNECTIVITY-REPORT.md) · [Validated net analyzer](../tools/gencad.py).
