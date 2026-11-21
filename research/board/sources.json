@@ -1,7 +1,7 @@
 {
   "study": "BC-250 board and simulator source audit",
   "as_of": "2026-11-21",
-  "storage_policy": "The user-uploaded truncated GenCAD and its analysis are archived in the private BC250 Research Library. GitHub stores source metadata and original summaries, diagrams, fixture data and tooling; not third-party CAD/firmware blobs pending rights review.",
+  "storage_policy": "Full and partial GenCAD uploads are preserved in the private BC250 Research Library. GitHub holds original analysis code, synthetic tests and limited engineering excerpts; full third-party CAD is not committed pending rights review.",
   "sources": [
     {
       "id": "BOARDVIEW-001",
@@ -9,7 +9,7 @@
       "type": "gencad-1.4",
       "url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
       "viewer": "https://bc-250.com/cad",
-      "availability": "A user-uploaded partial GenCAD was analyzed and archived in the private BC250 Research Library; it is not confirmed byte-identical to the upstream complete source",
+      "availability": "Full user-uploaded GenCAD privately archived and parsed; prior partial export also archived; upstream byte identity and redistribution permission still not independently verified",
       "reported_size_bytes": null,
       "source_sha256": null,
       "version_note": "Filename says r1.00, file HEADER REVISION NA; board match unverified",
@@ -32,6 +32,21 @@
         ],
         "private_library_path": "/BC250 Research/ASRock AMD BC-250_ISL_X5R r1.00.cad.txt",
         "analysis_library_path": "/BC250 Research/gencad-upload-analysis.json"
+      },
+      "complete_uploaded_copy": {
+        "filename": "bc250-complete.cad",
+        "sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "bytes": 1923019,
+        "lines": 80813,
+        "components": 2163,
+        "shapes": 2163,
+        "shape_pins": 9617,
+        "devices": 2163,
+        "signals": 1446,
+        "nodes": 9617,
+        "integrity_errors": 0,
+        "private_library_path": "/BC250 Research/bc250-complete.cad",
+        "status": "Complete source sections and internally consistent GenCAD node references; not electrically or PCB-revision verified"
       }
     },
     {
