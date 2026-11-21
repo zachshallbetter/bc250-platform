@@ -378,5 +378,57 @@
       "const": true,
       "description": "Declaration only, not a verification that identifiers are private or operations authorized."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "stage": {
+            "const": "unpowered_inspection"
+          }
+        },
+        "required": [
+          "stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "gates": {
+            "properties": {
+              "live_inventory": {
+                "const": "not_started"
+              },
+              "installation": {
+                "const": "blocked"
+              }
+            }
+          },
+          "checks": {
+            "items": {
+              "if": {
+                "properties": {
+                  "stage": {
+                    "const": "live"
+                  }
+                },
+                "required": [
+                  "stage"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "not_run",
+                      "skipped"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
