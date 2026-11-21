@@ -1,0 +1,28 @@
+name: Research experiment
+description: Propose a falsifiable BC-250 investigation
+title: "[Research] "
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: Hypothesis and existing evidence
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: Reproduction and proposed test
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety level, rollback and stop conditions
+    validations:
+      required: true
+  - type: textarea
+    id: outputs
+    attributes:
+      label: Measurements and acceptance criteria
+    validations:
+      required: true
