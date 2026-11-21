@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-labelledby="title desc">
+<title id="title">BC-250 platform enablement system</title>
+<desc id="desc">A reliable gaming system, experimental GPU and firmware lab, and off-device agent controller joined by an evidence-first feedback loop.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101a28"/><stop offset="1" stop-color="#172c36"/></linearGradient><linearGradient id="glow" x1="0" x2="1"><stop stop-color="#42d6bd"/><stop offset="1" stop-color="#68a6ff"/></linearGradient></defs>
+<rect width="1200" height="340" rx="24" fill="url(#bg)"/>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+<text x="60" y="61" fill="#5eecd2" font-size="17" letter-spacing="3" font-weight="700">BC-250 / PLATFORM ENABLEMENT</text>
+<text x="60" y="107" fill="#f2f7fb" font-size="35" font-weight="700">Recover capability. Verify behavior. Publish evidence.</text>
+<text x="60" y="139" fill="#bacbd6" font-size="17">Gaming · GPU compute · firmware research · autonomous engineering</text>
+<g fill="#1b3040" stroke="#416277" stroke-width="1.5">
+<rect x="60" y="180" width="323" height="104" rx="13"/>
+<rect x="439" y="180" width="323" height="104" rx="13"/>
+<rect x="818" y="180" width="323" height="104" rx="13"/>
+</g>
+<g font-size="14" font-weight="700" fill="#51d9c6"><text x="83" y="211">01  STABLE CONSOLE</text><text x="462" y="211">02  EXPERIMENTAL BOARD</text><text x="841" y="211">03  OFF-DEVICE LAB</text></g>
+<g font-size="18" font-weight="600" fill="#f1f6fb"><text x="83" y="239">Bazzite · Steam · controllers</text><text x="462" y="239">AMDGPU · SMU · VCN · ROCm</text><text x="841" y="239">Agents · builds · approvals</text></g>
+<g font-size="14" fill="#aec3d1"><text x="83" y="261">Protected everyday environment</text><text x="462" y="261">Isolated, measurable experiments</text><text x="841" y="261">Traces, tests, rollback</text></g>
+<path d="M383 232 H439 M762 232 H818" fill="none" stroke="url(#glow)" stroke-width="3" stroke-dasharray="7 7"/>
+<circle cx="411" cy="232" r="4" fill="#66d8de"/><circle cx="790" cy="232" r="4" fill="#66d8de"/>
+<text x="60" y="316" fill="#89a6b7" font-size="13">STATUS  /  research + early tooling; hardware validation and independent recovery are still pending.</text>
+</g></svg>
