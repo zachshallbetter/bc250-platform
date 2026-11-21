@@ -2,7 +2,7 @@
 
 ![Digital twin architecture](assets/digital-twin.svg)
 
-> **Status: research / early importer only.** This is not a functioning BC-250 machine emulator and must not be used to certify electrical safety, firmware recovery, silicon capability or GPU driver correctness.
+> **Status: early importer plus simulation-only experiment runner.** This is not a functioning BC-250 machine emulator and must not be used to certify electrical safety, firmware recovery, silicon capability or GPU driver correctness.
 
 ## Why simulate?
 
@@ -68,6 +68,26 @@ The importer currently reports section inventory, source hash, geometry/shape/co
 | Electrical evidence | Only net relationships from a verified complete file plus board revision checks |
 | Runtime safety | Model tests cannot trigger real MMIO, SMBus, flashing or power adjustments |
 | Hardware calibration | Read-only physical traces distinguish reproduction from model claims |
+
+## First executable simulation vertical slice
+
+A small **simulation-only L0 runner** now exists in [`tools/sim_experiment.py`](../tools/sim_experiment.py). It takes a JSON manifest, performs JSON Schema 2020-12 validation and fail-closed target/permission checks, runs an allowlisted synthetic scenario, and emits JSON evidence.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python tools/sim_experiment.py experiments/examples/nominal-boot.json
+python tools/sim_experiment.py experiments/examples/fan-tach-loss.json
+python tools/sim_experiment.py experiments/examples/power-good-timeout.json
+```
+
+All three examples use virtual ticks and are **invented test scenarios**, not board-calibrated firmware or electrical behavior. The runner rejects unknown commands/fields, unknown scenarios, elevated permissions, physical target environments, untrusted approval IDs and unexpected success criteria. It never opens a hardware device, executes arbitrary manifest commands, or calls a host command. The CLI uses exclusive creation for the optional evidence output filename; that is not a tamper-proof artifact registry.
+
+**Proof currently possible:** schema conformance, deterministic traces, synthetic error handling, proof that the runner's declared contract stays simulation-only, and result-format validation. **Not proved:** safe physical wiring, real-time deadlines, actual GPU/SMU/VCN commands, an authenticated controller, immutable logs, independent recovery, or calibrated state-machine fidelity.
+
+The fixture source revision is **declared by the manifest**, not automatically verified against a Git commit. The result records a simulator file SHA-256 and trace digest and is explicitly labeled `MODEL_ONLY`. These limits must remain visible in dashboards, issues and future API clients.
+
+See [experiment schema](../schemas/experiment.schema.json), [evidence schema](../schemas/evidence.schema.json), [runner tests](../tests/test_sim_experiment.py), and the [example manifests](../experiments/examples/).
 
 ## Inputs still missing
 
