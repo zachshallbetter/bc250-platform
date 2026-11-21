@@ -58,7 +58,7 @@ All 143 backlog items are currently marked `planned`. Each has planning dependen
 | **Off-device controller** | Agent research, builds, permissions, audit trail | Designed; not yet an operating controller |
 | **Stable BC-250 OS** | Steam/TV use and known-good operation | Not validated on reference board |
 | **Experimental BC-250 OS** | Approved driver/firmware tests | Recovery and isolation unproven |
-| **Digital twin** | Synthetic board, firmware-interface and fault tests | Early GenCAD inventory parser and fixture tests |
+| **Digital twin** | Synthetic board, firmware-interface and fault tests | GenCAD inventory parser + L0 simulation runner and fixture tests |
 | **Evidence registry** | Compare source claims, simulated output and real traces | Schema/policy design in progress |
 
 **No automated high-risk hardware operations are authorized by documentation.** See [AGENTS.md](AGENTS.md), [security](SECURITY.md), and the [L0–L3 safety policy](docs/SAFETY.md).
@@ -101,7 +101,7 @@ It ends inside `$DEVICES` and contains **no `$SIGNALS` block**. Consequently, co
 | GenCAD source preservation | Source hash + Library archival | ✅ Archived privately |
 | Read-only GenCAD inspector | [Python parser](tools/gencad.py), [synthetic tests](tests/test_gencad.py) | 🛠️ Initial code |
 | Real board commissioning | Power/thermal validation | ⏳ Not yet verified |
-| Digital-twin state machine | Synthetic power, fan, BIOS, SMU behaviors | 📐 Planned |
+| Simulation-only experiment runner | Deterministic nominal boot, fan-tach loss and power-good timeout | 🛠️ Initial code; no physical behavior verified |
 | GPU/ROCm/VCN compatibility | Correctness/driver tests on our board | 🔬 Research |
 | PS5-compatible execution | Independently verified test workloads | 🔬 Research |
 
@@ -115,7 +115,7 @@ It ends inside `$DEVICES` and contains **no `$SIGNALS` block**. Consequently, co
 4. Establish trace comparison before sending any real low-level probe to a BC-250.
 5. Keep simulation milestones separate from claims of hardware functionality.
 
-The [digital twin design](docs/SIMULATION.md) contains the fidelity table, module boundaries, acceptance gates, and limitations. No SIM tickets or GitHub Projects have been created yet.
+Run the first offline synthetic scenarios with `python -m pip install -r requirements-dev.txt`, then `python -m unittest discover -s tests -v` and `python tools/sim_experiment.py experiments/examples/nominal-boot.json`. See the [digital twin design](docs/SIMULATION.md) for the model's fidelity limits, current test contract and remaining hardware calibration work. No SIM tickets or GitHub Projects have been created yet.
 
 ## 📚 Documentation
 
