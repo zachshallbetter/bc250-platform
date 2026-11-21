@@ -72,3 +72,12 @@ The report also identifies the Nuvoton NCT6686D Super I/O, separate BIOS and Sup
 - Boardview is not a full schematic, and nets do not reveal every component's internal truth table or rail sequencing.
 - Third-party source licensing is not yet resolved. The repository preserves metadata and our research notes; it does not vendor copyrighted board files or firmware.
 - No first-party board-specific simulator exists yet; next decision is choosing a stable schema and fixture-first parser strategy before QEMU device emulation.
+
+
+## Complete uploaded file — 2026-11-21
+
+The user supplied `bc250-complete.cad`, an exact bytewise extension of the earlier partial upload. SHA-256: `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8`; 1,923,019 bytes, 80,813 logical lines, 2,163 components/shapes, 9,617 shape pins, 2,163 devices, 1,446 signals and 9,617 node memberships. `$SIGNALS` and `$ENDSIGNALS` are present. The file ends with `$ENDSIGNALS`, without a standalone `$END`, which the analyzer accepts as a closed final section.
+
+The complete file passes internal integrity checks: every node resolves to a component and shape pin, with zero duplicate node memberships or unresolved pins. This **supersedes the earlier missing-netlist blocker for this new file**, but not the need for physical board/revision verification, supply characteristics, pin orientation or power sequencing. The original CAD stays in the private Library; see [full connectivity findings](CONNECTIVITY-REPORT.md) and [source metadata](sources.json).
+
+**Critical discrepancy:** the complete GenCAD labels J2001 pin 4 `PWR_SW`; an earlier community account describes this position as a power-good/PGD signal. Do not assert these labels are equivalent, and do not connect or short this position until separately verified. The `NC` signal groups unconnected pins and is not a shared physical electrical net.
