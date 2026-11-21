@@ -1,0 +1,57 @@
+# Nuvoton NCT6686D eSIO
+
+> **Engineering reference, not a wiring or firmware-flashing guide.** All pin/net rows are extracted from an internally consistent GenCAD file; their meanings and electrical characteristics are **not** verified on a physical BC-250. The original CAD is kept privately in the BC250 Research Library.
+
+## Part identification
+
+| Field | Value |
+|---|---|
+| Manufacturer | Nuvoton |
+| Board part / family | `NCT6686D(B)` |
+| GenCAD designator(s) | `UIO1` |
+| Device role | Embedded Super I/O microcontroller and hardware monitor |
+| Identity evidence | GenCAD DEVICE + community identification + Nuvoton public documentation |
+| Firmware / programming | External SPI-based microcontroller program expected; exact BC-250 firmware version/image unavailable and must not be copied without rights review. |
+| Vendor documentation | [Nuvoton NCT6686D official product page](https://www.nuvoton.com/products/cloud-computing/i-o/esio-series/nct6686d/?page=1) |
+| Source revision | Full GenCAD SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8` |
+| Physical board status | **Not visually or electrically verified** |
+
+## Selected GenCAD connections
+
+| Boardview pin / instance | GenCAD net label | Interpretation (source-level only) |
+|---|---|---|
+| `104 / 103` | `SYSFANOUT / SYSFANIN` | System fan PWM/tach designations |
+| `127 / 126` | `CPUFANOUT / CPUFANIN` | CPU fan PWM/tach designations |
+| `124 / 98` | `AUXFANOUT0 / AUXFANIN0` | Aux fan 0 |
+| `87` | `FAN_CRTL#` | Fan control-related signal |
+| `61` | `O_PWRBTN#IN_R` | Power-button input designation |
+| `101` | `SIO_RSMRST#` | Resume reset line |
+| `80 / 81` | `PWROK_PS / SIO_PWROK` | Power-good-related signals |
+| `84` | `SLP_S4_S5#` | Sleep state transition-related signal |
+
+This is a **selected subset** of the device's   connections, not a full pinout or validated schematic. `NC` is an unconnected-pin label, not a common conductive net. All net labels are source names; they do not establish levels, direction, current, timing or safety.
+
+## Firmware and model plan
+
+| Aspect | Research position |
+|---|---|
+| Firmware availability | External SPI-based microcontroller program expected; exact BC-250 firmware version/image unavailable and must not be copied without rights review. |
+| Simulator first pass | Primary candidate for synthetic board controller: fans, watchdog, power button, startup conditions, SPI program image placeholder, and LPC/monitoring responses. |
+| Physical calibration | Observe actual board revision/markings and safe, approved read-only diagnostics before promoting to reproduced evidence. |
+| Restricted content policy | Link to vendor/upstream documentation; do not commit proprietary firmware, datasheet files or production programming images without explicit rights. |
+
+## Open questions
+
+| # | Unknown / validation requirement |
+|---|---|
+| 1 | Board-installed firmware image hash and permissible read method |
+| 2 | Real eSIO configuration and fan numbering across BIOS/Linux |
+| 3 | Which sensor and power-control pins are actually populated and operational |
+
+## References
+
+- [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
+- [Community BC-250 component identification](https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md)
+- [Nuvoton NCT6686D hardware datasheet](https://www.nuvoton.com/export/resource-files/NCT6686D_HW_Datasheet_V0_5.pdf)
+
+See the [chip index](INDEX.md), [complete GenCAD report](../board/CONNECTIVITY-REPORT.md), and [safety policy](../../docs/SAFETY.md).
