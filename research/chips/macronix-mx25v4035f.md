@@ -48,6 +48,16 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | 2 | Physical component part/JEDEC ID |
 | 3 | Programming restrictions, safe backup and recovery path |
 
+## Alternative reported Super I/O flash: retain both records
+
+| GenCAD source | Community source | Manufacturer-level difference |
+|---|---|---|
+| `MX25V4035FM2I` at `SIO1_R` | `MX25L4006E`, 512 KiB | Both are 4 Mbit serial NOR families, but not identical |
+| Boardview reports `+3VSB_A` net | Community reports Super I/O program storage | Neither source establishes measured rail voltage or actual program contents |
+| MX25V4035F: 2.3–3.6 V family | MX25L4006E: 2.7–3.6 V family | Modes, erase blocks, software reset and command timing differ (Macronix AN0854 Rev 3) |
+
+See [separate MX25L4006E community dossier](macronix-mx25l4006e-community.md) and [full conflict matrix](VARIANTS.md). A vendor statement of basic command compatibility is **not** permission to swap, program or run the chips under arbitrary conditions.
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
