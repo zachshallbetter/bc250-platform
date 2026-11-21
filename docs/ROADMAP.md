@@ -33,3 +33,7 @@ Never advance to unattended destabilizing tests without demonstrated independent
 **Cross-track dependencies:** CAP underpins SDK capability reporting and firmware risk decisions; SDK correctness and instrumentation underpin GPU/COMP/MEDIA2; MEDIA2 complements but does not replace VCN. Existing M0–M2 recovery/safety gates precede destabilizing experiments. The CONSOLE track may consume verified SDK capabilities but must not block routine platform releases.
 
 The 42 tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](../../issues). The exact roadmap is contingent on the received board and independent hardware measurements.
+
+
+## Review refinement (2026-11-21)
+The [review](REVIEW-2026-11-21.md) replaces informal ordering assumptions with an explicit, acyclic dependency graph. Stage tags are execution *readiness categories*, not deadlines. Source-only audits, schemas, CI and simulation can proceed without hardware; commissioning follows safe electrical/thermal verification. Any GPU hangs, register probes, firmware changes, memory timings or other potentially destructive work require the documented control-plane approval and independent recovery gates. Do not reorganize technical workstreams into GitHub Projects until deliverable boundaries are agreed.
