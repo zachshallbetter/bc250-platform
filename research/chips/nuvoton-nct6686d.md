@@ -60,6 +60,10 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 
 The Nuvoton **April 21, 2017, revision 0.5 external-architecture datasheet** supports the generic capabilities above; it does not document the specific BC-250 firmware program. [Community-vs-GenCAD variants](VARIANTS.md) preserve both SIO flash alternatives.
 
+## Header pin-orientation discrepancy
+
+The complete GenCAD labels `I2C_HEADER1` pad 1 `SMB0_DA_ISO` (data), pad 2 `SMB0_CL_ISO` (clock) and pad 3 ground; the community header drawing lists `SCL SDA GND`. The two references may use different viewing perspectives. Do not equate them to a numbered physical connector without verifying pin 1 and board orientation. See [variant register](VARIANTS.md).
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
