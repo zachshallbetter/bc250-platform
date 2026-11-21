@@ -105,6 +105,19 @@ The **earlier partial copy** ends inside `$DEVICES` and has no `$SIGNALS` sectio
 | GPU/ROCm/VCN compatibility | Correctness/driver tests on our board | 🔬 Research |
 | PS5-compatible execution | Independently verified test workloads | 🔬 Research |
 
+## 🔎 Hardware fingerprint before installation
+
+The proposed [hardware compatibility check](docs/HARDWARE-CHECK.md) is the **first commissioning/setup gate**: an unpowered human inspection of the PCB revision, flash chip markings, connectors, PSU arrangement and cooling, followed **only after independent electrical clearance** by a constrained software inventory. It compares each observed detail against **both the GenCAD and community alternatives**, retains the evidence and generates a conservative install *candidate*.
+
+| Result | Setup behavior |
+|:--|:--|
+| Verified GenCAD part | Record exact source/profile and continue only through approved steps |
+| Verified community variant | Preserve alternate chip specification; prefer compatible conservative software |
+| Unknown or new variant | Flag and collect evidence; disable unsupported hardware-specific configuration |
+| Safety-critical disagreement | Block affected powered/electrical steps until independent resolution |
+
+The [fingerprint JSON schema](schemas/board-fingerprint.schema.json) and [synthetic uninspected example](fixtures/board-fingerprint.example.json) are implemented for offline validation. **There is no automatic hardware probe, installer wizard or power-on authorization yet.**
+
 ## 🧭 Next engineering deliverable
 
 **Hardware Reference Model v0.1** — a source-provenance-aware importer, reliable incomplete-file detection, geometry/connector inventory, and synthetic control-state fixtures.
