@@ -1,0 +1,117 @@
+{
+  "study": "BC-250 electrical and control interfaces",
+  "revision_scope": "Boardview filename r1.00; no reference board inspected",
+  "verification_state": "source-claimed / CAD-inspected, not electrically tested",
+  "entries": [
+    {
+      "id": "J1000",
+      "function": "primary 12V PCIe-style power input",
+      "pins": "8 positions; community notes distinguish three 12V contacts and five grounds",
+      "source": "HARDWARE-001",
+      "cad": "component present",
+      "confidence": "community pinout plus CAD component presence",
+      "validation": "Match board revision, connector orientation and continuity before wiring",
+      "do_not_assume": "Do not use aggregate current ratings from a generic connector as proof of actual PSU/cable safety"
+    },
+    {
+      "id": "J2000",
+      "function": "rack/backplane power and LED interface",
+      "pins": "8 positions; 12V/GND and LED outputs per community reference",
+      "source": "HARDWARE-001",
+      "cad": "component present",
+      "confidence": "community report",
+      "validation": "Check orientation, net tracing and observed voltage with correct electrical measurement procedure",
+      "do_not_assume": "Do not mistake LED outputs for supply pins"
+    },
+    {
+      "id": "J2001",
+      "function": "rack/backplane power with PGD power-good",
+      "pins": "8 positions; reported PGD plus 12V/GND",
+      "source": "HARDWARE-001",
+      "cad": "component present",
+      "confidence": "community report",
+      "validation": "Verify PGD behavior and voltage before any connection",
+      "do_not_assume": "PGD is not ground: community warns grounding it powers off board"
+    },
+    {
+      "id": "J4003",
+      "function": "backplane fan PWM and tach header",
+      "pins": "two-row fan-related connector including F1T..F5T, F1P..F5P, DET and GND per community mapping",
+      "source": "HARDWARE-001",
+      "cad": "component present",
+      "confidence": "community report plus CAD component presence",
+      "validation": "Trace individual nodes against GenCAD and board; reconcile BIOS vs Linux fan numbering",
+      "do_not_assume": "Do not confuse with the J4004 SPI flash header"
+    },
+    {
+      "id": "J4004",
+      "function": "main BIOS SPI flash programming header",
+      "pins": "reported GND, SCLK, MOSI, VCC, CS, MISO, UNK",
+      "source": "HARDWARE-001",
+      "cad": "component present",
+      "confidence": "community report plus CAD component presence",
+      "validation": "Trace nodes to BIOS_A1 and check rail voltage and pin-1 orientation before connecting anything",
+      "do_not_assume": "Do not assume programming voltage, power-off state or signal direction from label alone"
+    },
+    {
+      "id": "CPU_FAN1",
+      "function": "four-pin PWM fan interface",
+      "pins": "reported GND, 12V, tachometer and PWM",
+      "source": "HARDWARE-001",
+      "cad": "to be verified in parsed boardview",
+      "confidence": "community report",
+      "validation": "Check fan connector direction, controller wiring and safe cooling fallback",
+      "do_not_assume": "Never disconnect cooling during powered board tests"
+    },
+    {
+      "id": "I2C_HEADER1",
+      "function": "candidate PMBus/I2C access",
+      "pins": "reported SCL, SDA, GND",
+      "source": "HARDWARE-001",
+      "cad": "to be verified in parsed boardview",
+      "confidence": "community claim; actual device addresses and voltage unverified",
+      "validation": "Confirm bus voltage, pullups, firmware access coordination and connected PMICs",
+      "do_not_assume": "Do not perform general I2C write scans or assume 3.3V"
+    },
+    {
+      "id": "TPMS1",
+      "function": "LPC/TPM debug signals",
+      "pins": "18-position board header, including PCICLK, FRAME, LAD0..3, SERIRQ and power rails per community reference",
+      "source": "HARDWARE-001",
+      "cad": "to be verified in parsed boardview",
+      "confidence": "community report",
+      "validation": "Trace clock/reset/logic rails and avoid intrusive probing until approved",
+      "do_not_assume": "Do not treat it as automatically safe for a generic TPM module"
+    },
+    {
+      "id": "J2",
+      "function": "unpopulated AMD HDT+ footprint",
+      "pins": "20-position 1.27 mm reported debug footprint",
+      "source": "HARDWARE-001",
+      "cad": "component present, bottom side",
+      "confidence": "community report plus CAD component presence",
+      "validation": "Confirm PCB footprint and electrical population",
+      "do_not_assume": "Accessible debug commands, routing and authentication are not established"
+    },
+    {
+      "id": "AUTO_PWRON1",
+      "function": "startup behavior jumper",
+      "pins": "3-position selector",
+      "source": "HARDWARE-001",
+      "cad": "component and signal-node presence confirmed",
+      "confidence": "community mapping plus GenCAD connectivity",
+      "validation": "Do not alter until stock behavior recorded",
+      "do_not_assume": "Behavior of other control rails does not follow automatically"
+    },
+    {
+      "id": "CLRCMOS1",
+      "function": "CMOS supply/clear jumper",
+      "pins": "3-position jumper per community reference",
+      "source": "HARDWARE-001",
+      "cad": "needs individual verification",
+      "confidence": "community report",
+      "validation": "Identify battery and rails before using",
+      "do_not_assume": "Clearing CMOS does not restore bad flashed firmware"
+    }
+  ]
+}
