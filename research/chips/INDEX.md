@@ -1,6 +1,6 @@
 # BC-250 chip and controller reference index
 
-> The following tables document **11 distinct chip or controller models** covering **23 reported PCB component positions** in the complete GenCAD file. These are source-derived part identifiers, not confirmed physical chip markings. Neither named electrical nets nor public datasheets establish safe probing, power sequencing or firmware programming.
+> The following tables document **11 GenCAD-listed chip or controller models (plus 2 separately documented community alternatives)** covering **23 reported PCB component positions** in the complete GenCAD file. These are source-derived part identifiers, not confirmed physical chip markings. Neither named electrical nets nor public datasheets establish safe probing, power sequencing or firmware programming.
 
 ## Identified chip models
 
@@ -18,6 +18,10 @@
 | Realtek RTL8111H | U30 | PCIe Gigabit Ethernet | High CAD / board programming unknown | [Open](realtek-rtl8111h.md) |
 | NXP CBTL04083B | M2U2 | PCIe/SATA-path mux | High CAD / selector behavior unknown | [Open](nxp-cbtl04083b.md) |
 
+**Two separately documented alternatives:** [Winbond community BIOS flash](winbond-w25q128jv-community.md) and [Macronix community SIO flash](macronix-mx25l4006e-community.md). These are **not additional confirmed PCB positions**.
+
+[**Compare all raw GenCAD and community descriptions**](VARIANTS.md) · [Machine-readable variant records](VARIANTS.json)
+
 Each linked reference has four standardized sections: **part identification**, **selected GenCAD connections**, **firmware and model plan**, and **open questions**, with tables and external documentation links. It is **one file per distinct model**, not one redundant file for every copy of a memory chip or power stage.
 
 ## Firmware and documentation acquisition
@@ -31,13 +35,25 @@ Each linked reference has four standardized sections: **part identification**, *
 | GDDR6 | Exact part data sheet and vendor memory organization/thermal specifications | [Micron GDDR6](micron-gddr6-mt61k512m32kpa-14c.md) | Timing/training and per-die temperature access unverified |
 | FCH / NIC / PCIe mux | Product manuals, drivers, model-relevant PCI interfaces | [Bolton-D2H](amd-bolton-d2h.md), [RTL8111H](realtek-rtl8111h.md), [CBTL04083B](nxp-cbtl04083b.md) | Full chip register maps and board strap configurations may be unavailable |
 
+## Source-specific variants (no automatic winner)
+
+The [variant ledger](VARIANTS.md) preserves raw strings for **six open disagreements or terminology differences**, including a literal Winbond `25Q168JVSQ` that must not be silently interpreted as a real `25Q128JVSQ` product marking. It also documents why the two different Macronix 4-Mbit flash families cannot be assumed identical, and how the Nuvoton / Renesas chip documentation maps to actual board-named nets.
+
 ## Highest-impact discrepancies
 
 | Designator | Complete GenCAD | Earlier community documentation | Disposition |
 |---|---|---|---|
-| `BIOS_A1` | Macronix **MX25L12872FM2I-10G** | Winbond 25Q128-family part | Component substitution or board revision remains possible; inspect actual package |
+| `BIOS_A1` | Macronix **MX25L12872FM2I-10G** | Literal `25Q168JVSQ` (possibly typo for `25Q128JVSQ`, not verified) | Unknown installed model; preserve both records and inspect actual package |
 | `SIO1_R` | Macronix **MX25V4035FM2I** | Macronix **MX25L4006E** | Possible substitution; compare JEDEC IDs only with an approved non-invasive approach |
 | `J2001` pin 4 | `PWR_SW` net name | `PGD` power-good label | **Critical electrical discrepancy** — no jumper, short or connection without board-level verification |
+
+### Other unresolved comparisons
+
+| Location | GenCAD source | Community source | Reference |
+|---|---|---|---|
+| `J4004` | Pin 8 `PROGRAM#` net | `UNK` descriptor / possible grounding via resistor | [Variant register](VARIANTS.md) |
+| `PUIO1` | `+VMEMIO`-named regulator nets | ISL95712 described as core supply PMIC | [Variant register](VARIANTS.md) |
+| `J4003` | CPU, AUX and SYS fan signal names | F1–F5 and BIOS↔Linux numbering map | [Variant register](VARIANTS.md) |
 
 ## Engineering priorities
 
