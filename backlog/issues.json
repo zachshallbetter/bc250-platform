@@ -961,5 +961,794 @@
       "Explicit tested board and driver revisions"
     ],
     "body": "## Objective\nDefine source-claimed, reproduced, verified, limited, blocked and not-feasible statuses; integrate with project docs and release gates.\n\n## Dependencies\n- CONSOLE-009\n- CONSOLE-012\n\n## Acceptance criteria\n- [ ] No unsupported feature claims\n- [ ] Versioned support matrix\n- [ ] Explicit tested board and driver revisions\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-015`."
+  },
+  {
+    "id": "CAP-001",
+    "title": "Establish capability inventory schema and evidence grading",
+    "priority": "P0",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "PLAT-001",
+      "LAB-003"
+    ],
+    "objective": "Define typed inventory records for hardware presence, firmware exposure, initialization, actual work output, reliability and verification status.",
+    "acceptance": [
+      "Schema validates all capability records; provenance and contradictions are required",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nDefine typed inventory records for hardware presence, firmware exposure, initialization, actual work output, reliability and verification status.\n\n## Dependencies\n- `PLAT-001`\n- `LAB-003`\n\n## Acceptance criteria\n- [ ] Schema validates all capability records; provenance and contradictions are required\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-001`."
+  },
+  {
+    "id": "CAP-002",
+    "title": "Build read-only BIOS, ACPI, SMU and PSP capability inventory",
+    "priority": "P0",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-001",
+      "FW-001",
+      "PLAT-001"
+    ],
+    "objective": "Gather approved identifiers, tables, hashes and version relationships without modifying registers or firmware.",
+    "acceptance": [
+      "Repeatable sanitized inventory on stock board; no unsafe accesses",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nGather approved identifiers, tables, hashes and version relationships without modifying registers or firmware.\n\n## Dependencies\n- `CAP-001`\n- `FW-001`\n- `PLAT-001`\n\n## Acceptance criteria\n- [ ] Repeatable sanitized inventory on stock board; no unsafe accesses\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-002`."
+  },
+  {
+    "id": "CAP-003",
+    "title": "Map power domains, firmware clocks and SMU mailbox interfaces",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "FW-002",
+      "MEDIA-004"
+    ],
+    "objective": "Build evidence-backed map of known SMU commands and power domains from source analysis and read-only observations; separate hypotheses from verified registers.",
+    "acceptance": [
+      "Revision-pinned map with confidence and access risk level for each interface",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nBuild evidence-backed map of known SMU commands and power domains from source analysis and read-only observations; separate hypotheses from verified registers.\n\n## Dependencies\n- `CAP-002`\n- `FW-002`\n- `MEDIA-004`\n\n## Acceptance criteria\n- [ ] Revision-pinned map with confidence and access risk level for each interface\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-003`."
+  },
+  {
+    "id": "CAP-004",
+    "title": "Characterize CPU performance states and sleep support",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "FW-003",
+      "FW-007"
+    ],
+    "objective": "Correlate ACPI tables with measured clocks, idle power, state entry and resume behavior.",
+    "acceptance": [
+      "Measured state transitions and failure/rollback report",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nCorrelate ACPI tables with measured clocks, idle power, state entry and resume behavior.\n\n## Dependencies\n- `CAP-002`\n- `FW-003`\n- `FW-007`\n\n## Acceptance criteria\n- [ ] Measured state transitions and failure/rollback report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-004`."
+  },
+  {
+    "id": "CAP-005",
+    "title": "Build per-board GDDR6 temperature and thermal-sensor evidence matrix",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "PWR-002",
+      "PWR-003"
+    ],
+    "objective": "Audit memory temperature read paths and externally validate safe approaches before considering any memory mode-register probes.",
+    "acceptance": [
+      "Board-specific read methods, uncertainty and thermal safeguards documented",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nAudit memory temperature read paths and externally validate safe approaches before considering any memory mode-register probes.\n\n## Dependencies\n- `CAP-002`\n- `PWR-002`\n- `PWR-003`\n\n## Acceptance criteria\n- [ ] Board-specific read methods, uncertainty and thermal safeguards documented\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-005`."
+  },
+  {
+    "id": "CAP-006",
+    "title": "Research GDDR6 training and cold-boot stability",
+    "priority": "P2",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-005",
+      "FW-010",
+      "PLAT-004"
+    ],
+    "objective": "Compare cold-boot failure signatures and memory training artifacts under stock settings; timing changes reserved for L3 approval.",
+    "acceptance": [
+      "Repeatable cold-boot test plan and no-flash diagnostic report",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nCompare cold-boot failure signatures and memory training artifacts under stock settings; timing changes reserved for L3 approval.\n\n## Dependencies\n- `CAP-005`\n- `FW-010`\n- `PLAT-004`\n\n## Acceptance criteria\n- [ ] Repeatable cold-boot test plan and no-flash diagnostic report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-006`."
+  },
+  {
+    "id": "CAP-007",
+    "title": "Investigate memory errors and correctness instrumentation",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "COMP-003",
+      "COMP-004"
+    ],
+    "objective": "Identify error counters if physically present, and construct reproducible stress tests to distinguish GPU arithmetic faults from memory instability.",
+    "acceptance": [
+      "False positives evaluated; results compared with trusted CPU reference",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nIdentify error counters if physically present, and construct reproducible stress tests to distinguish GPU arithmetic faults from memory instability.\n\n## Dependencies\n- `CAP-002`\n- `COMP-003`\n- `COMP-004`\n\n## Acceptance criteria\n- [ ] False positives evaluated; results compared with trusted CPU reference\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-007`."
+  },
+  {
+    "id": "CAP-008",
+    "title": "Assess firmware-integrated governor feasibility",
+    "priority": "P2",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-003",
+      "PWR-005",
+      "FW-010"
+    ],
+    "objective": "Compare runtime governor behavior with community firmware approaches through offline analysis first; do not auto-flash.",
+    "acceptance": [
+      "Power, rollback, firmware provenance and safety assessment",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nCompare runtime governor behavior with community firmware approaches through offline analysis first; do not auto-flash.\n\n## Dependencies\n- `CAP-003`\n- `PWR-005`\n- `FW-010`\n\n## Acceptance criteria\n- [ ] Power, rollback, firmware provenance and safety assessment\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-008`."
+  },
+  {
+    "id": "CAP-009",
+    "title": "Map IOMMU, virtualization, TPM and secure boot feature states",
+    "priority": "P2",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "FW-004",
+      "FW-009"
+    ],
+    "objective": "Identify advertised vs operational functionality via safe diagnostics and explicitly test security assumptions.",
+    "acceptance": [
+      "Feature-specific pass/fail evidence and limitations",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nIdentify advertised vs operational functionality via safe diagnostics and explicitly test security assumptions.\n\n## Dependencies\n- `CAP-002`\n- `FW-004`\n- `FW-009`\n\n## Acceptance criteria\n- [ ] Feature-specific pass/fail evidence and limitations\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-009`."
+  },
+  {
+    "id": "CAP-010",
+    "title": "Characterize DSC, HDR, VRR and display adapter chain",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "GPU-007",
+      "UX-002",
+      "CAP-001"
+    ],
+    "objective": "Distinguish GPU display-controller capabilities from DisplayPort adapter and Samsung TV capabilities; baseline modes and hotplug.",
+    "acceptance": [
+      "Mode/EDID test matrix with no implied unsupported refresh rates",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nDistinguish GPU display-controller capabilities from DisplayPort adapter and Samsung TV capabilities; baseline modes and hotplug.\n\n## Dependencies\n- `GPU-007`\n- `UX-002`\n- `CAP-001`\n\n## Acceptance criteria\n- [ ] Mode/EDID test matrix with no implied unsupported refresh rates\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-010`."
+  },
+  {
+    "id": "CAP-011",
+    "title": "Explore GPU fault/reset dependencies across SMU, PSP and AMDGPU",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-003",
+      "GPU-005",
+      "PLAT-004"
+    ],
+    "objective": "Prioritize static reverse engineering and fault signature mapping; active GPU fault injection only after independent recovery.",
+    "acceptance": [
+      "Failure taxonomy and smallest reversible experimental plan",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nPrioritize static reverse engineering and fault signature mapping; active GPU fault injection only after independent recovery.\n\n## Dependencies\n- `CAP-003`\n- `GPU-005`\n- `PLAT-004`\n\n## Acceptance criteria\n- [ ] Failure taxonomy and smallest reversible experimental plan\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-011`."
+  },
+  {
+    "id": "CAP-012",
+    "title": "Build capability discovery report and research hypothesis queue",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-001",
+      "LAB-004",
+      "LAB-008"
+    ],
+    "objective": "Generate evidence-based capability reports and proposed hypotheses for agent review; no automatic risk self-approval.",
+    "acceptance": [
+      "Report links each claim to source and hardware artifact, with reviewable hypotheses",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nGenerate evidence-based capability reports and proposed hypotheses for agent review; no automatic risk self-approval.\n\n## Dependencies\n- `CAP-001`\n- `LAB-004`\n- `LAB-008`\n\n## Acceptance criteria\n- [ ] Report links each claim to source and hardware artifact, with reviewable hypotheses\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-012`."
+  },
+  {
+    "id": "CAP-013",
+    "title": "Create cross-board compatibility and feature validation registry",
+    "priority": "P2",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-001",
+      "PLAT-006",
+      "CONSOLE-015"
+    ],
+    "objective": "Support anonymized board revision, firmware/driver configuration, feature checks and reproducible confidence levels.",
+    "acceptance": [
+      "Two-board-compatible schema with private identifiers excluded",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nSupport anonymized board revision, firmware/driver configuration, feature checks and reproducible confidence levels.\n\n## Dependencies\n- `CAP-001`\n- `PLAT-006`\n- `CONSOLE-015`\n\n## Acceptance criteria\n- [ ] Two-board-compatible schema with private identifiers excluded\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-013`."
+  },
+  {
+    "id": "CAP-014",
+    "title": "Investigate deeper CPU/GPU gating and idle power limits",
+    "priority": "P2",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-003",
+      "PWR-004",
+      "PWR-005"
+    ],
+    "objective": "Determine measurable limits from stock control and trace feasible gating operations without overriding thermal/power safety.",
+    "acceptance": [
+      "Measured baseline and evidence-backed candidate improvements",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nDetermine measurable limits from stock control and trace feasible gating operations without overriding thermal/power safety.\n\n## Dependencies\n- `CAP-003`\n- `PWR-004`\n- `PWR-005`\n\n## Acceptance criteria\n- [ ] Measured baseline and evidence-backed candidate improvements\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-014`."
+  },
+  {
+    "id": "CAP-015",
+    "title": "Establish firmware research toolchain and offline firmware provenance",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-002",
+      "FW-002",
+      "LAB-004"
+    ],
+    "objective": "Version hashes, disassembly/analysis outputs, patch lineage and legal boundaries without redistributing proprietary images.",
+    "acceptance": [
+      "Reproducible offline analysis manifest and secure non-public artifact rules",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nVersion hashes, disassembly/analysis outputs, patch lineage and legal boundaries without redistributing proprietary images.\n\n## Dependencies\n- `CAP-002`\n- `FW-002`\n- `LAB-004`\n\n## Acceptance criteria\n- [ ] Reproducible offline analysis manifest and secure non-public artifact rules\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-015`."
+  },
+  {
+    "id": "SDK-001",
+    "title": "Pin reproducible kernel Mesa LLVM and ROCm toolchain matrix",
+    "priority": "P0",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "PLAT-006",
+      "COMP-002",
+      "GPU-001"
+    ],
+    "objective": "Declare versioned source refs, compiler flags, build environments, patches and supported gfx1013 targets.",
+    "acceptance": [
+      "Clean offline-rebuild instructions and checksums",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nDeclare versioned source refs, compiler flags, build environments, patches and supported gfx1013 targets.\n\n## Dependencies\n- `PLAT-006`\n- `COMP-002`\n- `GPU-001`\n\n## Acceptance criteria\n- [ ] Clean offline-rebuild instructions and checksums\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-001`."
+  },
+  {
+    "id": "SDK-002",
+    "title": "Build compile-only CI for driver and compute components",
+    "priority": "P0",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "LAB-007"
+    ],
+    "objective": "Add compile/lint/static test jobs that never access physical devices, flash firmware or ship proprietary blobs.",
+    "acceptance": [
+      "CI passes without BC-250 target or secrets",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nAdd compile/lint/static test jobs that never access physical devices, flash firmware or ship proprietary blobs.\n\n## Dependencies\n- `SDK-001`\n- `LAB-007`\n\n## Acceptance criteria\n- [ ] CI passes without BC-250 target or secrets\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-002`."
+  },
+  {
+    "id": "SDK-003",
+    "title": "Implement numerical correctness reference suite",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "COMP-003"
+    ],
+    "objective": "Benchmark arithmetic, matmul, quantization, synchronization, reductions and precision differences against CPU oracles.",
+    "acceptance": [
+      "Deterministic seeds, tolerances and failure artifact format",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nBenchmark arithmetic, matmul, quantization, synchronization, reductions and precision differences against CPU oracles.\n\n## Dependencies\n- `SDK-001`\n- `COMP-003`\n\n## Acceptance criteria\n- [ ] Deterministic seeds, tolerances and failure artifact format\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-003`."
+  },
+  {
+    "id": "SDK-004",
+    "title": "Create Vulkan shader and feature compliance fixtures",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "GPU-003",
+      "GPU-001"
+    ],
+    "objective": "Test graphics/compute instructions and advertised features using synthetic shaders with image and numerical goldens.",
+    "acceptance": [
+      "Avoid false support claims; comparison artifacts archived",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nTest graphics/compute instructions and advertised features using synthetic shaders with image and numerical goldens.\n\n## Dependencies\n- `SDK-001`\n- `GPU-003`\n- `GPU-001`\n\n## Acceptance criteria\n- [ ] Avoid false support claims; comparison artifacts archived\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-004`."
+  },
+  {
+    "id": "SDK-005",
+    "title": "Build GPU fault capture and replay-friendly diagnostics",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-003",
+      "GPU-005",
+      "LAB-004"
+    ],
+    "objective": "Capture faults, queue traces, driver revisions and reproducible inputs without unsafe arbitrary GPU command injection.",
+    "acceptance": [
+      "Sanitized logs with minimal reproducer and explicit hardware risk",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nCapture faults, queue traces, driver revisions and reproducible inputs without unsafe arbitrary GPU command injection.\n\n## Dependencies\n- `SDK-003`\n- `GPU-005`\n- `LAB-004`\n\n## Acceptance criteria\n- [ ] Sanitized logs with minimal reproducer and explicit hardware risk\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-005`."
+  },
+  {
+    "id": "SDK-006",
+    "title": "Package experimental HIP/ROCm toolchain with provenance",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "COMP-002",
+      "COMP-008"
+    ],
+    "objective": "Provide versioned experimental environment and patch inventory; prohibit installation into stable system.",
+    "acceptance": [
+      "Reproducible build and reference compute test passes",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nProvide versioned experimental environment and patch inventory; prohibit installation into stable system.\n\n## Dependencies\n- `SDK-001`\n- `COMP-002`\n- `COMP-008`\n\n## Acceptance criteria\n- [ ] Reproducible build and reference compute test passes\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-006`."
+  },
+  {
+    "id": "SDK-007",
+    "title": "Develop compute and graphics performance profiling suite",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-003",
+      "SDK-004",
+      "PWR-004"
+    ],
+    "objective": "Capture clocks, CU configurations, memory bandwidth and latency, power and thermal conditions alongside outcomes.",
+    "acceptance": [
+      "Benchmark reports include environmental fingerprints",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nCapture clocks, CU configurations, memory bandwidth and latency, power and thermal conditions alongside outcomes.\n\n## Dependencies\n- `SDK-003`\n- `SDK-004`\n- `PWR-004`\n\n## Acceptance criteria\n- [ ] Benchmark reports include environmental fingerprints\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-007`."
+  },
+  {
+    "id": "SDK-008",
+    "title": "Implement validated BC-250 feature/capability query API",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "CAP-001",
+      "SDK-004"
+    ],
+    "objective": "Expose supported, unverified, blocked and disabled capabilities to applications without deriving features solely from driver flags.",
+    "acceptance": [
+      "Typed API and stable schema with source/evidence links",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nExpose supported, unverified, blocked and disabled capabilities to applications without deriving features solely from driver flags.\n\n## Dependencies\n- `CAP-001`\n- `SDK-004`\n\n## Acceptance criteria\n- [ ] Typed API and stable schema with source/evidence links\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-008`."
+  },
+  {
+    "id": "SDK-009",
+    "title": "Build contributor one-command simulation test harness",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-002",
+      "LAB-003",
+      "SDK-003"
+    ],
+    "objective": "Use containerized host tools and synthetic device fixtures for development without hardware.",
+    "acceptance": [
+      "Fresh contributor can execute documented tests without target",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nUse containerized host tools and synthetic device fixtures for development without hardware.\n\n## Dependencies\n- `SDK-002`\n- `LAB-003`\n- `SDK-003`\n\n## Acceptance criteria\n- [ ] Fresh contributor can execute documented tests without target\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-009`."
+  },
+  {
+    "id": "SDK-010",
+    "title": "Create artifact signing and stable/research channel policy",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "LAB-004",
+      "PLAT-009",
+      "SDK-001"
+    ],
+    "objective": "Keep stable/research binaries separate, trace signing keys and make release promotion conditional on regression evidence.",
+    "acceptance": [
+      "No research artifact automatically promoted to stable",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nKeep stable/research binaries separate, trace signing keys and make release promotion conditional on regression evidence.\n\n## Dependencies\n- `LAB-004`\n- `PLAT-009`\n- `SDK-001`\n\n## Acceptance criteria\n- [ ] No research artifact automatically promoted to stable\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-010`."
+  },
+  {
+    "id": "SDK-011",
+    "title": "Investigate GPU performance counter and profiler availability",
+    "priority": "P2",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-007",
+      "CAP-002"
+    ],
+    "objective": "Determine hardware counter access and safe kernel/driver exposure; do not claim standard tools work without verification.",
+    "acceptance": [
+      "Profiler evidence matrix and safe fallback",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nDetermine hardware counter access and safe kernel/driver exposure; do not claim standard tools work without verification.\n\n## Dependencies\n- `SDK-007`\n- `CAP-002`\n\n## Acceptance criteria\n- [ ] Profiler evidence matrix and safe fallback\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-011`."
+  },
+  {
+    "id": "SDK-012",
+    "title": "Prepare upstream-sized patch series and compatibility tracking",
+    "priority": "P2",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "LAB-009",
+      "GPU-010"
+    ],
+    "objective": "Track patch provenance, licensing, rebasing and upstream CI/regressions.",
+    "acceptance": [
+      "Reviewable patch series with change log",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nTrack patch provenance, licensing, rebasing and upstream CI/regressions.\n\n## Dependencies\n- `SDK-001`\n- `LAB-009`\n- `GPU-010`\n\n## Acceptance criteria\n- [ ] Reviewable patch series with change log\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-012`."
+  },
+  {
+    "id": "SDK-013",
+    "title": "Create reproducible small-model training and inference SDK examples",
+    "priority": "P2",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-003",
+      "SDK-006",
+      "COMP-007"
+    ],
+    "objective": "Build non-proprietary minimal HIP/Vulkan workloads with correctness checks and known memory bounds.",
+    "acceptance": [
+      "Tested documented examples and performance caveats",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nBuild non-proprietary minimal HIP/Vulkan workloads with correctness checks and known memory bounds.\n\n## Dependencies\n- `SDK-003`\n- `SDK-006`\n- `COMP-007`\n\n## Acceptance criteria\n- [ ] Tested documented examples and performance caveats\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-013`."
+  },
+  {
+    "id": "SDK-014",
+    "title": "Define contributor-facing security and firmware licensing audit",
+    "priority": "P1",
+    "workstream": "SDK",
+    "status": "planned",
+    "depends_on": [
+      "SDK-001",
+      "CONSOLE-012"
+    ],
+    "objective": "Document redistribution boundaries, firmware hash-only references, input provenance and safe code review.",
+    "acceptance": [
+      "Approved template and automated forbidden-file checks",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nDocument redistribution boundaries, firmware hash-only references, input provenance and safe code review.\n\n## Dependencies\n- `SDK-001`\n- `CONSOLE-012`\n\n## Acceptance criteria\n- [ ] Approved template and automated forbidden-file checks\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-014`."
+  },
+  {
+    "id": "MEDIA2-001",
+    "title": "Audit software and compute media codec options and licenses",
+    "priority": "P0",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA-001",
+      "COMP-001",
+      "SDK-001"
+    ],
+    "objective": "Assess CPU codec, Vulkan processing and streaming stacks without assuming GPU hardware encoding.",
+    "acceptance": [
+      "Evidence-based matrix of codecs, dependencies, licensing and acceleration type",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nAssess CPU codec, Vulkan processing and streaming stacks without assuming GPU hardware encoding.\n\n## Dependencies\n- `MEDIA-001`\n- `COMP-001`\n- `SDK-001`\n\n## Acceptance criteria\n- [ ] Evidence-based matrix of codecs, dependencies, licensing and acceleration type\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-001`."
+  },
+  {
+    "id": "MEDIA2-002",
+    "title": "Measure CPU software encode/decode baseline",
+    "priority": "P0",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-001",
+      "PWR-002",
+      "PWR-003"
+    ],
+    "objective": "Benchmark representative H264/AV1/VP9 cases with controlled fixtures; record latency/quality, thermals and watts.",
+    "acceptance": [
+      "Repeatable baseline and no claims of VCN acceleration",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nBenchmark representative H264/AV1/VP9 cases with controlled fixtures; record latency/quality, thermals and watts.\n\n## Dependencies\n- `MEDIA2-001`\n- `PWR-002`\n- `PWR-003`\n\n## Acceptance criteria\n- [ ] Repeatable baseline and no claims of VCN acceleration\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-002`."
+  },
+  {
+    "id": "MEDIA2-003",
+    "title": "Build safe PipeWire/Wayland game capture and audio pipeline",
+    "priority": "P1",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-001",
+      "UX-001",
+      "UX-002"
+    ],
+    "objective": "Prototype display capture, timestamps and audio/video synchronization with consented test media.",
+    "acceptance": [
+      "Captured output synchronized to reference and measured overhead",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nPrototype display capture, timestamps and audio/video synchronization with consented test media.\n\n## Dependencies\n- `MEDIA2-001`\n- `UX-001`\n- `UX-002`\n\n## Acceptance criteria\n- [ ] Captured output synchronized to reference and measured overhead\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-003`."
+  },
+  {
+    "id": "MEDIA2-004",
+    "title": "Investigate Vulkan compute video processing kernels",
+    "priority": "P1",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-001",
+      "SDK-004",
+      "COMP-003"
+    ],
+    "objective": "Test color conversion/scaling and candidate codec subroutines, explicitly distinguishing filters from full encoders.",
+    "acceptance": [
+      "Output reference correctness and GPU CPU utilization measurements",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nTest color conversion/scaling and candidate codec subroutines, explicitly distinguishing filters from full encoders.\n\n## Dependencies\n- `MEDIA2-001`\n- `SDK-004`\n- `COMP-003`\n\n## Acceptance criteria\n- [ ] Output reference correctness and GPU CPU utilization measurements\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-004`."
+  },
+  {
+    "id": "MEDIA2-005",
+    "title": "Prove one end-to-end low-resolution streaming path",
+    "priority": "P1",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-002",
+      "MEDIA2-003"
+    ],
+    "objective": "Connect capture to tested CPU encoder, packet transport and local client while preserving game performance baseline.",
+    "acceptance": [
+      "720p30 streaming with stable A/V sync, measured latency and disconnect recovery",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nConnect capture to tested CPU encoder, packet transport and local client while preserving game performance baseline.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-003`\n\n## Acceptance criteria\n- [ ] 720p30 streaming with stable A/V sync, measured latency and disconnect recovery\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-005`."
+  },
+  {
+    "id": "MEDIA2-006",
+    "title": "Evaluate GPU-assisted encode versus CPU alternative",
+    "priority": "P2",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-004",
+      "MEDIA2-005",
+      "SDK-007"
+    ],
+    "objective": "Only benchmark full GPU codec implementations if actually available; compare quality/power/latency with CPU baseline.",
+    "acceptance": [
+      "No speedup claim without fair comparative metrics",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nOnly benchmark full GPU codec implementations if actually available; compare quality/power/latency with CPU baseline.\n\n## Dependencies\n- `MEDIA2-004`\n- `MEDIA2-005`\n- `SDK-007`\n\n## Acceptance criteria\n- [ ] No speedup claim without fair comparative metrics\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-006`."
+  },
+  {
+    "id": "MEDIA2-007",
+    "title": "Integrate streaming server and client protocol interoperability",
+    "priority": "P2",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-005",
+      "UX-004"
+    ],
+    "objective": "Test secure LAN connections, input mapping, controller behavior, bandwidth adaptation and fallback.",
+    "acceptance": [
+      "End-to-end stream works across selected clients with sanitized logs",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nTest secure LAN connections, input mapping, controller behavior, bandwidth adaptation and fallback.\n\n## Dependencies\n- `MEDIA2-005`\n- `UX-004`\n\n## Acceptance criteria\n- [ ] End-to-end stream works across selected clients with sanitized logs\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-007`."
+  },
+  {
+    "id": "MEDIA2-008",
+    "title": "Build codec capability selection and safe fallback layer",
+    "priority": "P1",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-002",
+      "MEDIA2-004",
+      "SDK-008"
+    ],
+    "objective": "Select CPU/compute/VCN only based on validated capability and live health; use safe fallback on errors.",
+    "acceptance": [
+      "Correct unsupported-feature handling and no failed pipeline lock-in",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nSelect CPU/compute/VCN only based on validated capability and live health; use safe fallback on errors.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-004`\n- `SDK-008`\n\n## Acceptance criteria\n- [ ] Correct unsupported-feature handling and no failed pipeline lock-in\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-008`."
+  },
+  {
+    "id": "MEDIA2-009",
+    "title": "Establish continuous media correctness and regression suite",
+    "priority": "P1",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-002",
+      "MEDIA2-003",
+      "SDK-003"
+    ],
+    "objective": "Golden media, timestamps, drift, dropped frames, quality metrics, error conditions and thermal profiles.",
+    "acceptance": [
+      "Automated quality criteria and regression report",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nGolden media, timestamps, drift, dropped frames, quality metrics, error conditions and thermal profiles.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-003`\n- `SDK-003`\n\n## Acceptance criteria\n- [ ] Automated quality criteria and regression report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-009`."
+  },
+  {
+    "id": "MEDIA2-010",
+    "title": "Evaluate 1080p60 target and sustained quality",
+    "priority": "P2",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-005",
+      "MEDIA2-009",
+      "PWR-007"
+    ],
+    "objective": "Upgrade resolution only after low-resolution validation, power and temperature checks.",
+    "acceptance": [
+      "Sustained measured performance, frame drop statistics, end-to-end latency",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nUpgrade resolution only after low-resolution validation, power and temperature checks.\n\n## Dependencies\n- `MEDIA2-005`\n- `MEDIA2-009`\n- `PWR-007`\n\n## Acceptance criteria\n- [ ] Sustained measured performance, frame drop statistics, end-to-end latency\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-010`."
+  },
+  {
+    "id": "MEDIA2-011",
+    "title": "Integrate opt-in streaming profile with console UX",
+    "priority": "P2",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-007",
+      "MEDIA2-008",
+      "UX-003"
+    ],
+    "objective": "Expose LAN-only streaming controls with explicit backend, warnings, and game/session resource limits.",
+    "acceptance": [
+      "Controller UI preserves stable gaming operation",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nExpose LAN-only streaming controls with explicit backend, warnings, and game/session resource limits.\n\n## Dependencies\n- `MEDIA2-007`\n- `MEDIA2-008`\n- `UX-003`\n\n## Acceptance criteria\n- [ ] Controller UI preserves stable gaming operation\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-011`."
+  },
+  {
+    "id": "MEDIA2-012",
+    "title": "Link native VCN path as optional backend after independent validation",
+    "priority": "P3",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA-008",
+      "MEDIA-009",
+      "MEDIA2-008"
+    ],
+    "objective": "If VCN decoder/encoder passes separate gates, add runtime detection and fallback; otherwise remain unimplemented.",
+    "acceptance": [
+      "No false VCN claim and safe fallback",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L2/L3 review required",
+    "body": "## Outcome\nIf VCN decoder/encoder passes separate gates, add runtime detection and fallback; otherwise remain unimplemented.\n\n## Dependencies\n- `MEDIA-008`\n- `MEDIA-009`\n- `MEDIA2-008`\n\n## Acceptance criteria\n- [ ] No false VCN claim and safe fallback\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-012`."
+  },
+  {
+    "id": "MEDIA2-013",
+    "title": "Design privacy-safe capture, protected-content and security policy",
+    "priority": "P0",
+    "workstream": "MEDIA2",
+    "status": "planned",
+    "depends_on": [
+      "MEDIA2-001",
+      "CONSOLE-012"
+    ],
+    "objective": "Prevent unattended capture, protected-content extraction and accidental raw stream exposure; define authorized session behavior.",
+    "acceptance": [
+      "No remote streaming without authentication or user authorization",
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+    ],
+    "risk_level": "L0-L1 baseline; escalate per safety policy",
+    "body": "## Outcome\nPrevent unattended capture, protected-content extraction and accidental raw stream exposure; define authorized session behavior.\n\n## Dependencies\n- `MEDIA2-001`\n- `CONSOLE-012`\n\n## Acceptance criteria\n- [ ] No remote streaming without authentication or user authorization\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-013`."
   }
 ]
