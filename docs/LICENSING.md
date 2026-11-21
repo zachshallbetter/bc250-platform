@@ -1,0 +1,3 @@
+# Licensing and redistribution
+
+No top-level software license has been chosen. Do not assume project contents or dependencies may be redistributed without permission. Track source provenance and exact upstream revisions. Kernel, Mesa, ROCm, firmware and third-party tools can have distinct licenses. Do not commit proprietary BIOS/SMU blobs or third-party code merely because it was available to download. Select a compatible project license before external code distribution.
