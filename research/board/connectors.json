@@ -1,7 +1,7 @@
 {
   "study": "BC-250 electrical and control interfaces",
   "revision_scope": "Boardview filename r1.00; no reference board inspected",
-  "verification_state": "source-claimed / CAD-inspected, not electrically tested",
+  "verification_state": "Complete GenCAD net names inspected and internally validated; no physical or electrical verification of reference board",
   "entries": [
     {
       "id": "J1000",
@@ -28,10 +28,10 @@
       "function": "rack/backplane power with PGD power-good",
       "pins": "8 positions; reported PGD plus 12V/GND",
       "source": "HARDWARE-001",
-      "cad": "component present",
-      "confidence": "community report",
-      "validation": "Verify PGD behavior and voltage before any connection",
-      "do_not_assume": "PGD is not ground: community warns grounding it powers off board"
+      "cad": "Complete uploaded GenCAD identifies pad 4 as PWR_SW, not PGD",
+      "confidence": "GenCAD source label PWR_SW observed; PGD function mentioned in community notes remains unreconciled",
+      "validation": "Confirm actual PCB revision, pad numbering, physical circuit behavior before any wiring or power-on",
+      "do_not_assume": "Never treat PWR_SW and PGD as equivalent or ground this signal based on community notes"
     },
     {
       "id": "J4003",
