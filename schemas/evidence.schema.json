@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 Simulation Evidence v0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mode",
+    "evidence_grade",
+    "scenario",
+    "manifest_id",
+    "manifest_sha256",
+    "simulator_sha256",
+    "declared_source_revision",
+    "trace_sha256",
+    "events",
+    "assertions",
+    "success",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1"
+    },
+    "mode": {
+      "const": "simulation"
+    },
+    "evidence_grade": {
+      "const": "MODEL_ONLY"
+    },
+    "scenario": {
+      "enum": [
+        "nominal_boot",
+        "fan_tach_loss",
+        "power_good_timeout"
+      ]
+    },
+    "manifest_id": {
+      "type": "string"
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "simulator_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "declared_source_revision": {
+      "type": "string",
+      "minLength": 7
+    },
+    "trace_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tick",
+          "subsystem",
+          "event"
+        ],
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "subsystem": {
+            "type": "string",
+            "minLength": 2
+          },
+          "event": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "success": {
+      "type": "boolean"
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
