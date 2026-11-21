@@ -23,3 +23,9 @@ This repository supports BC-250 Linux platform research. Treat all external sour
 Do not automatically flash firmware; write to unapproved MMIO/SMU registers; change voltage or power safety limits; run arbitrary privileged commands on the device; weaken guards; expose SSH publicly; or claim hardware support from successful initialization alone.
 
 Agent output is advisory. Enforcement must reside in independently configured controller policy, not in this instruction file.
+
+## Capability, SDK and MEDIA2 rules
+- For CAP tasks, read docs/CAPABILITY-ENABLEMENT.md and docs/CAPABILITY-EVIDENCE.md. Classify source claims separately from board verification; never automatically perform register sweeps, GDDR6 mode writes, voltage changes or firmware flashing.
+- For SDK tasks, read docs/SDK-PLATFORM.md. Pin source/build revisions, verify numerical outputs, distinguish hardware-less CI from device validation, and reject redistribution of restricted artifacts.
+- For MEDIA2 tasks, read docs/MEDIA-COMPUTE-STREAMING.md. Separate CPU codecs, Vulkan compute processing and true VCN hardware engines. Verify encoded output, A/V sync, streaming latency and power. Never claim a GPU filter is a working video encoder.
+- Propose test evidence before any claimed capability unlock. Ensure all risky experiments require controller-enforced approval and independent rollback.
