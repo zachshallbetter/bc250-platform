@@ -48,6 +48,16 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | 2 | Exact physical board part marking and JEDEC ID |
 | 3 | Safe recovery architecture and flash read/write authorization |
 
+## Alternative reported BIOS flash: retain both records
+
+| GenCAD source | Community source | Disposition |
+|---|---|---|
+| `MX25L12872FM2I-10G` at `BIOS_A1` | Literal `Winbond 25Q168JVSQ`, described as 16 MiB | Do not assume one device is installed without a board-specific part marking |
+| Source text uses `128MB` for a 128-Mbit family device | Winbond W25Q128JV is a plausible **interpretation**, not a verified correction of `25Q168JVSQ` | Manufacturer W25Q128JV document does not prove what the community author meant |
+| GenCAD `+3.3V_SB` net label | Community flash device variant has not been confirmed by read-only JEDEC identification | Do not automatically choose a flash tool, opcode set or protection policy |
+
+Read the separate [Winbond community alternative](winbond-w25q128jv-community.md) and [raw-source comparison register](VARIANTS.md). No BIOS firmware bytes have been acquired.
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
