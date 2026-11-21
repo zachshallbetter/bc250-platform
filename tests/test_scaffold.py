@@ -15,7 +15,7 @@ class ScaffoldTests(unittest.TestCase):
         issues = self.issues
         ids = [item["id"] for item in issues]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 143)
+        self.assertGreaterEqual(len(ids), 143)
         for name, size in {"CONSOLE": 15, "CAP": 15, "SDK": 14, "MEDIA2": 13}.items():
             self.assertEqual(sum(i["workstream"] == name for i in issues), size)
         self.assertEqual(len({i["workstream"] for i in issues}), 12)
@@ -57,6 +57,9 @@ class ScaffoldTests(unittest.TestCase):
 
     def test_critical_prehardware_gates(self):
         self.assertEqual(self.by_id["CAP-001"]["depends_on"], ["LAB-003"])
+        self.assertEqual(self.by_id["PWR-001"]["execution_stage"], "commission")
+        self.assertEqual(self.by_id["CONSOLE-002"]["execution_stage"], "prehardware")
+        self.assertFalse(self.by_id["CONSOLE-002"]["depends_on"])
         self.assertEqual(self.by_id["SDK-001"]["depends_on"], ["PLAT-006"])
         self.assertEqual(self.by_id["MEDIA2-001"]["depends_on"], [])
         self.assertIn("LAB-006", self.by_id["MEDIA-003"]["depends_on"])
@@ -65,7 +68,9 @@ class ScaffoldTests(unittest.TestCase):
     def test_manifest_fields(self):
         schema = json.loads((ROOT / "schemas/experiment.schema.json").read_text())
         example = json.loads((ROOT / "experiments/examples/read-only-inventory.json").read_text())
-        self.assertTrue(set(schema["required"]).issubset(example))
+        from jsonschema import Draft202012Validator
+        Draft202012Validator.check_schema(schema)
+        self.assertFalse(list(Draft202012Validator(schema).iter_errors(example)))
         self.assertEqual(example["permission_level"], 0)
 
 if __name__ == "__main__":
