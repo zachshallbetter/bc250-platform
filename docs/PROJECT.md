@@ -25,3 +25,7 @@ A stable gaming environment, separate recoverable research environment, measurab
 
 ## Execution governance
 Before grouping into projects, technical work remains tracked by workstream and issue ID. The [review](REVIEW-2026-11-21.md) records refined dependency gates, overlap corrections and unresolved engineering risks. [Ownership boundaries](WORK-OWNERSHIP.md) distinguish implementation owners from evidence, tooling and integration support. The authoritative planning record is [backlog/issues.json](../backlog/issues.json). Risk levels in it describe review requirements, not executable permissions.
+
+
+## Adaptive setup / source-discrepancy handling
+Hardware-specific installation begins with [staged hardware fingerprinting](HARDWARE-CHECK.md), not assumed GenCAD or community part identity. The pre-power visual stage gates safety-critical connector/cooling uncertainties; a separate controlled post-power inventory may follow attended electrical clearance. Each variant remains source-qualified, and only a human-reviewed conservative install profile may be proposed. JSON Schema and a synthetic example are provided for offline checks, but no physical installer or authenticated approval system is yet implemented.
