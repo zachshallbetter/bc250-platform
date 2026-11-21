@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="310" viewBox="0 0 1000 310" role="img" aria-labelledby="t d">
-<title id="t">BC-250 uploaded board data coverage</title><desc id="d">Component placement and footprint pins are available, but the uploaded GenCAD is truncated and contains no signals or node connectivity.</desc>
+<title id="t">BC-250 uploaded board data coverage</title><desc id="d">Complete GenCAD file validated: 2,163 components, 9,617 footprint pins, 1,446 signal nets, and 9,617 node memberships. The original truncated copy had no signals.</desc>
 <rect width="1000" height="310" rx="20" fill="#101a28"/><g font-family="Inter,Segoe UI,Arial,sans-serif">
-<text x="42" y="51" font-size="27" font-weight="700" fill="#f3f7fc">What the uploaded GenCAD actually contains</text>
-<text x="42" y="81" font-size="15" fill="#aec2d0">Placement data is usable; electrical topology is not available from this copy.</text>
-<g><rect x="42" y="111" width="287" height="123" rx="12" fill="#174d45" stroke="#3eae9a"/><rect x="357" y="111" width="287" height="123" rx="12" fill="#174d45" stroke="#3eae9a"/><rect x="672" y="111" width="287" height="123" rx="12" fill="#543b36" stroke="#c47c66"/></g>
-<g text-anchor="middle"><text x="185" y="166" font-size="40" font-weight="700" fill="#ffffff">2,163</text><text x="185" y="198" font-size="16" fill="#d9eee9">Components / shapes</text><text x="500" y="166" font-size="40" font-weight="700" fill="#ffffff">9,617</text><text x="500" y="198" font-size="16" fill="#d9eee9">Footprint pins</text><text x="815" y="166" font-size="40" font-weight="700" fill="#ffffff">0</text><text x="815" y="198" font-size="16" fill="#f2ddd7">Nets / signal nodes</text></g>
-<text x="42" y="270" fill="#a9becd" font-size="15">65,478 lines  ·  1,627,673 bytes  ·  EOF in $DEVICES  ·  $SIGNALS absent</text>
-<text x="42" y="292" fill="#75cabb" font-size="12">Source hash + complete analysis held in the private research library; no wiring claims from missing nets.</text>
+<text x="42" y="51" font-size="27" font-weight="700" fill="#f3f7fc">Complete GenCAD: connectivity recovered</text>
+<text x="42" y="81" font-size="15" fill="#aec2d0">Source-validated signal graph; physical electrical characteristics still unknown.</text>
+<g><rect x="42" y="111" width="287" height="123" rx="12" fill="#174d45" stroke="#3eae9a"/><rect x="357" y="111" width="287" height="123" rx="12" fill="#174d45" stroke="#3eae9a"/><rect x="672" y="111" width="287" height="123" rx="12" fill="#174d45" stroke="#3eae9a"/></g>
+<g text-anchor="middle"><text x="185" y="166" font-size="40" font-weight="700" fill="#ffffff">2,163</text><text x="185" y="198" font-size="16" fill="#d9eee9">Components / shapes</text><text x="500" y="166" font-size="40" font-weight="700" fill="#ffffff">9,617</text><text x="500" y="198" font-size="16" fill="#d9eee9">Footprint pins</text><text x="815" y="166" font-size="40" font-weight="700" fill="#ffffff">1,446</text><text x="815" y="198" font-size="16" fill="#d9eee9">Electrical signal nets</text></g>
+<text x="42" y="270" fill="#a9becd" font-size="15">80,813 lines  ·  1,923,019 bytes  ·  $SIGNALS + $ENDSIGNALS present</text>
+<text x="42" y="292" fill="#75cabb" font-size="12">Full source privately archived; file-level connectivity does NOT prove safe power or wiring.</text>
 </g></svg>
