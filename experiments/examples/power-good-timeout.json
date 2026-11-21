@@ -1,0 +1,21 @@
+{
+  "id": "LAB-003-E003",
+  "title": "Synthetic power-good timeout",
+  "hypothesis": "A missing synthetic power-good signal leads to shutdown.",
+  "permission_level": 0,
+  "target_environment": "simulation",
+  "source_revision": "synthetic-model-v0.1",
+  "timeout_seconds": 30,
+  "measurements": [
+    "virtual_ticks",
+    "power_good",
+    "trace_events"
+  ],
+  "success_criteria": [
+    "fault_detected",
+    "safe_shutdown",
+    "no_hardware_writes"
+  ],
+  "rollback": "No real hardware is touched; delete the synthetic output artifact.",
+  "scenario": "power_good_timeout"
+}
