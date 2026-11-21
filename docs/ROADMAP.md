@@ -1,6 +1,6 @@
 # Milestone roadmap
 
-- **M0 — Commissioning:** Inspect PSU switch and fan wiring, test stock boot, measure thermal and electrical baseline.
+- **M0 — Commissioning and hardware fingerprint:** First unpowered PCB/chip/connector/cooling inspection and GenCAD-vs-community variant reconciliation; independent attended electrical clearance; then a bounded baseline inventory and conservative reviewed installer profile. Test stock boot and record thermal/electrical baseline. See [Hardware compatibility check](HARDWARE-CHECK.md).
 - **M1 — Stable/recoverable console:** TV output/audio, controller UX, known-good boot and attended rollback.
 - **M2 — Agent laboratory:** Off-device orchestrator, scoped target worker, manifests, approval gate, immutable logs, bounded experiments.
 - **M3 — Platform improvements:** Governor, ACPI, graphics/memory compatibility and reversible unlocks, each with regression tests.
