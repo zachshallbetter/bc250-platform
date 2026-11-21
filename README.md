@@ -67,7 +67,7 @@ All 143 backlog items are currently marked `planned`. Each has planning dependen
 
 ![What our uploaded boardview contains](docs/assets/board-data.svg)
 
-A user-provided GenCAD export of an ASRock BC-250 board is now preserved in the private **BC250 Research** Library folder, with a recorded SHA-256 and analysis report. The upload is **partial**:
+A user-provided GenCAD export of an ASRock BC-250 board is now preserved in the private **BC250 Research** Library folder, with a recorded SHA-256 and analysis report. The original upload was **partial**, but a subsequent **complete GenCAD was supplied and validated for internal consistency**:
 
 | Evidence | Extracted from uploaded file |
 |:--|--:|
@@ -75,9 +75,9 @@ A user-provided GenCAD export of an ASRock BC-250 board is now preserved in the 
 | Lines | **65,478** |
 | Component placements / footprint shapes | **2,163 / 2,163** |
 | Shape pins | **9,617** |
-| Electrical nets / nodes in upload | **0 / 0** |
+| Electrical nets / nodes in complete upload | **1,446 / 9,617** |
 
-It ends inside `$DEVICES` and contains **no `$SIGNALS` block**. Consequently, component geometry is available but **the uploaded copy cannot establish electrical connectivity or safe wiring**. A separately browsed boardview has been described as net-bearing; its completeness and exact correspondence must be rechecked against an authorized complete download.
+The **earlier partial copy** ends inside `$DEVICES` and has no `$SIGNALS` section. The **new complete copy** contains `$SIGNALS` and `$ENDSIGNALS`, and all 9,617 node references pass structural validation. These are **file-internal connectivity observations, not an electrically verified wiring guide or confirmed physical board revision**. See [connectivity report](research/board/CONNECTIVITY-REPORT.md).
 
 | Interface | Research focus |
 |:--|:--|
