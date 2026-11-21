@@ -1551,16 +1551,16 @@
     "status": "planned",
     "body": "## Objective\nPSU, fan and power-switch electrical verification.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
-    "risk_level": "L1",
-    "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
-    "execution_stage": "prehardware",
-    "stage_description": "Off-device baseline, standards and simulator",
-    "scope_note": null,
+    "risk_level": "L2",
+    "safety_gate": "Human-supervised electrical check with disconnected-first procedures; no assumption that unverified pinouts, PGD, or PSU wiring are safe",
+    "execution_stage": "commission",
+    "stage_description": "Physical board assembly and attended electrical commissioning",
+    "scope_note": "Desk research may proceed earlier; actual PSU, fan and switch electrical verification requires physical board and attended controls",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: PSU, fan and power-switch electrical verification",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Verified exact board, PSU, fan and cable configuration with connector orientation and protected measurements",
+      "Record electrical and cooling pass/fail with photos/measurements but no personal identifiers",
+      "No power-on if ground, power-good, rail or connector uncertainties remain"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
@@ -2130,7 +2130,7 @@
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
     "execution_stage": "prehardware",
     "stage_description": "Off-device baseline, standards and simulator",
-    "scope_note": null,
+    "scope_note": "Prehardware stage covers building and testing an inert worker stub only; installation and remote execution on BC-250 remain blocked by commissioning, authorization and independent recovery.",
     "outcome_type": "validation",
     "acceptance": [
       "Produce a reproducible test result for: Secure on-device test worker",
@@ -2490,22 +2490,19 @@
     "priority": "P0",
     "workstream": "CONSOLE",
     "status": "planned",
-    "depends_on": [
-      "PLAT-001",
-      "FW-001"
-    ],
+    "depends_on": [],
     "objective": "Document boot chain, CPU/GPU configuration, memory, firmware, storage, I/O, security coprocessors and OS service gaps. Separate proven hardware facts from hypotheses.",
     "acceptance": [
-      "Evidence-backed capability matrix",
-      "Hard, software, and unknown limits labeled",
-      "Board-specific unknowns scheduled for commissioning"
+      "Evidence-graded source-backed comparison of PS5 and BC-250 interfaces",
+      "Unknown and board-specific prerequisites marked as unverified",
+      "Create a follow-on hardware calibration note after PLAT-001/FW-001, without blocking off-device draft"
     ],
     "body": "## Objective\nDocument boot chain, CPU/GPU configuration, memory, firmware, storage, I/O, security coprocessors and OS service gaps. Separate proven hardware facts from hypotheses.\n\n## Dependencies\n- PLAT-001\n- FW-001\n\n## Acceptance criteria\n- [ ] Evidence-backed capability matrix\n- [ ] Hard, software, and unknown limits labeled\n- [ ] Board-specific unknowns scheduled for commissioning\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-002`.",
     "risk_level": "L0",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
     "execution_stage": "prehardware",
     "stage_description": "Off-device baseline, standards and simulator",
-    "scope_note": null,
+    "scope_note": "Off-device literature hardware/PS5 platform gap matrix only. Hardware-specific claims and final board validation explicitly remain pending PLAT-001 and FW-001.",
     "outcome_type": "research-finding",
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
