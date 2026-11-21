@@ -29,3 +29,11 @@ Agent output is advisory. Enforcement must reside in independently configured co
 - For SDK tasks, read docs/SDK-PLATFORM.md. Pin source/build revisions, verify numerical outputs, distinguish hardware-less CI from device validation, and reject redistribution of restricted artifacts.
 - For MEDIA2 tasks, read docs/MEDIA-COMPUTE-STREAMING.md. Separate CPU codecs, Vulkan compute processing and true VCN hardware engines. Verify encoded output, A/V sync, streaming latency and power. Never claim a GPU filter is a working video encoder.
 - Propose test evidence before any claimed capability unlock. Ensure all risky experiments require controller-enforced approval and independent rollback.
+
+
+## Reviewed backlog requirements
+- Before selecting work, inspect docs/REVIEW-2026-11-21.md, docs/WORK-OWNERSHIP.md, and the canonical backlog record for the issue ID.
+- Follow `depends_on` and `execution_stage` as planning gates. Risk metadata is an advisory classification; it does not authorize commands or modify the independent controller policy.
+- Avoid duplicate implementation ownership. Distinguish the subsystem owner from capability evidence, test fixtures, and UI integration.
+- Every completion requires test evidence, limitations, source/device revision pins, and rollback or justified no-go. When the target has not arrived, label all hardware-dependent results unverified.
+- Do not create GitHub Projects or reassign workstreams merely to follow stage tags; project grouping is a separate future planning step.
