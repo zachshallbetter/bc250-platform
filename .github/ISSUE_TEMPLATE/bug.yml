@@ -1,0 +1,22 @@
+name: Hardware or driver bug
+description: Report a reproducible issue
+title: "[Bug] "
+body:
+  - type: textarea
+    id: setup
+    attributes:
+      label: Board, firmware, kernel and driver configuration
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps and expected versus actual result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs and rollback information
+    validations:
+      required: true
