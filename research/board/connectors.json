@@ -25,13 +25,14 @@
     },
     {
       "id": "J2001",
-      "function": "rack/backplane power with PGD power-good",
+      "function": "Rack/backplane supply and disputed PWR_SW-versus-PGD signal",
       "pins": "8 positions; reported PGD plus 12V/GND",
       "source": "HARDWARE-001",
-      "cad": "Complete uploaded GenCAD identifies pad 4 as PWR_SW, not PGD",
+      "cad": "GenCAD pad 4 PWR_SW; remains unreconciled",
       "confidence": "GenCAD source label PWR_SW observed; PGD function mentioned in community notes remains unreconciled",
       "validation": "Confirm actual PCB revision, pad numbering, physical circuit behavior before any wiring or power-on",
-      "do_not_assume": "Never treat PWR_SW and PGD as equivalent or ground this signal based on community notes"
+      "do_not_assume": "Never treat PWR_SW and PGD as equivalent or ground this signal based on community notes",
+      "community_claim": "Community PGD/PGOOD (5V when PSU2 present) on sketched fourth position"
     },
     {
       "id": "J4003",
@@ -48,10 +49,11 @@
       "function": "main BIOS SPI flash programming header",
       "pins": "reported GND, SCLK, MOSI, VCC, CS, MISO, UNK",
       "source": "HARDWARE-001",
-      "cad": "component present",
+      "cad": "Complete GenCAD: pin 8 PROGRAM#, pin 1 +3.3V_SB, pin 2 GND, 3-6 SPI signals",
       "confidence": "community report plus CAD component presence",
-      "validation": "Trace nodes to BIOS_A1 and check rail voltage and pin-1 orientation before connecting anything",
-      "do_not_assume": "Do not assume programming voltage, power-off state or signal direction from label alone"
+      "validation": "Compare exact header orientation and program-control circuit; no in-circuit programming inferred",
+      "do_not_assume": "Do not assume programming voltage, power-off state or signal direction from label alone",
+      "community_claim": "Community connector sketch includes UNK and reports a 10 kOhm ground connection; physical pin assignment unverified"
     },
     {
       "id": "CPU_FAN1",
@@ -68,10 +70,11 @@
       "function": "candidate PMBus/I2C access",
       "pins": "reported SCL, SDA, GND",
       "source": "HARDWARE-001",
-      "cad": "to be verified in parsed boardview",
-      "confidence": "community claim; actual device addresses and voltage unverified",
-      "validation": "Confirm bus voltage, pullups, firmware access coordination and connected PMICs",
-      "do_not_assume": "Do not perform general I2C write scans or assume 3.3V"
+      "cad": "Complete GenCAD: pad 1 SMB0_DA_ISO (data), pad 2 SMB0_CL_ISO (clock), pad 3 GND",
+      "confidence": "Source label and community sketch use possibly different physical perspectives; cannot yet reconcile orientation/pin numbering",
+      "validation": "Photograph silkscreen, confirm physical pin 1 and compare oriented boardview before any electrical connection",
+      "do_not_assume": "Do not perform general I2C write scans or assume 3.3V",
+      "community_claim": "Community illustration: > [ SCL SDA GND ], SCL on lower-board side"
     },
     {
       "id": "TPMS1",
