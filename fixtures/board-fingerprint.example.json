@@ -1,0 +1,140 @@
+{
+  "schema_version": "0.1",
+  "device_id": "example-uninspected-001",
+  "stage": "unpowered_inspection",
+  "source_baseline": {
+    "gencad_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+    "community_blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+    "variant_registry_version": "1.0"
+  },
+  "identity": {
+    "pcb_revision": null,
+    "photo_refs": [],
+    "notes": "Synthetic specimen; no physical BC-250 inspected."
+  },
+  "components": [
+    {
+      "designator": "BIOS_A1",
+      "candidates": [
+        {
+          "source_id": "BOARDVIEW-001",
+          "part_literal": "MX25L12872FM2I-10G"
+        },
+        {
+          "source_id": "HARDWARE-001",
+          "part_literal": "Winbond 25Q168JVSQ"
+        }
+      ],
+      "observed_marking": null,
+      "observation_method": "not_observed",
+      "resolution": "uninspected",
+      "evidence_refs": []
+    },
+    {
+      "designator": "SIO1_R",
+      "candidates": [
+        {
+          "source_id": "BOARDVIEW-001",
+          "part_literal": "MX25V4035FM2I"
+        },
+        {
+          "source_id": "HARDWARE-001",
+          "part_literal": "MX25L4006E"
+        }
+      ],
+      "observed_marking": null,
+      "observation_method": "not_observed",
+      "resolution": "uninspected",
+      "evidence_refs": []
+    }
+  ],
+  "discrepancies": [
+    {
+      "variant_id": "FLASH-BIOS-001",
+      "classification": "component_identity",
+      "state": "unresolved",
+      "evidence_refs": []
+    },
+    {
+      "variant_id": "FLASH-SIO-001",
+      "classification": "component_identity",
+      "state": "unresolved",
+      "evidence_refs": []
+    },
+    {
+      "variant_id": "CONNECTOR-J2001-004",
+      "classification": "power_safety",
+      "state": "unresolved",
+      "evidence_refs": []
+    }
+  ],
+  "checks": [
+    {
+      "name": "pcb_revision",
+      "stage": "cold",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "component_markings",
+      "stage": "cold",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "power_connections",
+      "stage": "cold",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "cooling_and_airflow",
+      "stage": "cold",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "connector_identity",
+      "stage": "cold",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "bios_version",
+      "stage": "live",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "pci_inventory",
+      "stage": "live",
+      "status": "not_run",
+      "evidence_refs": []
+    },
+    {
+      "name": "sensor_visibility",
+      "stage": "live",
+      "status": "not_run",
+      "evidence_refs": []
+    }
+  ],
+  "gates": {
+    "pre_power": "unreviewed",
+    "live_inventory": "not_started",
+    "installation": "blocked"
+  },
+  "install_candidate": {
+    "profile": null,
+    "blocked_operations": [
+      "power_on",
+      "firmware_flash",
+      "spi_programming",
+      "pmbus_write",
+      "install_or_modify_os"
+    ],
+    "review_notes": [
+      "Cold inspection and attended electrical commissioning are required before physical operation."
+    ]
+  },
+  "redacted": true
+}
