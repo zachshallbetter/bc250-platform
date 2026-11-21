@@ -37,3 +37,6 @@ Read-only probes are not automatically safe if they read unstable registers or r
 ## No false hardware claims
 
 A driver feature bit, patent, PS5 lineage, README assertion or firmware menu item does not establish BC-250 functionality. Display/adapter, memory thermal sensors, ECC, codec and security features require observed tests on the relevant board.
+
+## Source disagreements and variant fidelity
+A component or net can have multiple source-qualified candidate descriptions. Maintain raw literal wording, source URL or file hash, upstream revision, model/board-revision scope and an unresolved/resolved status. Never promote a CAD part number over community-observed markings by default, nor reinterpret a community typo silently. The cross-source record lives in [VARIANTS.json](../research/chips/VARIANTS.json) and [VARIANTS.md](../research/chips/VARIANTS.md). Contradictory claims about power-good versus power-switch signals, SPI programming pins, bus pin orientations, or memory/flash part identity are safety-relevant and must not be used for physical control until independently confirmed.
