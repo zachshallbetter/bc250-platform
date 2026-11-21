@@ -9,8 +9,12 @@ class ScaffoldTests(unittest.TestCase):
         issues = json.loads((ROOT / "backlog/issues.json").read_text())
         ids = [item["id"] for item in issues]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 101)
+        self.assertEqual(len(ids), 143)
         self.assertEqual(len([item for item in issues if item["workstream"] == "CONSOLE"]), 15)
+        self.assertEqual(len([item for item in issues if item["workstream"] == "CAP"]), 15)
+        self.assertEqual(len([item for item in issues if item["workstream"] == "SDK"]), 14)
+        self.assertEqual(len([item for item in issues if item["workstream"] == "MEDIA2"]), 13)
+        self.assertEqual(len(set(item["workstream"] for item in issues)), 12)
         self.assertTrue(all(item["id"].startswith(item["workstream"] + "-") for item in issues))
         self.assertTrue(all(item["priority"] in ("P0", "P1", "P2", "P3") for item in issues))
         for item in issues:
