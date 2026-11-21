@@ -71,8 +71,8 @@ A user-provided GenCAD export of an ASRock BC-250 board is now preserved in the 
 
 | Evidence | Extracted from uploaded file |
 |:--|--:|
-| File size | **1,627,673 bytes** |
-| Lines | **65,478** |
+| Complete file size | **1,923,019 bytes** (initial partial: 1,627,673) |
+| Complete file lines | **80,813** (initial partial: 65,478) |
 | Component placements / footprint shapes | **2,163 / 2,163** |
 | Shape pins | **9,617** |
 | Electrical nets / nodes in complete upload | **1,446 / 9,617** |
