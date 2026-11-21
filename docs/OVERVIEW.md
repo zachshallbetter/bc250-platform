@@ -115,3 +115,10 @@ The **twelve workstreams are engineering disciplines**, not final project bounda
 ## Source and intellectual property policy
 
 Third-party boardviews, copyrighted datasheets and firmware binaries are not automatically redistributable. The repository stores original diagrams, notes, code, and source metadata. Do not commit game files, console firmware, security keys, or unlicensed SDK materials. See [Licensing](LICENSING.md) and [Security](../SECURITY.md).
+
+
+## Complete GenCAD follow-up — connectivity recovered
+
+The subsequent `bc250-complete.cad` upload contains **1,446 named signals and 9,617 component-pin memberships**, with no unresolved pin references or duplicate memberships in the source graph. It is 1,923,019 bytes, SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8`, and is privately archived in the BC250 Research Library. The first export was an exact prefix, truncated before signals. The complete upload closes `$SIGNALS` at the end of the file.
+
+These are source-level connectivity records; rail electrical ratings and physical revision matching remain unresolved. J2001 pin 4 is identified as `PWR_SW` in this GenCAD and must not be assumed identical to community references to PGD. [Detailed connectivity report](../research/board/CONNECTIVITY-REPORT.md) · [Validated net analyzer](../tools/gencad.py).
