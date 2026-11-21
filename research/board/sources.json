@@ -1,0 +1,92 @@
+{
+  "study": "BC-250 board and simulator source audit",
+  "as_of": "2026-11-21",
+  "storage_policy": "Third-party original files remain at upstream canonical URLs until redistribution rights and checksum verification are confirmed. This repository stores pinned metadata and original derived annotations, not firmware binaries.",
+  "sources": [
+    {
+      "id": "BOARDVIEW-001",
+      "title": "ASRock AMD BC-250 ISL X5R r1.00 GenCAD",
+      "type": "gencad-1.4",
+      "url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "viewer": "https://bc-250.com/cad",
+      "availability": "web text verified; original bytes not retrieved to workspace",
+      "reported_size_bytes": null,
+      "source_sha256": null,
+      "version_note": "Filename says r1.00, file HEADER REVISION NA; board match unverified",
+      "rights": "unverified: do not redistribute yet",
+      "priority": "critical"
+    },
+    {
+      "id": "HARDWARE-001",
+      "title": "BC-250 hardware pinouts and auxiliary chip identification",
+      "type": "markdown",
+      "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+      "repo": "mothenjoyer69/bc250-documentation",
+      "path": "hardware.md",
+      "git_blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+      "availability": "retrieved from GitHub connector; original remains upstream",
+      "rights": "unverified: do not vendor",
+      "priority": "critical"
+    },
+    {
+      "id": "FIRMWARE-001",
+      "title": "BC-250 firmware and ACPI research notes",
+      "type": "repository",
+      "url": "https://github.com/lorek123/bc250-notes",
+      "repo": "lorek123/bc250-notes",
+      "path": "README.md",
+      "git_blob_sha": "7e61bcd785b1e5151de5e559b5b9ffb1b58c8663",
+      "availability": "README retrieved from GitHub connector",
+      "rights": "unverified; contains or links to firmware artifacts, do not vendor",
+      "priority": "critical"
+    },
+    {
+      "id": "SMU-001",
+      "title": "AMD BC-250 SMU reverse engineering",
+      "type": "repository",
+      "url": "https://github.com/bc250-collective/amd_smu_reverse_engineering",
+      "repo": "bc250-collective/amd_smu_reverse_engineering",
+      "path": "README.md",
+      "git_blob_sha": "b4b6bb1be379f9bafc91d20dce3cb014990a7f79",
+      "availability": "README retrieved from GitHub connector",
+      "rights": "unverified; avoid redistributing firmware image",
+      "priority": "high"
+    },
+    {
+      "id": "NUVOTON-001",
+      "title": "NCT6686D hardware datasheet",
+      "type": "pdf",
+      "url": "https://www.nuvoton.com/export/resource-files/NCT6686D_HW_Datasheet_V0_5.pdf",
+      "availability": "source identified; PDF bytes not retrieved or inspected in this run",
+      "rights": "manufacturer copyrighted datasheet",
+      "priority": "high"
+    },
+    {
+      "id": "NXP-001",
+      "title": "CBTL04083B PCIe mux documentation",
+      "type": "manufacturer documentation",
+      "url": "https://www.nxp.com/products/interfaces/high-speed-multiplexer/3-3-v-four-differential-channel-2-1-multiplexer-demultiplexer-switch-for-pci-express-gen3%3ACBTL04083A_CBTL04083B",
+      "availability": "source identified; device details not yet inspected",
+      "rights": "manufacturer copyrighted",
+      "priority": "medium"
+    },
+    {
+      "id": "GPUISA-001",
+      "title": "AMD machine-readable GPU ISA",
+      "type": "technical documentation",
+      "url": "https://gpuopen.com/machine-readable-isa/",
+      "availability": "source identified; not inspected in this run",
+      "rights": "check code and data licenses before use",
+      "priority": "high"
+    },
+    {
+      "id": "QEMU-001",
+      "title": "QEMU device emulation",
+      "type": "technical documentation",
+      "url": "https://www.qemu.org/docs/master/system/device-emulation.html",
+      "availability": "source identified; not inspected in this run",
+      "rights": "upstream documentation",
+      "priority": "high"
+    }
+  ]
+}
