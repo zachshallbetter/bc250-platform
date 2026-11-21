@@ -46,3 +46,7 @@ Third-party project claims require independent verification. Do not commit propr
 ## Licensing
 
 A project license has not yet been selected. Third-party driver, kernel, firmware and runtime components retain their own licenses. Do not assume redistribution permission.
+
+## Board hardware reference study
+
+Before starting a hardware simulator, review the [source manifest](research/board/sources.json), [connectivity reconnaissance](research/board/RECONNAISSANCE.md), and [annotated connector inventory](research/board/connectors.json). Third-party boardview and firmware files are linked by upstream provenance rather than copied into this repository until rights and exact hashes can be validated. This is a research study, not an approved electrical wiring guide; no SIM project or implementation tickets have been created yet.
