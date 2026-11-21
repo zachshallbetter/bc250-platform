@@ -48,6 +48,18 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | 2 | Real eSIO configuration and fan numbering across BIOS/Linux |
 | 3 | Which sensor and power-control pins are actually populated and operational |
 
+## Vendor behavior versus BC-250 firmware evidence
+
+| Subject | Manufacturer NCT6686D hardware document | BC-250 source / unresolved point |
+|---|---|---|
+| Microcontroller | XC8051-class embedded controller, executing code directly from external SPI NOR | `SIO1_R` is a separate external SPI device; variant `MX25V4035F` (GenCAD) or `MX25L4006E` (community) |
+| Fan capacity | Up to eight PWM outputs and eight tach channels in the *chip family* | GenCAD J4003 names five fan PWM/tach families; BIOS and Linux fan indices vary in community notes |
+| System functions | Watchdog, SMBus interfaces, GPIO, LPC/eSPI, environmental monitoring | Which functions are enabled and the actual firmware program are unverified |
+| Firmware ownership | MCU needs external executable code | A SPI flash `PART` string does not reveal actual program bytes, firmware revision or boot behavior |
+| Safe simulator approach | Model boot-from-external-flash dependency and separate watchdog/fan states with synthetic data | No assumption that a missing tach produces real shutdown unless observed |
+
+The Nuvoton **April 21, 2017, revision 0.5 external-architecture datasheet** supports the generic capabilities above; it does not document the specific BC-250 firmware program. [Community-vs-GenCAD variants](VARIANTS.md) preserve both SIO flash alternatives.
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
