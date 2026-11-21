@@ -13,12 +13,12 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "commission",
     "stage_description": "First board boot, power, OS and diagnostics",
-    "scope_note": "Machine-level read-only inventory; CAP-002 owns interpretation of firmware capabilities",
+    "scope_note": "Machine-level non-invasive inventory after attended PWR-001 clearance, plus source-qualified board fingerprint from docs/HARDWARE-CHECK.md; CAP-002 owns deeper capability interpretation.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Read-only hardware and firmware inventory",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Produce a sanitized, repeatable inventory of board revision and safely enumerated PCI/BIOS/ACPI/device identifiers after PWR-001",
+      "Match observed hardware to both GenCAD and community source candidates without replacing either source claim",
+      "Record unknowns, source hashes, conflicting IDs, data-collection limits and observed false negatives; do not issue flash/PMBus/SMU actions"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
@@ -42,12 +42,12 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "commission",
     "stage_description": "First board boot, power, OS and diagnostics",
-    "scope_note": null,
+    "scope_note": "Consume reviewed hardware fingerprint and attended electrical/cooling clearance; choose only compatible conservative installer candidate and explicit rollback before changing system storage or boot configuration.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Baseline Linux installation and reproducible configuration",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define a reversible, pinned stock software installation based on the reviewed board fingerprint",
+      "Show differences from GenCAD/community candidates, select conservative defaults and block hardware-specific changes on unresolved hazards",
+      "Document human review before destructive storage/boot changes, with known-good recovery and repeatable acceptance evidence"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
@@ -1241,12 +1241,12 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "integrate",
     "stage_description": "Previously demonstrated feature integration and testing",
-    "scope_note": "Authoritative BIOS/SMU fingerprint; CAP-002 consumes it",
+    "scope_note": "Capture BIOS/SMU version and source-qualified board fingerprint only with approved non-invasive methods. Physical flash identity may require separately authorized or manual evidence.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: BIOS/SMU version and board fingerprinting",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record board revision, available BIOS/SMU version data and firmware-source provenance with hashes where permitted",
+      "Track BIOS_A1 and SIO1_R candidates from both GenCAD and community without silently selecting a winner",
+      "Publish safe unknown/unavailable status for firmware contents and JEDEC IDs rather than performing unauthorized SPI or SMU operations"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
@@ -2918,15 +2918,16 @@
     ],
     "objective": "Define typed inventory records for hardware presence, firmware exposure, initialization, actual work output, reliability and verification status.",
     "acceptance": [
-      "Schema validates all capability records; provenance and contradictions are required",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Validate evidence records for source-graded alternatives, board-specific observation method and unresolved discrepancies",
+      "Keep safety-critical source conflicts blocked until independent reviewed evidence and never imply schema validation grants hardware permissions",
+      "Preserve provenance and negative findings in fixture tests, distinguishing model-only results from observed board behavior"
     ],
     "risk_level": "L0",
     "body": "## Outcome\nDefine typed inventory records for hardware presence, firmware exposure, initialization, actual work output, reliability and verification status.\n\n## Dependencies\n- `PLAT-001`\n- `LAB-003`\n\n## Acceptance criteria\n- [ ] Schema validates all capability records; provenance and contradictions are required\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-001`.",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
     "execution_stage": "prehardware",
     "stage_description": "Off-device baseline, standards and simulator",
-    "scope_note": null,
+    "scope_note": "Typed capability and evidence schema must support source-qualified part/connector alternatives, observed physical identity, explicit unknowns, per-operation safety blockers and candidate install profiles.",
     "outcome_type": "implementation",
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
