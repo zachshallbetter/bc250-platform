@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500" role="img" aria-labelledby="t d">
+<title id="t">BC-250 digital twin architecture</title><desc id="d">Off-device experiment controller routes signed tests to either simulated platform services or isolated BC-250 hardware, then compares evidence.</desc>
+<rect width="1000" height="500" fill="#101a28" rx="20"/>
+<g font-family="Inter,Segoe UI,Arial,sans-serif">
+<text x="45" y="45" fill="#f4f8fc" font-size="27" font-weight="700">Digital twin: software-first, evidence-calibrated</text>
+<text x="45" y="74" fill="#b4c8d7" font-size="15">The simulated path must never be presented as physical hardware validation.</text>
+<rect x="305" y="103" width="390" height="80" rx="12" fill="#254c60" stroke="#6fbbc1" stroke-width="2"/>
+<text x="500" y="137" fill="#ffffff" text-anchor="middle" font-size="20" font-weight="700">Agent + experiment controller</text>
+<text x="500" y="162" fill="#c9e6ee" text-anchor="middle" font-size="15">Policy / manifests / approvals</text>
+<path d="M500 183 V206 H247 V231 M500 206 H753 V231" fill="none" stroke="#83c9cb" stroke-width="3"/>
+<rect x="50" y="233" width="394" height="164" rx="15" fill="#1c4b45" stroke="#4bc5ac" stroke-width="2"/>
+<rect x="556" y="233" width="394" height="164" rx="15" fill="#293f5b" stroke="#70a5e8" stroke-width="2"/>
+<text x="247" y="272" text-anchor="middle" fill="#eefff8" font-size="22" font-weight="700">Simulated platform</text>
+<text x="753" y="272" text-anchor="middle" fill="#f0f5ff" font-size="22" font-weight="700">Physical BC-250</text>
+<g text-anchor="middle" font-size="17" fill="#d4e6e7">
+<text x="247" y="307">GenCAD placement inventory</text><text x="247" y="332">Synthetic ACPI / SMU / fans</text><text x="247" y="357">QEMU + fault fixtures</text>
+<text x="753" y="307">Real firmware / AMDGPU / GDDR6</text><text x="753" y="332">Read-only diagnostics first</text><text x="753" y="357">Approved experiments only</text>
+</g>
+<path d="M247 397 V422 H753 V397 M500 422 V440" stroke="#8bbcc8" stroke-width="2.5" fill="none"/>
+<rect x="306" y="443" width="388" height="40" rx="10" fill="#455365"/>
+<text x="500" y="469" text-anchor="middle" fill="white" font-size="18" font-weight="600">Trace comparison + evidence registry</text>
+</g></svg>
