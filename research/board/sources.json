@@ -1,7 +1,7 @@
 {
   "study": "BC-250 board and simulator source audit",
   "as_of": "2026-11-21",
-  "storage_policy": "Third-party original files remain at upstream canonical URLs until redistribution rights and checksum verification are confirmed. This repository stores pinned metadata and original derived annotations, not firmware binaries.",
+  "storage_policy": "The user-uploaded truncated GenCAD and its analysis are archived in the private BC250 Research Library. GitHub stores source metadata and original summaries, diagrams, fixture data and tooling; not third-party CAD/firmware blobs pending rights review.",
   "sources": [
     {
       "id": "BOARDVIEW-001",
@@ -9,12 +9,30 @@
       "type": "gencad-1.4",
       "url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
       "viewer": "https://bc-250.com/cad",
-      "availability": "web text verified; original bytes not retrieved to workspace",
+      "availability": "A user-uploaded partial GenCAD was analyzed and archived in the private BC250 Research Library; it is not confirmed byte-identical to the upstream complete source",
       "reported_size_bytes": null,
       "source_sha256": null,
       "version_note": "Filename says r1.00, file HEADER REVISION NA; board match unverified",
       "rights": "unverified: do not redistribute yet",
-      "priority": "critical"
+      "priority": "critical",
+      "uploaded_copy": {
+        "name": "ASRock AMD BC-250_ISL_X5R r1.00.cad.txt",
+        "sha256": "abbf5760362b17639883afaa5d9dc27833a1e1eb743c7f08b72226a893e13132",
+        "bytes": 1627673,
+        "lines": 65478,
+        "component_count": 2163,
+        "shape_count": 2163,
+        "shape_pin_count": 9617,
+        "signal_count": 0,
+        "node_count": 0,
+        "complete": false,
+        "missing_sections": [
+          "SIGNALS",
+          "end marker"
+        ],
+        "private_library_path": "/BC250 Research/ASRock AMD BC-250_ISL_X5R r1.00.cad.txt",
+        "analysis_library_path": "/BC250 Research/gencad-upload-analysis.json"
+      }
     },
     {
       "id": "HARDWARE-001",
