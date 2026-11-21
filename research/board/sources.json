@@ -87,6 +87,19 @@
       "availability": "source identified; not inspected in this run",
       "rights": "upstream documentation",
       "priority": "high"
+    },
+    {
+      "id": "COMMUNITY-TAKIIOS-001",
+      "title": "TakiiOS BC-250 community API",
+      "type": "repository",
+      "url": "https://github.com/TakiiOS/bc250-community-api",
+      "repo": "TakiiOS/bc250-community-api",
+      "path": "README.md",
+      "git_blob_sha": "2e07371edd9932ea53846458676d4c47b660a7aa",
+      "availability": "GitHub repository and README inspected; README currently only states 'a BC250 api Games'; functional API, hardware telemetry or simulator capabilities unverified",
+      "rights": "not established; do not vendor or integrate without license review",
+      "priority": "low; revisit if API spec or useful implementation appears",
+      "relevance": "community/game integration, not a validated electrical/firmware design source"
     }
   ]
 }
