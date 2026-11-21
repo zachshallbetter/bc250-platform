@@ -13,6 +13,9 @@ Make AMD BC-250 boards safe, reproducible Linux computing platforms for gaming, 
 - UX: Steam, display/audio, controllers and mobile status.
 - LAB: Agent orchestration, experiments, approvals and artifacts.
 - CONSOLE: Independent PS5-compatible runtime research, native GPU hypothesis validation, lawful fixture tests, original console UX, GTA VI feasibility gates.
+- CAP: Evidence-based capability discovery, BIOS/SMU/PSP and memory-controller mapping, per-board feature classification.
+- SDK: Reproducible GFX1013 kernel/Mesa/ROCm toolchains, profiler and numerical/graphics correctness fixtures.
+- MEDIA2: Compute-assisted multimedia, CPU codec fallback, capture, network streaming and performance validation.
 
 ## Scope limits
 The 16 GB physical GDDR6 and board wiring cannot be upgraded in software. Disabled silicon and VCN may be physically defective. No VCN, ROCm, console compatibility or GTA VI success is guaranteed. Do not assume other boards match the reference system. Sony's proprietary PS5 OS, game files, keys, firmware and protected libraries are not distribution targets. The project does not authorize circumventing copy protection or licensing restrictions.
