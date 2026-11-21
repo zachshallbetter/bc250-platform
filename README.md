@@ -1,6 +1,6 @@
 # BC-250 Platform Enablement
 
-A reproducible, safety-first Linux enablement and autonomous hardware research program for AMD BC-250 boards.
+A reproducible, safety-first Linux enablement and autonomous hardware research program for AMD BC-250 boards, including firmware capability discovery, reproducible GPU toolchains, and software/compute media acceleration.
 
 > **Status:** Planning / pre-commissioning. No hardware capability, VCN decoding, ROCm stability, PS5 runtime or recovery mechanism has been validated on our reference board yet.
 
@@ -19,11 +19,11 @@ A reproducible, safety-first Linux enablement and autonomous hardware research p
 - **Stable BC-250 environment:** everyday gaming and known-good boot target.
 - **Independent recovery path:** required for unattended kernel-hang tests; not assumed available.
 
-Read [Project](docs/PROJECT.md), [Architecture](docs/ARCHITECTURE.md), [Safety](docs/SAFETY.md), [Roadmap](docs/ROADMAP.md), [Console research](docs/CONSOLE-COMPATIBILITY.md), [Console ADRs](docs/CONSOLE-DECISIONS.md), and [Agent instructions](AGENTS.md).
+Read [Project](docs/PROJECT.md), [Architecture](docs/ARCHITECTURE.md), [Safety](docs/SAFETY.md), [Roadmap](docs/ROADMAP.md), [Capability enablement](docs/CAPABILITY-ENABLEMENT.md), [Evidence standards](docs/CAPABILITY-EVIDENCE.md), [Developer SDK](docs/SDK-PLATFORM.md), [Compute media/streaming](docs/MEDIA-COMPUTE-STREAMING.md), [Console research](docs/CONSOLE-COMPATIBILITY.md), and [Agent instructions](AGENTS.md).
 
 ## Project status and issues
 
-The [machine-readable backlog](backlog/issues.json) contains **101 work items across 9 workstreams**. The [first 35 GitHub issues](../../issues) are filed, including [15 console research issues](../../issues?q=CONSOLE). Remaining tasks are tracked in JSON for triage. Filed issues do not imply completed implementations.
+The [machine-readable backlog](backlog/issues.json) contains **143 work items across 12 workstreams**. **77 GitHub issues** have been filed, including 15 console research tasks and 42 CAP/SDK/MEDIA2 tasks. The remaining 66 tasks are tracked in JSON for triage. Filed issues do not imply completed implementations.
 
 ## First steps
 
