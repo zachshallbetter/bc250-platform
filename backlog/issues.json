@@ -686,5 +686,280 @@
     "workstream": "LAB",
     "status": "planned",
     "body": "## Objective\nReproducibility reports and release automation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "CONSOLE-001",
+    "title": "Audit BC5, KytyPS5-Native and upstream compatibility projects",
+    "priority": "P0",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "LAB-001"
+    ],
+    "objective": "Produce commit-pinned source and license inventory, ancestry comparison, build requirements, runnable tests, claims-versus-evidence table, and a recommendation to reuse, contribute or isolate. Do not equate README claims with demonstrations.",
+    "acceptance": [
+      "Research dossier references exact commits and primary evidence",
+      "No proprietary binaries or keys collected",
+      "Contradictions and unverified claims explicitly marked"
+    ],
+    "body": "## Objective\nProduce commit-pinned source and license inventory, ancestry comparison, build requirements, runnable tests, claims-versus-evidence table, and a recommendation to reuse, contribute or isolate. Do not equate README claims with demonstrations.\n\n## Dependencies\n- LAB-001\n\n## Acceptance criteria\n- [ ] Research dossier references exact commits and primary evidence\n- [ ] No proprietary binaries or keys collected\n- [ ] Contradictions and unverified claims explicitly marked\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-001`."
+  },
+  {
+    "id": "CONSOLE-002",
+    "title": "Map PS5 versus BC-250 platform and hardware dependencies",
+    "priority": "P0",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "PLAT-001",
+      "FW-001"
+    ],
+    "objective": "Document boot chain, CPU/GPU configuration, memory, firmware, storage, I/O, security coprocessors and OS service gaps. Separate proven hardware facts from hypotheses.",
+    "acceptance": [
+      "Evidence-backed capability matrix",
+      "Hard, software, and unknown limits labeled",
+      "Board-specific unknowns scheduled for commissioning"
+    ],
+    "body": "## Objective\nDocument boot chain, CPU/GPU configuration, memory, firmware, storage, I/O, security coprocessors and OS service gaps. Separate proven hardware facts from hypotheses.\n\n## Dependencies\n- PLAT-001\n- FW-001\n\n## Acceptance criteria\n- [ ] Evidence-backed capability matrix\n- [ ] Hard, software, and unknown limits labeled\n- [ ] Board-specific unknowns scheduled for commissioning\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-002`."
+  },
+  {
+    "id": "CONSOLE-003",
+    "title": "Create lawful open/homebrew compatibility test fixtures",
+    "priority": "P0",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-001",
+      "LAB-003"
+    ],
+    "objective": "Build original synthetic fixtures for executable loading, memory, GPU command traces, synchronization, IO, audio and controller semantics. Avoid Sony-proprietary SDK, firmware and game assets.",
+    "acceptance": [
+      "Fixtures have provenance and redistribution rights",
+      "Known expected outputs and reproducible tests",
+      "CI requires no Sony files"
+    ],
+    "body": "## Objective\nBuild original synthetic fixtures for executable loading, memory, GPU command traces, synchronization, IO, audio and controller semantics. Avoid Sony-proprietary SDK, firmware and game assets.\n\n## Dependencies\n- CONSOLE-001\n- LAB-003\n\n## Acceptance criteria\n- [ ] Fixtures have provenance and redistribution rights\n- [ ] Known expected outputs and reproducible tests\n- [ ] CI requires no Sony files\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-003`."
+  },
+  {
+    "id": "CONSOLE-004",
+    "title": "Investigate native GPU command decoding and submission",
+    "priority": "P1",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-001",
+      "CONSOLE-003",
+      "GPU-001",
+      "LAB-006"
+    ],
+    "objective": "Begin with static trace parsing and validation, then evaluate safe AMDGPU mapping/scheduling in controlled experimental boots. Audit assumptions about PS5-to-BC-250 GPU compatibility.",
+    "acceptance": [
+      "Correctness verified on synthetic command streams",
+      "Fault and recovery behavior documented",
+      "Direct GPU tests require L2 approval"
+    ],
+    "body": "## Objective\nBegin with static trace parsing and validation, then evaluate safe AMDGPU mapping/scheduling in controlled experimental boots. Audit assumptions about PS5-to-BC-250 GPU compatibility.\n\n## Dependencies\n- CONSOLE-001\n- CONSOLE-003\n- GPU-001\n- LAB-006\n\n## Acceptance criteria\n- [ ] Correctness verified on synthetic command streams\n- [ ] Fault and recovery behavior documented\n- [ ] Direct GPU tests require L2 approval\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-004`."
+  },
+  {
+    "id": "CONSOLE-005",
+    "title": "Define independent loader, syscall and service compatibility layer",
+    "priority": "P1",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-002",
+      "CONSOLE-003"
+    ],
+    "objective": "Characterize process loading, ELF/object metadata, memory permissions and system-service APIs through independently authored fixtures; implement only observed non-proprietary semantics.",
+    "acceptance": [
+      "Minimal fixture executes deterministically",
+      "Unknown APIs return explicit errors",
+      "No protected system libraries required"
+    ],
+    "body": "## Objective\nCharacterize process loading, ELF/object metadata, memory permissions and system-service APIs through independently authored fixtures; implement only observed non-proprietary semantics.\n\n## Dependencies\n- CONSOLE-002\n- CONSOLE-003\n\n## Acceptance criteria\n- [ ] Minimal fixture executes deterministically\n- [ ] Unknown APIs return explicit errors\n- [ ] No protected system libraries required\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-005`."
+  },
+  {
+    "id": "CONSOLE-006",
+    "title": "Characterize GPU memory, synchronization and queue behavior",
+    "priority": "P1",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-004",
+      "GPU-004"
+    ],
+    "objective": "Test shared GDDR6 budgeting, resource barriers, fences, queue ordering, timeouts and recovery under synthetic GPU workloads.",
+    "acceptance": [
+      "Cross-run deterministic correctness on fixtures",
+      "Measured allocation and timing logs",
+      "GPU hangs trigger documented attended recovery"
+    ],
+    "body": "## Objective\nTest shared GDDR6 budgeting, resource barriers, fences, queue ordering, timeouts and recovery under synthetic GPU workloads.\n\n## Dependencies\n- CONSOLE-004\n- GPU-004\n\n## Acceptance criteria\n- [ ] Cross-run deterministic correctness on fixtures\n- [ ] Measured allocation and timing logs\n- [ ] GPU hangs trigger documented attended recovery\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-006`."
+  },
+  {
+    "id": "CONSOLE-007",
+    "title": "Integrate tested compatibility changes with graphics platform",
+    "priority": "P2",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-004",
+      "CONSOLE-006",
+      "GPU-003"
+    ],
+    "objective": "Maintain clean BC-250 adapter boundaries, regression tests and upstream-friendly patches without destabilizing stable Linux.",
+    "acceptance": [
+      "No baseline RADV regression",
+      "Changes pin upstream versions",
+      "Reproducible experimental installation"
+    ],
+    "body": "## Objective\nMaintain clean BC-250 adapter boundaries, regression tests and upstream-friendly patches without destabilizing stable Linux.\n\n## Dependencies\n- CONSOLE-004\n- CONSOLE-006\n- GPU-003\n\n## Acceptance criteria\n- [ ] No baseline RADV regression\n- [ ] Changes pin upstream versions\n- [ ] Reproducible experimental installation\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-007`."
+  },
+  {
+    "id": "CONSOLE-008",
+    "title": "Implement original controller-first console interface",
+    "priority": "P1",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "UX-001",
+      "UX-002"
+    ],
+    "objective": "Create an original TV UI for game library, settings, profiles, input, shutdown, status and experimental runtime launching without Sony branding/assets.",
+    "acceptance": [
+      "Fully navigable with a controller",
+      "Graceful operation without compatibility runtime",
+      "Existing Steam/game flow preserved"
+    ],
+    "body": "## Objective\nCreate an original TV UI for game library, settings, profiles, input, shutdown, status and experimental runtime launching without Sony branding/assets.\n\n## Dependencies\n- UX-001\n- UX-002\n\n## Acceptance criteria\n- [ ] Fully navigable with a controller\n- [ ] Graceful operation without compatibility runtime\n- [ ] Existing Steam/game flow preserved\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-008`."
+  },
+  {
+    "id": "CONSOLE-009",
+    "title": "Build reproducible per-title compatibility reporting",
+    "priority": "P2",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-003",
+      "LAB-004"
+    ],
+    "objective": "Define evidence grades, launch stages, correctness, performance, reproducibility, licensing and negative-results recording; keep licensed content out of repo.",
+    "acceptance": [
+      "Machine-readable schema and human report",
+      "No title marked playable based on a menu/boot",
+      "Per-board configuration and provenance captured"
+    ],
+    "body": "## Objective\nDefine evidence grades, launch stages, correctness, performance, reproducibility, licensing and negative-results recording; keep licensed content out of repo.\n\n## Dependencies\n- CONSOLE-003\n- LAB-004\n\n## Acceptance criteria\n- [ ] Machine-readable schema and human report\n- [ ] No title marked playable based on a menu/boot\n- [ ] Per-board configuration and provenance captured\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-009`."
+  },
+  {
+    "id": "CONSOLE-010",
+    "title": "Establish GTA VI feasibility gate G0 and legal prerequisites",
+    "priority": "P0",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-001",
+      "CONSOLE-002"
+    ],
+    "objective": "Verify official platform availability and release facts from primary sources; identify lawful authorization and technical prerequisites for any game-specific tests, without collecting game binaries or protected console material.",
+    "acceptance": [
+      "Cited dated official release/platform evidence",
+      "Written dependency and permission checklist",
+      "Explicit go/no-go before any game-specific experimentation"
+    ],
+    "body": "## Objective\nVerify official platform availability and release facts from primary sources; identify lawful authorization and technical prerequisites for any game-specific tests, without collecting game binaries or protected console material.\n\n## Dependencies\n- CONSOLE-001\n- CONSOLE-002\n\n## Acceptance criteria\n- [ ] Cited dated official release/platform evidence\n- [ ] Written dependency and permission checklist\n- [ ] Explicit go/no-go before any game-specific experimentation\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-010`."
+  },
+  {
+    "id": "CONSOLE-011",
+    "title": "Build staged GTA VI feasibility and performance assessment",
+    "priority": "P3",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-004",
+      "CONSOLE-005",
+      "CONSOLE-006",
+      "CONSOLE-009",
+      "CONSOLE-010"
+    ],
+    "objective": "Only after prerequisite gates, assess authorized runtime observations, dependency coverage, memory requirements and launch/scene/input/audio/frame-time progression. Do not promise boot or playability.",
+    "acceptance": [
+      "G0-G5 gate results evidence-backed",
+      "Full title rights/prerequisites confirmed before test",
+      "Negative or blocked outcomes publishable"
+    ],
+    "body": "## Objective\nOnly after prerequisite gates, assess authorized runtime observations, dependency coverage, memory requirements and launch/scene/input/audio/frame-time progression. Do not promise boot or playability.\n\n## Dependencies\n- CONSOLE-004\n- CONSOLE-005\n- CONSOLE-006\n- CONSOLE-009\n- CONSOLE-010\n\n## Acceptance criteria\n- [ ] G0-G5 gate results evidence-backed\n- [ ] Full title rights/prerequisites confirmed before test\n- [ ] Negative or blocked outcomes publishable\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-011`."
+  },
+  {
+    "id": "CONSOLE-012",
+    "title": "Document security, copyright, provenance and distribution constraints",
+    "priority": "P0",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-001"
+    ],
+    "objective": "Identify repo rules for proprietary assets, game licenses, PS5 firmware/keys/SDKs, decryption/circumvention, test-fixture provenance and redacted logs. Legal conclusions requiring counsel are flagged.",
+    "acceptance": [
+      "Policy in docs and PR review",
+      "No restricted assets in CI or artifacts",
+      "Research scope reviewed before protected-title testing"
+    ],
+    "body": "## Objective\nIdentify repo rules for proprietary assets, game licenses, PS5 firmware/keys/SDKs, decryption/circumvention, test-fixture provenance and redacted logs. Legal conclusions requiring counsel are flagged.\n\n## Dependencies\n- CONSOLE-001\n\n## Acceptance criteria\n- [ ] Policy in docs and PR review\n- [ ] No restricted assets in CI or artifacts\n- [ ] Research scope reviewed before protected-title testing\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-012`."
+  },
+  {
+    "id": "CONSOLE-013",
+    "title": "Develop compatible audio, input and storage service fixtures",
+    "priority": "P2",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-003",
+      "CONSOLE-005"
+    ],
+    "objective": "Use synthetic open fixtures for gamepad controls, audio timing, filesystems, clocks and error handling.",
+    "acceptance": [
+      "Deterministic test suite",
+      "Controller and audio mappings documented",
+      "No proprietary SDK dependency"
+    ],
+    "body": "## Objective\nUse synthetic open fixtures for gamepad controls, audio timing, filesystems, clocks and error handling.\n\n## Dependencies\n- CONSOLE-003\n- CONSOLE-005\n\n## Acceptance criteria\n- [ ] Deterministic test suite\n- [ ] Controller and audio mappings documented\n- [ ] No proprietary SDK dependency\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-013`."
+  },
+  {
+    "id": "CONSOLE-014",
+    "title": "Benchmark BC-250 runtime headroom and blockers",
+    "priority": "P1",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-002",
+      "GPU-001",
+      "PLAT-001"
+    ],
+    "objective": "Measure stock and separately approved unlocked CPU/GPU configurations, memory pressure, thermal envelope, driver overhead and frame pacing under synthetic workloads.",
+    "acceptance": [
+      "Repeatable stock baseline",
+      "All clocks/CU/core counts and thermal state recorded",
+      "Identify hard bottlenecks before title-specific work"
+    ],
+    "body": "## Objective\nMeasure stock and separately approved unlocked CPU/GPU configurations, memory pressure, thermal envelope, driver overhead and frame pacing under synthetic workloads.\n\n## Dependencies\n- CONSOLE-002\n- GPU-001\n- PLAT-001\n\n## Acceptance criteria\n- [ ] Repeatable stock baseline\n- [ ] All clocks/CU/core counts and thermal state recorded\n- [ ] Identify hard bottlenecks before title-specific work\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-014`."
+  },
+  {
+    "id": "CONSOLE-015",
+    "title": "Define release support matrix and capability labels",
+    "priority": "P2",
+    "workstream": "CONSOLE",
+    "status": "planned",
+    "depends_on": [
+      "CONSOLE-009",
+      "CONSOLE-012"
+    ],
+    "objective": "Define source-claimed, reproduced, verified, limited, blocked and not-feasible statuses; integrate with project docs and release gates.",
+    "acceptance": [
+      "No unsupported feature claims",
+      "Versioned support matrix",
+      "Explicit tested board and driver revisions"
+    ],
+    "body": "## Objective\nDefine source-claimed, reproduced, verified, limited, blocked and not-feasible statuses; integrate with project docs and release gates.\n\n## Dependencies\n- CONSOLE-009\n- CONSOLE-012\n\n## Acceptance criteria\n- [ ] No unsupported feature claims\n- [ ] Versioned support matrix\n- [ ] Explicit tested board and driver revisions\n\n## Safety and scope\nFollow [Console research policy](../blob/main/docs/CONSOLE-COMPATIBILITY.md), [Safety](../blob/main/docs/SAFETY.md), and [Decisions](../blob/main/docs/CONSOLE-DECISIONS.md). Experimental GPU submissions require supervised authorization. Do not commit proprietary game files, keys, firmware or SDK components.\n\nInternal backlog ID: `CONSOLE-015`."
   }
 ]
