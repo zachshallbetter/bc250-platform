@@ -1,0 +1,690 @@
+[
+  {
+    "id": "PLAT-001",
+    "title": "Read-only hardware and firmware inventory",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nRead-only hardware and firmware inventory.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-002",
+    "title": "Baseline Linux installation and reproducible configuration",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nBaseline Linux installation and reproducible configuration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-003",
+    "title": "Stable/experimental boot separation",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nStable/experimental boot separation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-004",
+    "title": "Boot health checks and rollback",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nBoot health checks and rollback.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-005",
+    "title": "Persistent kernel crash and journal collection",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nPersistent kernel crash and journal collection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-006",
+    "title": "OS/kernel/firmware compatibility matrix",
+    "priority": "P1",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nOS/kernel/firmware compatibility matrix.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-007",
+    "title": "Package and driver version pinning",
+    "priority": "P1",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nPackage and driver version pinning.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-008",
+    "title": "Installer and recovery image creation",
+    "priority": "P1",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nInstaller and recovery image creation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PLAT-009",
+    "title": "Reproducible release bundles with provenance",
+    "priority": "P1",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nReproducible release bundles with provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-001",
+    "title": "Stock RADV/Vulkan baseline",
+    "priority": "P0",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nStock RADV/Vulkan baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-002",
+    "title": "DXVK and VKD3D compatibility suite",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nDXVK and VKD3D compatibility suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-003",
+    "title": "Shader and compute queue regression testing",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nShader and compute queue regression testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-004",
+    "title": "GPU memory reporting and allocation analysis",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nGPU memory reporting and allocation analysis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-005",
+    "title": "GPU reset/hang recovery investigation",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nGPU reset/hang recovery investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-006",
+    "title": "24–40 CU capability discovery and stability tests",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\n24–40 CU capability discovery and stability tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-007",
+    "title": "DisplayPort link, modes, audio and hotplug",
+    "priority": "P1",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nDisplayPort link, modes, audio and hotplug.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-008",
+    "title": "Frame pacing and shader compilation profiling",
+    "priority": "P2",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nFrame pacing and shader compilation profiling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-009",
+    "title": "Upscaling/advanced graphics compatibility",
+    "priority": "P2",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nUpscaling/advanced graphics compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "GPU-010",
+    "title": "Kernel/Mesa patch upstreaming",
+    "priority": "P2",
+    "workstream": "GPU",
+    "status": "planned",
+    "body": "## Objective\nKernel/Mesa patch upstreaming.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-001",
+    "title": "Review and reproduce existing VCN findings",
+    "priority": "P0",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nReview and reproduce existing VCN findings.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-002",
+    "title": "Record board-specific media IP and harvest state",
+    "priority": "P0",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nRecord board-specific media IP and harvest state.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-003",
+    "title": "Establish safe VCN register tracing",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nEstablish safe VCN register tracing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-004",
+    "title": "Map SMU power/clock/reset dependencies",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nMap SMU power/clock/reset dependencies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-005",
+    "title": "Investigate remaining secondary gate",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nInvestigate remaining secondary gate.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-006",
+    "title": "Validate firmware loading and engine initialization",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nValidate firmware loading and engine initialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-007",
+    "title": "Ring submission and response testing",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nRing submission and response testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-008",
+    "title": "First deterministic H.264 decode",
+    "priority": "P1",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nFirst deterministic H.264 decode.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-009",
+    "title": "VA-API integration and codec capability detection",
+    "priority": "P2",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nVA-API integration and codec capability detection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-010",
+    "title": "Video encoding investigation",
+    "priority": "P2",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nVideo encoding investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-011",
+    "title": "FFmpeg, browser and streaming compatibility",
+    "priority": "P2",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nFFmpeg, browser and streaming compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "MEDIA-012",
+    "title": "Sustained media correctness and reliability",
+    "priority": "P2",
+    "workstream": "MEDIA",
+    "status": "planned",
+    "body": "## Objective\nSustained media correctness and reliability.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-001",
+    "title": "Reproduce Vulkan llama.cpp inference",
+    "priority": "P0",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nReproduce Vulkan llama.cpp inference.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-002",
+    "title": "Reproduce patched ROCm reference results",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nReproduce patched ROCm reference results.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-003",
+    "title": "GPU arithmetic correctness suite",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nGPU arithmetic correctness suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-004",
+    "title": "Memory transfer and synchronization tests",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nMemory transfer and synchronization tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-005",
+    "title": "ROCm/AMDGPU crash and reset diagnosis",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nROCm/AMDGPU crash and reset diagnosis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-006",
+    "title": "Memory exhaustion and recovery behavior",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nMemory exhaustion and recovery behavior.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-007",
+    "title": "Quantized LLM benchmark suite",
+    "priority": "P1",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nQuantized LLM benchmark suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-008",
+    "title": "HIP/PyTorch/rocBLAS integration",
+    "priority": "P2",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nHIP/PyTorch/rocBLAS integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-009",
+    "title": "Vulkan/ROCm backend selection",
+    "priority": "P2",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nVulkan/ROCm backend selection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-010",
+    "title": "Native kernel and inference optimizations",
+    "priority": "P2",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nNative kernel and inference optimizations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-011",
+    "title": "GPU profiler/debugger enablement",
+    "priority": "P2",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nGPU profiler/debugger enablement.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "COMP-012",
+    "title": "Upstream ROCm compatibility tracking",
+    "priority": "P2",
+    "workstream": "COMP",
+    "status": "planned",
+    "body": "## Objective\nUpstream ROCm compatibility tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-001",
+    "title": "BIOS/SMU version and board fingerprinting",
+    "priority": "P0",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nBIOS/SMU version and board fingerprinting.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-002",
+    "title": "Read-only firmware backup and verification",
+    "priority": "P0",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nRead-only firmware backup and verification.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-003",
+    "title": "ACPI CPU P-state/C-state validation",
+    "priority": "P1",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nACPI CPU P-state/C-state validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-004",
+    "title": "IOMMU and SVM capability testing",
+    "priority": "P1",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nIOMMU and SVM capability testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-005",
+    "title": "Reversible CPU core-unlock testing",
+    "priority": "P2",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nReversible CPU core-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-006",
+    "title": "Reversible GPU CU-unlock testing",
+    "priority": "P1",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nReversible GPU CU-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-007",
+    "title": "Sleep, suspend and hibernation evaluation",
+    "priority": "P2",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nSleep, suspend and hibernation evaluation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-008",
+    "title": "ACPI table correctness tests",
+    "priority": "P2",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nACPI table correctness tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-009",
+    "title": "Secure Boot and fTPM investigation",
+    "priority": "P3",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nSecure Boot and fTPM investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-010",
+    "title": "External SPI recovery procedure",
+    "priority": "P1",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nExternal SPI recovery procedure.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "FW-011",
+    "title": "Experimental BIOS compatibility and provenance",
+    "priority": "P3",
+    "workstream": "FW",
+    "status": "planned",
+    "body": "## Objective\nExperimental BIOS compatibility and provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-001",
+    "title": "PSU, fan and power-switch electrical verification",
+    "priority": "P0",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nPSU, fan and power-switch electrical verification.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-002",
+    "title": "Temperature and fan sensor discovery",
+    "priority": "P0",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nTemperature and fan sensor discovery.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-003",
+    "title": "Conservative fixed-airflow safety baseline",
+    "priority": "P0",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nConservative fixed-airflow safety baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-004",
+    "title": "Idle and load power measurements",
+    "priority": "P1",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nIdle and load power measurements.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-005",
+    "title": "GPU governor integration",
+    "priority": "P1",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nGPU governor integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-006",
+    "title": "Adaptive fan curves with failsafe",
+    "priority": "P1",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nAdaptive fan curves with failsafe.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-007",
+    "title": "Thermal soak and throttling characterization",
+    "priority": "P1",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nThermal soak and throttling characterization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-008",
+    "title": "Stable performance-per-watt optimization",
+    "priority": "P2",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nStable performance-per-watt optimization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-009",
+    "title": "Crash watchdog and recovery controller",
+    "priority": "P1",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nCrash watchdog and recovery controller.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "PWR-010",
+    "title": "Sustained overnight workload validation",
+    "priority": "P2",
+    "workstream": "PWR",
+    "status": "planned",
+    "body": "## Objective\nSustained overnight workload validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-001",
+    "title": "Steam Big Picture boot and controller navigation",
+    "priority": "P0",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nSteam Big Picture boot and controller navigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-002",
+    "title": "TV audio, resolution and refresh configuration",
+    "priority": "P0",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nTV audio, resolution and refresh configuration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-003",
+    "title": "Safe gaming/quiet/compute profiles",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nSafe gaming/quiet/compute profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-004",
+    "title": "Mobile status and power controls",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nMobile status and power controls.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-005",
+    "title": "Remote AI inference API",
+    "priority": "P2",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nRemote AI inference API.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-006",
+    "title": "Controller-first shutdown and standby",
+    "priority": "P2",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nController-first shutdown and standby.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-007",
+    "title": "Game compatibility and per-title profiles",
+    "priority": "P2",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nGame compatibility and per-title profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-008",
+    "title": "Experiment interruption and resource scheduling",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nExperiment interruption and resource scheduling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "UX-009",
+    "title": "System alerts and recovery messages",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nSystem alerts and recovery messages.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-001",
+    "title": "Off-device agent development environment",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nOff-device agent development environment.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-002",
+    "title": "Secure on-device test worker",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nSecure on-device test worker.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-003",
+    "title": "Experiment manifest schema",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nExperiment manifest schema.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-004",
+    "title": "Artifact registry and immutable test logs",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nArtifact registry and immutable test logs.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-005",
+    "title": "Agent role and permission policies",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nAgent role and permission policies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-006",
+    "title": "Approval workflow for high-risk operations",
+    "priority": "P0",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nApproval workflow for high-risk operations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-007",
+    "title": "Benchmark and correctness harness",
+    "priority": "P1",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nBenchmark and correctness harness.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-008",
+    "title": "Autonomous hypothesis/experiment cycle",
+    "priority": "P1",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nAutonomous hypothesis/experiment cycle.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-009",
+    "title": "GitHub issue, PR and upstream tracking",
+    "priority": "P1",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nGitHub issue, PR and upstream tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-010",
+    "title": "Recovery watchdog integration",
+    "priority": "P1",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nRecovery watchdog integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-011",
+    "title": "Multi-agent specialization",
+    "priority": "P2",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nMulti-agent specialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-012",
+    "title": "Remote dashboard and conversational interface",
+    "priority": "P2",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nRemote dashboard and conversational interface.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  },
+  {
+    "id": "LAB-013",
+    "title": "Reproducibility reports and release automation",
+    "priority": "P2",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\nReproducibility reports and release automation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md."
+  }
+]
