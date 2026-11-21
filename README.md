@@ -142,3 +142,8 @@ Community claims are starting points, **not board-independent verification**. Re
 ## ⚖️ License and scope
 
 A repository-wide software license has **not yet been selected**. Preserve external project licenses and do not assume that boardviews, datasheets, firmware, protected system libraries or game binaries can be redistributed. See [licensing](docs/LICENSING.md) and [security](SECURITY.md).
+
+
+## Chip-level hardware references
+
+The [chip documentation index](research/chips/INDEX.md) links **11 individual component-model reference files** for the APU, eight Micron GDDR6 packages, Renesas power controllers and stages, Nuvoton eSIO, two distinct SPI NOR flash chips, AMD FCH, Realtek Ethernet and NXP PCIe mux. Each file has identity, selected net connections, firmware relevance, simulation strategy, source links and unresolved validation questions in tables. The GenCAD part list is source-derived, not a guarantee of physical population. No firmware binaries have been added.
