@@ -15,6 +15,8 @@
 | `REGULATOR-PUIO1-ROLE` · PUIO1 | `ISL95712` with `+VMEMIO`-named signals | `ISL95712` described as *Core supply PMIC* | **Interpretive difference**: IC identity agrees; rail function not established from either description |
 | `FAN-NUMBERING` · J4003 | `CPUFAN`, `AUXFAN0–2`, `SYSFAN` tach/PWM nets | F1–F5, with reported BIOS→Linux index mapping `1→2, 2→3, 3→4, 4→5, 5→1` | **Terminology mapping**. Keep both; no inference about a physical fan without validation |
 
+| `CONNECTOR-I2C-001` · I2C_HEADER1 | Pad 1 `SMB0_DA_ISO` (data), pad 2 `SMB0_CL_ISO` (clock), pad 3 `GND` | Sketch `> [ SCL SDA GND ]` with SCL described as lower-board side | **Orientation/numbering unclear.** Physical pin-1 marking and board revision must be independently matched before any bus connection |
+
 ## Flash variants with manufacturer references
 
 | Property | GenCAD `BIOS_A1` | Community `BIOS_A1` | GenCAD `SIO1_R` | Community `SIO1_R` |
