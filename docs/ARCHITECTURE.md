@@ -29,3 +29,7 @@ Python controller and analysis, Rust restricted worker when implemented, SQLite 
 - **Runtime UI:** standard gaming use is independent of experimental drivers; optional services degrade gracefully.
 
 All three initiatives share controller authentication, immutable artifact storage, approval gates and stable/experimental isolation. Native VCN and compute media remain separate components with independent correctness criteria.
+
+
+## Implemented offline safety prototype (November 2026)
+The [simulator runner](../tools/sim_experiment.py) accepts only explicitly enumerated synthetic scenarios through L0 simulation manifests. The declared permission level, target environment, approval ID and success criteria are checked before execution. Evidence JSON is marked `MODEL_ONLY` and has a validating schema. **This is a policy prototype, not the authenticated production controller described above.** Runtime privileges, independent recovery, signed manifests, secure artifact retention, hardware adapters and real-world deadlines have not been implemented.
