@@ -46,6 +46,18 @@ This is a **selected subset** of the device's installed instances' connections, 
 | 2 | Thermal characteristics and physical cooling on the assembled board |
 | 3 | Dynamic current sharing and measurements under stock workload |
 
+## Power-stage profile and provenance
+
+| Subject | GenCAD / manufacturer-level description | Unverified |
+|---|---|---|
+| Installed instances in design | `PUA11`, `PUA12`, `PUA21`, `PUA22`, `PUA23`, `PUA24` | Board population and power-stage revision |
+| Function | PWM-driven smart power stages rather than standalone software CPUs | Real current sharing, protection thresholds and thermal margin |
+| Supply/control | Boardview names `L+12V`, PWM, fault and temperature signals | Full enable conditions, sequencing and measured voltage |
+| Firmware | No separate stage MCU image identified | No stage firmware should be invented or downloaded speculatively |
+| Synthetic model | Per-stage fault/overtemperature/driver-ready flags | Cannot certify real thermal limits, rail currents or a safe PSU design |
+
+Related [Renesas controller interpretation](VARIANTS.md). The numeric part-family current rating is **not** an allowable current budget for the assembled board.
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
