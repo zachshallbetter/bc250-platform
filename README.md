@@ -1,52 +1,144 @@
+<div align="center">
+
 # BC-250 Platform Enablement
 
-A reproducible, safety-first Linux enablement and autonomous hardware research program for AMD BC-250 boards, including firmware capability discovery, reproducible GPU toolchains, and software/compute media acceleration.
+**Recover capability. Verify behavior. Publish evidence.**
 
-> **Status:** Planning / pre-commissioning. No hardware capability, VCN decoding, ROCm stability, PS5 runtime or recovery mechanism has been validated on our reference board yet.
+A safety-first Linux platform and autonomous engineering research program for repurposed AMD BC-250 hardware.
 
-## Objectives
+![BC-250 project architecture](docs/assets/platform-overview.svg)
 
-1. A reliable living-room Linux gaming computer with measured power and thermal behavior.
-2. An off-device engineering controller and constrained on-device experiment worker.
-3. Reproducible graphics, media (VCN), compute (ROCm/Vulkan), firmware and power research.
-4. Research independently implemented PS5-compatible runtimes with open fixtures; GTA VI is an aspirational, gated feasibility target, not a promised deliverable.
-5. Publicly reviewable tests, documented negative results and upstream-friendly patches.
+[![Status: early research](https://img.shields.io/badge/status-early%20research-386b7c)](docs/OVERVIEW.md)
+[![Backlog: 143](https://img.shields.io/badge/backlog-143-44546b)](backlog/issues.json)
+[![Hardware: unverified](https://img.shields.io/badge/hardware-unverified-a87934)](docs/SAFETY.md)
+[![Simulator: planning](https://img.shields.io/badge/digital%20twin-planning-536e8d)](docs/SIMULATION.md)
 
-## Architecture
+[**Overview**](docs/OVERVIEW.md) · [**Digital twin**](docs/SIMULATION.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Roadmap**](docs/ROADMAP.md) · [**Backlog**](backlog/issues.json) · [**Safety**](docs/SAFETY.md)
 
-- **Development host (off device):** source control, compilation, agents, experiment scheduling, analysis and artifacts.
-- **Experimental BC-250 environment:** constrained test worker, diagnostics and instrumentation.
-- **Stable BC-250 environment:** everyday gaming and known-good boot target.
-- **Independent recovery path:** required for unattended kernel-hang tests; not assumed available.
+</div>
 
-Read the [engineering review](docs/REVIEW-2026-11-21.md) and [ownership boundaries](docs/WORK-OWNERSHIP.md). Read [Project](docs/PROJECT.md), [Architecture](docs/ARCHITECTURE.md), [Safety](docs/SAFETY.md), [Roadmap](docs/ROADMAP.md), [Capability enablement](docs/CAPABILITY-ENABLEMENT.md), [Evidence standards](docs/CAPABILITY-EVIDENCE.md), [Developer SDK](docs/SDK-PLATFORM.md), [Compute media/streaming](docs/MEDIA-COMPUTE-STREAMING.md), [Console research](docs/CONSOLE-COMPATIBILITY.md), and [Agent instructions](AGENTS.md).
+---
 
-## Project status and issues
+> [!IMPORTANT]
+> **This repository documents planning and early engineering tooling, not proven BC-250 hardware unlocks.** No VCN, ROCm, GPU reset, PS5-compatible runtime, autonomous recovery, or firmware modification has been validated on our own reference board. Community results and simulated results are never treated as independent hardware verification.
 
-The [machine-readable backlog](backlog/issues.json) contains **143 work items across 12 workstreams**. **77 GitHub issues** have been filed, including 15 console research tasks and 42 CAP/SDK/MEDIA2 tasks. The remaining 66 tasks are tracked in JSON for triage. All 143 entries now include dependency, risk, execution stage, and definition-of-done metadata. These are technical workstreams; GitHub Projects have not yet been organized. Filed issues do not imply completed implementations.
+## 🎯 Mission
 
-## First steps
+Turn unusual, partially supported AMD BC-250 boards into:
 
-1. Verify board revision, PSU/switch wiring, cooling and firmware before modification.
-2. Establish stock Linux baseline and repeatable tests.
-3. Prove stable/experimental boot isolation and attended recovery.
-4. Implement experiment manifests, controller and read-only inventory worker.
-5. Reproduce upstream VCN, ROCm and compatibility research before novel modifications.
+| Experience | Capability | Engineering outcome |
+|:--|:--|:--|
+| 🎮 **Living-room console** | Bazzite, Steam, controller-first UX, video/audio, low-noise power profiles | Stable, recoverable everyday gaming |
+| 🧠 **GPU compute platform** | Vulkan, experimental HIP/ROCm, GFX1013 tooling, local AI | Measurable, numerically correct workloads |
+| 🔧 **Hardware research platform** | ACPI, SMU, GDDR6, GPU recovery, firmware interfaces, VCN | Evidence-backed capability discoveries |
+| 🤖 **Autonomous engineering lab** | Agent proposals, constrained experiments, approvals, trace analysis | Reproducible and supervised research |
+| 🕹️ **Console compatibility research** | Open test fixtures, independent runtime studies, original TV UI | Clear feasibility evidence, not promises |
 
-## Related research
+**GTA VI is a speculative, legally and technically gated stretch target**, not a supported game, release commitment, or a reason to distribute Sony software, keys, game binaries, or SDK material.
 
-- [BC-250 community documentation](https://elektricm.github.io/amd-bc250-docs/)
-- [VCN research](https://github.com/thelamer/bc250-vcn)
-- [ROCm research](https://github.com/akandr/bc250-rocm)
-- [BC5 research](https://github.com/RedMadKnight/BC5)
-- [KytyPS5-Native research](https://github.com/stephenvalente/kytyps5-native)
+## 📊 At a glance
 
-Third-party project claims require independent verification. Do not commit proprietary firmware, games, keys, SDK components, credentials, personal device identifiers or unverified capability claims.
+| Program data | State |
+|:--|--:|
+| Canonical backlog items | **143** |
+| Technical workstreams | **12** |
+| Filed open issues | **77** |
+| Backlog-only items | **66** |
+| Engineering references cataloged | **9** |
+| Active GitHub Projects | **None — grouping deferred** |
 
-## Licensing
+All 143 backlog items are currently marked `planned`. Each has planning dependencies, a provisional L0–L3 risk tier, an execution stage, and an evidence-based definition of done. [Review the program audit](docs/REVIEW-2026-11-21.md) and [work ownership](docs/WORK-OWNERSHIP.md).
 
-A project license has not yet been selected. Third-party driver, kernel, firmware and runtime components retain their own licenses. Do not assume redistribution permission.
+## 🧩 System architecture
 
-## Board hardware reference study
+![Simulation versus physical hardware](docs/assets/digital-twin.svg)
 
-Before starting a hardware simulator, review the [source manifest](research/board/sources.json), [connectivity reconnaissance](research/board/RECONNAISSANCE.md), and [annotated connector inventory](research/board/connectors.json). Third-party boardview and firmware files are linked by upstream provenance rather than copied into this repository until rights and exact hashes can be validated. This is a research study, not an approved electrical wiring guide; no SIM project or implementation tickets have been created yet.
+| Layer | Responsibility | Implementation status |
+|:--|:--|:--|
+| **Off-device controller** | Agent research, builds, permissions, audit trail | Designed; not yet an operating controller |
+| **Stable BC-250 OS** | Steam/TV use and known-good operation | Not validated on reference board |
+| **Experimental BC-250 OS** | Approved driver/firmware tests | Recovery and isolation unproven |
+| **Digital twin** | Synthetic board, firmware-interface and fault tests | Early GenCAD inventory parser and fixture tests |
+| **Evidence registry** | Compare source claims, simulated output and real traces | Schema/policy design in progress |
+
+**No automated high-risk hardware operations are authorized by documentation.** See [AGENTS.md](AGENTS.md), [security](SECURITY.md), and the [L0–L3 safety policy](docs/SAFETY.md).
+
+## 🗺️ Hardware reference study
+
+![What our uploaded boardview contains](docs/assets/board-data.svg)
+
+A user-provided GenCAD export of an ASRock BC-250 board is now preserved in the private **BC250 Research** Library folder, with a recorded SHA-256 and analysis report. The upload is **partial**:
+
+| Evidence | Extracted from uploaded file |
+|:--|--:|
+| File size | **1,627,673 bytes** |
+| Lines | **65,478** |
+| Component placements / footprint shapes | **2,163 / 2,163** |
+| Shape pins | **9,617** |
+| Electrical nets / nodes in upload | **0 / 0** |
+
+It ends inside `$DEVICES` and contains **no `$SIGNALS` block**. Consequently, component geometry is available but **the uploaded copy cannot establish electrical connectivity or safe wiring**. A separately browsed boardview has been described as net-bearing; its completeness and exact correspondence must be rechecked against an authorized complete download.
+
+| Interface | Research focus |
+|:--|:--|
+| 🔌 J1000 / J2000 / J2001 | Power inputs, indicators, power-good behavior |
+| 🌬️ J4003 / CPU_FAN1 | Tachometer/PWM fan control |
+| 💾 J4004 / BIOS_A1 | BIOS SPI interface and potential recovery |
+| 📟 UIO1 / I2C_HEADER1 | Super I/O and possible PMBus diagnostics |
+| 🧪 TPMS1 / J2 | LPC and debug footprints |
+
+> [!CAUTION]
+> These labels are research leads, **not an electrical assembly guide**. Never short PGD, attach SPI programming hardware, probe rails, or connect power based solely on third-party pinouts. Verify silkscreen, component revision, voltage and protection independently.
+
+**Read:** [Illustrated overview](docs/OVERVIEW.md) · [Board reconnaissance](research/board/RECONNAISSANCE.md) · [Source registry](research/board/sources.json) · [Connector inventory](research/board/connectors.json).
+
+## 🧪 Current progress
+
+| Work | Current proof | Status |
+|:--|:--|:--|
+| Research charter and engineering governance | Docs, safety policy, roadmap | ✅ Documented |
+| Refined engineering backlog | Unique IDs, reviewed dependency graph | ✅ Documented |
+| GenCAD source preservation | Source hash + Library archival | ✅ Archived privately |
+| Read-only GenCAD inspector | [Python parser](tools/gencad.py), [synthetic tests](tests/test_gencad.py) | 🛠️ Initial code |
+| Real board commissioning | Power/thermal validation | ⏳ Not yet verified |
+| Digital-twin state machine | Synthetic power, fan, BIOS, SMU behaviors | 📐 Planned |
+| GPU/ROCm/VCN compatibility | Correctness/driver tests on our board | 🔬 Research |
+| PS5-compatible execution | Independently verified test workloads | 🔬 Research |
+
+## 🧭 Next engineering deliverable
+
+**Hardware Reference Model v0.1** — a source-provenance-aware importer, reliable incomplete-file detection, geometry/connector inventory, and synthetic control-state fixtures.
+
+1. Confirm source identity and obtain an authorized complete `$SIGNALS` export.
+2. Extend the read-only importer, keeping every unknown explicit.
+3. Introduce a deterministic, isolated power/fan/reset/flash behavioral model.
+4. Establish trace comparison before sending any real low-level probe to a BC-250.
+5. Keep simulation milestones separate from claims of hardware functionality.
+
+The [digital twin design](docs/SIMULATION.md) contains the fidelity table, module boundaries, acceptance gates, and limitations. No SIM tickets or GitHub Projects have been created yet.
+
+## 📚 Documentation
+
+| Topic | Starting point |
+|:--|:--|
+| **Full visual program overview** | [docs/OVERVIEW.md](docs/OVERVIEW.md) |
+| **Digital twin and simulator design** | [docs/SIMULATION.md](docs/SIMULATION.md) |
+| Charter and priorities | [PROJECT](docs/PROJECT.md) · [ROADMAP](docs/ROADMAP.md) |
+| System architecture | [ARCHITECTURE](docs/ARCHITECTURE.md) |
+| Safety and experiments | [SAFETY](docs/SAFETY.md) · [AGENTS](AGENTS.md) |
+| Capability evidence | [CAPABILITY-EVIDENCE](docs/CAPABILITY-EVIDENCE.md) · [CAPABILITY-ENABLEMENT](docs/CAPABILITY-ENABLEMENT.md) |
+| Compute developer SDK | [SDK-PLATFORM](docs/SDK-PLATFORM.md) |
+| Hardware media and streaming | [MEDIA-COMPUTE-STREAMING](docs/MEDIA-COMPUTE-STREAMING.md) |
+| PS5 compatibility research | [CONSOLE-COMPATIBILITY](docs/CONSOLE-COMPATIBILITY.md) |
+| Review and ownership | [REVIEW-2026-11-21](docs/REVIEW-2026-11-21.md) · [WORK-OWNERSHIP](docs/WORK-OWNERSHIP.md) |
+| Source evidence and board research | [sources.json](research/board/sources.json) · [RECONNAISSANCE](research/board/RECONNAISSANCE.md) |
+
+## 🔗 Upstream research
+
+[Community BC-250 hardware docs](https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md) · [BC-250 boardview](https://bc-250.com/cad) · [Firmware/ACPI notes](https://github.com/lorek123/bc250-notes) · [SMU reverse engineering](https://github.com/bc250-collective/amd_smu_reverse_engineering) · [VCN research](https://github.com/thelamer/bc250-vcn) · [ROCm research](https://github.com/akandr/bc250-rocm) · [BC5](https://github.com/RedMadKnight/BC5) · [KytyPS5-Native](https://github.com/stephenvalente/kytyps5-native)
+
+Community claims are starting points, **not board-independent verification**. Read [source provenance and rights](research/board/sources.json) before copying, building on or distributing third-party materials.
+
+## ⚖️ License and scope
+
+A repository-wide software license has **not yet been selected**. Preserve external project licenses and do not assume that boardviews, datasheets, firmware, protected system libraries or game binaries can be redistributed. See [licensing](docs/LICENSING.md) and [security](SECURITY.md).
