@@ -37,3 +37,10 @@ Agent output is advisory. Enforcement must reside in independently configured co
 - Avoid duplicate implementation ownership. Distinguish the subsystem owner from capability evidence, test fixtures, and UI integration.
 - Every completion requires test evidence, limitations, source/device revision pins, and rollback or justified no-go. When the target has not arrived, label all hardware-dependent results unverified.
 - Do not create GitHub Projects or reassign workstreams merely to follow stage tags; project grouping is a separate future planning step.
+
+
+## Conflicting hardware-source evidence
+- For chip identity, firmware, nets or pinout differences, retain **both raw source claims** in `research/chips/VARIANTS.json` with per-source identifiers and pinned revisions; summarize them in `VARIANTS.md`. Do not silently replace a community string with a guessed correct vendor part number.
+- Link alternative manufacturer part dossiers separately without merging them into a single physically confirmed component. A verified GenCAD graph is not proof of the installed PCB population.
+- Never interpret a named net as safe voltage, physical pin orientation, allowed electrical operation or programming authority. Flag conflicting power, reset, standby, SPI and I2C descriptions as unresolved until board evidence validates them.
+- Simulation inputs involving unresolved hardware variants must be labeled synthetic/source-specific, with the selected profile recorded; do not auto-resolve by source popularity.
