@@ -1,0 +1,176 @@
+{
+  "schema_version": "1.0",
+  "boardview_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+  "community_blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+  "interpretation_policy": "Keep raw source strings and explicit alternatives; no automatic winner or flash programming action.",
+  "records": [
+    {
+      "id": "FLASH-BIOS-001",
+      "component": "BIOS_A1",
+      "kind": "component_identity",
+      "severity": "high",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_file": "bc250-complete.cad",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "FLASH MXIC MX25L12872FM2I-10G 128MB/SPI/3V/SOP-8(200MIL)",
+        "parsed_part": "MX25L12872FM2I-10G",
+        "note": "Source text describes 128MB; manufacturer family is 128 Mbit / 16 MiB. Preserve source spelling, do not assume GenCAD unit is reliable."
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "Winbond 25Q168JVSQ  | 16MiB SPI flash (BIOS)",
+        "parsed_part": "25Q168JVSQ",
+        "interpretation": "Possible misprint of top marking 25Q128JVSQ (W25Q128JV family). The source's literal 25Q168JVSQ is not established as a valid product ID; do not silently correct it."
+      },
+      "manufacturer": {
+        "url": "https://www.winbond.com/hq/product/code-storage-flash/qspi-nor/w25q-jv/?__locale=en&partNo=W25Q128JVSIQG",
+        "detail": "W25Q128JV is a separate documented 128-Mbit family; manufacturer's product numbers differ from the community literal string."
+      },
+      "requirements": [
+        "Compare actual package photos and silkscreen",
+        "Identify board revision and JEDEC identity via separately approved noninvasive method",
+        "Compare chip geometry, voltage and instructions before selecting any programmer or simulator target"
+      ]
+    },
+    {
+      "id": "FLASH-SIO-001",
+      "component": "SIO1_R",
+      "kind": "component_identity",
+      "severity": "high",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "FLASH MXIC MX25V4035FM2I 4MB/SPI/3V/SOP-8(200MIL)",
+        "parsed_part": "MX25V4035FM2I",
+        "note": "GenCAD unit says 4MB; manufacturer's product family 4 Mbit = 512 KiB."
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "Macronix MX25L4006E | 512kiB SPI flash (SuperIO program flash)",
+        "parsed_part": "MX25L4006E"
+      },
+      "manufacturer": {
+        "url": "https://www.macronix.com/Lists/ApplicationNote/Attachments/2130/AN0854V3-Comparison%20of%20Macronix%20MX25V40066%20MX25V4035F%20%20MX25V4006E%20and%20MX25L4006E.pdf",
+        "detail": "Macronix AN0854 Rev 3 confirms both are 4-Mbit parts, voltage limits differ: MX25V4035F 2.3–3.6 V vs MX25L4006E 2.7–3.6 V, and command/timing differences exist."
+      },
+      "requirements": [
+        "Confirm actual chip marking and revision",
+        "Verify SPI controller capabilities and program-image compatibility before use",
+        "Model both 512 KiB variants as alternatives without assuming equivalence"
+      ]
+    },
+    {
+      "id": "CONNECTOR-J2001-004",
+      "component": "J2001",
+      "pin": "4",
+      "kind": "net_vs_function",
+      "severity": "critical",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "NODE J2001 4 on SIGNAL PWR_SW",
+        "parsed_net": "PWR_SW"
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "[ 12V 12V 12V PGD ] / PGD = PGOOD; 5V when PSU2 connected",
+        "parsed_function": "PGD/PGOOD"
+      },
+      "requirements": [
+        "Do not short/drive or wire pin 4 based on either representation",
+        "Obtain actual board photo, orientation and full surrounding circuit review",
+        "Treat net name and community description as different kinds of claims"
+      ]
+    },
+    {
+      "id": "CONNECTOR-J4004-008",
+      "component": "J4004",
+      "pin": "8",
+      "kind": "label_vs_function",
+      "severity": "high",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "NODE J4004 8 on SIGNAL PROGRAM#",
+        "parsed_net": "PROGRAM#"
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "J4004 2-row diagram identifies UNK; said tied to ground through 10 kOhm",
+        "parsed_function": "UNK / possible PROGRAM# assignment unverified"
+      },
+      "requirements": [
+        "Do not interpret PROGRAM# as safe programming enable",
+        "Verify source pin numbering/orientation and circuit physically",
+        "Retain both names in connector descriptions"
+      ]
+    },
+    {
+      "id": "REGULATOR-PUIO1-ROLE",
+      "component": "PUIO1",
+      "kind": "role_interpretation",
+      "severity": "medium",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "ISL95712HRZ-T, +VMEMIO_ENABLE, +VMEMIO_PGOOD, +VMEMIO_IMON, ISL95712_I2CLK/I2DATA",
+        "parsed_role": "Board labels suggest memory I/O rail control"
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "PUIO1 Intersil ISL95712 Core supply PMIC",
+        "parsed_role": "Core supply PMIC"
+      },
+      "manufacturer": {
+        "url": "https://www.renesas.com/en/products/isl95712",
+        "detail": "ISL95712 vendor describes a dual-output SVI2/PMBus regulator controller, not a board-specific rail assignment."
+      },
+      "requirements": [
+        "Do not treat GenCAD net names as measured output regulation",
+        "Inspect power-stage routes, actual feedback and controller settings",
+        "Preserve both community and source role labels"
+      ]
+    },
+    {
+      "id": "FAN-NUMBERING",
+      "component": "J4003",
+      "kind": "terminology_mapping",
+      "severity": "low",
+      "state": "unresolved",
+      "primary": {
+        "source_id": "BOARDVIEW-001",
+        "source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+        "raw": "CPUFANIN_H/OUT_H, AUXFANIN0_H/OUT0_H to 2, SYSFANIN_H/OUT_H",
+        "parsed_role": "Five signal-family pairs; boardview nomenclature"
+      },
+      "community": {
+        "source_id": "HARDWARE-001",
+        "url": "https://github.com/mothenjoyer69/bc250-documentation/blob/main/hardware.md",
+        "blob_sha": "f4815845a768ed259693cc75282d6dca4660ba78",
+        "raw": "J4003 F1–F5; BIOS fans 1,2,3,4,5 correspond to Linux NCT6686 fans 2,3,4,5,1",
+        "parsed_role": "Reported BIOS-to-Linux mapping"
+      },
+      "requirements": [
+        "Preserve both board/net family names and software fan indices",
+        "Validate mapping against physical fan and tach response safely",
+        "No synthetic fan count beyond model claims"
+      ]
+    }
+  ]
+}
