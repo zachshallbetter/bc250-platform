@@ -47,6 +47,18 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | 2 | Actual output voltage and power-good thresholds |
 | 3 | Board-programmed rail sequencing and watchdog behavior |
 
+## Manufacturer-level behavior and competing role descriptions
+
+| Subject | Renesas documentation | BC-250 evidence and uncertainty |
+|---|---|---|
+| Controller | SVI2/PMBus-capable, dual-output multiphase controller | `PUIO1` identified in GenCAD and community |
+| Telemetry | Supports regulator voltage/current telemetry and power-good / fault indications | The actual accessible registers/addresses on the BC-250 are not established |
+| GenCAD assigned signals | `+VMEMIO_ENABLE`, `+VMEMIO_PGOOD`, `ISL95712_I2CLK`, `ISL95712_I2DATA` | Suggests a memory I/O regulation neighborhood; does **not** prove output rail ownership |
+| Community label | Original community hardware notes call PUIO1 a **Core supply PMIC** | Preserve this as a separate source claim rather than rewriting it from net names |
+| Model boundary | Abstract enable, soft-start, PG and monitoring from documented generic semantics | Neither real programmed defaults nor physical rail voltages have been measured |
+
+Manufacturer reference: [Renesas ISL95712 product and datasheet](https://www.renesas.com/en/products/isl95712). See [role discrepancy](VARIANTS.md). Regulator programmability is **not** evidence of a downloadable BC-250 firmware image.
+
 ## References
 
 - [Complete BC-250 GenCAD netlist (private source; report only)](../board/CONNECTIVITY-REPORT.md)
