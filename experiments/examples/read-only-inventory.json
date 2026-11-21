@@ -1,0 +1,19 @@
+{
+  "id": "PLAT-001-E001",
+  "title": "Read-only device inventory",
+  "hypothesis": "A reproducible read-only inventory can be collected without privileged writes.",
+  "permission_level": 0,
+  "target_environment": "simulation",
+  "source_revision": "0000000",
+  "timeout_seconds": 120,
+  "measurements": [
+    "os_version",
+    "kernel_version",
+    "pci_devices"
+  ],
+  "success_criteria": [
+    "inventory_generated",
+    "no_hardware_writes"
+  ],
+  "rollback": "No hardware mutation occurs; discard generated artifacts."
+}
