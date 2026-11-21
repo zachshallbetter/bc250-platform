@@ -81,3 +81,8 @@ The user supplied `bc250-complete.cad`, an exact bytewise extension of the earli
 The complete file passes internal integrity checks: every node resolves to a component and shape pin, with zero duplicate node memberships or unresolved pins. This **supersedes the earlier missing-netlist blocker for this new file**, but not the need for physical board/revision verification, supply characteristics, pin orientation or power sequencing. The original CAD stays in the private Library; see [full connectivity findings](CONNECTIVITY-REPORT.md) and [source metadata](sources.json).
 
 **Critical discrepancy:** the complete GenCAD labels J2001 pin 4 `PWR_SW`; an earlier community account describes this position as a power-good/PGD signal. Do not assert these labels are equivalent, and do not connect or short this position until separately verified. The `NC` signal groups unconnected pins and is not a shared physical electrical net.
+
+
+## Part-level follow-up
+
+See the [chip dossiers](../chips/INDEX.md) for **one file per distinct chip model**, with selected GenCAD nets, public documentation, firmware status, model plan and specific unresolved questions. Exact manufacturer part numbers are read from the completed GenCAD `DEVICE/PART` records, not independently verified chip markings. The main BIOS and eSIO SPI-flash identifications conflict with earlier community notes; inspect the actual assembled board before any assumptions about device programming.
