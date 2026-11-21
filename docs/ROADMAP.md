@@ -37,3 +37,7 @@ The 42 tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues
 
 ## Review refinement (2026-11-21)
 The [review](REVIEW-2026-11-21.md) replaces informal ordering assumptions with an explicit, acyclic dependency graph. Stage tags are execution *readiness categories*, not deadlines. Source-only audits, schemas, CI and simulation can proceed without hardware; commissioning follows safe electrical/thermal verification. Any GPU hangs, register probes, firmware changes, memory timings or other potentially destructive work require the documented control-plane approval and independent recovery gates. Do not reorganize technical workstreams into GitHub Projects until deliverable boundaries are agreed.
+
+
+## First offline vertical slice
+A minimal deterministic simulation runner, strict experiment and evidence JSON schemas, three synthetic power/fan/boot fixtures and unit tests have been added. This is **partial implementation** of LAB-003/005/007 and the digital-twin feasibility track, not proof that any ticket's complete production acceptance criteria are met. Next gates: explicit state transitions computed from model input, hardened persistence and signatures, independent controller authentication, verified source identity, then supervised real hardware integration.
