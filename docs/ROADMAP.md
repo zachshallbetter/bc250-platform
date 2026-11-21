@@ -20,3 +20,16 @@ CONSOLE C2 depends on M1/M2 recovery readiness and GPU baseline. C4 cannot skip 
 
 ## Exit gates
 Never advance to unattended destabilizing tests without demonstrated independent recovery. Never call VCN functional until decoded frames are validated. Never call GPU compute functional until numerical outputs are verified. Never advertise a console title as playable merely because it launches. Publication of a negative finding is a valid research outcome.
+
+## Parallel capability, SDK and media tracks
+
+- **E0 — Evidence foundations (CAP-001, CAP-002):** typed feature inventory, read-only probes, source confidence and board fingerprinting. Gate: no unsubstantiated hardware claims.
+- **E1 — Instrumentation (CAP-003–007, CAP-010, CAP-011):** map power/clock/reset, memory thermal behavior, correctness and display compatibility. Gate: L2/L3 approval for invasive probing and verified recovery.
+- **E2 — Developer reproducibility (SDK-001–004, SDK-009):** pinned toolchain, safe CI, numerical and Vulkan references, contributor simulator. Gate: clean-machine rebuild and reliable expected results.
+- **E3 — Compute service (SDK-005–014):** experimental ROCm packages, profiler, diagnostics, stable/research isolation, upstream patches. Gate: correctness, provenance and no unauthorized firmware distribution.
+- **E4 — Media fallback (MEDIA2-001–005):** codec matrix, measured CPU baseline, capture and a 720p30 streaming path. Gate: reference quality, synchronized audio and measured thermal/power overhead.
+- **E5 — Streaming integration (MEDIA2-006–013):** optional compute acceleration, capability-based runtime fallback, secure client interoperability and eventually 1080p60 only if demonstrated.
+
+**Cross-track dependencies:** CAP underpins SDK capability reporting and firmware risk decisions; SDK correctness and instrumentation underpin GPU/COMP/MEDIA2; MEDIA2 complements but does not replace VCN. Existing M0–M2 recovery/safety gates precede destabilizing experiments. The CONSOLE track may consume verified SDK capabilities but must not block routine platform releases.
+
+The 42 tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](../../issues). The exact roadmap is contingent on the received board and independent hardware measurements.
