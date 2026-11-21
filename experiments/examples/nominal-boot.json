@@ -1,0 +1,22 @@
+{
+  "id": "LAB-003-E001",
+  "title": "Synthetic nominal boot sequence",
+  "hypothesis": "The synthetic controller reaches ready with modeled fan tach.",
+  "permission_level": 0,
+  "target_environment": "simulation",
+  "source_revision": "synthetic-model-v0.1",
+  "timeout_seconds": 30,
+  "measurements": [
+    "virtual_ticks",
+    "power_state",
+    "fan_tach",
+    "trace_events"
+  ],
+  "success_criteria": [
+    "powered_on",
+    "fan_ok",
+    "no_hardware_writes"
+  ],
+  "rollback": "No real hardware is touched; delete the synthetic output artifact.",
+  "scenario": "nominal_boot"
+}
