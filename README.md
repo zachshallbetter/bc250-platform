@@ -15,7 +15,7 @@ A safety-first Linux platform and autonomous engineering research program for re
 ![BC-250 project architecture](docs/assets/platform-overview.svg)
 
 [![Status: early research](https://img.shields.io/badge/status-early%20research-386b7c)](docs/OVERVIEW.md)
-[![Backlog: 161](https://img.shields.io/badge/backlog-161-44546b)](backlog/issues.json)
+[![Backlog: 171](https://img.shields.io/badge/backlog-171-44546b)](backlog/issues.json)
 [![Hardware: unverified](https://img.shields.io/badge/hardware-unverified-a87934)](docs/SAFETY.md)
 [![Simulator: synthetic prototype](https://img.shields.io/badge/digital%20twin-synthetic%20prototype-536e8d)](docs/SIMULATION.md)
 
@@ -46,14 +46,14 @@ Turn unusual, partially supported AMD BC-250 boards into:
 
 | Program data | State |
 |:--|--:|
-| Canonical backlog items | **161** |
+| Canonical backlog items | **171** |
 | Technical workstreams | **12** |
 | Filed open issues | **89** |
 | Backlog-only items | **66** |
 | Engineering references cataloged | **9** |
 | Active GitHub Projects | **None — grouping deferred** |
 
-All 161 backlog items are currently marked `planned`. Each has planning dependencies, a provisional L0–L3 risk tier, an execution stage, and an evidence-based definition of done. [Review the program audit](docs/REVIEW-2026-11-21.md) and [work ownership](docs/WORK-OWNERSHIP.md).
+All 171 backlog items are currently marked `planned`. Each has planning dependencies, a provisional L0–L3 risk tier, an execution stage, and an evidence-based definition of done. [Review the program audit](docs/REVIEW-2026-11-21.md) and [work ownership](docs/WORK-OWNERSHIP.md).
 
 ## 🧩 System architecture
 
@@ -189,7 +189,7 @@ When a GenCAD part number, signal name or function differs from community accoun
 
 ## Audit remediation and developer commands (2026-11-21)
 
-The [remediation register](docs/AUDIT-REMEDIATION.md) separates implemented offline slices from unverified CI, missing security services, hardware prerequisites and license decisions. The canonical backlog has **161 tasks with no generic acceptance criteria**; all remain planned pending complete acceptance evidence.
+The [remediation register](docs/AUDIT-REMEDIATION.md) separates implemented offline slices from unverified CI, missing security services, hardware prerequisites and license decisions. The canonical backlog has **171 tasks with no generic acceptance criteria**; all remain planned pending complete acceptance evidence.
 
 ```bash
 python -m pip install -r requirements-dev.txt
