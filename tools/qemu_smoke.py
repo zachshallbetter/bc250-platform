@@ -46,17 +46,24 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-def qemu_command(qemu, image, memory_mib=512):
-    """The only command line this harness runs. Paths are passed as arguments, never through a shell."""
+def qemu_command(qemu, image, memory_mib=512, extra_args=()):
+    """The only command line this harness runs. Paths are passed as arguments, never through a shell.
+
+    ``extra_args`` adds QEMU-emulated test devices and drives (VIRT-003); the smoke baseline adds none.
+    """
+    extra = list(extra_args)
     return [qemu, "-accel", "tcg", "-machine", "q35", "-cpu", "qemu64", "-smp", "1", "-m", str(memory_mib),
             "-nodefaults", "-display", "none", "-monitor", "none", "-serial", "stdio", "-nic", "none",
-            "-snapshot", "-cdrom", str(image), "-boot", "d", "-no-reboot"]
+            "-snapshot", *extra, "-cdrom", str(image), "-boot", "d", "-no-reboot"]
 
 
 class SerialSession:
     """State machine over serial output: returns the text to type next, if any. No I/O of its own."""
 
-    def __init__(self):
+    def __init__(self, script=None, end=END, parse=None):
+        self.script = script or INVENTORY
+        self.end = end
+        self.parse = parse or parse_inventory
         self.buffer = ""
         self.state = "booting"
         self.boot_marker = False
@@ -71,9 +78,9 @@ class SerialSession:
             return "root\n"
         if self.state == "login_sent" and re.search(r"(?m)^[\w.-]*:?~?# ?$", tail):
             self.state = "inventory_sent"
-            return INVENTORY + "\n"
-        if self.state == "inventory_sent" and END in self.buffer:
-            self.inventory = parse_inventory(self.buffer)
+            return self.script + "\n"
+        if self.state == "inventory_sent" and self.end in self.buffer:
+            self.inventory = self.parse(self.buffer)
             self.state = "poweroff_sent"
             return "poweroff\n"
         return None
@@ -107,11 +114,11 @@ def parse_inventory(text):
     return out if complete else None
 
 
-def run(qemu, image, timeout, log_path, clock=time.monotonic):
+def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extra_args=()):
     """Boot, drive the session, and return (result dict, exit code). Always writes the serial log."""
-    command = qemu_command(qemu, image)
+    command = qemu_command(qemu, image, extra_args=extra_args)
     started = clock()
-    session = SerialSession()
+    session = session or SerialSession()
     proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     selector = selectors.DefaultSelector()
     selector.register(proc.stdout, selectors.EVENT_READ)
@@ -160,7 +167,8 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic):
 
 
 def qemu_version(qemu):
-    out = subprocess.run([qemu, "--version"], capture_output=True, text=True, timeout=30, check=False).stdout
+    out = subprocess.run([qemu, "--version"], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                         timeout=30, check=False).stdout
     return out.splitlines()[0].strip() if out else "unknown"
 
 

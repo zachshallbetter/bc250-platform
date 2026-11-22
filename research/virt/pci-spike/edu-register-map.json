@@ -1,0 +1,457 @@
+{
+ "schema_version": "0.1",
+ "map_kind": "bc250_pci_spike_register_map",
+ "issue": "VIRT-003",
+ "sources": {
+  "qemu": {
+   "url": "https://github.com/qemu/qemu",
+   "tag": "v11.1.3",
+   "revision": "005c61c0ef6f6ae615283440b4bb7be51b2c6ddd",
+   "files": [
+    {
+     "path": "hw/misc/edu.c",
+     "sha256": "32e2a035df36c25410d843e902cb4057aa43e83c047f682589d6f8539036ca2a",
+     "bytes": 11864
+    },
+    {
+     "path": "docs/specs/edu.rst",
+     "sha256": "fedc8a6b4dc2f3d6d127c5390f7c3580eb8a3ff24d0846bf1674d42a0c420d3c",
+     "bytes": 3975
+    }
+   ]
+  },
+  "virt-002": {
+   "url": "https://github.com/zachshallbetter/bc250-platform/blob/29fd027cb35d99f0855b6920211de808e2d0c9c8/research/virt/robin-device-contract.json",
+   "tag": "VIRT-002",
+   "revision": "29fd027cb35d99f0855b6920211de808e2d0c9c8",
+   "files": [
+    {
+     "path": "research/virt/robin-device-contract.json",
+     "sha256": "b97ec7d2932292b94bcdabb75ce2c0d98204bdb653d4f6ef8c1c256db55e4b9e",
+     "bytes": 49753
+    }
+   ]
+  }
+ },
+ "device": {
+  "qemu_device": "edu",
+  "vendor": "0x1234",
+  "device": "0x11e8",
+  "revision": "0x10",
+  "class": "0x00ff00",
+  "bar0_bytes": 1048576,
+  "probe_mapping_bytes": 4096,
+  "identity": "test_only",
+  "reset_handler": false,
+  "notes": "QEMU's educational PCI device. Its identity, BAR and register semantics are QEMU's, documented by QEMU; none is a Robin or BC-250 value. edu registers no device reset handler, so 'reset' here is a documented software sequence that returns the allowlisted registers to a known state.",
+  "citations": [
+   {
+    "source": "qemu",
+    "path": "docs/specs/edu.rst",
+    "lines": "28-41"
+   },
+   {
+    "source": "qemu",
+    "path": "hw/misc/edu.c",
+    "lines": "391-393"
+   },
+   {
+    "source": "qemu",
+    "path": "hw/misc/edu.c",
+    "lines": "423-433"
+   }
+  ]
+ },
+ "robin_contract": {
+  "contract": "research/virt/robin-device-contract.json",
+  "fields": [
+   {
+    "field": "pci.gpu",
+    "evidence_level": "community_observation",
+    "emulated": false,
+    "reason": "The spike keeps a test-only identity until reliable Robin IDs and semantics exist; 1002:13fe is not presented to the guest."
+   },
+   {
+    "field": "gpu.bars",
+    "evidence_level": "unknown",
+    "emulated": false,
+    "reason": "No source gives Robin BAR sizes or layouts; every register below is a QEMU edu fixture standing in for a BAR register."
+   },
+   {
+    "field": "gpu.ip_discovery_table",
+    "evidence_level": "unknown",
+    "emulated": false,
+    "reason": "Not modeled; amdgpu cannot bind."
+   }
+  ],
+  "amdgpu_binding_claimed": false
+ },
+ "registers": [
+  {
+   "id": "edu.id",
+   "offset": 0,
+   "access": "RO",
+   "widths": [
+    4
+   ],
+   "semantics": "Identification 0xRRrr00ed (major, minor).",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "44-47"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  },
+  {
+   "id": "edu.liveness",
+   "offset": 4,
+   "access": "RW",
+   "widths": [
+    4
+   ],
+   "semantics": "Reads back the bitwise inverse of the last value written.",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "49-50"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  },
+  {
+   "id": "edu.factorial",
+   "offset": 8,
+   "access": "RW",
+   "widths": [
+    4
+   ],
+   "semantics": "Writing n starts a factorial computation; reads return n! once the computing bit clears.",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "52-55"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  },
+  {
+   "id": "edu.status",
+   "offset": 32,
+   "access": "RW",
+   "widths": [
+    4
+   ],
+   "semantics": "Bit 0x01 computing (RO); bit 0x80 raise interrupt after factorial.",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "57-63"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  },
+  {
+   "id": "edu.irq_status",
+   "offset": 36,
+   "access": "RO",
+   "widths": [
+    4
+   ],
+   "semantics": "Values that raised the interrupt.",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "65-67"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  },
+  {
+   "id": "edu.irq_ack",
+   "offset": 100,
+   "access": "WO",
+   "widths": [
+    4
+   ],
+   "semantics": "Clears the written bits from the interrupt status.",
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "docs/specs/edu.rst",
+     "lines": "73-76"
+    },
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-300"
+    }
+   ]
+  }
+ ],
+ "sequence": [
+  {
+   "id": "reset.status",
+   "kind": "write",
+   "register": "edu.status",
+   "width": 4,
+   "value": 0,
+   "purpose": "software reset: clear the raise-on-factorial bit"
+  },
+  {
+   "id": "reset.irq_ack",
+   "kind": "write",
+   "register": "edu.irq_ack",
+   "width": 4,
+   "value": 4294967295,
+   "purpose": "software reset: acknowledge every interrupt bit"
+  },
+  {
+   "id": "read.irq_status",
+   "kind": "read",
+   "register": "edu.irq_status",
+   "width": 4,
+   "expect": 0
+  },
+  {
+   "id": "read.id",
+   "kind": "read",
+   "register": "edu.id",
+   "width": 4,
+   "expect": 16777453
+  },
+  {
+   "id": "write.liveness",
+   "kind": "write",
+   "register": "edu.liveness",
+   "width": 4,
+   "value": 305419896
+  },
+  {
+   "id": "read.liveness",
+   "kind": "read",
+   "register": "edu.liveness",
+   "width": 4,
+   "expect": 3989547399
+  },
+  {
+   "id": "write.factorial",
+   "kind": "write",
+   "register": "edu.factorial",
+   "width": 4,
+   "value": 5
+  },
+  {
+   "id": "poll.status",
+   "kind": "poll_clear",
+   "register": "edu.status",
+   "width": 4,
+   "value": 1,
+   "expect": 0,
+   "purpose": "wait until the computing bit (0x01) clears"
+  },
+  {
+   "id": "read.factorial",
+   "kind": "read",
+   "register": "edu.factorial",
+   "width": 4,
+   "expect": 120
+  }
+ ],
+ "negative_probes": [
+  {
+   "id": "neg.unknown_offset",
+   "class": "unknown_offset",
+   "kind": "read",
+   "offset": 16,
+   "width": 4,
+   "expect": 4294967295,
+   "why": "0x10 is inside BAR0 but not implemented; edu returns all ones",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-241"
+    }
+   ]
+  },
+  {
+   "id": "neg.width1",
+   "class": "invalid_width",
+   "kind": "read",
+   "offset": 0,
+   "width": 1,
+   "expect": 0,
+   "why": "edu declares valid.min_access_size = 4, so QEMU's memory core rejects this access before edu's handler runs and the read returns 0 (observed); it never reaches the device registers",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "306-319"
+    }
+   ]
+  },
+  {
+   "id": "neg.width2",
+   "class": "invalid_width",
+   "kind": "read",
+   "offset": 0,
+   "width": 2,
+   "expect": 0,
+   "why": "edu declares valid.min_access_size = 4, so QEMU's memory core rejects this access before edu's handler runs and the read returns 0 (observed); it never reaches the device registers",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "306-319"
+    }
+   ]
+  },
+  {
+   "id": "neg.width8",
+   "class": "invalid_width",
+   "kind": "read",
+   "offset": 0,
+   "width": 8,
+   "expect": 18446744073709551615,
+   "why": "8 bytes passes the memory core (max_access_size 8) but edu returns all ones for 8-byte accesses below 0x80",
+   "citations": [
+    {
+     "source": "qemu",
+     "path": "hw/misc/edu.c",
+     "lines": "195-206"
+    }
+   ]
+  },
+  {
+   "id": "neg.ro_write",
+   "class": "read_only_write",
+   "kind": "write",
+   "offset": 0,
+   "width": 4,
+   "value": 0,
+   "why": "writes to the RO identification register are ignored"
+  },
+  {
+   "id": "neg.ro_readback",
+   "class": "read_only_write",
+   "kind": "read",
+   "offset": 0,
+   "width": 4,
+   "expect": 16777453,
+   "why": "identification is unchanged after the ignored write"
+  }
+ ],
+ "rejected_requests": [
+  {
+   "id": "rej.unmapped",
+   "request": {
+    "kind": "read",
+    "offset": 1048576,
+    "width": 4
+   },
+   "error": "UNMAPPED_OFFSET",
+   "why": "beyond BAR0; never issued to the guest"
+  },
+  {
+   "id": "rej.beyond_probe_mapping",
+   "request": {
+    "kind": "read",
+    "offset": 4096,
+    "width": 4
+   },
+   "error": "UNMAPPED_OFFSET",
+   "why": "outside the probe's 4 KiB mapping; never issued"
+  },
+  {
+   "id": "rej.not_allowlisted",
+   "request": {
+    "kind": "write",
+    "offset": 96,
+    "width": 4,
+    "value": 1
+   },
+   "error": "NOT_ALLOWLISTED",
+   "why": "0x60 raises an interrupt and is outside the allowlist"
+  },
+  {
+   "id": "rej.dma",
+   "request": {
+    "kind": "write",
+    "offset": 152,
+    "width": 4,
+    "value": 1
+   },
+   "error": "NOT_ALLOWLISTED",
+   "why": "DMA command would let the device write guest memory"
+  },
+  {
+   "id": "rej.width3",
+   "request": {
+    "kind": "read",
+    "offset": 0,
+    "width": 3
+   },
+   "error": "INVALID_WIDTH",
+   "why": "not a power-of-two access size"
+  },
+  {
+   "id": "rej.misaligned",
+   "request": {
+    "kind": "read",
+    "offset": 2,
+    "width": 4
+   },
+   "error": "MISALIGNED",
+   "why": "offset not aligned to the access width"
+  },
+  {
+   "id": "rej.ro_write_in_sequence",
+   "request": {
+    "kind": "write",
+    "register": "edu.id",
+    "width": 4,
+    "value": 1
+   },
+   "error": "READ_ONLY",
+   "why": "the allowlisted sequence may not write a read-only register"
+  }
+ ]
+}

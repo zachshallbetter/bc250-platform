@@ -1,0 +1,339 @@
+{
+ "amdgpu_binding_claimed": false,
+ "enumeration": {
+  "bar0_end": "0x00000000feafffff",
+  "bar0_flags": "0x0000000000040200",
+  "bar0_start": "0x00000000fea00000",
+  "bdf": "0000:00:01.0",
+  "class": "0x00ff00",
+  "device": "0x11e8",
+  "revision": "0x10",
+  "vendor": "0x1234"
+ },
+ "image": {
+  "file_name": "alpine-virt-3.24.4-x86_64.iso",
+  "sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f"
+ },
+ "issue": "VIRT-003",
+ "label": "QEMU edu test device (1234:11e8); NOT a Robin GPU or BC-250 register",
+ "limitations": [
+  "QEMU's edu device stands in for a PCI function; its identity and registers are QEMU fixtures, not Robin values.",
+  "No Robin register semantics are source-backed yet (VIRT-002 gpu.bars is unknown); amdgpu does not bind.",
+  "Generic q35 guest under TCG; no physical board, real firmware, host privileges or passthrough."
+ ],
+ "operations": [
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": null,
+   "id": "reset.status",
+   "kind": "write",
+   "observed": 0,
+   "offset": 32,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.status",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": null,
+   "id": "reset.irq_ack",
+   "kind": "write",
+   "observed": 4294967295,
+   "offset": 100,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.irq_ack",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": 0,
+   "id": "read.irq_status",
+   "kind": "read",
+   "observed": 0,
+   "offset": 36,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.irq_status",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": 16777453,
+   "id": "read.id",
+   "kind": "read",
+   "observed": 16777453,
+   "offset": 0,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.id",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": null,
+   "id": "write.liveness",
+   "kind": "write",
+   "observed": 305419896,
+   "offset": 4,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.liveness",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": 3989547399,
+   "id": "read.liveness",
+   "kind": "read",
+   "observed": 3989547399,
+   "offset": 4,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.liveness",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": null,
+   "id": "write.factorial",
+   "kind": "write",
+   "observed": 5,
+   "offset": 8,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.factorial",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": 0,
+   "id": "poll.status",
+   "kind": "poll_clear",
+   "observed": 0,
+   "offset": 32,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.status",
+   "width": 4
+  },
+  {
+   "backing": "simulator_only_fixture",
+   "contract_link": "gpu.bars",
+   "expected": 120,
+   "id": "read.factorial",
+   "kind": "read",
+   "observed": 120,
+   "offset": 8,
+   "ok": true,
+   "phase": "sequence",
+   "register": "edu.factorial",
+   "width": 4
+  },
+  {
+   "backing": "negative_probe",
+   "class": "unknown_offset",
+   "contract_link": "gpu.bars",
+   "expected": 4294967295,
+   "id": "neg.unknown_offset",
+   "kind": "read",
+   "observed": 4294967295,
+   "offset": 16,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 4
+  },
+  {
+   "backing": "negative_probe",
+   "class": "invalid_width",
+   "contract_link": "gpu.bars",
+   "expected": 0,
+   "id": "neg.width1",
+   "kind": "read",
+   "observed": 0,
+   "offset": 0,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 1
+  },
+  {
+   "backing": "negative_probe",
+   "class": "invalid_width",
+   "contract_link": "gpu.bars",
+   "expected": 0,
+   "id": "neg.width2",
+   "kind": "read",
+   "observed": 0,
+   "offset": 0,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 2
+  },
+  {
+   "backing": "negative_probe",
+   "class": "invalid_width",
+   "contract_link": "gpu.bars",
+   "expected": 18446744073709551615,
+   "id": "neg.width8",
+   "kind": "read",
+   "observed": 18446744073709551615,
+   "offset": 0,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 8
+  },
+  {
+   "backing": "negative_probe",
+   "class": "read_only_write",
+   "contract_link": "gpu.bars",
+   "expected": null,
+   "id": "neg.ro_write",
+   "kind": "write",
+   "observed": 0,
+   "offset": 0,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 4
+  },
+  {
+   "backing": "negative_probe",
+   "class": "read_only_write",
+   "contract_link": "gpu.bars",
+   "expected": 16777453,
+   "id": "neg.ro_readback",
+   "kind": "read",
+   "observed": 16777453,
+   "offset": 0,
+   "ok": true,
+   "phase": "negative",
+   "register": null,
+   "width": 4
+  }
+ ],
+ "probe": {
+  "assembler": "llvm-mc",
+  "operations": 15,
+  "sha256": "914089a2c50bf77bfb06300ae5d7c7c34dd2b1f187e03bf82c460c4405d6afde"
+ },
+ "qemu": {
+  "accelerator": "tcg",
+  "binary_sha256": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+  "command": [
+   "qemu-system-x86_64",
+   "-accel",
+   "tcg",
+   "-machine",
+   "q35",
+   "-cpu",
+   "qemu64",
+   "-smp",
+   "1",
+   "-m",
+   "512",
+   "-nodefaults",
+   "-display",
+   "none",
+   "-monitor",
+   "none",
+   "-serial",
+   "stdio",
+   "-nic",
+   "none",
+   "-snapshot",
+   "-device",
+   "edu",
+   "-drive",
+   "file=fat:ro:<probe-dir>,if=none,id=probe,format=raw",
+   "-device",
+   "virtio-blk-pci,drive=probe",
+   "-cdrom",
+   "<image>",
+   "-boot",
+   "d",
+   "-no-reboot"
+  ],
+  "device": "edu",
+  "network": "none",
+  "passthrough": "none",
+  "version": "QEMU emulator version 11.1.3"
+ },
+ "register_map": "research/virt/pci-spike/edu-register-map.json",
+ "register_map_sha256": "2beb52e24f589ecfbb0ebd2a0b0625db19bb87d56afa4bd45770f7a165bbcac6",
+ "rejected_requests": [
+  {
+   "error": "UNMAPPED_OFFSET",
+   "expected_error": "UNMAPPED_OFFSET",
+   "id": "rej.unmapped",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "UNMAPPED_OFFSET",
+   "expected_error": "UNMAPPED_OFFSET",
+   "id": "rej.beyond_probe_mapping",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "NOT_ALLOWLISTED",
+   "expected_error": "NOT_ALLOWLISTED",
+   "id": "rej.not_allowlisted",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "NOT_ALLOWLISTED",
+   "expected_error": "NOT_ALLOWLISTED",
+   "id": "rej.dma",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "INVALID_WIDTH",
+   "expected_error": "INVALID_WIDTH",
+   "id": "rej.width3",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "MISALIGNED",
+   "expected_error": "MISALIGNED",
+   "id": "rej.misaligned",
+   "issued_to_guest": false,
+   "ok": true
+  },
+  {
+   "error": "READ_ONLY",
+   "expected_error": "READ_ONLY",
+   "id": "rej.ro_write_in_sequence",
+   "issued_to_guest": false,
+   "ok": true
+  }
+ ],
+ "run": {
+  "duration_seconds": 12.5,
+  "failures": [],
+  "passed": true,
+  "timeout_seconds": 600
+ },
+ "schema_version": "0.1",
+ "tool": {
+  "tool": "tools/pci_spike.py",
+  "version": "0.1"
+ },
+ "trace_kind": "bc250_pci_spike_trace"
+}

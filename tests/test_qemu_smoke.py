@@ -46,6 +46,9 @@ def fake_qemu(directory, mode):
 import sys, time
 mode = {mode!r}
 out = sys.stdout
+if "--version" in sys.argv:
+    print("QEMU emulator version 0.0.0 (synthetic test stand-in)")
+    sys.exit(0)
 if mode == "silent_exit":
     sys.exit(3)
 out.write("Synthetic boot\\r\\nsynth login: "); out.flush()
