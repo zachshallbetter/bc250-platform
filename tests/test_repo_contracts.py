@@ -65,6 +65,7 @@ class RepoContractTests(unittest.TestCase):
             "crates/bc250-sim/src/lib.rs", "apps/bc250ctl/src/main.rs",
             "docs/EVIDENCE-CONTRACT.md", "docs/UI-PLATFORM.md",
             "docs/HARDWARE-CHECK.md", "docs/AUDIT-REMEDIATION.md",
+            "schemas/board-graph.schema.json", "tests/test_board_graph.py",
         ):
             self.assertTrue((ROOT / name).is_file(), name)
         src = (ROOT / "crates/bc250-core/src/lib.rs").read_text(encoding="utf-8")
