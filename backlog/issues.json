@@ -5088,5 +5088,65 @@
       "Stable gaming environment unaffected or verified restored"
     ],
     "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "CAP-020",
+    "title": "Source-qualified SMU behavior model for the simulator",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-017"
+    ],
+    "objective": "Turn the identified BC-250 SMU firmware and community reverse-engineering findings into a source-qualified model of the SMU message interface, power states, clocks and limits that the synthetic simulator can consume.",
+    "acceptance": [
+      "Record each SMU message id, argument/response shape, power state, clock domain and limit with its source (pinned community revision, driver source line or image offset) and evidence grade",
+      "Define a schema-validated SMU model consumed by the synthetic workbench without granting any real mailbox access; unverified behavior stays labeled source_claimed or hypothesis",
+      "Report negative or contradictory findings, including where Linux driver tables, community reports and the image's SMU version disagree"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nTurn the identified BC-250 SMU firmware and community reverse-engineering findings into a source-qualified model of the SMU message interface, power states, clocks and limits that the synthetic simulator can consume.\n\n## Dependencies\n- `CAP-017`\n\n## Acceptance criteria\n- [ ] Record each SMU message id, argument/response shape, power state, clock domain and limit with its source (pinned community revision, driver source line or image offset) and evidence grade\n- [ ] Define a schema-validated SMU model consumed by the synthetic workbench without granting any real mailbox access; unverified behavior stays labeled source_claimed or hypothesis\n- [ ] Report negative or contradictory findings, including where Linux driver tables, community reports and the image's SMU version disagree\n\n## Risk and recovery\nSource analysis and synthetic simulation only. No SMU/PSP mailbox access, flashing or execution of firmware, and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Simulation](../blob/main/docs/SIMULATION.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-020`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Behavior modeling from sources only; CAP-017 owns the entry inventory, CAP-008 and PWR own real governor and power operation, and no message is sent to real hardware.",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "CAP-021",
+    "title": "Source-qualified PSP boot-chain model for the simulator",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-017"
+    ],
+    "objective": "Model the BC-250 PSP boot chain (bootloader, secure OS, SMU load, APCB/APOB handoff to AGESA/BIOS) as a source-qualified stage and dependency graph that replaces the simulator's invented firmware-ready events.",
+    "acceptance": [
+      "Describe each boot stage with the PSP/BIOS directory entries it uses, its predecessor and successor, and the source and evidence grade for every edge",
+      "Feed a schema-validated stage graph to the synthetic boot model so firmware events cite entries and edges instead of fictional ticks; unverified ordering stays labeled",
+      "Record undecodable, signed or encrypted entries and unresolved discrepancies (for example the type 0x01 header disagreement) as UNKNOWN rather than inferred"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nModel the BC-250 PSP boot chain (bootloader, secure OS, SMU load, APCB/APOB handoff to AGESA/BIOS) as a source-qualified stage and dependency graph that replaces the simulator's invented firmware-ready events.\n\n## Dependencies\n- `CAP-017`\n\n## Acceptance criteria\n- [ ] Describe each boot stage with the PSP/BIOS directory entries it uses, its predecessor and successor, and the source and evidence grade for every edge\n- [ ] Feed a schema-validated stage graph to the synthetic boot model so firmware events cite entries and edges instead of fictional ticks; unverified ordering stays labeled\n- [ ] Record undecodable, signed or encrypted entries and unresolved discrepancies (for example the type 0x01 header disagreement) as UNKNOWN rather than inferred\n\n## Risk and recovery\nSource analysis and synthetic simulation only. No SMU/PSP mailbox access, flashing or execution of firmware, and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Simulation](../blob/main/docs/SIMULATION.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-021`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Source and image-metadata modeling only; no PSP execution, signature bypass or key material. Physical boot observation belongs to PLAT-001/FW-001.",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
   }
 ]
