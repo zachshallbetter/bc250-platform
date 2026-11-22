@@ -77,5 +77,5 @@ Reported by maintainer-supplied research; revisions not pinned and claims not ch
 ## Limits
 
 - Derived from image files; not evidence that either image is installed on any board.
-- No firmware is executed or emulated. PSP/SMU entries are located, hashed and their headers read; they are not decoded, decompressed or signature-checked.
+- No firmware is executed or emulated. PSP/SMU entries are located, hashed and their headers read; the profiler does not decode, decompress or signature-check them. A read-only PSPTool run checked signatures; see [PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md#second-parser-psptool-run).
 - The workbench applies menu rules to an ephemeral copy of the variables; which code consumes a stored value, and its hardware effect, are unmodeled (CAP-018).
