@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 PCI/MMIO device spike v0.1 (VIRT-003)",
+  "description": "Register map and run trace for the QEMU edu test-device spike. Every register is a simulator-only fixture; no Robin register is source-backed, and no record may claim that amdgpu binds.",
+  "oneOf": [{"$ref": "#/$defs/register_map"}, {"$ref": "#/$defs/trace"}],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "width": {"enum": [1, 2, 4, 8]},
+    "backing": {"enum": ["simulator_only_fixture", "robin_source_backed", "negative_probe"]},
+    "error": {"enum": ["INVALID_KIND", "INVALID_WIDTH", "INVALID_OFFSET", "UNMAPPED_OFFSET", "MISALIGNED", "NOT_ALLOWLISTED", "READ_ONLY", "WRITE_ONLY"]},
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["source", "path"],
+      "properties": {"source": {"type": "string"}, "path": {"type": "string"}, "lines": {"type": "string", "pattern": "^\\d+(-\\d+)?$"}}
+    },
+    "register_map": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "map_kind", "issue", "sources", "device", "robin_contract", "registers", "sequence", "negative_probes", "rejected_requests"],
+      "properties": {
+        "schema_version": {"const": "0.1"},
+        "map_kind": {"const": "bc250_pci_spike_register_map"},
+        "issue": {"const": "VIRT-003"},
+        "sources": {"type": "object"},
+        "device": {
+          "type": "object", "additionalProperties": false,
+          "required": ["qemu_device", "vendor", "device", "revision", "class", "bar0_bytes", "probe_mapping_bytes", "identity", "reset_handler", "notes", "citations"],
+          "properties": {
+            "qemu_device": {"const": "edu"},
+            "vendor": {"const": "0x1234"},
+            "device": {"type": "string"},
+            "revision": {"type": "string"},
+            "class": {"type": "string"},
+            "bar0_bytes": {"type": "integer", "minimum": 1},
+            "probe_mapping_bytes": {"type": "integer", "minimum": 1},
+            "identity": {"const": "test_only"},
+            "reset_handler": {"type": "boolean"},
+            "notes": {"type": "string"},
+            "citations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/citation"}}
+          }
+        },
+        "robin_contract": {
+          "type": "object", "additionalProperties": false, "required": ["contract", "fields", "amdgpu_binding_claimed"],
+          "properties": {
+            "contract": {"type": "string"},
+            "fields": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["field", "evidence_level", "emulated", "reason"],
+                "properties": {"field": {"type": "string"}, "evidence_level": {"type": "string"},
+                               "emulated": {"const": false}, "reason": {"type": "string"}}
+              }
+            },
+            "amdgpu_binding_claimed": {"const": false}
+          }
+        },
+        "registers": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "offset", "access", "widths", "semantics", "backing", "contract_link", "citations"],
+            "properties": {
+              "id": {"type": "string"},
+              "offset": {"type": "integer", "minimum": 0},
+              "access": {"enum": ["RO", "RW", "WO"]},
+              "widths": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/width"}},
+              "semantics": {"type": "string"},
+              "backing": {"const": "simulator_only_fixture"},
+              "contract_link": {"type": "string"},
+              "citations": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/citation"}}
+            }
+          }
+        },
+        "sequence": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "kind", "register", "width"]}},
+        "negative_probes": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "class", "kind", "offset", "width", "why"]}},
+        "rejected_requests": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "required": ["id", "request", "error", "why"], "properties": {"error": {"$ref": "#/$defs/error"}}}
+        }
+      }
+    },
+    "trace": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "trace_kind", "issue", "label", "amdgpu_binding_claimed", "tool", "register_map", "register_map_sha256", "qemu", "image", "probe", "enumeration", "operations", "rejected_requests", "run", "limitations"],
+      "properties": {
+        "schema_version": {"const": "0.1"},
+        "trace_kind": {"const": "bc250_pci_spike_trace"},
+        "issue": {"const": "VIRT-003"},
+        "label": {"type": "string", "pattern": "NOT a Robin GPU"},
+        "amdgpu_binding_claimed": {"const": false},
+        "tool": {"type": "object"},
+        "register_map": {"type": "string"},
+        "register_map_sha256": {"$ref": "#/$defs/sha256"},
+        "qemu": {
+          "type": "object", "additionalProperties": false,
+          "required": ["version", "binary_sha256", "accelerator", "device", "passthrough", "network", "command"],
+          "properties": {
+            "version": {"type": "string"},
+            "binary_sha256": {"$ref": "#/$defs/sha256"},
+            "accelerator": {"const": "tcg"},
+            "device": {"const": "edu"},
+            "passthrough": {"const": "none"},
+            "network": {"const": "none"},
+            "command": {"type": "array", "items": {"type": "string"},
+                        "not": {"contains": {"enum": ["hvf", "kvm", "whpx", "-enable-kvm", "vfio-pci"]}}}
+          }
+        },
+        "image": {"type": "object"},
+        "probe": {"type": "object"},
+        "enumeration": {"type": ["object", "null"]},
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "phase", "kind", "width", "offset", "backing", "contract_link", "expected", "observed", "ok"],
+            "properties": {
+              "phase": {"enum": ["sequence", "negative"]},
+              "width": {"$ref": "#/$defs/width"},
+              "backing": {"$ref": "#/$defs/backing"},
+              "ok": {"type": "boolean"}
+            },
+            "allOf": [
+              {"if": {"properties": {"phase": {"const": "negative"}}}, "then": {"properties": {"backing": {"const": "negative_probe"}}, "required": ["class"]}},
+              {"if": {"properties": {"phase": {"const": "sequence"}}}, "then": {"properties": {"backing": {"const": "simulator_only_fixture"}}}}
+            ]
+          }
+        },
+        "rejected_requests": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "expected_error", "error", "issued_to_guest", "ok"],
+            "properties": {"id": {"type": "string"}, "expected_error": {"$ref": "#/$defs/error"},
+                           "error": {"anyOf": [{"$ref": "#/$defs/error"}, {"type": "null"}]},
+                           "issued_to_guest": {"const": false}, "ok": {"type": "boolean"}}
+          }
+        },
+        "run": {
+          "type": "object", "additionalProperties": false, "required": ["passed", "failures", "duration_seconds", "timeout_seconds"],
+          "properties": {"passed": {"type": "boolean"}, "failures": {"type": "array", "items": {"type": "string"}},
+                         "duration_seconds": {"type": "number"}, "timeout_seconds": {"type": "integer"}},
+          "if": {"properties": {"passed": {"const": true}}}, "then": {"properties": {"failures": {"maxItems": 0}}}
+        },
+        "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    }
+  }
+}
