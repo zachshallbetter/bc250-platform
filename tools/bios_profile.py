@@ -235,6 +235,11 @@ def _psp_header(image, off, size, entry_class):
            "encrypted": u32(h, 0x18) == 1, "compressed": u32(h, 0x48) == 1,
            "signed": signed in (1, 0xFFFF0000), "signature_type": None,
            "signature_key_id": None}
+    # Checks run in PSPTool's order, so the first failure matches the warning PSPTool gives.
+    if struct.unpack_from(">I", h, 0x58)[0] & 0b11 == 0b11:  # PSPTool reads this field big-endian
+        return {"status": "UNKNOWN", "reason": "both sha256 and sha384 checksum bits set"}
+    if off + out["rom_size"] > len(image):
+        return {"status": "UNKNOWN", "reason": f"header size {out['rom_size']:#x} runs past the image"}
     if signed not in (0, 1, 0xFFFF0000):
         return {"status": "UNKNOWN", "reason": f"signed field {signed:#x} is not 0, 1 or 0xffff0000"}
     if out["signed"]:
@@ -242,11 +247,24 @@ def _psp_header(image, off, size, entry_class):
             return {"status": "UNKNOWN", "reason": f"unknown signature type {sig_type:#x}"}
         out["signature_type"] = SIGNATURE_TYPES[sig_type]
         out["signature_key_id"] = h[0x38:0x48].hex()
-    if struct.unpack_from(">I", h, 0x58)[0] & 0b11 == 0b11:  # PSPTool reads this field big-endian
-        return {"status": "UNKNOWN", "reason": "both sha256 and sha384 checksum bits set"}
-    if off + out["rom_size"] > len(image):
-        return {"status": "UNKNOWN", "reason": f"header size {out['rom_size']:#x} runs past the image"}
     return out
+
+
+def _following_headers(image, off, size, first):
+    """Further $PS1 headers packed back to back after the first one inside one entry.
+
+    PSPTool sizes a file by its first header, so it reports only that one; the
+    BC-250 FW_XHCI slot holds three. Stops at the first gap, parse failure or
+    zero header size. Returns the headers and the entry bytes they leave uncovered.
+    """
+    found, pos, end = [], off + first["rom_size"], off + size
+    while first["rom_size"] and pos + 0x100 <= end and image[pos + 0x10:pos + 0x14] == b"$PS1":
+        header = _psp_header(image, pos, end - pos, "header")
+        found.append(header)
+        if header["status"] != "parsed" or header["rom_size"] == 0 or pos + header["rom_size"] > end:
+            break
+        pos += header["rom_size"]
+    return found, max(end - pos, 0)
 
 
 def _amd_entry(image, e, bios_style):
@@ -285,6 +303,11 @@ def _amd_entry(image, e, bios_style):
     elif item["content_status"] == "hashed":
         try:
             item["header"] = _psp_header(image, loc_off, size, entry_class)
+            if item["header"]["status"] == "parsed" and item["header"]["rom_size"] < size:
+                following, uncovered = _following_headers(image, loc_off, size, item["header"])
+                if following:
+                    item["following_headers"] = following
+                    item["bytes_after_headers"] = uncovered
         except ImageError as exc:
             item["header"] = {"status": "UNKNOWN", "reason": str(exc)}
     elif item["content_status"] == "UNKNOWN":

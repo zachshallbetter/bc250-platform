@@ -172,7 +172,9 @@
         "address_mode": {"enum": ["physical", "relative_to_bios", "relative_to_directory", "relative_to_slot"]},
         "content_status": {"enum": ["hashed", "no_location", "zero_size", "out_of_bounds", "UNKNOWN"]},
         "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
-        "header": {"$ref": "#/$defs/amd_entry_header"}
+        "header": {"$ref": "#/$defs/amd_entry_header"},
+        "following_headers": {"description": "Further headers packed back to back after the first inside this entry (the first header's rom_size is smaller than the entry).", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/amd_entry_header"}},
+        "bytes_after_headers": {"description": "Entry bytes not covered by the first and following headers' declared sizes.", "type": "integer", "minimum": 0}
       }
     },
     "amd_entry_header": {
