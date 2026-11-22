@@ -1,6 +1,6 @@
 # BC-250 BIOS P3.00: APCB decode and GDDR6 memory-configuration model
 
-**Status:** decoded offline from the two P3.00 image files in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/apcb_decode.py`](../../tools/apcb_decode.py) (decoder 0.2). Setup-question links come from a static trace of host code with [`tools/apcb_consumers.py`](../../tools/apcb_consumers.py) (tracer 0.1). Ticket: [CAP-022](https://github.com/zachshallbetter/bc250-platform/issues/117). Nothing was executed, emulated or written to any image or board, and no memory training was run or observed. The model is [`memory-config.json`](memory-config.json) ([schema](../../schemas/memory-config.schema.json)).
+**Status:** decoded offline from the two P3.00 image files in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/apcb_decode.py`](../../tools/apcb_decode.py) (decoder 0.2). Setup-question links come from a static trace of host code with [`tools/apcb_consumers.py`](../../tools/apcb_consumers.py) (tracer 0.1). Reader sites come from a static search of the PSP ABLs, inflated in memory only, with [`tools/abl_readers.py`](../../tools/abl_readers.py) (searcher 0.1). Ticket: [CAP-022](https://github.com/zachshallbetter/bc250-platform/issues/117). Nothing was executed, emulated or written to any image or board, and no memory training was run or observed. The model is [`memory-config.json`](memory-config.json) ([schema](../../schemas/memory-config.schema.json)).
 
 ## Method
 
@@ -123,11 +123,38 @@ The library's parameter-type switch maps types 1–2 to PSP, 3–4 to CCX, 5–6
 | CBS `0x0f` (233, values withheld) | `code_found`: one CBS question per token (`cbs_parameter_lists`) | Written always by the type-`0xF` builder; values equal AmdSetup |
 | MEM `0x070b`, `0x0717` (1750) | `inferred`: *Memory Clock Speed* (AmdSetup 790) | Code-found: that question writes CBS `0xD` token `0x07` when not Auto, and the image stores Auto (255). That the ABL lets it override these MEM tokens is inferred |
 | MEM `0x0712` (8192) | `inferred`: *UMA Frame buffer Size* (AmdSetup 607) | Code-found: it writes CBS `0xD` token `0x06` when not Auto, and the image stores Auto (`0xFFFFFFFF`). The link to `0x0712` is by value only |
-| Other MEM (46), DF (14), FCH (4), PSP (2) | UNKNOWN, with a recorded reason | No host writer: CbsSetupDxe, the only protocol caller, writes CBS types only. No host reader: no module holds these lists' attribute words or locates the protocol for them. The documented reader, the PSP ABLs, was not examined |
+| Other MEM (46), DF (14), FCH (4), PSP (2) | UNKNOWN on the writer side, with a recorded reason | No host writer: CbsSetupDxe, the only protocol caller, writes CBS types only. Their readers are in the ABLs (next section) |
 
 Earlier negative results still hold: neither the MEM `0x07` nor the CBS `0x0f` attribute list appears verbatim in any module, and no module holds a table of their attribute words. The CBS lists are assembled by code, not copied from a table.
 
 CAP-018 left the *Memory Clock Speed* APCB update path "not traced". This trace supplies that path (CBS `0xD` token `0x07`), so the two agree.
+
+## Readers in the ABLs
+
+The five ABL entries (PSP types `0x30`–`0x34`) carry header version `21.11.26.0`. All five are signed (SHA256, key id `663ca522…`), none is encrypted, and all are zlib-compressed. Each was inflated in memory, bounded by its header's uncompressed size, and every result matched that size. Only sizes and hashes of the plaintext are recorded; no ABL byte is stored or published. No decryption or key recovery was needed or attempted.
+
+| ABL | Plaintext | APCB getter | Getter evidence | Token sites |
+|---|---|---|---|---|
+| ABL0 (`0x30`) | 3,856 bytes | none | — | 0: a small loader stub that logs "APCB fail to load!" |
+| ABL1 (`0x31`) | 94,608 | `0x47c0`, 24 calls | callee `0x495c` holds `0x1701`–`0x1707` and `0x1fff`; the getter holds `0x1ffe` | 26 |
+| ABL2 (`0x32`) | 30,336 | `0x1d60`, 1 call | callee `0x1efc`, same immediates | 2 |
+| ABL3 (`0x33`) | 85,200 | `0x4d70`, 12 calls | callee `0x4f0c`, same immediates | 13 |
+| ABL4 (`0x34`) | 88,000 | `0x767c`, 2 calls | callee `0x7818`, same immediates | 3 |
+
+The plaintext is Thumb-2 code with APCB log strings: "Get config parameter: token %04x, timepoint %04x", "APCB Config parameter %04x mapped to CBS token %04x", "[MEM_CONF] Override Apcb.UmaSize". `tools/abl_readers.py` finds every `movw r0, #token` (or `movs r0, #token` below `0x100`) followed within 24 bytes by a `bl`. Under the ARM calling convention `r0` is the first argument.
+- **Getter:** the most frequent `bl` target among the `movw` sites, accepted only if it or a function it calls holds all APCB group ids and the `0x1FFF` terminator as immediates. That makes it the ABL-side counterpart of the host library's switch.
+- **Grading:** a site is `code_found` when every instruction between the load and the call is recognized and none writes `r0`. Otherwise it is `inferred`, and always `inferred` for tokens below `0x100`, which collide with CBS numbers.
+
+| Parameters | Reader status | Where |
+|---|---|---|
+| MEM `0x0701`–`0x0703`, `0x0706`–`0x0719` (23 tokens, 46 parameters) | `code_found` | ABL1, plus ABL3 for `0x0711`, `0x0712`, `0x0715`, `0x0716` |
+| DF `0x0301`–`0x0306`, `0x0308` (7 tokens, 14 parameters) | `code_found` | ABL3, plus ABL4 for `0x0301` |
+| FCH `0x1c02` (2 parameters) | `code_found` | ABL1, ABL2, ABL3, ABL4 |
+| PSP `0x0001`, `0x0002` | `inferred` | small immediates only |
+| MEM `0x0704` (MemUserTimingMode), `0x0705` (MemClockValue), `0x071a` (MemScrubL3Rate); FCH `0x1c01` | UNKNOWN | No immediate load before a getter call in any ABL. They may be read through a table, a computed token or another getter |
+| CBS `0x0d` (5) | UNKNOWN (reader side) | Not searched: CBS numbers overlap PSP tokens. The ABLs' config-to-CBS mapping table was not decoded |
+
+So the memory-clock tokens `0x070b`/`0x0717` (1750) and the UMA-size token `0x0712` (8192) are requested by ABL1 (and ABL3 for `0x0712`). What each ABL does with a value is not examined.
 
 ## Memory-configuration model
 
@@ -138,6 +165,8 @@ CAP-018 left the *Memory Clock Speed* APCB update path "not traced". This trace 
 - `cbs_parameter_lists`: CBS `0x0f`'s token, size, offset and setup question for each parameter, with values withheld;
 - `apcb_writers`: the two CbsSetupDxe writers, with token counts and image checks;
 - `setup_only_tokens`: the 130 tokens written only when a setting is not Auto, each with its question, Auto value and whether the image stores Auto;
+- `abl_inventory`: the five ABLs with header, signing, encryption, body status, plaintext size and hash, getter and site count;
+- each parameter's `reader`: `code_found`, `inferred` or UNKNOWN (with a reason), and its ABL sites as offsets in the plaintext;
 - `memory`: 33 topology, configuration and training fields;
 - `disagreements`: the four conflicts above.
 
@@ -146,12 +175,12 @@ Grades follow [SMU-MODEL.md](SMU-MODEL.md), with `decoded` added for values read
 | Grade | Meaning | Allowed source kind |
 |---|---|---|
 | `decoded` | Read from the image by `tools/apcb_decode.py` at the cited offset: bytes and layout, not meaning | `project_tool` |
-| `code_found` | Found in firmware code by `tools/apcb_consumers.py` at the cited module offset: which setting writes which token, not what the APCB reader does with it | `project_tool` |
+| `code_found` | Found in firmware code by `tools/apcb_consumers.py` (which setting writes which token) or `tools/abl_readers.py` (which ABL requests which token) at the cited offset, not what is done with the value | `project_tool` |
 | `documented` | Stated in pinned public code or documentation, or in this project's pinned record | `public_code`, `public_documentation`, `project_record` |
 | `source_claimed` | Reported by an external author, including one-board observations | `community_*`, `project_record` (PR #96) |
 | `hypothesis` | Inferred by this model | `this-model` only |
 
-Consumer records use `code_found`, `inferred` (linked by value, name or an indirect path) or UNKNOWN; an UNKNOWN consumer must state its reason. The current model has 94 `decoded`, 20 `code_found`, 141 `documented`, 29 `source_claimed` and 39 `hypothesis` claims. Fields known only by hypothesis are labelled so in their claims: total capacity 16 GiB and bus width 256 bit (from eight x32, 16 Gbit devices in the CAD). Data rate, channel organization, all 15 timings and the training outcome are UNKNOWN. `training_outcome_observed` is fixed `false` by the schema.
+Consumer records use `code_found`, `inferred` (linked by value, name or an indirect path) or UNKNOWN; an UNKNOWN consumer must state its reason. The current model has 94 `decoded`, 106 `code_found`, 146 `documented`, 29 `source_claimed` and 41 `hypothesis` claims. Fields known only by hypothesis are labelled so in their claims: total capacity 16 GiB and bus width 256 bit (from eight x32, 16 Gbit devices in the CAD). Data rate, channel organization, all 15 timings and the training outcome are UNKNOWN. `training_outcome_observed` is fixed `false` by the schema.
 
 ## How the synthetic memory_training event would cite this model (not implemented)
 
@@ -168,8 +197,8 @@ This PR changes no workbench behavior and does not edit `server.py`.
 ## Not done
 
 - ErrorOutControl, BoardIdGettingMethod and the `UNKN` group are not decoded; the reasons are recorded above.
-- No reader of any APCB parameter was traced. The ABLs (PSP `0x30`–`0x34`) are compressed and signed and were not decompressed or examined. Every reader-side link therefore stays inferred or UNKNOWN.
-- The 66 MEM, DF, FCH and PSP parameters have no host writer or reader in the image. Only the ABLs could close them.
+- Reader sites show which ABL requests a token, not how the value is used. No ABL control flow beyond the load-and-call pattern was decoded.
+- Four non-CBS tokens (`0x0704`, `0x0705`, `0x071a`, `0x1c01`) have no reader site, the two PSP tokens only weak ones, and CBS readers were not searched.
 - No second parser was run: Oxide's crate was not built. The cross-checks are its pinned source, coreboot's pinned documentation, PR #96's independent group walk, and value matches with the community sources.
 - P2.00 and P5.00 are not available (as in CAP-017).
 

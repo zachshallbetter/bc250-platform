@@ -24,14 +24,15 @@
     "disagreements",
     "limitations",
     "apcb_writers",
-    "setup_only_tokens"
+    "setup_only_tokens",
+    "abl_inventory"
   ],
   "properties": {
     "$schema": {
       "type": "string"
     },
     "schema_version": {
-      "const": "0.2"
+      "const": "0.3"
     },
     "model_id": {
       "const": "bc250-memory-config"
@@ -142,6 +143,12 @@
       "type": "array",
       "items": {
         "$ref": "#/$defs/setup_link"
+      }
+    },
+    "abl_inventory": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/abl"
       }
     }
   },
@@ -568,7 +575,8 @@
         "image_offset",
         "attribute_offset",
         "consumer",
-        "claims"
+        "claims",
+        "reader"
       ],
       "properties": {
         "id": {
@@ -622,6 +630,9 @@
           "items": {
             "$ref": "#/$defs/claim"
           }
+        },
+        "reader": {
+          "$ref": "#/$defs/reader"
         }
       }
     },
@@ -1012,6 +1023,258 @@
         }
       ],
       "description": "Consumer record for a whole list; per-token setup links are in the list's tokens."
+    },
+    "abl": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "source_name",
+        "offset",
+        "size",
+        "sha256",
+        "header",
+        "body_status",
+        "getter",
+        "site_count",
+        "claims"
+      ],
+      "properties": {
+        "type": {
+          "type": "integer"
+        },
+        "source_name": {
+          "type": "string"
+        },
+        "offset": {
+          "type": "integer"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hex64"
+        },
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "signed",
+            "signature_type",
+            "signature_key_id",
+            "encrypted",
+            "compressed"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "signed": {
+              "type": "boolean"
+            },
+            "signature_type": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "signature_key_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "encrypted": {
+              "type": "boolean"
+            },
+            "compressed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "body_status": {
+          "enum": [
+            "decompressed",
+            "plaintext",
+            "encrypted",
+            "UNKNOWN"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "plaintext_size": {
+          "type": "integer"
+        },
+        "plaintext_sha256": {
+          "$ref": "#/$defs/hex64",
+          "description": "Hash of the in-memory plaintext; the plaintext itself is never stored or published."
+        },
+        "getter": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "offset",
+            "calls",
+            "verified",
+            "evidence"
+          ],
+          "properties": {
+            "offset": {
+              "type": "integer"
+            },
+            "calls": {
+              "type": "integer"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "evidence": {
+              "type": "string"
+            }
+          }
+        },
+        "site_count": {
+          "type": "integer"
+        },
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "body_status": {
+                "enum": [
+                  "encrypted",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "reader": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "sites",
+        "claims"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "code_found",
+            "inferred",
+            "UNKNOWN"
+          ],
+          "description": "code_found: an ABL loads this token into r0 and calls its verified APCB getter with r0 unchanged; inferred: a weaker site; UNKNOWN: no site, see reason."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "abl_type",
+              "abl",
+              "load_offset",
+              "call_offset",
+              "grade"
+            ],
+            "properties": {
+              "abl_type": {
+                "type": "integer"
+              },
+              "abl": {
+                "type": "string"
+              },
+              "load_offset": {
+                "type": "integer",
+                "description": "Offset in the ABL plaintext."
+              },
+              "call_offset": {
+                "type": "integer"
+              },
+              "grade": {
+                "enum": [
+                  "code_found",
+                  "inferred"
+                ]
+              }
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "UNKNOWN"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "reason"
+            ],
+            "properties": {
+              "sites": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "code_found"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sites": {
+                "contains": {
+                  "properties": {
+                    "grade": {
+                      "const": "code_found"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

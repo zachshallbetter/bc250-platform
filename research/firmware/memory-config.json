@@ -1,6 +1,6 @@
 {
  "$schema": "../../schemas/memory-config.schema.json",
- "schema_version": "0.2",
+ "schema_version": "0.3",
  "model_id": "bc250-memory-config",
  "as_of": "2026-11-21",
  "issue": "CAP-022",
@@ -32,6 +32,12 @@
    "locator": "tools/apcb_consumers.py",
    "revision": "tracer-0.1",
    "scope": "Static trace of the APCB protocol, its callers and their attribute/value builders; produced every 'code_found' claim."
+  },
+  "abl-readers": {
+   "kind": "project_tool",
+   "locator": "tools/abl_readers.py",
+   "revision": "searcher-0.1",
+   "scope": "Static search of the in-memory ABL plaintext for APCB token loads passed to the ABL's APCB getter; produced every reader 'code_found' claim."
   },
   "apcb-decode": {
    "kind": "project_tool",
@@ -104,7 +110,7 @@
   "this-model": {
    "kind": "project_record",
    "locator": "research/firmware/memory-config.json",
-   "revision": "cap-022-model-0.2",
+   "revision": "cap-022-model-0.3",
    "scope": "Inferences made by this model; grade is always hypothesis."
   }
  },
@@ -1834,12 +1840,245 @@
    "stored_equals_auto": true
   }
  ],
+ "abl_inventory": [
+  {
+   "type": 48,
+   "source_name": "ABL0",
+   "offset": 10090240,
+   "size": 1088,
+   "sha256": "8591b9e8429f74aff7e1a38c79fb385ffbab017cb30295432ff1d9a9313e0adf",
+   "header": {
+    "version": "21.11.26.0",
+    "signed": true,
+    "signature_type": "SHA256",
+    "signature_key_id": "663ca5220aad4b569fc565d36e2e4ed7",
+    "encrypted": false,
+    "compressed": true
+   },
+   "body_status": "decompressed",
+   "plaintext_size": 3856,
+   "plaintext_sha256": "cd74db322ad1e3e3b000f985ee2cffb5ed3d2c1d1e9ef0737b099eb4e574bd2e",
+   "getter": null,
+   "site_count": 0,
+   "claims": [
+    {
+     "source": "cap017-psp-directory",
+     "locator": "PSP entry 0x30",
+     "grade": "documented",
+     "statement": "Header version 21.11.26.0, signed (SHA256), not encrypted, compressed."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "PSP entry 0x30",
+     "grade": "code_found",
+     "statement": "Body decompressed in memory (3856 bytes, matching the header's uncompressed size); no token load followed by a getter call."
+    }
+   ]
+  },
+  {
+   "type": 49,
+   "source_name": "ABL1",
+   "offset": 10091520,
+   "size": 48848,
+   "sha256": "a13925644a95648e9867e333c0c7d11b4cfe9b91ed83febcc8cd55b3b1da2f83",
+   "header": {
+    "version": "21.11.26.0",
+    "signed": true,
+    "signature_type": "SHA256",
+    "signature_key_id": "663ca5220aad4b569fc565d36e2e4ed7",
+    "encrypted": false,
+    "compressed": true
+   },
+   "body_status": "decompressed",
+   "plaintext_size": 94608,
+   "plaintext_sha256": "ce0d5f3350b1382207c16f1cfda24a2161e7e05c3c3cfe5b4ee610273bdda84a",
+   "getter": {
+    "offset": 18368,
+    "calls": 24,
+    "verified": true,
+    "evidence": "function 0x495c holds immediates 0x1701-0x1707 and 0x1fff"
+   },
+   "site_count": 26,
+   "claims": [
+    {
+     "source": "cap017-psp-directory",
+     "locator": "PSP entry 0x31",
+     "grade": "documented",
+     "statement": "Header version 21.11.26.0, signed (SHA256), not encrypted, compressed."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "PSP entry 0x31",
+     "grade": "code_found",
+     "statement": "Body decompressed in memory (94608 bytes, matching the header's uncompressed size); APCB getter at 0x47c0 (verified), 26 token sites."
+    }
+   ]
+  },
+  {
+   "type": 50,
+   "source_name": "ABL2",
+   "offset": 10140416,
+   "size": 16240,
+   "sha256": "7bec60035bd5c969bb37d6c9d2b44622babf1cdccd10c761d620e0621cf9fd4f",
+   "header": {
+    "version": "21.11.26.0",
+    "signed": true,
+    "signature_type": "SHA256",
+    "signature_key_id": "663ca5220aad4b569fc565d36e2e4ed7",
+    "encrypted": false,
+    "compressed": true
+   },
+   "body_status": "decompressed",
+   "plaintext_size": 30336,
+   "plaintext_sha256": "210752e62ff88cea6347c408f0b6e16834a30dfb26259499c9a7fc60e5fd2987",
+   "getter": {
+    "offset": 7520,
+    "calls": 1,
+    "verified": true,
+    "evidence": "function 0x1efc holds immediates 0x1701-0x1707 and 0x1fff"
+   },
+   "site_count": 2,
+   "claims": [
+    {
+     "source": "cap017-psp-directory",
+     "locator": "PSP entry 0x32",
+     "grade": "documented",
+     "statement": "Header version 21.11.26.0, signed (SHA256), not encrypted, compressed."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "PSP entry 0x32",
+     "grade": "code_found",
+     "statement": "Body decompressed in memory (30336 bytes, matching the header's uncompressed size); APCB getter at 0x1d60 (verified), 2 token sites."
+    }
+   ]
+  },
+  {
+   "type": 51,
+   "source_name": "ABL3",
+   "offset": 10156800,
+   "size": 41312,
+   "sha256": "a29f61ad3c67f56d81f4ce3b2d6c4c3e8cd3ee30960eaaa73945213354e81ada",
+   "header": {
+    "version": "21.11.26.0",
+    "signed": true,
+    "signature_type": "SHA256",
+    "signature_key_id": "663ca5220aad4b569fc565d36e2e4ed7",
+    "encrypted": false,
+    "compressed": true
+   },
+   "body_status": "decompressed",
+   "plaintext_size": 85200,
+   "plaintext_sha256": "4b9f013864e9c96d5fed681a43af5e91d8322aaf6c51679e728b0ca099df94ba",
+   "getter": {
+    "offset": 19824,
+    "calls": 12,
+    "verified": true,
+    "evidence": "function 0x4f0c holds immediates 0x1701-0x1707 and 0x1fff"
+   },
+   "site_count": 13,
+   "claims": [
+    {
+     "source": "cap017-psp-directory",
+     "locator": "PSP entry 0x33",
+     "grade": "documented",
+     "statement": "Header version 21.11.26.0, signed (SHA256), not encrypted, compressed."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "PSP entry 0x33",
+     "grade": "code_found",
+     "statement": "Body decompressed in memory (85200 bytes, matching the header's uncompressed size); APCB getter at 0x4d70 (verified), 13 token sites."
+    }
+   ]
+  },
+  {
+   "type": 52,
+   "source_name": "ABL4",
+   "offset": 10198272,
+   "size": 40928,
+   "sha256": "8ae6efffc2d111cbb9f49c2271879ade621dd7be901360ebfc8b6155b560589f",
+   "header": {
+    "version": "21.11.26.0",
+    "signed": true,
+    "signature_type": "SHA256",
+    "signature_key_id": "663ca5220aad4b569fc565d36e2e4ed7",
+    "encrypted": false,
+    "compressed": true
+   },
+   "body_status": "decompressed",
+   "plaintext_size": 88000,
+   "plaintext_sha256": "5e3908768e281b0a2235e9988743f6a8fa383772ebf20ef0e183c039c7fedca6",
+   "getter": {
+    "offset": 30332,
+    "calls": 2,
+    "verified": true,
+    "evidence": "function 0x7818 holds immediates 0x1701-0x1707 and 0x1fff"
+   },
+   "site_count": 3,
+   "claims": [
+    {
+     "source": "cap017-psp-directory",
+     "locator": "PSP entry 0x34",
+     "grade": "documented",
+     "statement": "Header version 21.11.26.0, signed (SHA256), not encrypted, compressed."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "PSP entry 0x34",
+     "grade": "code_found",
+     "statement": "Body decompressed in memory (88000 bytes, matching the header's uncompressed size); APCB getter at 0x767c (verified), 3 token sites."
+    }
+   ]
+  }
+ ],
  "parameters": [
   {
    "id": "apcb.PSPG.0x02.0x0001",
    "group": "PSPG",
    "entry_id": 2,
    "token": 1,
+   "reader": {
+    "status": "inferred",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 3390,
+      "call_offset": 3406,
+      "grade": "inferred"
+     },
+     {
+      "abl_type": 50,
+      "abl": "ABL2",
+      "load_offset": 3358,
+      "call_offset": 3374,
+      "grade": "inferred"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 4538,
+      "call_offset": 4554,
+      "grade": "inferred"
+     },
+     {
+      "abl_type": 52,
+      "abl": "ABL4",
+      "load_offset": 6646,
+      "call_offset": 6662,
+      "grade": "inferred"
+     }
+    ],
+    "claims": [
+     {
+      "source": "this-model",
+      "locator": "apcb token 0x0001",
+      "grade": "hypothesis",
+      "statement": "Only weak sites: the token is below 0x100 and shares its number with CBS tokens served by the same getter, or r0 preservation is not shown."
+     }
+    ]
+   },
    "source_name": "UNKNOWN",
    "name_fit": "unchecked",
    "size": 4,
@@ -1848,7 +2087,7 @@
    "attribute_offset": 11210940,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -1866,6 +2105,26 @@
    "group": "PSPG",
    "entry_id": 2,
    "token": 2,
+   "reader": {
+    "status": "inferred",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 28298,
+      "call_offset": 28306,
+      "grade": "inferred"
+     }
+    ],
+    "claims": [
+     {
+      "source": "this-model",
+      "locator": "apcb token 0x0002",
+      "grade": "hypothesis",
+      "statement": "Only weak sites: the token is below 0x100 and shares its number with CBS tokens served by the same getter, or r0 preservation is not shown."
+     }
+    ]
+   },
    "source_name": "UNKNOWN",
    "name_fit": "unchecked",
    "size": 4,
@@ -1874,7 +2133,7 @@
    "attribute_offset": 11210944,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -1892,6 +2151,33 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 769,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 24236,
+      "call_offset": 24244,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 52,
+      "abl": "ABL4",
+      "load_offset": 35440,
+      "call_offset": 35448,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x5eac->bl 0x5eb4 (code_found), ABL4 0x8a70->bl 0x8a78 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0301 into r0 and calls its APCB parameter getter (0x4d70, 0x767c), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfGmiEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -1900,7 +2186,7 @@
    "attribute_offset": 11211028,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1933,6 +2219,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 770,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22238,
+      "call_offset": 22246,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56de->bl 0x56e6 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0302 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfXgmiEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -1941,7 +2247,7 @@
    "attribute_offset": 11211032,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1974,6 +2280,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 771,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22164,
+      "call_offset": 22172,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x5694->bl 0x569c (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0303 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfSaveRestoreMemEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -1982,7 +2308,7 @@
    "attribute_offset": 11211036,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2015,6 +2341,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 772,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22266,
+      "call_offset": 22276,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56fa->bl 0x5704 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0304 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfSysStorageAtTopOfMem",
    "name_fit": "unchecked",
    "size": 1,
@@ -2023,7 +2369,7 @@
    "attribute_offset": 11211040,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2056,6 +2402,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 773,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22206,
+      "call_offset": 22212,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56be->bl 0x56c4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0305 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfProbeFilter",
    "name_fit": "unchecked",
    "size": 1,
@@ -2064,7 +2430,7 @@
    "attribute_offset": 11211044,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2097,6 +2463,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 774,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22298,
+      "call_offset": 22306,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x571a->bl 0x5722 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0306 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfBottomIo",
    "name_fit": "unchecked",
    "size": 4,
@@ -2105,7 +2491,7 @@
    "attribute_offset": 11211048,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2138,6 +2524,26 @@
    "group": "DFG",
    "entry_id": 5,
    "token": 776,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21990,
+      "call_offset": 22000,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x55e6->bl 0x55f0 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0308 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfMemInterleavingSize",
    "name_fit": "unchecked",
    "size": 2,
@@ -2146,7 +2552,7 @@
    "attribute_offset": 11211052,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2179,6 +2585,33 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 769,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 24236,
+      "call_offset": 24244,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 52,
+      "abl": "ABL4",
+      "load_offset": 35440,
+      "call_offset": 35448,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x5eac->bl 0x5eb4 (code_found), ABL4 0x8a70->bl 0x8a78 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0301 into r0 and calls its APCB parameter getter (0x4d70, 0x767c), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfGmiEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -2187,7 +2620,7 @@
    "attribute_offset": 11211088,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2220,6 +2653,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 770,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22238,
+      "call_offset": 22246,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56de->bl 0x56e6 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0302 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfXgmiEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -2228,7 +2681,7 @@
    "attribute_offset": 11211092,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2261,6 +2714,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 771,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22164,
+      "call_offset": 22172,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x5694->bl 0x569c (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0303 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfSaveRestoreMemEncrypt",
    "name_fit": "unchecked",
    "size": 1,
@@ -2269,7 +2742,7 @@
    "attribute_offset": 11211096,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2302,6 +2775,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 772,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22266,
+      "call_offset": 22276,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56fa->bl 0x5704 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0304 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfSysStorageAtTopOfMem",
    "name_fit": "unchecked",
    "size": 1,
@@ -2310,7 +2803,7 @@
    "attribute_offset": 11211100,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2343,6 +2836,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 773,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22206,
+      "call_offset": 22212,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x56be->bl 0x56c4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0305 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfProbeFilter",
    "name_fit": "unchecked",
    "size": 1,
@@ -2351,7 +2864,7 @@
    "attribute_offset": 11211104,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2384,6 +2897,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 774,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22298,
+      "call_offset": 22306,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x571a->bl 0x5722 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0306 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfBottomIo",
    "name_fit": "unchecked",
    "size": 4,
@@ -2392,7 +2925,7 @@
    "attribute_offset": 11211108,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2425,6 +2958,26 @@
    "group": "DFG",
    "entry_id": 6,
    "token": 776,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21990,
+      "call_offset": 22000,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL3 0x55e6->bl 0x55f0 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0308 into r0 and calls its APCB parameter getter (0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "DfMemInterleavingSize",
    "name_fit": "unchecked",
    "size": 2,
@@ -2433,7 +2986,7 @@
    "attribute_offset": 11211112,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2466,6 +3019,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1793,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41008,
+      "call_offset": 41020,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa030->bl 0xa03c (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0701 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemBottomIo",
    "name_fit": "unchecked",
    "size": 2,
@@ -2474,7 +3047,7 @@
    "attribute_offset": 11211164,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2507,6 +3080,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1794,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41862,
+      "call_offset": 41866,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa386->bl 0xa38a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0702 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemHoleRemapping",
    "name_fit": "unchecked",
    "size": 2,
@@ -2515,7 +3108,7 @@
    "attribute_offset": 11211168,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2548,6 +3141,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1795,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41934,
+      "call_offset": 41940,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa3ce->bl 0xa3d4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0703 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemLimitToBelow1TiB",
    "name_fit": "unchecked",
    "size": 2,
@@ -2556,7 +3169,7 @@
    "attribute_offset": 11211172,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2589,6 +3202,12 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1796,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemUserTimingMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -2597,7 +3216,7 @@
    "attribute_offset": 11211176,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2630,6 +3249,12 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1797,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemClockValue",
    "name_fit": "unchecked",
    "size": 1,
@@ -2638,7 +3263,7 @@
    "attribute_offset": 11211180,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2671,6 +3296,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1798,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41960,
+      "call_offset": 41966,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa3e8->bl 0xa3ee (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0706 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableChipSelectInterleaving",
    "name_fit": "unchecked",
    "size": 1,
@@ -2679,7 +3324,7 @@
    "attribute_offset": 11211184,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2712,6 +3357,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1799,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41986,
+      "call_offset": 41992,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa402->bl 0xa408 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0707 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableChannelInterleaving",
    "name_fit": "unchecked",
    "size": 1,
@@ -2720,7 +3385,7 @@
    "attribute_offset": 11211188,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2753,6 +3418,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1800,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 42012,
+      "call_offset": 42018,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa41c->bl 0xa422 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0708 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableEccFeature",
    "name_fit": "unchecked",
    "size": 1,
@@ -2761,7 +3446,7 @@
    "attribute_offset": 11211192,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2794,6 +3479,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1801,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41090,
+      "call_offset": 41102,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa082->bl 0xa08e (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0709 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnablePowerDown",
    "name_fit": "unchecked",
    "size": 1,
@@ -2802,7 +3507,7 @@
    "attribute_offset": 11211196,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2835,6 +3540,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1802,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41174,
+      "call_offset": 41186,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0d6->bl 0xa0e2 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070a into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableParity",
    "name_fit": "unchecked",
    "size": 4,
@@ -2843,7 +3568,7 @@
    "attribute_offset": 11211200,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2876,6 +3601,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1803,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41202,
+      "call_offset": 41214,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0f2->bl 0xa0fe (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070b into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableBankSwizzle",
    "name_fit": "conflicts",
    "size": 4,
@@ -2938,6 +3683,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1804,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41258,
+      "call_offset": 41270,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa12a->bl 0xa136 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070c into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableClearing",
    "name_fit": "unchecked",
    "size": 1,
@@ -2946,7 +3711,7 @@
    "attribute_offset": 11211208,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2979,6 +3744,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1805,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41348,
+      "call_offset": 41352,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa184->bl 0xa188 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070d into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemUmaMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -2987,7 +3772,7 @@
    "attribute_offset": 11211212,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3020,6 +3805,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1806,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41314,
+      "call_offset": 41326,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa162->bl 0xa16e (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070e into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemUmaSize",
    "name_fit": "unchecked",
    "size": 1,
@@ -3028,7 +3833,7 @@
    "attribute_offset": 11211216,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3061,6 +3866,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1807,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41286,
+      "call_offset": 41298,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa146->bl 0xa152 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070f into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemRestoreControl",
    "name_fit": "unchecked",
    "size": 1,
@@ -3069,7 +3894,7 @@
    "attribute_offset": 11211220,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3102,6 +3927,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1808,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41230,
+      "call_offset": 41242,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa10e->bl 0xa11a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0710 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemSaveMemContextControl",
    "name_fit": "unchecked",
    "size": 1,
@@ -3110,7 +3955,7 @@
    "attribute_offset": 11211224,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3143,6 +3988,33 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1809,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41034,
+      "call_offset": 41046,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21902,
+      "call_offset": 21914,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa04a->bl 0xa056 (code_found), ABL3 0x558e->bl 0x559a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0711 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemIsCapsuleMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -3151,7 +4023,7 @@
    "attribute_offset": 11211228,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3184,6 +4056,33 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1810,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41062,
+      "call_offset": 41074,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22074,
+      "call_offset": 22080,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa066->bl 0xa072 (code_found), ABL3 0x563a->bl 0x5640 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0712 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemForceTraining",
    "name_fit": "conflicts",
    "size": 4,
@@ -3240,6 +4139,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1811,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 8628,
+      "call_offset": 8634,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0x21b4->bl 0x21ba (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0713 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemDimmTypeMixedConfig",
    "name_fit": "unchecked",
    "size": 1,
@@ -3248,7 +4167,7 @@
    "attribute_offset": 11211236,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3281,6 +4200,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1812,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41368,
+      "call_offset": 41380,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa198->bl 0xa1a4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0714 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableAmp",
    "name_fit": "unchecked",
    "size": 1,
@@ -3289,7 +4228,7 @@
    "attribute_offset": 11211240,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3322,6 +4261,33 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1813,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41118,
+      "call_offset": 41130,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21958,
+      "call_offset": 21964,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa09e->bl 0xa0aa (code_found), ABL3 0x55c6->bl 0x55cc (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0715 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemDramDoubleRefreshRate",
    "name_fit": "unchecked",
    "size": 1,
@@ -3330,7 +4296,7 @@
    "attribute_offset": 11211244,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3363,6 +4329,33 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1814,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41146,
+      "call_offset": 41158,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22092,
+      "call_offset": 22104,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0ba->bl 0xa0c6 (code_found), ABL3 0x564c->bl 0x5658 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0716 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemPmuTrainingMode",
    "name_fit": "unchecked",
    "size": 4,
@@ -3371,7 +4364,7 @@
    "attribute_offset": 11211248,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3404,6 +4397,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1815,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41774,
+      "call_offset": 41786,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa32e->bl 0xa33a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0717 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEccRedirection",
    "name_fit": "conflicts",
    "size": 4,
@@ -3466,6 +4479,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1816,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41802,
+      "call_offset": 41814,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa34a->bl 0xa356 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0718 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemScrubDramRate",
    "name_fit": "unchecked",
    "size": 4,
@@ -3474,7 +4507,7 @@
    "attribute_offset": 11211256,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3507,6 +4540,26 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1817,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41834,
+      "call_offset": 41840,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa36a->bl 0xa370 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0719 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemScrubL2Rate",
    "name_fit": "unchecked",
    "size": 1,
@@ -3515,7 +4568,7 @@
    "attribute_offset": 11211260,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3548,6 +4601,12 @@
    "group": "MEMG",
    "entry_id": 7,
    "token": 1818,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemScrubL3Rate",
    "name_fit": "unchecked",
    "size": 1,
@@ -3556,7 +4615,7 @@
    "attribute_offset": 11211264,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3589,6 +4648,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1793,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41008,
+      "call_offset": 41020,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa030->bl 0xa03c (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0701 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemBottomIo",
    "name_fit": "unchecked",
    "size": 2,
@@ -3597,7 +4676,7 @@
    "attribute_offset": 11211336,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3630,6 +4709,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1794,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41862,
+      "call_offset": 41866,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa386->bl 0xa38a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0702 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemHoleRemapping",
    "name_fit": "unchecked",
    "size": 2,
@@ -3638,7 +4737,7 @@
    "attribute_offset": 11211340,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3671,6 +4770,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1795,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41934,
+      "call_offset": 41940,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa3ce->bl 0xa3d4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0703 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemLimitToBelow1TiB",
    "name_fit": "unchecked",
    "size": 2,
@@ -3679,7 +4798,7 @@
    "attribute_offset": 11211344,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3712,6 +4831,12 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1796,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemUserTimingMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -3720,7 +4845,7 @@
    "attribute_offset": 11211348,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3753,6 +4878,12 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1797,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemClockValue",
    "name_fit": "unchecked",
    "size": 1,
@@ -3761,7 +4892,7 @@
    "attribute_offset": 11211352,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3794,6 +4925,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1798,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41960,
+      "call_offset": 41966,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa3e8->bl 0xa3ee (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0706 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableChipSelectInterleaving",
    "name_fit": "unchecked",
    "size": 1,
@@ -3802,7 +4953,7 @@
    "attribute_offset": 11211356,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3835,6 +4986,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1799,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41986,
+      "call_offset": 41992,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa402->bl 0xa408 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0707 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableChannelInterleaving",
    "name_fit": "unchecked",
    "size": 1,
@@ -3843,7 +5014,7 @@
    "attribute_offset": 11211360,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3876,6 +5047,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1800,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 42012,
+      "call_offset": 42018,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa41c->bl 0xa422 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0708 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableEccFeature",
    "name_fit": "unchecked",
    "size": 1,
@@ -3884,7 +5075,7 @@
    "attribute_offset": 11211364,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3917,6 +5108,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1801,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41090,
+      "call_offset": 41102,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa082->bl 0xa08e (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0709 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnablePowerDown",
    "name_fit": "unchecked",
    "size": 1,
@@ -3925,7 +5136,7 @@
    "attribute_offset": 11211368,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3958,6 +5169,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1802,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41174,
+      "call_offset": 41186,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0d6->bl 0xa0e2 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070a into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableParity",
    "name_fit": "unchecked",
    "size": 4,
@@ -3966,7 +5197,7 @@
    "attribute_offset": 11211372,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3999,6 +5230,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1803,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41202,
+      "call_offset": 41214,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0f2->bl 0xa0fe (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070b into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableBankSwizzle",
    "name_fit": "conflicts",
    "size": 4,
@@ -4061,6 +5312,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1804,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41258,
+      "call_offset": 41270,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa12a->bl 0xa136 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070c into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableClearing",
    "name_fit": "unchecked",
    "size": 1,
@@ -4069,7 +5340,7 @@
    "attribute_offset": 11211380,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4102,6 +5373,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1805,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41348,
+      "call_offset": 41352,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa184->bl 0xa188 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070d into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemUmaMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -4110,7 +5401,7 @@
    "attribute_offset": 11211384,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4143,6 +5434,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1806,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41314,
+      "call_offset": 41326,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa162->bl 0xa16e (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070e into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemUmaSize",
    "name_fit": "unchecked",
    "size": 1,
@@ -4151,7 +5462,7 @@
    "attribute_offset": 11211388,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4184,6 +5495,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1807,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41286,
+      "call_offset": 41298,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa146->bl 0xa152 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x070f into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemRestoreControl",
    "name_fit": "unchecked",
    "size": 1,
@@ -4192,7 +5523,7 @@
    "attribute_offset": 11211392,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4225,6 +5556,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1808,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41230,
+      "call_offset": 41242,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa10e->bl 0xa11a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0710 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemSaveMemContextControl",
    "name_fit": "unchecked",
    "size": 1,
@@ -4233,7 +5584,7 @@
    "attribute_offset": 11211396,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4266,6 +5617,33 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1809,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41034,
+      "call_offset": 41046,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21902,
+      "call_offset": 21914,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa04a->bl 0xa056 (code_found), ABL3 0x558e->bl 0x559a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0711 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemIsCapsuleMode",
    "name_fit": "unchecked",
    "size": 1,
@@ -4274,7 +5652,7 @@
    "attribute_offset": 11211400,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4307,6 +5685,33 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1810,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41062,
+      "call_offset": 41074,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22074,
+      "call_offset": 22080,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa066->bl 0xa072 (code_found), ABL3 0x563a->bl 0x5640 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0712 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemForceTraining",
    "name_fit": "conflicts",
    "size": 4,
@@ -4363,6 +5768,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1811,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 8628,
+      "call_offset": 8634,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0x21b4->bl 0x21ba (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0713 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemDimmTypeMixedConfig",
    "name_fit": "unchecked",
    "size": 1,
@@ -4371,7 +5796,7 @@
    "attribute_offset": 11211408,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4404,6 +5829,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1812,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41368,
+      "call_offset": 41380,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa198->bl 0xa1a4 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0714 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEnableAmp",
    "name_fit": "unchecked",
    "size": 1,
@@ -4412,7 +5857,7 @@
    "attribute_offset": 11211412,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4445,6 +5890,33 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1813,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41118,
+      "call_offset": 41130,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 21958,
+      "call_offset": 21964,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa09e->bl 0xa0aa (code_found), ABL3 0x55c6->bl 0x55cc (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0715 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemDramDoubleRefreshRate",
    "name_fit": "unchecked",
    "size": 1,
@@ -4453,7 +5925,7 @@
    "attribute_offset": 11211416,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4486,6 +5958,33 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1814,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41146,
+      "call_offset": 41158,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 22092,
+      "call_offset": 22104,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa0ba->bl 0xa0c6 (code_found), ABL3 0x564c->bl 0x5658 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0716 into r0 and calls its APCB parameter getter (0x47c0, 0x4d70), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemPmuTrainingMode",
    "name_fit": "unchecked",
    "size": 4,
@@ -4494,7 +5993,7 @@
    "attribute_offset": 11211420,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4527,6 +6026,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1815,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41774,
+      "call_offset": 41786,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa32e->bl 0xa33a (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0717 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemEccRedirection",
    "name_fit": "conflicts",
    "size": 4,
@@ -4589,6 +6108,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1816,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41802,
+      "call_offset": 41814,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa34a->bl 0xa356 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0718 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemScrubDramRate",
    "name_fit": "unchecked",
    "size": 4,
@@ -4597,7 +6136,7 @@
    "attribute_offset": 11211428,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4630,6 +6169,26 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1817,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 41834,
+      "call_offset": 41840,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xa36a->bl 0xa370 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x0719 into r0 and calls its APCB parameter getter (0x47c0), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "MemScrubL2Rate",
    "name_fit": "unchecked",
    "size": 1,
@@ -4638,7 +6197,7 @@
    "attribute_offset": 11211432,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4671,6 +6230,12 @@
    "group": "MEMG",
    "entry_id": 8,
    "token": 1818,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "MemScrubL3Rate",
    "name_fit": "unchecked",
    "size": 1,
@@ -4679,7 +6244,7 @@
    "attribute_offset": 11211436,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -4712,6 +6277,12 @@
    "group": "FCHG",
    "entry_id": 11,
    "token": 7169,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "FchConsoleOutEnable",
    "name_fit": "unchecked",
    "size": 1,
@@ -4720,7 +6291,7 @@
    "attribute_offset": 11211780,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -4744,6 +6315,47 @@
    "group": "FCHG",
    "entry_id": 11,
    "token": 7170,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 3400,
+      "call_offset": 3406,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 50,
+      "abl": "ABL2",
+      "load_offset": 3368,
+      "call_offset": 3374,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 4548,
+      "call_offset": 4554,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 52,
+      "abl": "ABL4",
+      "load_offset": 6656,
+      "call_offset": 6662,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xd48->bl 0xd4e (code_found), ABL2 0xd28->bl 0xd2e (code_found), ABL3 0x11c4->bl 0x11ca (code_found), ABL4 0x1a00->bl 0x1a06 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x1c02 into r0 and calls its APCB parameter getter (0x1d60, 0x47c0, 0x4d70, 0x767c), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "FchConsoleOutSerialPort",
    "name_fit": "unchecked",
    "size": 1,
@@ -4752,7 +6364,7 @@
    "attribute_offset": 11211784,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -4776,6 +6388,12 @@
    "group": "FCHG",
    "entry_id": 12,
    "token": 7169,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "No ABL loads this token into r0 by immediate before a call to its verified APCB getter. It may be read through a table, a computed token or a getter this search does not recognize."
+   },
    "source_name": "FchConsoleOutEnable",
    "name_fit": "unchecked",
    "size": 1,
@@ -4784,7 +6402,7 @@
    "attribute_offset": 11211812,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -4808,6 +6426,47 @@
    "group": "FCHG",
    "entry_id": 12,
    "token": 7170,
+   "reader": {
+    "status": "code_found",
+    "sites": [
+     {
+      "abl_type": 49,
+      "abl": "ABL1",
+      "load_offset": 3400,
+      "call_offset": 3406,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 50,
+      "abl": "ABL2",
+      "load_offset": 3368,
+      "call_offset": 3374,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 51,
+      "abl": "ABL3",
+      "load_offset": 4548,
+      "call_offset": 4554,
+      "grade": "code_found"
+     },
+     {
+      "abl_type": 52,
+      "abl": "ABL4",
+      "load_offset": 6656,
+      "call_offset": 6662,
+      "grade": "code_found"
+     }
+    ],
+    "claims": [
+     {
+      "source": "abl-readers",
+      "locator": "ABL1 0xd48->bl 0xd4e (code_found), ABL2 0xd28->bl 0xd2e (code_found), ABL3 0x11c4->bl 0x11ca (code_found), ABL4 0x1a00->bl 0x1a06 (code_found)",
+      "grade": "code_found",
+      "statement": "The ABL loads token 0x1c02 into r0 and calls its APCB parameter getter (0x1d60, 0x47c0, 0x4d70, 0x767c), whose callees hold group ids 0x1701-0x1707 and 0x1fff."
+     }
+    ]
+   },
    "source_name": "FchConsoleOutSerialPort",
    "name_fit": "unchecked",
    "size": 1,
@@ -4816,7 +6475,7 @@
    "attribute_offset": 11211816,
    "consumer": {
     "status": "UNKNOWN",
-    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. Readers are recorded separately under 'reader'.",
     "candidates": [],
     "claims": []
    },
@@ -4840,6 +6499,12 @@
    "group": "CBSG",
    "entry_id": 13,
    "token": 29,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "CBS tokens were not searched in the ABLs: their numbers (0x01-0x162) overlap PSP tokens, so an immediate load cannot tell them apart. The ABLs' 'APCB Config parameter mapped to CBS token' table was not decoded."
+   },
    "source_name": "Cbs1d",
    "name_fit": "unchecked",
    "size": 4,
@@ -4884,6 +6549,12 @@
    "group": "CBSG",
    "entry_id": 13,
    "token": 30,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "CBS tokens were not searched in the ABLs: their numbers (0x01-0x162) overlap PSP tokens, so an immediate load cannot tell them apart. The ABLs' 'APCB Config parameter mapped to CBS token' table was not decoded."
+   },
    "source_name": "Cbs1e",
    "name_fit": "unchecked",
    "size": 4,
@@ -4928,6 +6599,12 @@
    "group": "CBSG",
    "entry_id": 13,
    "token": 21,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "CBS tokens were not searched in the ABLs: their numbers (0x01-0x162) overlap PSP tokens, so an immediate load cannot tell them apart. The ABLs' 'APCB Config parameter mapped to CBS token' table was not decoded."
+   },
    "source_name": "Cbs15",
    "name_fit": "unchecked",
    "size": 2,
@@ -4972,6 +6649,12 @@
    "group": "CBSG",
    "entry_id": 13,
    "token": 23,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "CBS tokens were not searched in the ABLs: their numbers (0x01-0x162) overlap PSP tokens, so an immediate load cannot tell them apart. The ABLs' 'APCB Config parameter mapped to CBS token' table was not decoded."
+   },
    "source_name": "Cbs17",
    "name_fit": "unchecked",
    "size": 2,
@@ -5016,6 +6699,12 @@
    "group": "CBSG",
    "entry_id": 13,
    "token": 25,
+   "reader": {
+    "status": "UNKNOWN",
+    "sites": [],
+    "claims": [],
+    "reason": "CBS tokens were not searched in the ABLs: their numbers (0x01-0x162) overlap PSP tokens, so an immediate load cannot tell them apart. The ABLs' 'APCB Config parameter mapped to CBS token' table was not decoded."
+   },
    "source_name": "Cbs19",
    "name_fit": "unchecked",
    "size": 2,
@@ -7102,6 +8791,18 @@
      "locator": "CbsSetupDxe CBS entry 0x0D token 0x07",
      "grade": "code_found",
      "statement": "Setup question 'Memory Clock Speed' (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 only when it differs from its Auto value 0xff. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "ABL1 0xa0f2",
+     "grade": "code_found",
+     "statement": "MEM token 0x070b is requested from the APCB getter by ABL1. What the ABL does with it is not examined."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "ABL1 0xa32e",
+     "grade": "code_found",
+     "statement": "MEM token 0x0717 is requested from the APCB getter by ABL1. What the ABL does with it is not examined."
     }
    ]
   },
@@ -7166,6 +8867,12 @@
      "locator": "CbsSetupDxe CBS entry 0x0D token 0x06",
      "grade": "code_found",
      "statement": "Setup question 'UMA Frame buffer Size' (AmdSetup offset 607) is written to CBS entry 0x0D token 0x06 only when it differs from its Auto value 0xffffffff. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "ABL1 0xa066, ABL3 0x563a",
+     "grade": "code_found",
+     "statement": "MEM token 0x0712 is requested from the APCB getter by ABL1, ABL3. What the ABL does with it is not examined."
     }
    ]
   },
@@ -7202,6 +8909,12 @@
      "locator": "CbsSetupDxe CBS entry 0x0D token 0x05",
      "grade": "code_found",
      "statement": "Setup question 'UMA Mode' (AmdSetup offset 606) is written to CBS entry 0x0D token 0x05 only when it differs from its Auto value 0xf. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
+    },
+    {
+     "source": "abl-readers",
+     "locator": "ABL1 0xa184",
+     "grade": "code_found",
+     "statement": "MEM token 0x070d is requested from the APCB getter by ABL1. What the ABL does with it is not examined."
     }
    ]
   },
@@ -7833,7 +9546,8 @@
  "limitations": [
   "Derived from two image files; not evidence that either image is installed on any board.",
   "Decoded values establish bytes and layout only. Token meanings come from sources written for other AMD platforms, and three of them conflict with the values.",
-  "Setup-question links are writer paths found in host code (CbsSetupDxe). No reader of any APCB parameter was traced: the PSP ABLs were not examined.",
+  "Setup-question links are writer paths found in host code (CbsSetupDxe). Reader sites are immediate token loads before a call to an ABL's APCB getter; they show the ABL asks for a token, not what it does with the value.",
+  "ABLs were inflated in memory only; no ABL byte is stored or published, only hashes, sizes and offsets.",
   "No training was run or observed. training_outcome_observed is fixed false and memory.training.outcome is UNKNOWN.",
   "CBS entry 0x0F values are withheld from this public model; they stay in the private decode."
  ]
