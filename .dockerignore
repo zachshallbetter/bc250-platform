@@ -1,0 +1,17 @@
+.git
+.railway
+target
+__pycache__
+.pytest_cache
+*.pyc
+*.cad
+*.cad.txt
+*.bin
+*.rom
+*.dump
+*.fd
+*.img
+*.iso
+.env
+.env.*
+/mnt/data
