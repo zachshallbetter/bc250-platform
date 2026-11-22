@@ -150,3 +150,6 @@ Existing tasks retained: **UX-001–009** (stock UX/TV/input/power integration),
 ### Implemented headless seed and open renderer gate
 
 The [Rust core](../crates/bc250-core/src/lib.rs) now has source-graded types, stable original home-scene tile IDs, semantic navigation actions and deterministic headless replay. The [synthetic board](../crates/bc250-sim/src/lib.rs) exercises independently computed virtual states. No actual workbench, renderer integration, controller HID driver, product media player, or TV scene has been delivered. Verify Rust compilation and event-trace parity before advancing the toolkit comparison in UX-010. [Remediation state](AUDIT-REMEDIATION.md).
+
+
+The [source-only GenCAD graph schema](../schemas/board-graph.schema.json) and `--graph` exporter can provide typed component/net data for the eventual UX-014 inspector. The actual rendered graph, Rust data binding and electrical validation remain incomplete; the complete source and derived full graph should stay private until redistribution rights are reviewed.
