@@ -1,0 +1,151 @@
+{
+ "bc250_hardware": false,
+ "guest": {
+  "acpi_tables": [
+   "APIC",
+   "DSDT",
+   "FACP",
+   "FACS",
+   "HPET",
+   "MCFG",
+   "WAET"
+  ],
+  "arch": "x86_64",
+  "cpu": {
+   "cpu_family": "15",
+   "flags": [
+    "fpu",
+    "de",
+    "pse",
+    "tsc",
+    "msr",
+    "pae",
+    "mce",
+    "cx8",
+    "apic",
+    "sep",
+    "mtrr",
+    "pge",
+    "mca",
+    "cmov",
+    "pat",
+    "pse36",
+    "clflush",
+    "mmx",
+    "fxsr",
+    "sse",
+    "sse2",
+    "syscall",
+    "nx",
+    "lm",
+    "rep_good",
+    "nopl",
+    "xtopology",
+    "cpuid",
+    "extd_apicid",
+    "pni",
+    "cx16",
+    "hypervisor",
+    "lahf_lm",
+    "svm",
+    "3dnowprefetch",
+    "vmmcall"
+   ],
+   "model_name": "QEMU Virtual CPU version 2.5+",
+   "vendor_id": "AuthenticAMD"
+  },
+  "kernel": "6.18.60-0-virt",
+  "pci": [
+   {
+    "bdf": "0000:00:00.0",
+    "class": "0x060000",
+    "device": "0x29c0",
+    "vendor": "0x8086"
+   },
+   {
+    "bdf": "0000:00:1f.0",
+    "class": "0x060100",
+    "device": "0x2918",
+    "vendor": "0x8086"
+   },
+   {
+    "bdf": "0000:00:1f.2",
+    "class": "0x010601",
+    "device": "0x2922",
+    "vendor": "0x8086"
+   },
+   {
+    "bdf": "0000:00:1f.3",
+    "class": "0x0c0500",
+    "device": "0x2930",
+    "vendor": "0x8086"
+   }
+  ]
+ },
+ "harness": {
+  "tool": "tools/qemu_smoke.py",
+  "version": "0.1"
+ },
+ "image": {
+  "bytes": 70254592,
+  "checksum_verified": true,
+  "file_name": "alpine-virt-3.24.4-x86_64.iso",
+  "sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "signature_verified": true,
+  "signing_key_fingerprint": "0482 D840 22F5 2DF1 C4E7 CD43 293A CD09 07D9 495A",
+  "url": "https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/x86_64/alpine-virt-3.24.4-x86_64.iso",
+  "version": "Alpine Linux 3.24.4 virt x86_64"
+ },
+ "label": "generic QEMU q35 TCG guest; NOT BC-250 or AMD Robin hardware",
+ "limitations": [
+  "Generic QEMU q35 machine with the qemu64 CPU model under TCG; it shows nothing about BC-250 or AMD Robin behavior.",
+  "PCI, CPUID and ACPI values are QEMU's defaults as seen by the guest.",
+  "No BC-250 ROM, passthrough, privileged device, host firmware or physical board was used."
+ ],
+ "manifest_kind": "generic_qemu_guest_manifest",
+ "qemu": {
+  "accelerator": "tcg",
+  "binary": "qemu-system-x86_64",
+  "binary_sha256": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+  "command": [
+   "qemu-system-x86_64",
+   "-accel",
+   "tcg",
+   "-machine",
+   "q35",
+   "-cpu",
+   "qemu64",
+   "-smp",
+   "1",
+   "-m",
+   "512",
+   "-nodefaults",
+   "-display",
+   "none",
+   "-monitor",
+   "none",
+   "-serial",
+   "stdio",
+   "-nic",
+   "none",
+   "-snapshot",
+   "-cdrom",
+   "<image>",
+   "-boot",
+   "d",
+   "-no-reboot"
+  ],
+  "cpu_model": "qemu64",
+  "firmware": "QEMU's bundled default PC firmware (SeaBIOS)",
+  "machine": "q35",
+  "network": "none",
+  "passthrough": "none",
+  "version": "QEMU emulator version 11.1.3"
+ },
+ "run": {
+  "duration_seconds": 13.1,
+  "passed": true,
+  "timeout_seconds": 600
+ },
+ "schema_version": "0.1"
+}
