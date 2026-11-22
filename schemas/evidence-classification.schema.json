@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 evidence classification independent dimensions v0.1",
+  "description": "Data schema, not a permission token or physical safety proof",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "origin",
+    "verification",
+    "availability",
+    "risk_level"
+  ],
+  "properties": {
+    "origin": {
+      "enum": [
+        "synthetic_model",
+        "external_source",
+        "physical_observation",
+        "derived_analysis"
+      ]
+    },
+    "verification": {
+      "enum": [
+        "unverified",
+        "reproduced",
+        "independently_verified"
+      ]
+    },
+    "availability": {
+      "enum": [
+        "not_assessed",
+        "supported",
+        "blocked",
+        "unsupported"
+      ]
+    },
+    "risk_level": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "synthetic_model"
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "const": "unverified"
+          },
+          "availability": {
+            "const": "not_assessed"
+          },
+          "risk_level": {
+            "const": "L0"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "const": "external_source"
+          }
+        },
+        "required": [
+          "origin"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "const": "unverified"
+          }
+        }
+      }
+    }
+  ]
+}
