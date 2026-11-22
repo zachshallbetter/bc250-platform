@@ -17,6 +17,7 @@ import firmware_fixture as fx  # noqa: E402
 
 SCHEMA = json.loads((ROOT / "schemas/bios-profile.schema.json").read_text(encoding="utf-8"))
 SERVER_FIXTURES = ROOT / "apps/bc250-cloud/python/fixtures/firmware"
+BUNDLED_PROFILES = ROOT / "apps/bc250-cloud/python/profiles"
 # Compressed bytes (and so image/module hashes) depend on the local liblzma build;
 # everything the simulator consumes must not.
 SEMANTIC_KEYS = ("setup_menus", "top_level_tabs", "nvram", "default_consistency", "label")
@@ -28,6 +29,16 @@ def stock():
 
 def modified(base):
     return bp.profile_bytes(fx.build_image(True), "synthetic-modified.rom", "synthetic-modified", base)
+
+
+def assert_public_export(case, doc):
+    errors = list(Draft202012Validator(SCHEMA).iter_errors(doc))
+    case.assertEqual(errors, [], [e.message for e in errors[:3]])
+    case.assertEqual(doc["export"]["kind"], "workbench")
+    nvram = doc["nvram"]
+    case.assertEqual((nvram["variable_inventory"], nvram["defaults"]), ([], {}))
+    for var in nvram["current"].values():
+        case.assertEqual(var["provenance"], "reconstructed_from_ifr_defaults")
 
 
 class BiosProfileTests(unittest.TestCase):
@@ -105,6 +116,31 @@ class BiosProfileTests(unittest.TestCase):
             self.assertEqual(json.loads(out.read_text())["label"], "synthetic-stock")
             with self.assertRaises(FileExistsError):
                 bp.main([str(image), "--output", str(out)])
+
+    def test_workbench_export_drops_image_nvram(self):
+        export = bp.export_workbench(self.stock)
+        assert_public_export(self, export)
+        text = json.dumps(export)
+        self.assertNotIn("keep-out".encode().hex(), text)
+        self.assertNotIn("Secret", text)
+        # Question bytes come from IFR defaults, so they equal the image here; nothing else is kept.
+        self.assertEqual(export["nvram"]["current"][f"Setup:{fx.VARSTORE_GUID}"]["data"], "0100280001000000")
+        self.assertEqual(export["setup_menus"], self.stock["setup_menus"])
+        with self.assertRaises(bp.ImageError):
+            bp.export_workbench(export)
+
+    def test_bundled_workbench_profiles_are_reviewed_exports(self):
+        bundled = sorted(BUNDLED_PROFILES.glob("*.json"))
+        self.assertEqual([p.name for p in bundled], ["chipset-menu-p3.00.json", "stock-p3.00.json"])
+        for path in bundled:
+            with self.subTest(path=path.name):
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                assert_public_export(self, doc)
+                self.assertEqual(doc["extractor"]["tool"], "tools/bios_profile.py")
+        chipset = json.loads((BUNDLED_PROFILES / "chipset-menu-p3.00.json").read_text(encoding="utf-8"))
+        self.assertEqual(chipset["source"]["sha256"][:12], "48fbe5d366e6")
+        self.assertEqual(chipset["modification"]["base_sha256"][:12], "07595ca3aecf")
+        self.assertEqual(chipset["modification"]["top_level_tabs"]["other"][2], "Chipset")
 
     def test_committed_server_fixtures_match_the_profiler(self):
         for doc in (self.stock, self.modified):

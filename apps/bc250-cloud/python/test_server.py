@@ -129,11 +129,20 @@ class FirmwareModelTests(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaises(firmware.SettingsError):
                 self.model.apply_settings(bad)
 
+    def test_bundled_exports_load_with_provenance(self):
+        bundled = firmware.load_profiles(str(Path(__file__).resolve().parent / "profiles"))
+        summary = bundled["chipset-menu-p3.00"].summary()
+        self.assertEqual(summary["value_source"], "ifr_default_reconstruction")
+        self.assertEqual([t["title"] for t in summary["top_level_tabs"]][2], "Chipset")
+        self.assertIn("hardware behavior unverified", summary["configuration_status"])
+
     def test_malformed_profiles_fail_closed(self):
         good = json.loads((FIXTURES / "synthetic-stock.json").read_text())
         for mutate in (lambda d: d.update(profile_kind="other"),
                        lambda d: d.update(label="../escape"),
                        lambda d: d["evidence"].update(verification="independently_verified"),
+                       lambda d: d.update(schema_version="0.2"),
+                       lambda d: d.pop("extractor"),
                        lambda d: d["setup_menus"][0]["forms"][0]["items"][1].update(offset=8)):
             doc = json.loads(json.dumps(good))
             mutate(doc)

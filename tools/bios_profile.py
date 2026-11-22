@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 PROFILE_SCHEMA_VERSION = "0.1"
+EXTRACTOR = {"tool": "tools/bios_profile.py", "version": "0.1"}
 FV_SIGNATURE = b"_FVH"
 EFS_SIGNATURE = 0x55AA55AA
 EFS_CANDIDATES = (0x020000, 0x820000, 0xC20000, 0xE20000, 0xF20000, 0xFA0000)
@@ -876,6 +877,8 @@ def profile_bytes(image, file_name, label=None, base=None):
     result = {
         "schema_version": PROFILE_SCHEMA_VERSION,
         "profile_kind": "bc250_firmware_profile",
+        "extractor": dict(EXTRACTOR),
+        "export": None,
         "label": label or file_name,
         "source": {"file_name": file_name, "size": len(image), "sha256": sha256(image)},
         "evidence": {"origin": "external_source", "verification": "unverified",
@@ -977,17 +980,72 @@ def diff_profiles(base, other):
             "menu_reference_changes": form_changes}
 
 
+EXPORT_EXCLUSIONS = (
+    "NVRAM variable bytes copied from the image (replaced by an IFR-default reconstruction)",
+    "NVRAM variable inventory (names, GUIDs, sizes of non-setup variables)",
+    "NVRAM default stores (StdDefaults/MfgDefaults contents)",
+)
+
+
+def export_workbench(full):
+    """Reduce a complete private profile to the reviewed subset the public workbench may serve.
+
+    Menus, tabs, module/directory inventory metadata, consistency counts and the
+    modification diff are kept. No NVRAM bytes leave the private profile: each
+    setup variable is rebuilt from IFR defaults (question bytes set to their
+    standard default, every other byte zero) so the setup model still has a
+    base state. The private profile's matching counts show how faithful that is.
+    """
+    if full.get("export") is not None:
+        raise ImageError("profile is already an export")
+    out = json.loads(json.dumps(full))
+    nvram = out["nvram"]
+    if nvram is not None:
+        rebuilt = {}
+        for menu in out["setup_menus"]:
+            for store in menu["varstores"]:
+                key = f"{store['name']}:{store['guid']}"
+                if key not in nvram["current"] or store["kind"] == "name_value":
+                    continue
+                buf = bytearray(store["size"])
+                for form in menu["forms"]:
+                    for q in form["items"]:
+                        if q.get("varstore_id") == store["id"] and q.get("offset") is not None \
+                                and q.get("default_value") is not None and "width" in q \
+                                and q["offset"] + q["width"] <= len(buf):
+                            buf[q["offset"]:q["offset"] + q["width"]] = \
+                                int(q["default_value"]).to_bytes(q["width"], "little")
+                rebuilt[key] = {"name": store["name"], "guid": store["guid"], "size": len(buf),
+                                "data": buf.hex(), "provenance": "reconstructed_from_ifr_defaults"}
+        out["nvram"] = {"volume_offset": nvram["volume_offset"], "store_offset": nvram["store_offset"],
+                        "current": rebuilt, "defaults": {}, "variable_inventory": []}
+    canonical_full = json.dumps(full, sort_keys=True, separators=(",", ":")).encode()
+    out["export"] = {"kind": "workbench", "source_profile_sha256": sha256(canonical_full),
+                     "excluded": list(EXPORT_EXCLUSIONS)}
+    out["limitations"] = out["limitations"] + [
+        "Workbench export: setup values are IFR defaults, not the image's stored NVRAM bytes."]
+    return out
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("image", type=Path)
+    parser.add_argument("image", type=Path, nargs="?")
+    parser.add_argument("--export-workbench", type=Path, metavar="PROFILE",
+                        help="write the reviewed public subset of an existing complete profile")
     parser.add_argument("--label")
     parser.add_argument("--base", type=Path,
                         help="unmodified image this one was derived from; records the difference")
+    parser.add_argument("--base-label", help="label recorded for the --base image")
     parser.add_argument("--output", type=Path, help="new file to create (never overwritten)")
     args = parser.parse_args(argv)
+    if (args.image is None) == (args.export_workbench is None):
+        parser.error("give either an image or --export-workbench PROFILE")
     try:
-        base = profile(args.base) if args.base else None
-        result = profile(args.image, args.label, base)
+        if args.export_workbench:
+            result = export_workbench(json.loads(args.export_workbench.read_text(encoding="utf-8")))
+        else:
+            base = profile(args.base, args.base_label) if args.base else None
+            result = profile(args.image, args.label, base)
     except ImageError as exc:
         parser.error(str(exc))
     content = json.dumps(result, indent=1, sort_keys=True) + "\n"

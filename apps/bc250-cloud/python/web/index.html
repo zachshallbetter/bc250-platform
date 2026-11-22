@@ -57,13 +57,13 @@
   </div>
  </section>
  <section class="panel" id="firmware">
-  <div class="ph"><h2>BIOS setup model</h2><span class="tag">PROFILE · EPHEMERAL</span></div>
+  <div class="ph"><h2>BIOS setup model</h2><span class="tag">AUTHENTIC FIRMWARE CONFIGURATION — HARDWARE BEHAVIOR UNVERIFIED</span></div>
   <div class="body">
    <div class="formgrid" style="grid-template-columns:1fr"><label class="field"><span>FIRMWARE PROFILE</span><select id="fwProfile"></select></label></div>
    <div class="tabs" id="fwTabs"></div>
    <div class="crumbs" id="fwCrumbs"></div>
    <div class="setup" id="fwForm"><div class="empty">No firmware profile is loaded on this service.</div></div>
-   <div id="fwStatus" class="status" style="margin-top:12px;line-height:1.6">Menus come from a firmware image profile. Values shown are the image's NVRAM; changes are evaluated on a copy and never written.</div>
+   <div id="fwStatus" class="status" style="margin-top:12px;line-height:1.6">Menus are extracted from a firmware image. Matching defaults show the values were decoded correctly, not that a setting has its intended physical effect. Changes are evaluated on a copy and never written.</div>
   </div>
  </section>
  <section class="panel" id="console">
@@ -143,7 +143,7 @@ async function fwLoad(label){
  $("fwTabs").innerHTML=fwProfile.top_level_tabs.map((t,i)=>'<button data-tab="'+i+'">'+escapeHTML(t.title)+'</button>').join("");
  document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{const t=fwProfile.top_level_tabs[Number(b.dataset.tab)];document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===b));fwTrail=[];fwOpen(t.formset_guid,t.form_id)}));
  const mod=fwProfile.modification;
- $("fwStatus").textContent=fwProfile.source_sha256.slice(0,16)+"… · "+fwProfile.formsets.map(f=>f.title+" "+f.question_count+"q").join(" · ")+(mod?" · differs from "+mod.base_label+" in "+mod.changed_modules.join(", "):"");
+ $("fwStatus").textContent=fwProfile.source_file+" "+fwProfile.source_sha256.slice(0,12)+"… · values: "+(fwProfile.value_source==="image_nvram"?"image NVRAM":"IFR defaults")+" · "+fwProfile.formsets.map(f=>f.title+" "+f.question_count+"q").join(" · ")+(mod?" · differs from "+mod.base_label+" in "+mod.changed_modules.join(", "):"");
  const first=document.querySelector("[data-tab]");if(first)first.click();else $("fwForm").innerHTML='<div class="empty">This profile has no top-level tab table.</div>';
 }
 async function fwOpen(formset,formId){
