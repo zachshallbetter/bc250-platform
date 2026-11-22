@@ -1,6 +1,6 @@
 # BC-250 BIOS P3.00: PSP and BIOS directory entries
 
-**Status:** reproduced offline from the two P3.00 image files listed in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.2). Ticket: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93). No entry was executed, emulated, decompressed, decrypted, signature-checked or extracted to a file, and nothing was read from or written to a board.
+**Status:** reproduced offline from the two P3.00 image files listed in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.2). Ticket: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93). The profiler executes, emulates, decompresses, decrypts and signature-checks nothing. The PSPTool cross-check (below) parsed the images and checked signatures in memory only. No entry was extracted to a file, and nothing was read from or written to a board.
 
 ## Method
 
@@ -60,9 +60,29 @@ Observations:
 - The second SMU entry (`0x12`) has 343 nonzero bytes, 264 of them after its header; the rest is zero.
 - `UMC_FW` (`0x4f`) has zero magic where the other headers carry `$PS1`, yet its remaining fields parse consistently.
 
+## Second parser: PSPTool run
+
+PSPTool at commit `bf7f6bde711f51d1c2d4716bb6de10ad83bc865f` was installed from that commit's source archive (sha256 `24fa51fa8b8bb7a423f7836e9df17cc029debd4afd979c049ac8b36a0ab133b1`). The git install fails because the repository's test-fixture submodule uses an SSH URL; the archive leaves that submodule out. The run used `psptool -E -j` on each image, read-only, with no extraction (`-X`) or replacement (`-R`). Its JSON output stays private alongside the profiles. The output is identical for the stock and CHIPSETMENU images.
+
+| Check | Result |
+|---|---|
+| Directories | Same two (`$PSP` at `0x8e0000`, `$BHD` at `0xab0000`). Neither parser finds a secondary directory |
+| Entries | PSPTool lists 18 PSP entries and 4 BIOS entries; the profiler lists 19 and 4. The only difference is type `0x01`, which PSPTool drops with the warning quoted below |
+| Type, offset, size | Equal for every shared entry except `0x44`, where PSPTool reports the size of the first packed file (`0x210`), not the directory size (`0x6610`) |
+| Type names | Equal (PSPTool's `sectionType` labels) |
+| Header version | Equal for all 15 header-bearing files. For `0x09`, `0x50` and `0x51` PSPTool prints `1`: its public-key and key-store classes report their own version field (for key stores, a fixed `1` in `key_store_file.py`), not header bytes `0x60..0x63`. The profiler's `30.1C.0.1` for `0x50`/`0x51` is those raw header bytes, and their meaning for key stores is unknown |
+| Signing key id | The first two bytes PSPTool prints (`signed(XXXX)`) equal the start of the profiler's `signature_key_id` for every signed entry |
+| Signed and header sizes | PSPTool's `sizes.signed` and `sizes.packed` equal the profiler's `size_signed` and `rom_size` for every header-bearing entry |
+| Compressed | The same five ABL entries in both |
+| Signatures | PSPTool reports `verified` for 15 entries (`0x02 0x08 0x12 0x13 0x20 0x24 0x28 0x30–0x34 0x44 0x45 0x4f`) and `no_key` for `0x09`, `0x50`, `0x51` |
+| xHCI packed files | PSPTool lists only the first file in the `0x44` slot. The second and third, which the profiler records as `following_headers`, are not listed by PSPTool |
+| BIOS entries | Same offsets, sizes and BIOS destination (`0x9e02000`). APOB has no address in either parser |
+
+Warning from PSPTool for type `0x01`, in both images: `ParseError ... Header size 0xd1fea445 overflows the parent buffer, likely not a PSP header`.
+
 ## Reconciliation with PR #96 (subsystem inventory)
 
-Draft [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96) (branch `research/bc250-subsystem-inventory`, commit `e6bc26e`) is a separate research pass over the same two images. Its `research/firmware/registry.json` hashes eight ranges using extractor 0.1 offsets, and it ran PSPTool at the same pinned commit `bf7f6bd`. This section cross-checks the two passes; PR #96's files are cited, not edited. I could not run PSPTool here (installing it was refused in this session), so the PSPTool column is PR #96's recorded output, checked against PSPTool's source at the same commit.
+Draft [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96) (branch `research/bc250-subsystem-inventory`, commit `e6bc26e`) is a separate research pass over the same two images. Its `research/firmware/registry.json` hashes eight ranges using extractor 0.1 offsets, and it ran PSPTool at the same pinned commit `bf7f6bd`. This section cross-checks the two passes; PR #96's files are cited, not edited. The PSPTool results below come from this project's own run of PSPTool (next section), not only from PR #96's record.
 
 | PR #96 registry `artifact_id` | Entry here | Offset / size | SHA-256 | Header |
 |---|---|---|---|---|
@@ -79,13 +99,14 @@ Both passes also agree that every entry is identical in the stock and modified i
 
 Discrepancies PR #96 flagged:
 
-- **Type `0x01` bootloader.** PSPTool reads the header size at `0x6c` before it checks the signed field. Here that size is `0xd1fea445`, so PSPTool stops with "header size overflows" and leaves the entry out (PR #96 counts 18 PSP entries). Extractor 0.2 now runs the checks in the same order and records the same reason, while keeping the entry and its hash. The two parsers agree; the open question is the format of these bytes.
+- **Type `0x01` bootloader.** PSPTool reads the header size at `0x6c` before it checks the signed field. Here that size is `0xd1fea445`, so PSPTool stops with "Header size 0xd1fea445 overflows the parent buffer, likely not a PSP header" and leaves the entry out. PR #96 and this project's PSPTool run both count 18 PSP entries. Extractor 0.2 now runs the checks in the same order and records the same reason, while keeping the entry and its hash. The two parsers agree; the open question is the format of these bytes.
 - **xHCI slot (26,128 bytes) versus the 528-byte wrapper.** PSPTool sizes the file by its first header (`rom_size` `0x210` = `0x100` header + `0x10` body + `0x100` signature), so it reports only that one. The slot actually holds two more signed files of `0x3200` bytes each, which together account for every byte of the slot. That resolves the size difference; the roles of the three files remain open.
 
 Registry entries that should change once both PRs land (left for PR #96's owner):
 
 - `fch-xhci-slot`: replace the "remaining slot bytes need explanation" limitation with the three-header layout (`0x210` + `0x3200` + `0x3200`, versions `0.0.0.1`, `3.29.83.13`, `3.19.58.37`, one shared key id), and keep the runtime-use question.
 - `psp-bootloader` and `local_observations` (PSPTool, `bootloader_warning`): record that extractor 0.2 reaches PSPTool's rejection for the same reason (header size `0xd1fea445`) and keeps the entry as UNKNOWN.
+- `local_observations` (PSPTool, `signature_scope`): this project's PSPTool run reports 15 entries `verified`, not three; list them (see "Second parser: PSPTool run").
 - `sources.bios-profile` and each artifact's `extraction_method`: once this PR merges, point them at extractor 0.2, which records these hashes and header fields directly.
 - The PR #96 checklist item that asks for both discrepancies to be resolved: the xHCI half is answered here; the bootloader header format is still open.
 
@@ -107,7 +128,7 @@ None of this is verified on a board, and none of it decodes SMU messages.
 
 - P2.00 and P5.00: **blocked**. No image is available to this project; their published hashes (`ee6150dfed33…`, `0d6f136cb120…`, as reported in BIOS-P3.00.md) have not been matched.
 - APCB (`0x60`) and BIOS (`0x62`) contents are hashed, not decoded. Decoding APCB memory parameters is out of CAP-017's scope.
-- This project's code verifies no signature, so its signed flags and key ids show only what the headers claim. PR #96 reports a separate PSPTool run that verified three wrapper signatures against keys found inside the images (see below); that is not a factory trust anchor.
+- The profiler verifies no signature, so its signed flags and key ids show only what the headers claim. In the PSPTool run, 15 entries are reported `verified` against keys found inside the image itself. That is not a check against a factory trust anchor.
 
 ## Limits
 
