@@ -12,6 +12,13 @@ These are **technical workstreams**, not schedule projects or boards. They share
 - UX owns the stable TV experience; CONSOLE may build an opt-in original launcher and experimental PS5-compatible runtime.
 - LAB owns authentication, approvals, experiment runner, provenance, audit trail and independent recovery integration.
 - CAP owns capability taxonomy and evidence grades shared across all workstreams.
+- VIRT owns virtual Robin device contracts and models, QEMU integration, approved offline firmware emulation, and validation of virtual behavior and failure traces.
+
+## Virtual Robin boundary
+
+- [CAP-021](https://github.com/zachshallbetter/bc250-platform/issues/109) owns the canonical PSP boot graph, its schema, and the evidence and unknowns attached to its stages and edges. [VIRT-004](https://github.com/zachshallbetter/bc250-platform/issues/101) consumes that graph directly as the PSP portion of the virtual boot dependency assessment. VIRT owns the emulator feasibility and interface requirements derived from it. Corrections to the PSP graph go through CAP-021.
+- CAP supplies source-qualified evidence, including [CAP-019’s static Super I/O initialization trace](https://github.com/zachshallbetter/bc250-platform/issues/95). [VIRT-011](https://github.com/zachshallbetter/bc250-platform/issues/112) owns the scoped execution of the host BIOS module against a virtual Super I/O interface and comparison with that trace. Execution of the EC program depends on acquisition of the separate `SIO1_R` image.
+- LAB retains experiment authorization, worker isolation, and evidence retention. PLAT and FW retain physical platform and firmware validation. PWR retains board cooling and fan safety. VIRT reports the scope and fidelity of virtual results against those workstreams’ evidence.
 
 ## Change-review rule
 Cross-workstream patches should identify the capability owner and affected supporting workstreams. A proposed new ticket should first search for the same outcome with different subsystem language. Duplicate outcomes should be consolidated into existing owner work rather than assigned to another group.
