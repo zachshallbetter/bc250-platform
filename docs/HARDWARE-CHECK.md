@@ -116,3 +116,15 @@ This is a **cross-cutting setup gate**, not a new separate workstream:
 | `PWR-003` | Conservative verified cooling assumptions before installing workloads |
 
 **Current implementation:** only the source comparison data, board evidence inventory and offline schema/example. No physical runner, installer wizard, auto-detected part verification, or authenticated gate exists. Consult [safety](SAFETY.md) and [chip variants](../research/chips/VARIANTS.md).
+
+
+## Offline fingerprint advisor — implemented subset
+
+The [read-only fingerprint advisor](../tools/fingerprint_plan.py) now accepts a JSON record matching [board fingerprint schema](../schemas/board-fingerprint.schema.json), compares pinned source hashes and variant IDs, reports missing cold checks, and flags unresolved J2001/I2C safety questions. Even if the input claims human review, the output always has **zero authorized operations**, null hardware-safety conclusion, and a required external review. It never probes real chips, accesses SPI/PMBus, or creates an installation plan with execution authority.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python tools/fingerprint_plan.py fixtures/board-fingerprint.example.json
+```
+
+Do not interpret a matching chip marking or an input flag as authorization to apply power or flash firmware.
