@@ -1,0 +1,704 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 authentic-boot dependency and offline feasibility report v0.1",
+  "description": "Extends the CAP-021 PSP boot-chain graph (by stage id, not by copy) with host and off-chip stages, and classifies every stage as runnable_isolated, blocked or unsupported with artifacts, hashes, legal constraints and next evidence. Parsed metadata is never execution, and no ROM bootability or PSP/SMU execution can be claimed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_kind",
+    "issue",
+    "as_of",
+    "classification",
+    "rom_bootable_claimed",
+    "whole_boot_runnable",
+    "psp_or_smu_execution_claimed",
+    "images",
+    "base_graph",
+    "classifications",
+    "evidence_bases",
+    "sources",
+    "extension_stages",
+    "extension_edges",
+    "extension_unknown_edges",
+    "feasibility",
+    "parsed_artifacts",
+    "limitations"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "0.1"
+    },
+    "report_kind": {
+      "const": "bc250_boot_feasibility"
+    },
+    "issue": {
+      "const": "VIRT-004"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "verification",
+        "availability",
+        "risk_level"
+      ],
+      "properties": {
+        "origin": {
+          "const": "derived_analysis"
+        },
+        "verification": {
+          "const": "unverified"
+        },
+        "availability": {
+          "const": "not_assessed"
+        },
+        "risk_level": {
+          "const": "L0"
+        }
+      }
+    },
+    "rom_bootable_claimed": {
+      "const": false
+    },
+    "whole_boot_runnable": {
+      "const": false
+    },
+    "psp_or_smu_execution_claimed": {
+      "const": false
+    },
+    "images": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "sha256"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    "base_graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "note"
+      ],
+      "properties": {
+        "path": {
+          "const": "research/firmware/psp-boot-chain.json"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "classifications": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runnable_isolated",
+        "blocked",
+        "unsupported"
+      ],
+      "properties": {
+        "runnable_isolated": {
+          "type": "string"
+        },
+        "blocked": {
+          "type": "string"
+        },
+        "unsupported": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence_bases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "none",
+        "documented",
+        "parsed_metadata",
+        "emulated_instruction_trace"
+      ],
+      "properties": {
+        "none": {
+          "type": "string"
+        },
+        "documented": {
+          "type": "string"
+        },
+        "parsed_metadata": {
+          "type": "string"
+        },
+        "emulated_instruction_trace": {
+          "type": "string"
+        }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/id"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "url",
+          "revision",
+          "scope"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "project_reproduced",
+              "project_unmerged",
+              "upstream_code",
+              "upstream_documentation",
+              "community_observation"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "revision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "extension_stages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/extension_stage"
+      }
+    },
+    "extension_edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "extension_unknown_edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unknown_edge"
+      }
+    },
+    "feasibility": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/feasibility"
+      }
+    },
+    "parsed_artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "basis",
+          "source",
+          "executed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1
+          },
+          "basis": {
+            "const": "parsed_metadata"
+          },
+          "source": {
+            "$ref": "#/$defs/id"
+          },
+          "executed": {
+            "const": false
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "grade": {
+      "enum": [
+        "code_found",
+        "documented",
+        "source_claimed",
+        "hypothesis"
+      ]
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "ref",
+        "sha256",
+        "acquired",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "directory_entry",
+            "uefi_module",
+            "on_die_rom",
+            "external_flash_image",
+            "external_package",
+            "fixture",
+            "runtime_buffer"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/sha256"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "acquired": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "acquired": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "acquired": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "sha256": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "extension_stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "processor",
+        "parent",
+        "artifacts",
+        "interfaces"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "processor": {
+          "enum": [
+            "psp",
+            "smu",
+            "x86",
+            "ec"
+          ]
+        },
+        "parent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "grade",
+              "source"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "grade": {
+                "$ref": "#/$defs/grade"
+              },
+              "source": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from",
+        "to",
+        "relation",
+        "grade",
+        "sources",
+        "claim"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "relation": {
+          "enum": [
+            "contains",
+            "precedes",
+            "serves",
+            "consumes",
+            "produces",
+            "loads"
+          ]
+        },
+        "grade": {
+          "$ref": "#/$defs/grade"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source"
+            ],
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          }
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "unknown_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stages",
+        "question",
+        "discrepancy"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "discrepancy": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "trace_sha256",
+        "payload_sha256",
+        "emulator",
+        "source"
+      ],
+      "properties": {
+        "run": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trace_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/sha256",
+          "description": "SHA-256 of the executed artifact; must equal an acquired artifact of the same stage."
+        },
+        "emulator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "feasibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "origin_graph",
+        "classification",
+        "reason",
+        "artifacts",
+        "execution_evidence",
+        "legal_constraints",
+        "next_evidence"
+      ],
+      "properties": {
+        "stage": {
+          "$ref": "#/$defs/id"
+        },
+        "origin_graph": {
+          "enum": [
+            "psp-boot-chain",
+            "extension"
+          ]
+        },
+        "classification": {
+          "enum": [
+            "runnable_isolated",
+            "blocked",
+            "unsupported"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/artifact"
+          }
+        },
+        "execution_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "instruction_level_proof",
+            "traces"
+          ],
+          "properties": {
+            "basis": {
+              "enum": [
+                "none",
+                "documented",
+                "parsed_metadata",
+                "emulated_instruction_trace"
+              ]
+            },
+            "instruction_level_proof": {
+              "type": "boolean"
+            },
+            "traces": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/trace"
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "instruction_level_proof": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "basis": {
+                    "const": "emulated_instruction_trace"
+                  },
+                  "traces": {
+                    "minItems": 1
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "basis": {
+                    "not": {
+                      "const": "emulated_instruction_trace"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "instruction_level_proof": {
+                    "const": false
+                  },
+                  "traces": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "legal_constraints": {
+          "type": "string",
+          "minLength": 1
+        },
+        "next_evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "runnable_isolated"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "execution_evidence": {
+                "properties": {
+                  "instruction_level_proof": {
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

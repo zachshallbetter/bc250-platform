@@ -1,0 +1,825 @@
+{
+  "$schema": "../../schemas/boot-feasibility.schema.json",
+  "schema_version": "0.1",
+  "report_kind": "bc250_boot_feasibility",
+  "issue": "VIRT-004",
+  "as_of": "2026-11-22",
+  "classification": {
+    "origin": "derived_analysis",
+    "verification": "unverified",
+    "availability": "not_assessed",
+    "risk_level": "L0"
+  },
+  "rom_bootable_claimed": false,
+  "whole_boot_runnable": false,
+  "psp_or_smu_execution_claimed": false,
+  "images": [
+    {
+      "label": "stock-p3.00",
+      "sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c"
+    },
+    {
+      "label": "chipset-menu-p3.00",
+      "sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5"
+    }
+  ],
+  "base_graph": {
+    "path": "research/firmware/psp-boot-chain.json",
+    "sha256": "e8e0085589a7123bf2ade20532bdbf4a36f5b35a7e5c2eee1529addcc56eac52",
+    "note": "Stage ids, edges, unknown edges and interfaces of the PSP portion are taken from this file, not copied."
+  },
+  "classifications": {
+    "runnable_isolated": "The exact artifact was executed offline in a sandbox against declared models, with instruction-level trace hashes. Says nothing about whole-boot or hardware behavior.",
+    "blocked": "Could be attempted offline, but a named input is missing: an artifact, a device model, a capture or a permission.",
+    "unsupported": "Cannot be executed offline with available code and tooling, or executing it is outside project policy (PSP/SMU firmware, signature paths, passthrough)."
+  },
+  "evidence_bases": {
+    "none": "Nothing examined.",
+    "documented": "Only public documentation describes the stage.",
+    "parsed_metadata": "Bytes were parsed (layout, headers, menus, defaults, tables). Parsing is never execution.",
+    "emulated_instruction_trace": "The artifact's instructions were executed in an emulator and the trace hashed."
+  },
+  "sources": {
+    "psp-boot-chain": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/psp-boot-chain.json",
+      "revision": "main",
+      "scope": "CAP-021 stage graph; its stage ids, edges and unknown edges are the PSP portion of this graph."
+    },
+    "stock-export": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/apps/bc250-cloud/python/profiles/stock-p3.00.json",
+      "revision": "main",
+      "scope": "Reviewed workbench export of the stock P3.00 profile: entry offsets, sizes and SHA-256 (metadata only)."
+    },
+    "virt-011": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/VIRT-011-NCT6686D-EXEC.md",
+      "revision": "main",
+      "scope": "Sandboxed Unicorn 2.1.3 execution of NCT6686DPeiInit against a virtual Super I/O; trace hashes."
+    },
+    "virt-012": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/VIRT-012-FANTUNING-EXEC.md",
+      "revision": "main",
+      "scope": "Sandboxed execution of FanTuningPei with a Setup fixture; trace hashes; unidentified notify PPI."
+    },
+    "cap-019": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/NCT6686D-BIOS-INIT.md",
+      "revision": "main",
+      "scope": "Static NCT6686D init analysis; SIO1_R EC program not acquired (FW-001)."
+    },
+    "cap-022": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/memory-config.json",
+      "revision": "main",
+      "scope": "APCB decode (parsed, not executed); no memory training run or observed."
+    },
+    "cap-018": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/setting-claims.json",
+      "revision": "main",
+      "scope": "Setup value to firmware consumer (static); no setting observed to change hardware."
+    },
+    "smu-model": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/smu-model.json",
+      "revision": "main",
+      "scope": "CAP-020 SMU model; hardware_access none."
+    },
+    "robin-contract": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/virt/robin-device-contract.json",
+      "revision": "main",
+      "scope": "VIRT-002 Robin device contract and QEMU reconciliation matrix (QEMU 8f66cb7)."
+    }
+  },
+  "extension_stages": [
+    {
+      "id": "pei-nct6686d-init",
+      "label": "NCT6686DPeiInit PEIM (isolated)",
+      "processor": "x86",
+      "parent": "host-agesa-pei",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "NCT6686DPeiInit 9029f23e-e1ee-40d1-9382-36dd61a63eaa (IA-32 TE, 1568 bytes)",
+          "sha256": "f648720f09ab96a1b692c3ae795899fc69a28a84f18a1c9893604cb70f3a5634",
+          "acquired": true,
+          "source": "virt-011"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "Super I/O config ports 0x2E/0x2F",
+          "grade": "code_found",
+          "source": "virt-011"
+        },
+        {
+          "name": "FCH LPC bridge config (ECAM bus 0, dev 0x14, fn 3: 0x44, 0x48, 0x64)",
+          "grade": "code_found",
+          "source": "virt-011"
+        }
+      ]
+    },
+    {
+      "id": "pei-fantuning",
+      "label": "FanTuningPei PEIM (isolated, Setup fixture)",
+      "processor": "x86",
+      "parent": "host-agesa-pei",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "FanTuningPei 57354f58-c310-4884-ab1c-d770510ba7d6 (IA-32 TE, 5608 bytes)",
+          "sha256": "7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3",
+          "acquired": true,
+          "source": "virt-012"
+        },
+        {
+          "kind": "fixture",
+          "ref": "setup-ifr-defaults-0.1 (Setup, 467 bytes, reconstructed from IFR defaults)",
+          "sha256": "732220cbb10f508ad928d8cd84f6e70541635fedf26edd29341f2eb9550b69ee",
+          "acquired": true,
+          "source": "virt-012"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "Super I/O config ports 0x2E/0x2F",
+          "grade": "code_found",
+          "source": "virt-012"
+        },
+        {
+          "name": "NCT6686D EC window at LDN 0x0B base 0x0A20",
+          "grade": "code_found",
+          "source": "virt-012"
+        },
+        {
+          "name": "ACPI PM timer I/O 0x408",
+          "grade": "code_found",
+          "source": "virt-012"
+        }
+      ]
+    },
+    {
+      "id": "sio-ec-program",
+      "label": "NCT6686D microcontroller program (SIO1_R flash)",
+      "processor": "ec",
+      "parent": null,
+      "artifacts": [
+        {
+          "kind": "external_flash_image",
+          "ref": "SIO1_R program",
+          "sha256": null,
+          "acquired": false,
+          "source": "cap-019"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "EC register pages written by the BIOS",
+          "grade": "hypothesis",
+          "source": "virt-012"
+        }
+      ]
+    },
+    {
+      "id": "linux-amdgpu-init",
+      "label": "Linux amdgpu bring-up on a virtual Robin",
+      "processor": "x86",
+      "parent": null,
+      "artifacts": [
+        {
+          "kind": "external_package",
+          "ref": "amdgpu/cyan_skillfish2_* firmware (linux-firmware)",
+          "sha256": null,
+          "acquired": false,
+          "source": "robin-contract"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "GPU PCI function 1002:13fe, BARs and IP discovery table",
+          "grade": "source_claimed",
+          "source": "robin-contract"
+        }
+      ]
+    }
+  ],
+  "extension_edges": [
+    {
+      "id": "pei-contains-nct6686d-init",
+      "from": "host-agesa-pei",
+      "to": "pei-nct6686d-init",
+      "relation": "contains",
+      "grade": "code_found",
+      "sources": [
+        {
+          "source": "virt-011"
+        }
+      ],
+      "claim": "The PEIM is in the PEI volume of both P3.00 images; dispatch order within PEI is not modeled."
+    },
+    {
+      "id": "pei-contains-fantuning",
+      "from": "host-agesa-pei",
+      "to": "pei-fantuning",
+      "relation": "contains",
+      "grade": "code_found",
+      "sources": [
+        {
+          "source": "virt-012"
+        }
+      ],
+      "claim": "The PEIM is in the PEI volume; its work runs in a notify callback on an unidentified PPI."
+    },
+    {
+      "id": "fantuning-to-ec",
+      "from": "pei-fantuning",
+      "to": "sio-ec-program",
+      "relation": "serves",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "virt-012"
+        },
+        {
+          "source": "cap-019"
+        }
+      ],
+      "claim": "BIOS writes to the EC window are assumed to be read by the EC program; what it does with them is unknown."
+    },
+    {
+      "id": "dxe-to-amdgpu",
+      "from": "host-agesa-dxe",
+      "to": "linux-amdgpu-init",
+      "relation": "precedes",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "robin-contract"
+        }
+      ],
+      "claim": "An OS driver runs after firmware hands off; no OS has been booted on a virtual Robin."
+    }
+  ],
+  "extension_unknown_edges": [
+    {
+      "id": "unknown-fantuning-notify-provider",
+      "stages": [
+        "host-agesa-pei",
+        "pei-fantuning"
+      ],
+      "question": "Which module installs PPI 9ca93627-b65b-4324-a202-c0b461764543 that triggers FanTuningPei's callback?",
+      "discrepancy": null
+    },
+    {
+      "id": "unknown-ec-start",
+      "stages": [
+        "onchip-bootrom",
+        "sio-ec-program"
+      ],
+      "question": "When does the EC program start relative to the PSP boot chain? It runs on its own microcontroller.",
+      "discrepancy": null
+    },
+    {
+      "id": "unknown-nct6686d-init-order",
+      "stages": [
+        "pei-nct6686d-init",
+        "pei-fantuning"
+      ],
+      "question": "Dispatch order of the two PEIMs within PEI is not modeled.",
+      "discrepancy": null
+    }
+  ],
+  "feasibility": [
+    {
+      "stage": "onchip-bootrom",
+      "origin_graph": "psp-boot-chain",
+      "classification": "unsupported",
+      "reason": "On-die PSP ROM code is not in the image and is not available to this project.",
+      "artifacts": [
+        {
+          "kind": "on_die_rom",
+          "ref": "PSP on-chip boot ROM",
+          "sha256": null,
+          "acquired": false,
+          "source": "psp-boot-chain"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "documented",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Vendor on-die code; no public copy.",
+      "next_evidence": "None available offline. Order can only be observed through a physical boot trace (PLAT-001/FW-001)."
+    },
+    {
+      "stage": "psp-bootloader",
+      "origin_graph": "psp-boot-chain",
+      "classification": "unsupported",
+      "reason": "PSP (Arm) code with an undecodable header (CAP-021 bootloader-header); no PSP core model, and executing PSP firmware is out of policy.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x01",
+          "sha256": "9c428e418aed5b1b37937704e39efb587e7576a7b92340cdcf6ec75d3109e766",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x50",
+          "sha256": "78c3fe9b99ca6c815715303c440de2a5ece6ef267ee5b50c89f559fe59eb963a",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMD firmware inside a private image; not redistributable. Execution would need the PSP core, its keys and a signature path this project does not bypass.",
+      "next_evidence": "Header format of psp-0x01 (static); verifying key (bootloader-key). Execution stays out of scope."
+    },
+    {
+      "stage": "psp-secure-os",
+      "origin_graph": "psp-boot-chain",
+      "classification": "unsupported",
+      "reason": "Signed PSP secure OS; no PSP core model; out of policy.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x02",
+          "sha256": "fc6459ae7833c5ba2f942904ad9c5d97aa3a069267e7344aa33934dd9536d11a",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x24",
+          "sha256": "b365d5b135da12b097a4ef5aecc47a284f1ccd49ac3d251b35b2c0a6de8c9e55",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x28",
+          "sha256": "ebd9a7d279c5ac5751ebcc76fa7380c2da003e8f9bb49c1a419ef4c951e320e1",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x45",
+          "sha256": "272514c082e604915f1f48bd1ef1ce1c439011cdb1b2240271e9608bbe6f9931",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x51",
+          "sha256": "1ca4d22f6eb87b0806aeb3061e0e4a31c567ea2c1b21df3d2132a1c4b90c0ede",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMD firmware inside a private image; not redistributable. Execution would need the PSP core, its keys and a signature path this project does not bypass.",
+      "next_evidence": "CPU/BIOS-PSP interface register behavior from a board capture, to model the host side only."
+    },
+    {
+      "stage": "smu-firmware-load",
+      "origin_graph": "psp-boot-chain",
+      "classification": "unsupported",
+      "reason": "Signed SMU firmware for a core the community reports as Xtensa; no SMU core model; executing it is out of policy.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x08",
+          "sha256": "6a3da1ef6024c3143283fb92468fd71d628e9402a751c4a9799a20f473549ad9",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x12",
+          "sha256": "dbd60a2154461ee517c70bdfd9d2f64b43fc429d42fa9cc20a9a8626be3f26fd",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMD firmware inside a private image; not redistributable. Execution would need the PSP core, its keys and a signature path this project does not bypass.",
+      "next_evidence": "Driver-reported SMU version and which entry runs (smu-model dis.second_smu_slot); responses only from smu-model.json."
+    },
+    {
+      "stage": "abl-silicon-init",
+      "origin_graph": "psp-boot-chain",
+      "classification": "unsupported",
+      "reason": "Compressed, signed ABLs executed by the PSP; DRAM training cannot be emulated. APCB is parsed (CAP-022), which is not execution.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x60",
+          "sha256": "616e9187575864b7b437dc24502d8e5b04c15e941384b0d3d05e18831fefb567",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x63",
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x30",
+          "sha256": "8591b9e8429f74aff7e1a38c79fb385ffbab017cb30295432ff1d9a9313e0adf",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x31",
+          "sha256": "a13925644a95648e9867e333c0c7d11b4cfe9b91ed83febcc8cd55b3b1da2f83",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x32",
+          "sha256": "7bec60035bd5c969bb37d6c9d2b44622babf1cdccd10c761d620e0621cf9fd4f",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x33",
+          "sha256": "a29f61ad3c67f56d81f4ce3b2d6c4c3e8cd3ee30960eaaa73945213354e81ada",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x34",
+          "sha256": "8ae6efffc2d111cbb9f49c2271879ade621dd7be901360ebfc8b6155b560589f",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x4f",
+          "sha256": "4435c945ce914b29cc45965ea48a59d2e4d8deb584292e316ebc5258fbd4cf57",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMD firmware inside a private image; not redistributable. Execution would need the PSP core, its keys and a signature path this project does not bypass.",
+      "next_evidence": "Board capture of the APOB and memory topology; CAP-022 token readers."
+    },
+    {
+      "stage": "apob-handoff",
+      "origin_graph": "psp-boot-chain",
+      "classification": "blocked",
+      "reason": "The APOB exists only at run time (bhd-0x61 has no flash location); a virtual host stage would need its contents.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x61",
+          "sha256": null,
+          "acquired": false,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "documented",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Run-time data; capturing it needs an approved read-only board manifest.",
+      "next_evidence": "APOB capture from a fingerprinted board, or a documented APOB layout for this family."
+    },
+    {
+      "stage": "x86-reset-release",
+      "origin_graph": "psp-boot-chain",
+      "classification": "blocked",
+      "reason": "The reset image (bhd-0x62) expects the PSP to have placed it in initialized DRAM (destination 0x9e02000) with AMD devices present; no QEMU machine provides that.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x62",
+          "sha256": "5aea760ba5d94e9ad0668603712dfc7802205306d462b2f0c7f4edb825134979",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMI/AMD host firmware inside a private image; payloads stay in git-ignored firmware-dumps/ and never reach CI.",
+      "next_evidence": "VIRT-003 device spike and a custom machine mapping the reset image at its destination; APOB contents."
+    },
+    {
+      "stage": "host-agesa-pei",
+      "origin_graph": "psp-boot-chain",
+      "classification": "blocked",
+      "reason": "As a whole phase it needs SMU, PSP mailbox, data fabric and APOB, none modeled. Two of its modules run in isolation (see child stages).",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "AmiAgesaPei",
+          "sha256": "2e40ead690966912df78c79047f8e6e439070678fe5a7f0a34e8824224f4b920",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspPeiV2",
+          "sha256": "1158720bbf95af537f3337ce8572359df84968ee465f5fabcbb036a839460d0e",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdMemAm4Pei",
+          "sha256": "1ef4e7b944672a9a48b6fcb16c4d35cb6d23bb8306429dc3eb10ee1d0c7bb5f8",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdNbioSmuV10Pei",
+          "sha256": "905b8be68afd1dce5453acef8273cbf94bdae6d41823c25438ace286348e2c80",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "CbsBasePei",
+          "sha256": "6ff112922ad824645f1e3171d18c79327cbbefe8b2af67cd74a108c7334ced77",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMI/AMD host firmware inside a private image; payloads stay in git-ignored firmware-dumps/ and never reach CI.",
+      "next_evidence": "Device models from the VIRT-002 contract (recon.psp_ccp, recon.smu, recon.host_topology) and the notify-PPI provider for FanTuningPei."
+    },
+    {
+      "stage": "host-agesa-dxe",
+      "origin_graph": "psp-boot-chain",
+      "classification": "blocked",
+      "reason": "Depends on a completed PEI phase. APCB reader code is found statically (PR #96 traces), not executed.",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x60",
+          "sha256": "616e9187575864b7b437dc24502d8e5b04c15e941384b0d3d05e18831fefb567",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmiAgesaDxe",
+          "sha256": "f1d2a369d102783c39c3283869b61d4499e3731fc6e8ffd321796ad3f6dc6191",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspDxeV2",
+          "sha256": "554e1b4bc50d38578b09d58cc2fcdb0f460ad3c164eab9009be706a551dc1c92",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspSmmV2",
+          "sha256": "0228ebbd214ddd5afa3a0a62f3cee8554704558b68fc51fbfc3c59cc0de2b0db",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspP2CmboxV2",
+          "sha256": "8d87b78dff82b2855c42105a70405de2acd101f8c4809648fdabd992517fd70a",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdNbioSmuV10Dxe",
+          "sha256": "546a0689e607a3a87b8c437c7fe7191e55757f56b35792fb8d84f539844b500e",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdApcbObrDxe",
+          "sha256": "e0bc6cb786469818ac6af66d7c2d06ffd5d9026ad550b651911e45334746604c",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdApcbObrSmm",
+          "sha256": "3237d2836e5d3166c2fb00133ffee23f17a38d972d051ac66b8223e37e327535",
+          "acquired": true,
+          "source": "stock-export"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmiApcbLibInterface",
+          "sha256": "4d65e6dc2ca83c8d7bed8812275b78e9821fd126cba413f94ba9390e91a56336",
+          "acquired": true,
+          "source": "stock-export"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "parsed_metadata",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "Proprietary AMI/AMD host firmware inside a private image; payloads stay in git-ignored firmware-dumps/ and never reach CI.",
+      "next_evidence": "A completed virtual PEI phase; then per-module isolated runs like VIRT-011."
+    },
+    {
+      "stage": "pei-nct6686d-init",
+      "origin_graph": "extension",
+      "classification": "runnable_isolated",
+      "reason": "The exact module ran to EFI_SUCCESS in a sandboxed emulator against a declared Super I/O model (621 instructions, 3 identical runs per variant).",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "NCT6686DPeiInit 9029f23e-e1ee-40d1-9382-36dd61a63eaa (IA-32 TE, 1568 bytes)",
+          "sha256": "f648720f09ab96a1b692c3ae795899fc69a28a84f18a1c9893604cb70f3a5634",
+          "acquired": true,
+          "source": "virt-011"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "emulated_instruction_trace",
+        "instruction_level_proof": true,
+        "traces": [
+          {
+            "run": "stock, read_default 0x00 (3 runs)",
+            "payload_sha256": "f648720f09ab96a1b692c3ae795899fc69a28a84f18a1c9893604cb70f3a5634",
+            "emulator": "unicorn 2.1.3",
+            "trace_sha256": "19af9956621e2597b67571fa44c766bd5b718e36ebed72e05902f17f42ea3f48",
+            "source": "virt-011"
+          },
+          {
+            "run": "stock, read_default 0xFF (3 runs)",
+            "payload_sha256": "f648720f09ab96a1b692c3ae795899fc69a28a84f18a1c9893604cb70f3a5634",
+            "emulator": "unicorn 2.1.3",
+            "trace_sha256": "72d0d5e13dd8305746fef8c6ec2c4bb7fee0e6a321865f9cb32471ea007c4dec",
+            "source": "virt-011"
+          }
+        ]
+      },
+      "legal_constraints": "Proprietary AMI/AMD host firmware inside a private image; payloads stay in git-ignored firmware-dumps/ and never reach CI.",
+      "next_evidence": "Physical SIO register read-back under an approved manifest to compare with the modeled writes."
+    },
+    {
+      "stage": "pei-fantuning",
+      "origin_graph": "extension",
+      "classification": "runnable_isolated",
+      "reason": "The exact module and its notify callback ran to completion against the Super I/O/EC model and a Setup fixture (19,365 instructions).",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "FanTuningPei 57354f58-c310-4884-ab1c-d770510ba7d6 (IA-32 TE, 5608 bytes)",
+          "sha256": "7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3",
+          "acquired": true,
+          "source": "virt-012"
+        },
+        {
+          "kind": "fixture",
+          "ref": "setup-ifr-defaults-0.1 (Setup, 467 bytes, reconstructed from IFR defaults)",
+          "sha256": "732220cbb10f508ad928d8cd84f6e70541635fedf26edd29341f2eb9550b69ee",
+          "acquired": true,
+          "source": "virt-012"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "emulated_instruction_trace",
+        "instruction_level_proof": true,
+        "traces": [
+          {
+            "run": "ifr-defaults (3 + 3 runs)",
+            "payload_sha256": "7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3",
+            "emulator": "unicorn 2.1.3",
+            "trace_sha256": "2ab36057c70d1d78e2fa6cb7d0f464c7ec30e7545f51cd03a0caa5b5480e507b",
+            "source": "virt-012"
+          }
+        ]
+      },
+      "legal_constraints": "Proprietary AMI/AMD host firmware inside a private image; payloads stay in git-ignored firmware-dumps/ and never reach CI.",
+      "next_evidence": "Identify the notify PPI provider (9ca93627-…) and the stored NVRAM Setup bytes; EC behavior needs the SIO1_R program."
+    },
+    {
+      "stage": "sio-ec-program",
+      "origin_graph": "extension",
+      "classification": "blocked",
+      "reason": "The EC program image has not been acquired (FW-001).",
+      "artifacts": [
+        {
+          "kind": "external_flash_image",
+          "ref": "SIO1_R program",
+          "sha256": null,
+          "acquired": false,
+          "source": "cap-019"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "none",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "OEM-authorized image or separately approved read-only acquisition required; not redistributable.",
+      "next_evidence": "OEM-authorized SIO1_R image with hash, or an approved read-only acquisition manifest."
+    },
+    {
+      "stage": "linux-amdgpu-init",
+      "origin_graph": "extension",
+      "classification": "unsupported",
+      "reason": "Stock QEMU has no amdgpu-class device (VIRT-002 recon.gpu); VFIO passthrough is excluded by the VIRT safety gate.",
+      "artifacts": [
+        {
+          "kind": "external_package",
+          "ref": "amdgpu/cyan_skillfish2_* firmware (linux-firmware)",
+          "sha256": null,
+          "acquired": false,
+          "source": "robin-contract"
+        }
+      ],
+      "execution_evidence": {
+        "basis": "documented",
+        "instruction_level_proof": false,
+        "traces": []
+      },
+      "legal_constraints": "linux-firmware blobs under their AMD licence; not acquired or redistributed here.",
+      "next_evidence": "VIRT-003 device spike; IP discovery dump and BAR layout from a board (VIRT-002 gpu.ip_discovery_table, gpu.bars)."
+    }
+  ],
+  "parsed_artifacts": [
+    {
+      "id": "parsed.bios-profile",
+      "what": "Flash layout, UEFI module inventory, setup menus, defaults and NVRAM (CAP-016)",
+      "basis": "parsed_metadata",
+      "source": "stock-export",
+      "executed": false
+    },
+    {
+      "id": "parsed.apcb",
+      "what": "APCB groups, entries and tokens (CAP-022)",
+      "basis": "parsed_metadata",
+      "source": "cap-022",
+      "executed": false
+    },
+    {
+      "id": "parsed.setting-consumers",
+      "what": "Setup value read sites in firmware modules (CAP-018)",
+      "basis": "parsed_metadata",
+      "source": "cap-018",
+      "executed": false
+    },
+    {
+      "id": "parsed.psp-directory",
+      "what": "PSP/BIOS directory entries and header flags (CAP-017)",
+      "basis": "parsed_metadata",
+      "source": "stock-export",
+      "executed": false
+    }
+  ],
+  "limitations": [
+    "No stage was executed on a board, and no whole-boot run exists.",
+    "Isolated module runs answer every device access from a model; they do not show hardware behavior.",
+    "PSP and SMU firmware are never executed; their stages stay unsupported without independent instruction-level proof, which this project does not pursue.",
+    "Classifications apply to the P3.00 images only."
+  ]
+}
