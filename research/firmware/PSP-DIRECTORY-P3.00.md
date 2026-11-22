@@ -1,0 +1,85 @@
+# BC-250 BIOS P3.00: PSP and BIOS directory entries
+
+**Status:** reproduced offline from the two P3.00 image files listed in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.2). Ticket: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93). No entry was executed, emulated, decompressed, decrypted, signature-checked or extracted to a file, and nothing was read from or written to a board.
+
+## Method
+
+For every entry of every AMD PSP (`$PSP`) and BIOS (`$BHD`) directory reachable from the Embedded Firmware Structure, the profile records type, flags, subprogram, instance, size, flash offset, address mode, SHA-256 of the entry's bytes (only when they lie inside the image), and, for entries expected to start with an AMD firmware header, these header fields: magic, version, signed size, header size, signed/encrypted/compressed flags, signature type and the signing key id. Header IVs, wrapped keys and body bytes are never copied into a profile.
+
+The header layout, the decision which entry types carry a header, and the type names come from **PSPTool** (`psptool/file.py`, `psptool/header_file.py`, `psptool/entry.py`) at commit [`bf7f6bde711f51d1c2d4716bb6de10ad83bc865f`](https://github.com/PSPReverse/PSPTool/tree/bf7f6bde711f51d1c2d4716bb6de10ad83bc865f). Names are recorded as `source_name`: PSPTool's labels, not confirmed by this project. A type PSPTool does not name is recorded as `UNKNOWN`. A header that fails PSPTool's own consistency checks (signed field not 0, 1 or `0xffff0000`; unknown signature type; both checksum bits set; header size past the image) is recorded with status `UNKNOWN` and the reason; it is never dropped. The `version` string is PSPTool's readable form: header bytes `0x60..0x63`, most significant first, each printed in hex.
+
+Reproduce (private outputs stay in git-ignored `firmware-dumps/`):
+
+```bash
+python3 tools/bios_profile.py firmware-dumps/roms/BC250_3.00.ROM --label stock-p3.00 --output firmware-dumps/profiles/extractor-0.2/stock-p3.00.json
+```
+
+```bash
+python3 tools/bios_profile.py firmware-dumps/roms/BC250_3.00_CHIPSETMENU.ROM --label chipset-menu-p3.00 --base firmware-dumps/roms/BC250_3.00.ROM --base-label stock-p3.00 --output firmware-dumps/profiles/extractor-0.2/chipset-menu-p3.00.json
+```
+
+The committed workbench exports in [`apps/bc250-cloud/python/profiles/`](../../apps/bc250-cloud/python/profiles/) carry the same `amd_layout` (metadata only). A scan of 1,053 non-blank 16-byte windows of the hashed entries found none of them, and no header IV or wrapped key, in either export.
+
+## Entries
+
+Identical in the stock and the CHIPSETMENU image: every entry has the same offset, size, header fields and SHA-256. The menu patch changes the DXE volume at `0xAE0000`, which no directory entry covers.
+
+| Dir | Type | Source name (PSPTool) | Offset | Size | SHA-256 | Header version | Signing / flags | Key id |
+|---|---|---|---|---|---|---|---|---|
+| $PSP | `0x01` | PSP_FW_BOOT_LOADER | `0x8e0400` | `0xa800` | `9c428e418aed…` | UNKNOWN | signed field `0xad8b47bd` is not 0, 1 or `0xffff0000` | — |
+| $PSP | `0x02` | PSP_FW_TRUSTED_OS | `0x8eac00` | `0x14350` | `fc6459ae7833…` | `0.1C.0.2` | SHA256 | `5a3587b5…` |
+| $PSP | `0x08` | SMU_OFFCHIP_FW | `0x8ff000` | `0x40200` | `6a3da1ef6024…` | `0.58.6.0` | SHA256 | `8b8df41e…` |
+| $PSP | `0x09` | SEC_DBG_PUBLIC_KEY | `0x93f200` | `0x440` | `347eb437947a…` | no header expected (public key) | — | — |
+| $PSP | `0x12` | SMU_OFF_CHIP_FW_2 | `0x93f700` | `0x40200` | `dbd60a215446…` | `0.58.6.0` | SHA256 | `8b8df41e…` |
+| $PSP | `0x13` | DEBUG_UNLOCK | `0x97f900` | `0x2000` | `13c2b04a9013…` | `29.1C.0.1` | SHA256 | `9f0d3830…` |
+| $PSP | `0x20` | HARDWARE_IP_CONFIG | `0x981900` | `0x650` | `d64943c12565…` | `0.0.0.1` | SHA256 | `537b4c2e…` |
+| $PSP | `0x24` | SEC_GASKET | `0x982000` | `0x2e50` | `b365d5b135da…` | `B.51.0.16` | SHA256 | `96ea7cfe…` |
+| $PSP | `0x28` | DRIVER_ENTRIES | `0x984f00` | `0x1a770` | `ebd9a7d279c5…` | `0.1C.0.2` | SHA256 | `5a3587b5…` |
+| $PSP | `0x30` | ABL0 | `0x99f700` | `0x440` | `8591b9e8429f…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
+| $PSP | `0x31` | ABL1 | `0x99fc00` | `0xbed0` | `a13925644a95…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
+| $PSP | `0x32` | ABL2 | `0x9abb00` | `0x3f70` | `7bec60035bd5…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
+| $PSP | `0x33` | ABL3 | `0x9afb00` | `0xa160` | `a29f61ad3c67…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
+| $PSP | `0x34` | ABL4 | `0x9b9d00` | `0x9fe0` | `8ae6efffc2d1…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
+| $PSP | `0x44` | FW_XHCI | `0x9c3d00` | `0x6610` | `4d8b8d271acc…` | `0.0.0.1` | SHA256 | `9ace85d9…` |
+| $PSP | `0x45` | TOS_SECURITY_POLICY | `0x9ca400` | `0x6e0` | `272514c082e6…` | `B.51.1.16` | SHA256 | `96ea7cfe…` |
+| $PSP | `0x4f` | UMC_FW | `0x9cab00` | `0x10200` | `4435c945ce91…` | `81.2.12.0` | SHA256 | `39bfc192…` |
+| $PSP | `0x50` | BL_PUBLIC_KEY | `0x9dad00` | `0xdd0` | `78c3fe9b99ca…` | `30.1C.0.1` | SHA384 | `ffc8acd4…` |
+| $PSP | `0x51` | TOS_PUBLIC_KEY | `0x9dbb00` | `0x740` | `1ca4d22f6eb8…` | `30.1C.0.1` | SHA384 | `ffc8acd4…` |
+| $BHD | `0x60` | APCB | `0xab1000` | `0x2000` | `616e91875758…` | no header expected | — | — |
+| $BHD | `0x61` | APOB | — | `0x0` | no flash location (destination only) | no header expected | — | — |
+| $BHD | `0x62` | BIOS | `0xe02000` | `0x1fe000` | `5aea760ba5d9…` | no header expected | — | — |
+| $BHD | `0x63` | APOB_NV_COPY | `0xab3000` | `0x2000` | `7d2c7ac4888b…` | no header expected | — | — |
+
+Full hashes and key ids are in the exports. Every location is a physical (`0xFF……`) address; no level-2 directory exists. All 17 parsed headers carry the `signed` flag; none is marked encrypted; the five ABL entries are marked compressed. Signed is a header flag here, not a checked signature.
+
+Observations:
+
+- The type `0x01` entry does not fit the header layout: there is no `$PS1` magic at `0x10` and the signed field is out of range. PSPTool applies the same check, so it would reject this header too. Cause unknown; recorded as UNKNOWN.
+- Both SMU entries (`0x08`, `0x12`) read version `0.58.6.0` and name the same signing key id, but their bytes differ.
+- `UMC_FW` (`0x4f`) has zero magic where the other headers carry `$PS1`, yet its remaining fields parse consistently.
+
+## SMU cross-check against the community project
+
+Source: [bc250-collective/amd_smu_reverse_engineering](https://github.com/bc250-collective/amd_smu_reverse_engineering) at commit [`3f47768eace8ad8ad86c480a55637d14467cffcd`](https://github.com/bc250-collective/amd_smu_reverse_engineering/tree/3f47768eace8ad8ad86c480a55637d14467cffcd). Only its README files and git tree metadata were read. It redistributes BIOS images and SMU firmware; this project did not download them.
+
+| Claim (source) | This project | Result |
+|---|---|---|
+| SMU firmware is in `SMU_OFFCHIP_FW` entries, extracted with PSPTool, "usually there are 2" (`README.md`) | Two entries, types `0x08` and `0x12`, both named SMU_OFFCHIP_FW / SMU_OFF_CHIP_FW_2 by PSPTool | **Agrees** on location and count. That they hold SMU code is still the source's claim |
+| `smu_fw_robin_1` is version `0.58.6.0`; Robin 3 "uses the same version as v1" (`smu_fw/README.md`). The CAP-017 brief quotes this as 88.6.0: `0x58` is 88 decimal | Both SMU headers in P3.00 read `0.58.6.0` | **Agrees** on the version bytes. What the field means is PSPTool's and the source's reading |
+| `smu_fw_robin_1` is the extracted firmware with its 0x100-byte header removed (`smu_fw/README.md`) | The git blob SHA-1 of P3.00 entry `0x08`'s bytes after its 0x100-byte header (`0x40100` bytes) is `697e7553b5ab9451b2c476892fac2a88ea700754`, equal to the tree entry for `smu_fw/smu_fw_robin_1` (262,400 bytes) at the pinned commit | **Byte-identical** to entry `0x08`, established by hash only. Their Robin 1 file is the same as P3.00 entry `0x08`, which fits their note that v3 uses v1's version |
+| Entry `0x12` | Its post-header blob hash is `a7478f32a4cf78aacf145dc69c3922eff964e343`, matching neither published file (`smu_fw_robin_1`, `smu_fw_robin_5`) | No published counterpart; unchecked |
+| The SMU is an Xtensa core and the firmware is Xtensa code (`README.md`, `SMU_FIRMWARE_OVERVIEW.md`) | Not examined: no disassembly or emulation | **Source claim only** |
+
+None of this is verified on a board, and none of it decodes SMU messages.
+
+## Not done
+
+- P2.00 and P5.00: **blocked**. No image is available to this project; their published hashes (`ee6150dfed33…`, `0d6f136cb120…`, as reported in BIOS-P3.00.md) have not been matched.
+- APCB (`0x60`) and BIOS (`0x62`) contents are hashed, not decoded. Decoding APCB memory parameters is out of CAP-017's scope.
+- No signature is verified, so the signed flags and key ids show what the headers claim, not that any signature is valid.
+
+## Limits
+
+- Derived from image files; not evidence that either image is installed on any board.
+- Header semantics, entry classes and names follow PSPTool at the pinned commit, not AMD documentation.
+- Entries in relative-to-directory or relative-to-slot address mode would be recorded with `content_status: UNKNOWN`; none occur in these images.

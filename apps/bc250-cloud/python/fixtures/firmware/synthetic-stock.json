@@ -6,27 +6,178 @@
     "children": [],
     "entries": [
      {
+      "address_mode": "physical",
+      "content_status": "hashed",
+      "entry_class": "header",
+      "flags": 0,
+      "header": {
+       "compressed": false,
+       "encrypted": false,
+       "magic": "24505331",
+       "rom_size": 512,
+       "signature_key_id": "101112131415161718191a1b1c1d1e1f",
+       "signature_type": "SHA256",
+       "signed": true,
+       "size_signed": 256,
+       "status": "parsed",
+       "version": "0.58.6.0",
+       "version_bytes": "00580600"
+      },
+      "instance": 0,
       "offset": 139264,
+      "sha256": "279eccbc2909c1fd818a52002dfd231f44d3fa2a5e761cae9c49dfdc1b8113fd",
+      "size": 512,
+      "source_name": "SMU_OFFCHIP_FW",
+      "subprogram": 0,
+      "type": 8
+     },
+     {
+      "address_mode": "physical",
+      "content_status": "hashed",
+      "entry_class": "public_key",
+      "flags": 0,
+      "header": {
+       "status": "not_expected"
+      },
+      "instance": 0,
+      "offset": 139776,
+      "sha256": "7c8975e1e60a5c8337f28edf8c33c3b180360b7279644a9bc1af3c51e6220bf5",
+      "size": 64,
+      "source_name": "SEC_DBG_PUBLIC_KEY",
+      "subprogram": 0,
+      "type": 9
+     },
+     {
+      "address_mode": "physical",
+      "content_status": "hashed",
+      "entry_class": "header",
+      "flags": 0,
+      "header": {
+       "reason": "signed field 0xdeadbeef is not 0, 1 or 0xffff0000",
+       "status": "UNKNOWN"
+      },
+      "instance": 0,
+      "offset": 140032,
+      "sha256": "6a27f8af8d766d7af75a3ca23c928b5f0b00644ceb1bbd1ca095a4774673bea5",
       "size": 256,
+      "source_name": "PSP_FW_BOOT_LOADER",
       "subprogram": 0,
       "type": 1
+     },
+     {
+      "address_mode": "physical",
+      "content_status": "hashed",
+      "entry_class": "header",
+      "flags": 0,
+      "header": {
+       "status": "erased"
+      },
+      "instance": 0,
+      "offset": 140288,
+      "sha256": "3d6876a0146de8576eb2395a858de1213d1b92c65b779df3a331cfd5a4584546",
+      "size": 256,
+      "source_name": "UNKNOWN",
+      "subprogram": 0,
+      "type": 119
+     },
+     {
+      "address_mode": "physical",
+      "content_status": "out_of_bounds",
+      "entry_class": "header",
+      "flags": 0,
+      "header": {
+       "reason": "entry bytes out_of_bounds",
+       "status": "UNKNOWN"
+      },
+      "instance": 0,
+      "offset": 260096,
+      "sha256": null,
+      "size": 4096,
+      "source_name": "PSP_FW_TRUSTED_OS",
+      "subprogram": 0,
+      "type": 2
+     },
+     {
+      "address_mode": "relative_to_directory",
+      "content_status": "UNKNOWN",
+      "entry_class": "header",
+      "flags": 0,
+      "header": {
+       "reason": "relative_to_directory address not resolved",
+       "status": "UNKNOWN"
+      },
+      "instance": 0,
+      "offset": null,
+      "sha256": null,
+      "size": 256,
+      "source_name": "DEBUG_UNLOCK",
+      "subprogram": 0,
+      "type": 19
      }
     ],
-    "entry_count": 1,
+    "entry_count": 6,
     "offset": 135168,
     "signature": "$PSP",
     "valid": true,
     "via": "psp_directory"
+   },
+   {
+    "checksum": 0,
+    "children": [],
+    "entries": [
+     {
+      "address_mode": "physical",
+      "content_status": "no_location",
+      "destination": 4096,
+      "entry_class": "no_header",
+      "flags": 0,
+      "header": {
+       "status": "not_expected"
+      },
+      "instance": 0,
+      "offset": null,
+      "region_type": 0,
+      "sha256": null,
+      "size": 0,
+      "source_name": "APOB",
+      "subprogram": 0,
+      "type": 97
+     },
+     {
+      "address_mode": "physical",
+      "content_status": "hashed",
+      "destination": 0,
+      "entry_class": "no_header",
+      "flags": 0,
+      "header": {
+       "status": "not_expected"
+      },
+      "instance": 0,
+      "offset": 143616,
+      "region_type": 0,
+      "sha256": "37d3bbbba4a51c55ddcfc59d7852ef9cd294e301b59756bc54ea3cbb76c96cfe",
+      "size": 64,
+      "source_name": "APCB",
+      "subprogram": 0,
+      "type": 96
+     }
+    ],
+    "entry_count": 2,
+    "offset": 143360,
+    "signature": "$BHD",
+    "valid": true,
+    "via": "bios_directory_family17_model30"
    }
   ],
   "efs_offset": 131072,
   "efs_pointers": {
    "bios_directory_family17_model00": null,
    "bios_directory_family17_model10": null,
-   "bios_directory_family17_model30": null,
+   "bios_directory_family17_model30": 143360,
    "bios_directory_new": null,
    "psp_directory": 135168
-  }
+  },
+  "source_names": "PSPTool psptool/file.py @ bf7f6bde711f51d1c2d4716bb6de10ad83bc865f"
  },
  "default_consistency": [
   {
@@ -55,7 +206,7 @@
  "export": null,
  "extractor": {
   "tool": "tools/bios_profile.py",
-  "version": "0.1"
+  "version": "0.2"
  },
  "label": "synthetic-stock",
  "limitations": [
@@ -296,7 +447,7 @@
  ],
  "source": {
   "file_name": "synthetic-stock.rom",
-  "sha256": "53062cc34519b8846041aaf31339944fdfd62749d5ba1496953d521370e0e5a9",
+  "sha256": "3ad61a3e1918500a12074e774007c5b920a04a20a380cabe29cc84c2a0dc753e",
   "size": 262144
  },
  "top_level_tabs": [

@@ -20,7 +20,7 @@ SERVER_FIXTURES = ROOT / "apps/bc250-cloud/python/fixtures/firmware"
 BUNDLED_PROFILES = ROOT / "apps/bc250-cloud/python/profiles"
 # Compressed bytes (and so image/module hashes) depend on the local liblzma build;
 # everything the simulator consumes must not.
-SEMANTIC_KEYS = ("setup_menus", "top_level_tabs", "nvram", "default_consistency", "label")
+SEMANTIC_KEYS = ("setup_menus", "top_level_tabs", "nvram", "default_consistency", "label", "amd_layout")
 
 
 def stock():
@@ -62,6 +62,36 @@ class BiosProfileTests(unittest.TestCase):
         self.assertIn("Setup", names)   # found inside an LZMA guid-defined section
         self.assertIn("AMITSE", names)
         self.assertEqual(self.stock["evidence"]["verification"], "unverified")
+
+    def test_directory_entry_inventory(self):
+        psp, bhd = self.stock["amd_layout"]["directories"]
+        self.assertEqual(len(psp["entries"]), len(fx.PSP_ENTRIES))   # nothing dropped
+        smu, key, bad, erased, past_end, relative = psp["entries"]
+        image = fx.build_image()
+        self.assertEqual(smu["sha256"], bp.sha256(image[0x22000:0x22200]))
+        self.assertEqual((smu["source_name"], smu["address_mode"]), ("SMU_OFFCHIP_FW", "physical"))
+        self.assertEqual(smu["header"], {
+            "status": "parsed", "magic": b"$PS1".hex(), "version": "0.58.6.0", "version_bytes": "00580600",
+            "size_signed": 0x100, "rom_size": 0x200, "encrypted": False, "compressed": False,
+            "signed": True, "signature_type": "SHA256", "signature_key_id": fx.HEADER_KEY_ID.hex()})
+        self.assertEqual((key["entry_class"], key["header"]), ("public_key", {"status": "not_expected"}))
+        self.assertEqual(bad["header"]["status"], "UNKNOWN")
+        self.assertIn("0xdeadbeef", bad["header"]["reason"])
+        self.assertEqual((erased["source_name"], erased["header"]), ("UNKNOWN", {"status": "erased"}))
+        self.assertEqual((past_end["content_status"], past_end["sha256"]), ("out_of_bounds", None))
+        self.assertEqual(past_end["header"]["status"], "UNKNOWN")
+        self.assertEqual((relative["address_mode"], relative["offset"], relative["content_status"]),
+                         ("relative_to_directory", None, "UNKNOWN"))
+        apob, apcb = bhd["entries"]
+        self.assertEqual((apob["content_status"], apob["destination"]), ("no_location", 0x1000))
+        self.assertEqual((apcb["source_name"], apcb["header"]), ("APCB", {"status": "not_expected"}))
+        self.assertEqual(apcb["sha256"], bp.sha256(image[0x23100:0x23140]))
+        self.assertIn("bf7f6bde711f51d1c2d4716bb6de10ad83bc865f", self.stock["amd_layout"]["source_names"])
+
+    def test_entry_inventory_copies_no_entry_bytes(self):
+        text = json.dumps(self.stock["amd_layout"])
+        self.assertNotIn((b"APCB" + b"\0" * 8).hex(), text)
+        self.assertNotIn((b"\x01" * 16).hex(), text)
 
     def test_menu_questions_defaults_and_conditions(self):
         (menu,) = self.stock["setup_menus"]
