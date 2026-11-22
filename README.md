@@ -9,7 +9,7 @@ A safety-first Linux platform and autonomous engineering research program for re
 ![BC-250 project architecture](docs/assets/platform-overview.svg)
 
 [![Status: early research](https://img.shields.io/badge/status-early%20research-386b7c)](docs/OVERVIEW.md)
-[![Backlog: 143](https://img.shields.io/badge/backlog-143-44546b)](backlog/issues.json)
+[![Backlog: 143](https://img.shields.io/badge/backlog-155-44546b)](backlog/issues.json)
 [![Hardware: unverified](https://img.shields.io/badge/hardware-unverified-a87934)](docs/SAFETY.md)
 [![Simulator: planning](https://img.shields.io/badge/digital%20twin-planning-536e8d)](docs/SIMULATION.md)
 
@@ -40,14 +40,14 @@ Turn unusual, partially supported AMD BC-250 boards into:
 
 | Program data | State |
 |:--|--:|
-| Canonical backlog items | **143** |
+| Canonical backlog items | **155** |
 | Technical workstreams | **12** |
-| Filed open issues | **77** |
+| Filed open issues | **89** |
 | Backlog-only items | **66** |
 | Engineering references cataloged | **9** |
 | Active GitHub Projects | **None — grouping deferred** |
 
-All 143 backlog items are currently marked `planned`. Each has planning dependencies, a provisional L0–L3 risk tier, an execution stage, and an evidence-based definition of done. [Review the program audit](docs/REVIEW-2026-11-21.md) and [work ownership](docs/WORK-OWNERSHIP.md).
+All 155 backlog items are currently marked `planned`. Each has planning dependencies, a provisional L0–L3 risk tier, an execution stage, and an evidence-based definition of done. [Review the program audit](docs/REVIEW-2026-11-21.md) and [work ownership](docs/WORK-OWNERSHIP.md).
 
 ## 🧩 System architecture
 
@@ -91,6 +91,19 @@ The **earlier partial copy** ends inside `$DEVICES` and has no `$SIGNALS` sectio
 > These labels are research leads, **not an electrical assembly guide**. Never short PGD, attach SPI programming hardware, probe rails, or connect power based solely on third-party pinouts. Verify silkscreen, component revision, voltage and protection independently.
 
 **Read:** [Illustrated overview](docs/OVERVIEW.md) · [Board reconnaissance](research/board/RECONNAISSANCE.md) · [Source registry](research/board/sources.json) · [Connector inventory](research/board/connectors.json).
+
+## 🧰 One instrumented UI — laboratory to living room
+
+**Build the finished game/media experience inside the engineering workbench, not separately from it.** The Rust-first platform will share typed scenes, state and actions between an instrumented lab preview and the controller-first fullscreen interface. Hardware exploration, synthetic experiments, trace replay, profiling and test fixtures attach to the very same scene components used in the product. **Rendering modes never grant hardware authority**; LAB policy and independently reviewed hardware gates remain mandatory.
+
+| Runtime surface | Purpose |
+|:--|:--|
+| 🔬 Workbench | Inspect components/nets, author synthetic experiments, visualize provenance and compare traces |
+| 🎮 TV console | Present the same original, tested game/media scenes without engineering panels |
+| 🧪 Embedded preview | Run and replay actual product scenes inside the lab with focus/error/performance instrumentation |
+| 🛡️ Recovery | A minimal independent path, not coupled to experimental UI or privileged features |
+
+**Current state:** architecture and 12 planned GitHub tickets filed; no native Rust UI, renderer selection or finished game/media integration implemented. [Full UI architecture](docs/UI-PLATFORM.md) · [Technology decision](docs/decisions/ADR-001-RUST-UI-PLATFORM.md) · [Implementation tickets](docs/UI-TICKETS.md).
 
 ## 🧪 Current progress
 
