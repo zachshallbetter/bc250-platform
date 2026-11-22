@@ -121,6 +121,7 @@ The **earlier partial copy** ends inside `$DEVICES` and has no `$SIGNALS` sectio
 | Read-only GenCAD inspector | [Python parser](tools/gencad.py), [synthetic tests](tests/test_gencad.py) | 🛠️ Initial code |
 | BIOS image profiler and setup-menu model | [P3.00 findings](research/firmware/BIOS-P3.00.md), [extractor](tools/bios_profile.py), workbench BIOS panel (CAP-016) | 🛠️ Initial code; menus decoded, hardware effect of settings unverified |
 | NCT6686D BIOS-side initialization | [Findings](research/firmware/NCT6686D-BIOS-INIT.md), [static recovery tool](tools/sio_init.py) (CAP-019) | 🛠️ Initial code; Super I/O writes and fan curves recovered from the image, unverified on a board |
+| NCT6686D BIOS init executed against a virtual Super I/O | [Findings](research/firmware/VIRT-011-NCT6686D-EXEC.md), [sandboxed runner](tools/sio_exec.py) (VIRT-011) | 🛠️ Initial code; BIOS `NCT6686DPeiInit` emulated against a modeled Super I/O, trace matches CAP-019's 45 table entries; no hardware evidence |
 | Real board commissioning | Power/thermal validation | ⏳ Not yet verified |
 | Simulation-only experiment runner | Deterministic nominal boot, fan-tach loss and power-good timeout | 🛠️ Initial code; no physical behavior verified |
 | GPU/ROCm/VCN compatibility | Correctness/driver tests on our board | 🔬 Research |
