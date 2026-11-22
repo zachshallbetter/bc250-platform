@@ -5180,5 +5180,66 @@
       "Security, isolation and failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
     ]
+  },
+  {
+    "id": "VIRT-012",
+    "title": "Execute BIOS FanTuningPei against a modeled Super I/O with a Setup variable fixture",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nExtend the VIRT-011 runner from `NCT6686DPeiInit` to `FanTuningPei`, which reads Setup variables through the PEI variable service, so authentic BIOS fan-tuning code drives the modeled Super I/O under a chosen configuration.\n\n## Scope / implementation\n\n- Add a versioned, minimal PEI ReadOnlyVariable2 service backed by a Setup fixture built from the reviewed CAP-016 workbench export (IFR-default reconstruction), plus fixture variants that change fan-related questions.\n- Keep the VIRT-011 isolation unchanged: hash-pinned local inputs outside the repository, sandboxed unprivileged worker, no network or hardware, resource limits, stop on unexpected access.\n- Compare traces against CAP-019 static findings per fixture variant.\n\n## Dependencies\n\n- VIRT-011\n- CAP-016\n- CAP-019\n\n## Acceptance criteria\n\n1. Repeated sandboxed runs of hash-pinned FanTuningPei produce the same ordered Super I/O trace, with the PEI variable service answering from a versioned Setup fixture derived from the reviewed CAP-016 export\n\n2. The trace agrees with CAP-019's statically recovered fan-tuning writes, and changing a fan-related Setup question in the fixture changes the trace exactly where the static analysis predicts; every disagreement is explained\n\n3. Missing variables, unsupported services and unexpected I/O stop the run with a reproducible failure trace, never a fabricated pass\n\n4. Results are labeled host firmware executed against a virtual SIO interface; fan curves and thresholds stay source-derived and unverified, never safe operating limits\n\n## Non-goals / safety\n\n- The EC's own program in `SIO1_R` stays blocked (FW-001). No physical access, flashing, or cloud execution of proprietary code; commit only the runner, stubs, schemas, synthetic tests and address/value summaries.\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline, sandboxed execution of local firmware inputs, as authorized for VIRT-011)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-011",
+      "CAP-016",
+      "CAP-019"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline sandboxed emulation only; hash-pinned local firmware inputs kept out of the repository, CI and cloud; unprivileged worker without network or hardware access; resource limits; stop on unexpected I/O.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Follow-up named in VIRT-011: add FanTuningPei once the runner provides the PEI variable service and a versioned Setup fixture. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/116",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Repeated sandboxed runs of hash-pinned FanTuningPei produce the same ordered Super I/O trace, with the PEI variable service answering from a versioned Setup fixture derived from the reviewed CAP-016 export",
+      "The trace agrees with CAP-019's statically recovered fan-tuning writes, and changing a fan-related Setup question in the fixture changes the trace exactly where the static analysis predicts; every disagreement is explained",
+      "Missing variables, unsupported services and unexpected I/O stop the run with a reproducible failure trace, never a fabricated pass",
+      "Results are labeled host firmware executed against a virtual SIO interface; fan curves and thresholds stay source-derived and unverified, never safe operating limits"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests and private-run trace hashes, with emulator/stub/fixture versions and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, isolation and failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "CAP-022",
+    "title": "Decode APCB memory configuration into a source-qualified GDDR6 model",
+    "priority": "P0",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-017"
+    ],
+    "objective": "Decode the APCB (AGESA configuration block) in the BC-250 BIOS images into a source-qualified memory-configuration model that can replace the simulator's invented memory-training event.",
+    "acceptance": [
+      "Decode each APCB group and token in the P3.00 images with offset, type, value and the setup question or AGESA consumer that reads it, cross-checked against a second parser or public documentation at a pinned revision",
+      "Produce a schema-validated, source-qualified memory-configuration model (GDDR6 topology, timings, training parameters where present) with an evidence grade per field and explicit UNKNOWN entries",
+      "Specify, without changing workbench behavior, how the synthetic memory_training event would cite this model; never claim a training outcome without board evidence"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nDecode the APCB (AGESA configuration block) in the BC-250 BIOS images into a source-qualified memory-configuration model that can replace the simulator's invented memory-training event.\n\n## Dependencies\n- `CAP-017`\n\n## Acceptance criteria\n- [ ] Decode each APCB group and token in the P3.00 images with offset, type, value and the setup question or AGESA consumer that reads it, cross-checked against a second parser or public documentation at a pinned revision\n- [ ] Produce a schema-validated, source-qualified memory-configuration model (GDDR6 topology, timings, training parameters where present) with an evidence grade per field and explicit UNKNOWN entries\n- [ ] Specify, without changing workbench behavior, how the synthetic memory_training event would cite this model; never claim a training outcome without board evidence\n\n## Risk and recovery\nOffline image analysis only. No memory-controller access, timing changes, flashing or redistribution of firmware binaries.\n\n## Reference\nSee [PSP directory findings](../blob/main/research/firmware/PSP-DIRECTORY-P3.00.md), [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-022`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Configuration decoding only; GDDR6 training behavior and any timing change need board evidence and separate L3 tickets. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/117",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
   }
 ]
