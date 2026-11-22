@@ -14,6 +14,8 @@ from pathlib import Path
 from socketserver import ThreadingMixIn
 from urllib.parse import urlsplit
 
+import firmware
+
 MODEL_VERSION = "python-control-v0.1"
 GENCAD_SHA = "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
 COMMUNITY_REV = "f4815845a768ed259693cc75282d6dca4660ba78"
@@ -51,6 +53,8 @@ SCENE_TILES = (
 )
 ACTIONS = frozenset(("navigate_left", "navigate_right", "confirm", "back"))
 WEB_ROOT = Path(__file__).resolve().parent / "web"
+# label -> firmware.FirmwareModel; loaded once at startup from BC250_FIRMWARE_PROFILE_DIR.
+FIRMWARE: dict = {}
 
 
 def canonical(value: object) -> bytes:
@@ -278,6 +282,7 @@ class Handler(BaseHTTPRequestHandler):
                 "source_claims": {"gencad_sha256": GENCAD_SHA, "community_revision": COMMUNITY_REV,
                                   "physical_board_verified": False},
                 "limits": {"max_virtual_ticks": 32, "max_request_bytes": MAX_BODY},
+                "firmware_profiles": sorted(FIRMWARE),
                 "not_emulated": ["CPU/GPU execution", "physical voltages", "firmware binaries",
                                  "BIOS/PSP execution", "GDDR6 training", "real PCI hardware"],
                 "safety": "L0 MODEL_ONLY; no physical operations",
@@ -297,12 +302,38 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/v1/self-test":
             result = self_test()
             self.reply(200 if result["passed"] else 500, result)
+        elif path == "/v1/firmware":
+            self.reply(200, {"mode": "MODEL_ONLY", "profiles": [m.summary() for _, m in sorted(FIRMWARE.items())],
+                             "physical_device_accessed": False})
+        elif path.startswith("/v1/firmware/"):
+            self.firmware_get(path.split("/")[3:])
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
 
+    def firmware_get(self, parts: list) -> None:
+        model = FIRMWARE.get(parts[0]) if parts else None
+        if model is None:
+            self.reply(404, {"error": "firmware profile not loaded", "mode": "MODEL_ONLY"})
+        elif len(parts) == 1:
+            self.reply(200, {**model.summary(), "forms": model.form_index(), "mode": "MODEL_ONLY"})
+        elif len(parts) == 4 and parts[1] == "forms" and parts[3].isdecimal() and len(parts[3]) <= 5:
+            try:
+                self.reply(200, model.form_view(parts[2], int(parts[3])))
+            except firmware.SettingsError as error:
+                self.reply(404, {"error": str(error), "mode": "MODEL_ONLY"})
+        else:
+            self.reply(404, {"error": "not found", "mode": "MODEL_ONLY"})
+
     def do_POST(self) -> None:
         path = urlsplit(self.path).path
-        if path not in ("/v1/simulations", "/v1/scene/replay"):
+        parts = path.split("/")
+        settings_model = None
+        if len(parts) == 5 and parts[1:3] == ["v1", "firmware"] and parts[4] == "settings":
+            settings_model = FIRMWARE.get(parts[3])
+            if settings_model is None:
+                self.reply(404, {"error": "firmware profile not loaded", "mode": "MODEL_ONLY"})
+                return
+        elif path not in ("/v1/simulations", "/v1/scene/replay"):
             self.reply(404, {"error": "not found", "mode": "simulation"})
             return
         try:
@@ -317,7 +348,10 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(415, {"error": "application/json required", "mode": "simulation"})
                 return
             body = json.loads(self.rfile.read(length))
-            result = simulate(body) if path == "/v1/simulations" else replay_scene(body)
+            if settings_model is not None:
+                result = settings_model.apply_settings(body)
+            else:
+                result = simulate(body) if path == "/v1/simulations" else replay_scene(body)
             self.reply(200, result)
         except (ValueError, UnicodeError, json.JSONDecodeError) as error:
             self.reply(400, {"error": str(error), "mode": "simulation",
@@ -326,6 +360,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8080"))
+    FIRMWARE.update(firmware.load_profiles(os.environ.get("BC250_FIRMWARE_PROFILE_DIR")))
+    print(f"firmware profiles loaded: {sorted(FIRMWARE) or 'none'}", flush=True)
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     print(f"BC-250 Python cloud workbench listening on {port}; MODEL_ONLY; no hardware adapters", flush=True)
     server.serve_forever(poll_interval=0.25)

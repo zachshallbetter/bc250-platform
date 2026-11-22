@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 firmware profile v0.1",
+  "description": "Metadata derived read-only from a BC-250 SPI image by tools/bios_profile.py: flash layout, UEFI module inventory, HII setup menus, setup-variable NVRAM values and the difference from a base image. It contains no executable firmware. Menu questions describe firmware UI and variable storage, never verified hardware effects.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_kind", "label", "source", "evidence", "amd_layout", "volumes", "modules", "menu_module_sha256", "top_level_tabs", "setup_menus", "nvram", "default_consistency", "modification", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "profile_kind": {"const": "bc250_firmware_profile"},
+    "label": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_name", "size", "sha256"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {
+        "origin": {"const": "external_source"},
+        "verification": {"const": "unverified"},
+        "availability": {"const": "not_assessed"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "amd_layout": {
+      "type": "object",
+      "required": ["efs_offset", "directories"],
+      "properties": {
+        "efs_offset": {"type": ["integer", "null"]},
+        "efs_pointers": {"type": "object", "additionalProperties": {"type": ["integer", "null"]}},
+        "directories": {"type": "array", "items": {"$ref": "#/$defs/amd_directory"}}
+      }
+    },
+    "volumes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["offset", "size", "filesystem_guid", "file_count"],
+        "properties": {
+          "offset": {"type": "integer", "minimum": 0},
+          "size": {"type": "integer", "minimum": 1},
+          "filesystem_guid": {"$ref": "#/$defs/guid"},
+          "file_count": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["guid", "name", "type", "file_offset", "file_size", "payload_sha256"],
+        "properties": {
+          "guid": {"$ref": "#/$defs/guid"},
+          "name": {"type": ["string", "null"]},
+          "type": {"type": "string"},
+          "file_offset": {"type": "integer", "minimum": 0},
+          "file_size": {"type": "integer", "minimum": 0},
+          "payload_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+        }
+      }
+    },
+    "menu_module_sha256": {"type": "object", "additionalProperties": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}},
+    "top_level_tabs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["payload_offset", "formset_guid", "form_id", "title"],
+        "properties": {
+          "payload_offset": {"type": "integer", "minimum": 0},
+          "formset_guid": {"$ref": "#/$defs/guid"},
+          "form_id": {"$ref": "#/$defs/u16"},
+          "title": {"type": "string"}
+        }
+      }
+    },
+    "setup_menus": {"type": "array", "items": {"$ref": "#/$defs/menu"}},
+    "nvram": {"oneOf": [{"$ref": "#/$defs/nvram"}, {"type": "null"}]},
+    "default_consistency": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["variable", "guid", "nvram_source", "matching", "differing", "without_comparable_default"],
+            "properties": {
+              "variable": {"type": "string"},
+              "guid": {"$ref": "#/$defs/guid"},
+              "nvram_source": {"enum": ["current", "standard_defaults"]},
+              "matching": {"type": "integer", "minimum": 0},
+              "differing": {"type": "integer", "minimum": 0},
+              "without_comparable_default": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      ]
+    },
+    "modification": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/modification"}]},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "guid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "u16": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "hex": {"type": "string", "pattern": "^([0-9a-f]{2})*$"},
+    "amd_directory": {
+      "type": "object",
+      "required": ["offset", "via", "signature", "valid"],
+      "properties": {
+        "offset": {"type": "integer", "minimum": 0},
+        "via": {"type": "string"},
+        "signature": {"enum": ["$PSP", "$BHD", "$PL2", "$BL2", "2PSP", "2BHD", null]},
+        "valid": {"type": "boolean"},
+        "checksum": {"type": "integer"},
+        "entry_count": {"type": "integer", "minimum": 0, "maximum": 256},
+        "entries": {"type": "array", "items": {"type": "object", "required": ["type", "size", "offset"]}},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/amd_directory"}}
+      }
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "expression"],
+      "properties": {
+        "kind": {"enum": ["suppress_if", "gray_out_if", "disable_if"]},
+        "expression": {
+          "description": "IFR postfix expression tokens in firmware order.",
+          "type": "array",
+          "items": {"type": "object", "required": ["op"], "properties": {"op": {"type": "string"}}}
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "value", "value_type", "default", "manufacturing_default"],
+      "properties": {
+        "text": {"type": "string"},
+        "value": {"type": ["integer", "boolean", "null"]},
+        "value_type": {"enum": ["uint8", "uint16", "uint32", "uint64", "boolean", null]},
+        "default": {"type": "boolean"},
+        "manufacturing_default": {"type": "boolean"},
+        "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}}
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["kind", "prompt", "help", "conditions"],
+      "properties": {
+        "kind": {"enum": ["subtitle", "text", "one_of", "checkbox", "numeric", "password", "action", "ref", "date", "time", "string", "ordered_list"]},
+        "prompt": {"type": "string"},
+        "help": {"type": "string"},
+        "text_two": {"type": "string"},
+        "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}},
+        "question_id": {"$ref": "#/$defs/u16"},
+        "varstore_id": {"$ref": "#/$defs/u16"},
+        "varstore": {"type": ["string", "null"]},
+        "offset": {"type": ["integer", "null"], "minimum": 0},
+        "flags": {"type": "integer"},
+        "width": {"enum": [1, 2, 4, 8]},
+        "minimum": {"type": "integer"},
+        "maximum": {"type": "integer"},
+        "step": {"type": "integer"},
+        "display": {"enum": ["dec", "dec_signed", "hex"]},
+        "checkbox_flags": {"type": "integer"},
+        "options": {"type": "array", "items": {"$ref": "#/$defs/option"}},
+        "defaults": {"type": "array", "items": {"type": "object", "required": ["default_id", "value"]}},
+        "default_value": {"type": ["integer", "boolean", "null"]},
+        "target_form_id": {"$ref": "#/$defs/u16"},
+        "target_question_id": {"$ref": "#/$defs/u16"},
+        "target_formset_guid": {"$ref": "#/$defs/guid"},
+        "min_size": {"type": "integer"},
+        "max_size": {"type": "integer"},
+        "max_containers": {"type": "integer"}
+      }
+    },
+    "varstore": {
+      "type": "object",
+      "required": ["id", "kind", "guid", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/u16"},
+        "kind": {"enum": ["buffer", "efi", "name_value"]},
+        "guid": {"$ref": "#/$defs/guid"},
+        "name": {"type": ["string", "null"]},
+        "size": {"type": "integer", "minimum": 0},
+        "attributes": {"type": "integer"}
+      }
+    },
+    "menu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "module_guid", "package_offset", "languages", "formset", "varstores", "default_stores", "forms"],
+      "properties": {
+        "module": {"type": "string"},
+        "module_guid": {"$ref": "#/$defs/guid"},
+        "package_offset": {"type": "integer", "minimum": 0},
+        "languages": {"type": "array", "items": {"type": "string"}},
+        "formset": {
+          "type": "object",
+          "required": ["guid", "title", "help", "class_guids"],
+          "properties": {
+            "guid": {"$ref": "#/$defs/guid"},
+            "title": {"type": "string"},
+            "help": {"type": "string"},
+            "class_guids": {"type": "array", "items": {"$ref": "#/$defs/guid"}}
+          }
+        },
+        "varstores": {"type": "array", "items": {"$ref": "#/$defs/varstore"}},
+        "default_stores": {"type": "array", "items": {"type": "object", "required": ["id", "name"]}},
+        "forms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "items"],
+            "properties": {
+              "id": {"$ref": "#/$defs/u16"},
+              "title": {"type": "string"},
+              "items": {"type": "array", "items": {"$ref": "#/$defs/item"}}
+            }
+          }
+        }
+      }
+    },
+    "variable": {
+      "type": "object",
+      "required": ["name", "guid", "size", "data"],
+      "properties": {
+        "name": {"type": "string"},
+        "guid": {"$ref": "#/$defs/guid"},
+        "size": {"type": "integer", "minimum": 0},
+        "data": {"$ref": "#/$defs/hex"},
+        "guid_resolution": {"const": "name_and_size"},
+        "nested_guid_index": {"type": "string"}
+      }
+    },
+    "nvram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["volume_offset", "store_offset", "current", "defaults", "variable_inventory"],
+      "properties": {
+        "volume_offset": {"type": "integer", "minimum": 0},
+        "store_offset": {"type": "integer", "minimum": 0},
+        "current": {"type": "object", "additionalProperties": {"$ref": "#/$defs/variable"}},
+        "defaults": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "standard": {"type": "object", "additionalProperties": {"$ref": "#/$defs/variable"}},
+            "manufacturing": {"type": "object", "additionalProperties": {"$ref": "#/$defs/variable"}}
+          }
+        },
+        "variable_inventory": {
+          "description": "Every valid variable by name, GUID and size only; data is kept solely for setup varstores.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "guid", "size"],
+            "properties": {"name": {"type": "string"}, "guid": {"$ref": "#/$defs/guid"}, "size": {"type": "integer", "minimum": 0}}
+          }
+        }
+      }
+    },
+    "modification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["base_sha256", "other_sha256", "base_label", "other_label", "top_level_tabs", "changed_modules", "added_modules", "removed_modules", "menu_reference_changes"],
+      "properties": {
+        "base_sha256": {"$ref": "#/$defs/sha256"},
+        "other_sha256": {"$ref": "#/$defs/sha256"},
+        "base_label": {"type": "string"},
+        "other_label": {"type": "string"},
+        "top_level_tabs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["base", "other"],
+          "properties": {"base": {"type": "array", "items": {"type": "string"}}, "other": {"type": "array", "items": {"type": "string"}}}
+        },
+        "changed_modules": {"type": "array", "items": {"type": "string"}},
+        "added_modules": {"type": "array", "items": {"type": "string"}},
+        "removed_modules": {"type": "array", "items": {"type": "string"}},
+        "menu_reference_changes": {"type": "array", "items": {"type": "object", "required": ["module", "form_id", "base_refs", "other_refs"]}}
+      }
+    }
+  }
+}

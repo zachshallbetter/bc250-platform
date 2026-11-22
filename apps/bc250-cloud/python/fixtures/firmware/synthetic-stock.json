@@ -1,0 +1,331 @@
+{
+ "amd_layout": {
+  "directories": [
+   {
+    "checksum": 0,
+    "children": [],
+    "entries": [
+     {
+      "offset": 139264,
+      "size": 256,
+      "subprogram": 0,
+      "type": 1
+     }
+    ],
+    "entry_count": 1,
+    "offset": 135168,
+    "signature": "$PSP",
+    "valid": true,
+    "via": "psp_directory"
+   }
+  ],
+  "efs_offset": 131072,
+  "efs_pointers": {
+   "bios_directory_family17_model00": null,
+   "bios_directory_family17_model10": null,
+   "bios_directory_family17_model30": null,
+   "bios_directory_new": null,
+   "psp_directory": 135168
+  }
+ },
+ "default_consistency": [
+  {
+   "differing": 0,
+   "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+   "matching": 3,
+   "nvram_source": "current",
+   "variable": "Setup",
+   "without_comparable_default": 1
+  },
+  {
+   "differing": 0,
+   "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+   "matching": 3,
+   "nvram_source": "standard_defaults",
+   "variable": "Setup",
+   "without_comparable_default": 1
+  }
+ ],
+ "evidence": {
+  "availability": "not_assessed",
+  "origin": "external_source",
+  "risk_level": "L0",
+  "verification": "unverified"
+ },
+ "label": "synthetic-stock",
+ "limitations": [
+  "Derived from an image file; not proof the image is installed on any board.",
+  "Menu questions describe firmware UI and storage, not verified hardware effects.",
+  "No firmware code is executed or emulated."
+ ],
+ "menu_module_sha256": {
+  "AMITSE": "76ca16a865c5768d8fe113bf1c0f950d3e76923435980dd4f28e04954b6396ee",
+  "Setup": "5e08bc99b6f186b1175ee9ff9ed623d5edc8dfacafa6c284fe51f17a63d8d0da"
+ },
+ "modification": null,
+ "modules": [
+  {
+   "file_offset": 72,
+   "file_size": 16312,
+   "guid": "0b0b0b0b-0c0c-4d0d-8e0e-0f0f0f0f0f0f",
+   "name": null,
+   "payload_sha256": null,
+   "type": "raw"
+  },
+  {
+   "file_offset": 16456,
+   "file_size": 384,
+   "guid": "01010101-0202-4303-8404-050505050505",
+   "name": "Setup",
+   "payload_sha256": "5e08bc99b6f186b1175ee9ff9ed623d5edc8dfacafa6c284fe51f17a63d8d0da",
+   "type": "driver"
+  },
+  {
+   "file_offset": 16840,
+   "file_size": 160,
+   "guid": "06060606-0707-4808-8909-0a0a0a0a0a0a",
+   "name": "AMITSE",
+   "payload_sha256": "76ca16a865c5768d8fe113bf1c0f950d3e76923435980dd4f28e04954b6396ee",
+   "type": "driver"
+  }
+ ],
+ "nvram": {
+  "current": {
+   "Setup:66666666-7777-4888-9999-aaaaaaaaaaaa": {
+    "data": "0100280001000000",
+    "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "name": "Setup",
+    "size": 8
+   }
+  },
+  "defaults": {
+   "standard": {
+    "Setup:66666666-7777-4888-9999-aaaaaaaaaaaa": {
+     "data": "0100280001000000",
+     "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+     "guid_resolution": "name_and_size",
+     "name": "Setup",
+     "nested_guid_index": "unresolved-index-7",
+     "size": 8
+    }
+   }
+  },
+  "store_offset": 96,
+  "variable_inventory": [
+   {
+    "guid": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+    "name": "Secret",
+    "size": 8
+   },
+   {
+    "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+    "name": "Setup",
+    "size": 8
+   },
+   {
+    "guid": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+    "name": "StdDefaults",
+    "size": 25
+   }
+  ],
+  "volume_offset": 0
+ },
+ "profile_kind": "bc250_firmware_profile",
+ "schema_version": "0.1",
+ "setup_menus": [
+  {
+   "default_stores": [
+    {
+     "id": 0,
+     "name": "Main"
+    }
+   ],
+   "forms": [
+    {
+     "id": 1,
+     "items": [
+      {
+       "conditions": [],
+       "help": "",
+       "kind": "subtitle",
+       "prompt": "Main"
+      },
+      {
+       "conditions": [],
+       "default_value": 1,
+       "flags": 0,
+       "help": "Choose a mode",
+       "kind": "one_of",
+       "offset": 0,
+       "options": [
+        {
+         "default": false,
+         "manufacturing_default": false,
+         "text": "Off",
+         "value": 0,
+         "value_type": "uint8"
+        },
+        {
+         "default": true,
+         "manufacturing_default": false,
+         "text": "On",
+         "value": 1,
+         "value_type": "uint8"
+        }
+       ],
+       "prompt": "Mode",
+       "question_id": 16,
+       "varstore": "Setup",
+       "varstore_id": 1,
+       "width": 1
+      },
+      {
+       "conditions": [
+        {
+         "expression": [
+          {
+           "op": "eq_id_val",
+           "question_id": 16,
+           "value": 1
+          },
+          {
+           "op": "not"
+          }
+         ],
+         "kind": "suppress_if"
+        }
+       ],
+       "default_value": 40,
+       "defaults": [
+        {
+         "default_id": 0,
+         "value": 40
+        }
+       ],
+       "display": "dec",
+       "flags": 0,
+       "help": "Shown when Mode is On",
+       "kind": "numeric",
+       "maximum": 100,
+       "minimum": 10,
+       "offset": 2,
+       "prompt": "Level",
+       "question_id": 17,
+       "step": 10,
+       "varstore": "Setup",
+       "varstore_id": 1,
+       "width": 2
+      },
+      {
+       "checkbox_flags": 1,
+       "conditions": [],
+       "default_value": true,
+       "flags": 0,
+       "help": "Info",
+       "kind": "checkbox",
+       "offset": 4,
+       "prompt": "Feature",
+       "question_id": 18,
+       "varstore": "Setup",
+       "varstore_id": 1,
+       "width": 1
+      },
+      {
+       "conditions": [],
+       "flags": 0,
+       "help": "Info",
+       "kind": "ref",
+       "offset": null,
+       "prompt": "Child page",
+       "question_id": 19,
+       "target_form_id": 2,
+       "varstore": "Setup",
+       "varstore_id": 1
+      }
+     ],
+     "title": "Main"
+    },
+    {
+     "id": 2,
+     "items": [
+      {
+       "conditions": [],
+       "help": "",
+       "kind": "text",
+       "prompt": "Info",
+       "text_two": "Value"
+      }
+     ],
+     "title": "Child"
+    },
+    {
+     "id": 3,
+     "items": [],
+     "title": "Child page"
+    }
+   ],
+   "formset": {
+    "class_guids": [
+     "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff"
+    ],
+    "guid": "11111111-2222-4333-8444-555555555555",
+    "help": "",
+    "title": "Synthetic Setup"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "module": "Setup",
+   "module_guid": "01010101-0202-4303-8404-050505050505",
+   "package_offset": 320,
+   "varstores": [
+    {
+     "guid": "66666666-7777-4888-9999-aaaaaaaaaaaa",
+     "id": 1,
+     "kind": "buffer",
+     "name": "Setup",
+     "size": 8
+    }
+   ]
+  }
+ ],
+ "source": {
+  "file_name": "synthetic-stock.rom",
+  "sha256": "53062cc34519b8846041aaf31339944fdfd62749d5ba1496953d521370e0e5a9",
+  "size": 262144
+ },
+ "top_level_tabs": [
+  {
+   "form_id": 1,
+   "formset_guid": "11111111-2222-4333-8444-555555555555",
+   "payload_offset": 16,
+   "title": "Main"
+  },
+  {
+   "form_id": 2,
+   "formset_guid": "11111111-2222-4333-8444-555555555555",
+   "payload_offset": 48,
+   "title": "Child"
+  },
+  {
+   "form_id": 1,
+   "formset_guid": "11111111-2222-4333-8444-555555555555",
+   "payload_offset": 80,
+   "title": "Main"
+  }
+ ],
+ "volumes": [
+  {
+   "file_count": 1,
+   "filesystem_guid": "8c8ce578-8a3d-4f1c-9935-896185c32dd3",
+   "offset": 0,
+   "size": 16384
+  },
+  {
+   "file_count": 2,
+   "filesystem_guid": "8c8ce578-8a3d-4f1c-9935-896185c32dd3",
+   "offset": 16384,
+   "size": 32768
+  }
+ ]
+}
