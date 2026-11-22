@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("apcb_decode", ROOT / "tools/apcb_decode.py")
 ad = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ad)
+spec = importlib.util.spec_from_file_location("apcb_consumers", ROOT / "tools/apcb_consumers.py")
+ac = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ac)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import apcb_fixture as fx  # noqa: E402
 import firmware_fixture  # noqa: E402
@@ -22,7 +25,7 @@ import firmware_fixture  # noqa: E402
 SCHEMA = json.loads((ROOT / "schemas/memory-config.schema.json").read_text(encoding="utf-8"))
 MODEL = json.loads((ROOT / "research/firmware/memory-config.json").read_text(encoding="utf-8"))
 # Which source kinds may carry each grade.
-GRADE_KINDS = {"decoded": {"project_tool"}, "hypothesis": {"project_record"},
+GRADE_KINDS = {"decoded": {"project_tool"}, "code_found": {"project_tool"}, "hypothesis": {"project_record"},
                "documented": {"public_code", "public_documentation", "project_record"},
                "source_claimed": {"community_tool", "community_documentation", "project_record"}}
 
@@ -87,6 +90,27 @@ class DecoderTests(unittest.TestCase):
         self.assertEqual((out["status"], out["groups"][0]["status"]), ("UNKNOWN", "UNKNOWN"))
         self.assertFalse(out["header"]["checksum_valid"])
 
+    def test_fixed_layout_entries_decode_or_say_why_not(self):
+        ext = struct.pack("<B3x6IB3x", 1, 0x84, 0x80, 4, 4, 6, 6, 0)
+        dimm = bytes([1, 0, 0, 0, 0xA0, 0xFF, 0xFF, 0xFF, 1, 0, 1, 0, 0xA2, 0xFF, 0xFF, 0xFF])
+        naples = bytes([0, 0, 0, 0]) + struct.pack("<I", 0x80) + bytes([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        newer = bytes([1, 0, 0, 0, 0, 0, 0, 0]) + bytes(12)
+        memory = fx.group(b"MEMG", fx.MEMORY_GROUP, [fx.entry(fx.MEMORY_GROUP, 0x53, ext), fx.entry(fx.MEMORY_GROUP, 0x31, dimm),
+                                                       fx.entry(fx.MEMORY_GROUP, 0x50, naples), fx.entry(fx.MEMORY_GROUP, 0x50, newer),
+                                                       fx.entry(fx.MEMORY_GROUP, 0x52, bytes(108))])
+        odd = fx.group(b"UNKN", 0x0B07, [fx.entry(0x0B07, 0xFFFF, bytes(8), context_type=3)])
+        out = ad.decode_apcb(fx.build_apcb([memory, odd]))
+        ext_e, dimm_e, naples_e, newer_e, error_e = out["groups"][0]["entries"]
+        self.assertEqual((ext_e["format"], ext_e["fields"]["input_port"], ext_e["fields"]["output_port_type"]), ("struct", 0x84, 6))
+        self.assertEqual([d["dimm_smbus_address"] for d in dimm_e["fields"]], [0xA0, 0xA2])
+        self.assertEqual((naples_e["fields"]["abl_console_port"], naples_e["fields"]["enable_mem_flow_logging"]), (0x80, 1))
+        self.assertIn("Naples", naples_e["layout"])
+        self.assertEqual(newer_e["status"], "UNKNOWN")
+        self.assertIn("112", error_e["reason"])
+        group = out["groups"][1]
+        self.assertIn("not defined by the source", group["reason"])
+        self.assertIn("context type 3", group["entries"][0]["reason"])
+
     def test_image_slots_come_from_the_bios_directory(self):
         result = ad.decode_image(firmware_fixture.build_image())
         (slot,) = result["slots"]                   # the synthetic $BHD has APCB but no 0x63
@@ -101,6 +125,61 @@ class DecoderTests(unittest.TestCase):
             self.assertEqual(ad.main([str(image), "--output", str(out)]), 0)
             with self.assertRaises(FileExistsError):
                 ad.main([str(image), "--output", str(out)])
+
+
+class FakeModule:
+    """A flat x64 code buffer standing in for a PE image (offset == virtual address)."""
+    x64 = True
+
+    def __init__(self, data):
+        self.data = data
+
+    def code_ranges(self):
+        return [(0, len(self.data))]
+
+    def code_end(self, off):
+        return len(self.data)
+
+    def in_code(self, off):
+        return True
+
+    def off_to_va(self, off):
+        return off
+
+    def va_to_off(self, va):
+        return va if 0 <= va < len(self.data) else None
+
+
+# Hand-assembled x64, mimicking only the shapes the tracer looks for. Attribute builder: token 5
+# (1 byte) gated on [r8+0x10] != dil, then token 0x30 (2 bytes) always, written with AND/OR on [rdx].
+ATTRIBUTE_BUILDER = bytes.fromhex(
+    "40b703" "4138b810000000" "740a" "c60201" "8b02" "25ff0500ff" "0d00050000" "8902" "4903d2"
+    "c60201" "8122ff3020ff" "810a00302000" "4903d2" "c3")
+VALUE_BUILDER = bytes.fromhex("418a8010000000" "8802" "4903d3" "66418b8020000000" "668902" "c3")
+# One case of a parameter-type switch: ebp = first token, eax = group, r12d = limit, r13d = rbp + 0x1b.
+LIBRARY_CASE = bytes.fromhex("83ff08" "7f10" "bd01070000" "b804170000" "41bcff170000" "448d6d1b" "eb00" "c3")
+
+
+class TracerTests(unittest.TestCase):
+    def test_attribute_and_value_builders(self):
+        words, err = ac.attribute_words(FakeModule(ATTRIBUTE_BUILDER), 0)
+        self.assertIsNone(err)
+        self.assertEqual(words, [(0x10, 0x05, 1), (None, 0x30, 2)])
+        values, _ = ac.value_sources(FakeModule(VALUE_BUILDER), 0)
+        self.assertEqual(values, [(0x10, 1), (0x20, 2)])
+
+    def test_library_switch_case_and_type_rule(self):
+        self.assertEqual(ac.library_ranges(FakeModule(LIBRARY_CASE)),
+                         [{"group": 0x1704, "first_token": 0x701, "last_token": 0x71C, "token_limit": 0x17FF}])
+        data = bytearray(64)
+        data[0x10:0x18] = (0x20).to_bytes(8, "little")            # interface member +0x10 -> 0x20
+        data[0x20:0x27] = bytes.fromhex("83e202" "83c20d" "c3")   # and edx, 2; add edx, 0xd
+        self.assertEqual(ac.member_type_rule(FakeModule(bytes(data)), 0),
+                         {"member_offset": 0x20, "base": 0x0D, "flag_increment": 2})
+
+    def test_no_library_means_unknown(self):
+        result = ac.trace(firmware_fixture.build_image())
+        self.assertEqual((result["status"], result["writers"]), ("UNKNOWN", []))
 
 
 class ModelTests(unittest.TestCase):
@@ -119,6 +198,8 @@ class ModelTests(unittest.TestCase):
                     self.assertEqual(claim["source"], "this-model")
                 if claim["grade"] == "decoded":
                     self.assertEqual(claim["source"], "apcb-decode")
+                if claim["grade"] == "code_found":
+                    self.assertEqual(claim["source"], "apcb-consumers")
 
     def test_no_training_outcome_is_claimed(self):
         fields = {f["id"]: f for f in MODEL["memory"]}
@@ -153,6 +234,30 @@ class ModelTests(unittest.TestCase):
         broken["cbs_parameter_lists"][0]["tokens"][0]["value"] = 1
         self.assertTrue(errors(broken))
 
+    def test_consumer_links_are_graded_and_explained(self):
+        statuses = {p["consumer"]["status"] for p in MODEL["parameters"]}
+        self.assertLessEqual(statuses, {"code_found", "inferred", "source_claimed", "UNKNOWN"})
+        for p in MODEL["parameters"]:
+            consumer = p["consumer"]
+            if consumer["status"] == "UNKNOWN":
+                self.assertTrue(consumer["reason"])
+            if consumer["status"] == "code_found":
+                self.assertEqual(p["group"], "CBSG")
+                self.assertIn("code_found", {c["grade"] for c in consumer["claims"]})
+        broken = copy.deepcopy(MODEL)
+        next(p for p in broken["parameters"] if p["consumer"]["status"] == "UNKNOWN")["consumer"].pop("reason")
+        self.assertTrue(errors(broken))
+        writers = {w["entry_type"]: w for w in MODEL["apcb_writers"]}
+        self.assertEqual(set(writers), {0x0D, 0x0F})
+        (withheld,) = MODEL["cbs_parameter_lists"]
+        self.assertEqual(writers[0x0F]["tokens_always"], withheld["parameter_count"])
+        self.assertTrue(all(t["written"] == "always" and t["setup_question"] for t in withheld["tokens"]))
+        present = {(0x0F, t["token"]) for t in withheld["tokens"]} | \
+            {(0x0D, p["token"]) for p in MODEL["parameters"] if p["group"] == "CBSG"}
+        self.assertTrue(all((t["entry_type"], t["token"]) not in present for t in MODEL["setup_only_tokens"]))
+        self.assertEqual(len(MODEL["setup_only_tokens"]),
+                         sum(w["tokens_when_not_auto"] for w in writers.values()))
+
     def test_name_conflicts_are_flagged_not_trusted(self):
         conflicts = {p["token"] for p in MODEL["parameters"] if p["name_fit"] == "conflicts"}
         self.assertEqual(conflicts, {0x070B, 0x0712, 0x0717})
@@ -172,6 +277,14 @@ class ModelTests(unittest.TestCase):
                        for g in apcb["groups"] for e in g["entries"] for p in e.get("parameters", [])}
             for p in MODEL["parameters"]:
                 self.assertEqual(decoded[(p["entry_id"], p["token"], p["image_offset"])], p["value"], p["id"])
+            traced = ac.trace(data)
+            self.assertEqual(traced["status"], "code_found")
+            links = {(w["entry_type"], t["token"]): (t["varstore_offset"], t["written"])
+                     for w in traced["writers"] for t in w["tokens"]}
+            for t in MODEL["cbs_parameter_lists"][0]["tokens"]:
+                self.assertEqual(links[(0x0F, t["token"])], (t["varstore_offset"], t["written"]))
+            for t in MODEL["setup_only_tokens"]:
+                self.assertEqual(links[(t["entry_type"], t["token"])], (t["varstore_offset"], t["written"]))
 
 
 if __name__ == "__main__":

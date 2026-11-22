@@ -1,6 +1,6 @@
 {
  "$schema": "../../schemas/memory-config.schema.json",
- "schema_version": "0.1",
+ "schema_version": "0.2",
  "model_id": "bc250-memory-config",
  "as_of": "2026-11-21",
  "issue": "CAP-022",
@@ -9,6 +9,7 @@
  "training_outcome_observed": false,
  "grade_definitions": {
   "decoded": "Read from the image by tools/apcb_decode.py at the cited offset. Establishes the bytes and their layout, not their meaning.",
+  "code_found": "Found in firmware code by tools/apcb_consumers.py at the cited module offset: which setting writes which APCB token. Not what the reader of the APCB does with it.",
   "documented": "Stated in pinned public code or documentation, or in this project's own pinned record.",
   "source_claimed": "Reported by an external author, including one-board observations; not reproduced here.",
   "hypothesis": "Inferred by this model; no source states it."
@@ -26,10 +27,16 @@
    "revision": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
    "scope": "Community-modified P3.00 image; APCB byte-identical to stock."
   },
+  "apcb-consumers": {
+   "kind": "project_tool",
+   "locator": "tools/apcb_consumers.py",
+   "revision": "tracer-0.1",
+   "scope": "Static trace of the APCB protocol, its callers and their attribute/value builders; produced every 'code_found' claim."
+  },
   "apcb-decode": {
    "kind": "project_tool",
    "locator": "tools/apcb_decode.py",
-   "revision": "decoder-0.1",
+   "revision": "decoder-0.2",
    "scope": "Decoder that produced every 'decoded' claim; real-image output kept in git-ignored firmware-dumps/apcb/."
   },
   "oxide-amd-apcb": {
@@ -97,7 +104,7 @@
   "this-model": {
    "kind": "project_record",
    "locator": "research/firmware/memory-config.json",
-   "revision": "cap-022-model-0.1",
+   "revision": "cap-022-model-0.2",
    "scope": "Inferences made by this model; grade is always hypothesis."
   }
  },
@@ -150,7 +157,8 @@
       "parameter_count": 0,
       "reason": "context type 3 / entry id 0xffff has no decoder here"
      }
-    ]
+    ],
+    "reason": "group id 0x0b07 is not defined by the source; its header and entry headers are read only"
    },
    {
     "signature": "PSPG",
@@ -183,7 +191,7 @@
       "status": "UNKNOWN",
       "sha256": "33f7f0df0570b56e4def1e8b8bbb177f654d142fdef72b9ba0d4d27fac7384c0",
       "parameter_count": 0,
-      "reason": "context type 0 / entry id 0x60 has no decoder here"
+      "reason": "access_method 1; the source's layouts for it (lines 8280-8440) do not account for this 16-byte payload, so only the method word is read"
      }
     ]
    },
@@ -263,11 +271,53 @@
       "apcb_offset": 740,
       "size": 48,
       "context_type": 0,
-      "format": "UNKNOWN",
-      "status": "UNKNOWN",
+      "format": "struct",
+      "status": "decoded",
       "sha256": "245802571a660e0ec91d0396a9fc864a4481ea4ccad29c610da7d90b3cf6f43b",
       "parameter_count": 0,
-      "reason": "context type 0 / entry id 0x31 has no decoder here"
+      "layout": "DimmInfoSmbusElement[] (src/ondisk.rs line 2105)",
+      "fields": [
+       {
+        "channel_id": 0,
+        "dimm_id": 0,
+        "dimm_slot_present": 1,
+        "dimm_smbus_address": 160,
+        "i2c_mux_address": 255,
+        "mux_channel": 255,
+        "mux_control_address": 255,
+        "socket_id": 0
+       },
+       {
+        "channel_id": 0,
+        "dimm_id": 1,
+        "dimm_slot_present": 1,
+        "dimm_smbus_address": 164,
+        "i2c_mux_address": 255,
+        "mux_channel": 255,
+        "mux_control_address": 255,
+        "socket_id": 0
+       },
+       {
+        "channel_id": 1,
+        "dimm_id": 0,
+        "dimm_slot_present": 1,
+        "dimm_smbus_address": 162,
+        "i2c_mux_address": 255,
+        "mux_channel": 255,
+        "mux_control_address": 255,
+        "socket_id": 0
+       },
+       {
+        "channel_id": 1,
+        "dimm_id": 1,
+        "dimm_slot_present": 1,
+        "dimm_smbus_address": 166,
+        "i2c_mux_address": 255,
+        "mux_channel": 255,
+        "mux_control_address": 255,
+        "socket_id": 0
+       }
+      ]
      },
      {
       "entry_id": 80,
@@ -275,11 +325,25 @@
       "apcb_offset": 788,
       "size": 36,
       "context_type": 0,
-      "format": "UNKNOWN",
-      "status": "UNKNOWN",
+      "format": "struct",
+      "status": "decoded",
       "sha256": "fa026e755384148c1daf5bff070acefc9f44ab50f835ad8fba790f0d5a71adb9",
       "parameter_count": 0,
-      "reason": "context type 0 / entry id 0x50 has no decoder here"
+      "layout": "NaplesConsoleOutControl (src/ondisk.rs lines 2410-2466; chosen by the source's byte-4 rule)",
+      "fields": {
+       "abl_console_port": 128,
+       "break_on_all_dies": 0,
+       "enable_breakpoint": 0,
+       "enable_console_logging": 0,
+       "enable_mem_flow_logging": 1,
+       "enable_mem_getreg_logging": 0,
+       "enable_mem_pmu_logging": 0,
+       "enable_mem_pmu_sram_read_logging": 0,
+       "enable_mem_pmu_sram_write_logging": 0,
+       "enable_mem_setreg_logging": 1,
+       "enable_mem_status_logging": 0,
+       "enable_mem_test_verbose_logging": 0
+      }
      },
      {
       "entry_id": 82,
@@ -291,7 +355,7 @@
       "status": "UNKNOWN",
       "sha256": "803c08d087cff36c58f8ca25e967924c45dcdb15857c39866da2741b18bd83de",
       "parameter_count": 0,
-      "reason": "context type 0 / entry id 0x52 has no decoder here"
+      "reason": "108 bytes; the source defines ErrorOutControl112 and ErrorOutControl116 only (lines 4740-4741), so no layout is asserted"
      },
      {
       "entry_id": 83,
@@ -299,11 +363,21 @@
       "apcb_offset": 948,
       "size": 48,
       "context_type": 0,
-      "format": "UNKNOWN",
-      "status": "UNKNOWN",
+      "format": "struct",
+      "status": "decoded",
       "sha256": "035f8525c2b4cd9d41d8a16d031fbe82ecb4291051fe4b2432eaf613b77c6e61",
       "parameter_count": 0,
-      "reason": "context type 0 / entry id 0x53 has no decoder here"
+      "layout": "ExtVoltageControl (src/ondisk.rs line 2553)",
+      "fields": {
+       "clear_acknowledgement": 0,
+       "enabled": 1,
+       "input_port": 132,
+       "input_port_size": 4,
+       "input_port_type": 6,
+       "output_port": 128,
+       "output_port_size": 4,
+       "output_port_type": 6
+      }
      }
     ]
    },
@@ -404,6 +478,1362 @@
    }
   ]
  },
+ "apcb_writers": [
+  {
+   "module": "CbsSetupDxe",
+   "module_sha256": "9fae1341693fe1b89e6f070f8740c94228f5161cca701ac31425bc5d438533b3",
+   "protocol_guid": "7189e04e-6284-4953-a543-a31f89a1a7bf",
+   "library": "AmdApcbObrDxe",
+   "entry_type": 13,
+   "call_flag": 0,
+   "tokens_total": 30,
+   "tokens_always": 5,
+   "tokens_when_not_auto": 25,
+   "values_matching_image": "5 of 5 tokens present in the image",
+   "claims": [
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe protocol call 0x5a7d",
+     "grade": "code_found",
+     "statement": "LocateProtocol(7189e04e-6284-4953-a543-a31f89a1a7bf) then call [rax+0x10] with r9b=0; AmdApcbObrDxe computes entry type 0x0D + 2*flag = 0x0d, group 0x1707."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "attribute builder 0x5b98, value builder 0x5fec",
+     "grade": "code_found",
+     "statement": "30 attribute words with matching value loads; every gated word is gated on the same AmdSetup offset its value is copied from."
+    }
+   ]
+  },
+  {
+   "module": "CbsSetupDxe",
+   "module_sha256": "9fae1341693fe1b89e6f070f8740c94228f5161cca701ac31425bc5d438533b3",
+   "protocol_guid": "7189e04e-6284-4953-a543-a31f89a1a7bf",
+   "library": "AmdApcbObrDxe",
+   "entry_type": 15,
+   "call_flag": 1,
+   "tokens_total": 338,
+   "tokens_always": 233,
+   "tokens_when_not_auto": 105,
+   "values_matching_image": "233 of 233 tokens present in the image",
+   "claims": [
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe protocol call 0x5b3c",
+     "grade": "code_found",
+     "statement": "LocateProtocol(7189e04e-6284-4953-a543-a31f89a1a7bf) then call [rax+0x10] with r9b=1; AmdApcbObrDxe computes entry type 0x0D + 2*flag = 0x0f, group 0x1707."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "attribute builder 0x62d4, value builder 0x8a3c",
+     "grade": "code_found",
+     "statement": "338 attribute words with matching value loads; every gated word is gated on the same AmdSetup offset its value is copied from."
+    }
+   ]
+  }
+ ],
+ "setup_only_tokens": [
+  {
+   "entry_type": 13,
+   "token": 1,
+   "size": 1,
+   "varstore_offset": 545,
+   "setup_question": "System probe filter",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 2,
+   "size": 1,
+   "varstore_offset": 546,
+   "setup_question": "Memory interleaving",
+   "written": "when_not_auto",
+   "auto_value": 7,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 3,
+   "size": 1,
+   "varstore_offset": 547,
+   "setup_question": "Memory interleaving size",
+   "written": "when_not_auto",
+   "auto_value": 7,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 4,
+   "size": 1,
+   "varstore_offset": 548,
+   "setup_question": "Channel interleaving hash",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 5,
+   "size": 1,
+   "varstore_offset": 606,
+   "setup_question": "UMA Mode",
+   "written": "when_not_auto",
+   "auto_value": 15,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 6,
+   "size": 4,
+   "varstore_offset": 607,
+   "setup_question": "UMA Frame buffer Size",
+   "written": "when_not_auto",
+   "auto_value": 4294967295,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 7,
+   "size": 1,
+   "varstore_offset": 790,
+   "setup_question": "Memory Clock Speed",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 8,
+   "size": 1,
+   "varstore_offset": 791,
+   "setup_question": "Tcl",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 9,
+   "size": 1,
+   "varstore_offset": 792,
+   "setup_question": "Tras",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 10,
+   "size": 1,
+   "varstore_offset": 793,
+   "setup_question": "Trcdrd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 11,
+   "size": 1,
+   "varstore_offset": 794,
+   "setup_question": "Trcdwr",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 12,
+   "size": 1,
+   "varstore_offset": 795,
+   "setup_question": "TrpAb",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 13,
+   "size": 1,
+   "varstore_offset": 796,
+   "setup_question": "TrpPb",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 14,
+   "size": 1,
+   "varstore_offset": 797,
+   "setup_question": "TrcAb",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 15,
+   "size": 1,
+   "varstore_offset": 798,
+   "setup_question": "TrcPb",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 16,
+   "size": 1,
+   "varstore_offset": 799,
+   "setup_question": "TrrdL",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 17,
+   "size": 1,
+   "varstore_offset": 800,
+   "setup_question": "TrrdS",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 18,
+   "size": 1,
+   "varstore_offset": 801,
+   "setup_question": "Trtp",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 19,
+   "size": 1,
+   "varstore_offset": 802,
+   "setup_question": "TFaw",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 20,
+   "size": 1,
+   "varstore_offset": 803,
+   "setup_question": "Tref Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 22,
+   "size": 1,
+   "varstore_offset": 806,
+   "setup_question": "TrfcPb Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 24,
+   "size": 1,
+   "varstore_offset": 809,
+   "setup_question": "Trfc Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 26,
+   "size": 1,
+   "varstore_offset": 812,
+   "setup_question": "TSME",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 27,
+   "size": 1,
+   "varstore_offset": 813,
+   "setup_question": "BankGroupSwap",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 13,
+   "token": 28,
+   "size": 1,
+   "varstore_offset": 814,
+   "setup_question": "Address Hash Bank",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 1,
+   "size": 1,
+   "varstore_offset": 453,
+   "setup_question": "ABL BreakPoint",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 2,
+   "size": 1,
+   "varstore_offset": 454,
+   "setup_question": "ABL ConsoleOut",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 3,
+   "size": 1,
+   "varstore_offset": 550,
+   "setup_question": "Core master request ordering",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 4,
+   "size": 1,
+   "varstore_offset": 551,
+   "setup_question": "I/O master request ordering",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 5,
+   "size": 1,
+   "varstore_offset": 553,
+   "setup_question": "Disable MemCancel",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 6,
+   "size": 1,
+   "varstore_offset": 554,
+   "setup_question": "Disable migratory probes",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 7,
+   "size": 1,
+   "varstore_offset": 555,
+   "setup_question": "Stop on SPF error detect",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 8,
+   "size": 1,
+   "varstore_offset": 556,
+   "setup_question": "Disable TCDX bypasses",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 9,
+   "size": 1,
+   "varstore_offset": 557,
+   "setup_question": "F1/F fetch probes - remote",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 10,
+   "size": 1,
+   "varstore_offset": 558,
+   "setup_question": "F1/F fetch probes - local",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 11,
+   "size": 1,
+   "varstore_offset": 559,
+   "setup_question": "F1/F fetch probes - on die",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 12,
+   "size": 1,
+   "varstore_offset": 560,
+   "setup_question": "Disable SPF ways",
+   "written": "when_not_auto",
+   "auto_value": 7,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 13,
+   "size": 1,
+   "varstore_offset": 561,
+   "setup_question": "I/O request bus lock control",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 14,
+   "size": 1,
+   "varstore_offset": 562,
+   "setup_question": "IOM PerfMon Ctrl - PrbRsp",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 15,
+   "size": 1,
+   "varstore_offset": 563,
+   "setup_question": "IOM PerfMon Ctrl - TgtSel",
+   "written": "when_not_auto",
+   "auto_value": 15,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 16,
+   "size": 1,
+   "varstore_offset": 564,
+   "setup_question": "Watchdog Timer Control",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 17,
+   "size": 1,
+   "varstore_offset": 565,
+   "setup_question": "Disable I/O bus lock involvement",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 18,
+   "size": 1,
+   "varstore_offset": 566,
+   "setup_question": "PIE PRQ broadcast limit",
+   "written": "when_not_auto",
+   "auto_value": 15,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 19,
+   "size": 1,
+   "varstore_offset": 567,
+   "setup_question": "Limit maximum I/O requests",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 95,
+   "size": 1,
+   "varstore_offset": 578,
+   "setup_question": "IOS resp bypass control",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 21,
+   "size": 1,
+   "varstore_offset": 579,
+   "setup_question": "CS bypass control",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 22,
+   "size": 1,
+   "varstore_offset": 580,
+   "setup_question": "TgtStart control",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 23,
+   "size": 1,
+   "varstore_offset": 589,
+   "setup_question": "GMI / xGMI link error injection",
+   "written": "when_not_auto",
+   "auto_value": 31,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 25,
+   "size": 1,
+   "varstore_offset": 590,
+   "setup_question": "Reduce credits - request",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 26,
+   "size": 1,
+   "varstore_offset": 591,
+   "setup_question": "Reduce credits - probe",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 27,
+   "size": 1,
+   "varstore_offset": 592,
+   "setup_question": "Reduce credits - response",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 28,
+   "size": 1,
+   "varstore_offset": 593,
+   "setup_question": "Disable load-step controls",
+   "written": "when_not_auto",
+   "auto_value": 1,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 29,
+   "size": 1,
+   "varstore_offset": 597,
+   "setup_question": "CPU Masters receive probe responses",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 30,
+   "size": 1,
+   "varstore_offset": 598,
+   "setup_question": "I/O Masters receive probe responses",
+   "written": "when_not_auto",
+   "auto_value": 3,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 113,
+   "size": 1,
+   "varstore_offset": 599,
+   "setup_question": "Breakpoint before DF credit release",
+   "written": "when_not_auto",
+   "auto_value": 15,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 114,
+   "size": 1,
+   "varstore_offset": 600,
+   "setup_question": "IOM Rogue Mode",
+   "written": "when_not_auto",
+   "auto_value": 15,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 115,
+   "size": 1,
+   "varstore_offset": 601,
+   "setup_question": "Instruction Based Sampling Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 32,
+   "size": 1,
+   "varstore_offset": 815,
+   "setup_question": "DRAM Timing User Controls",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 33,
+   "size": 1,
+   "varstore_offset": 816,
+   "setup_question": "UclkDiv1M0",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 34,
+   "size": 1,
+   "varstore_offset": 817,
+   "setup_question": "UclkDiv1M1",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 35,
+   "size": 1,
+   "varstore_offset": 818,
+   "setup_question": "UclkDiv1M2",
+   "written": "when_not_auto",
+   "auto_value": null,
+   "stored_equals_auto": null
+  },
+  {
+   "entry_type": 15,
+   "token": 36,
+   "size": 1,
+   "varstore_offset": 819,
+   "setup_question": "UclkDiv1M3",
+   "written": "when_not_auto",
+   "auto_value": null,
+   "stored_equals_auto": null
+  },
+  {
+   "entry_type": 15,
+   "token": 37,
+   "size": 1,
+   "varstore_offset": 820,
+   "setup_question": "Trdwr",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 38,
+   "size": 1,
+   "varstore_offset": 821,
+   "setup_question": "Twrrd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 39,
+   "size": 1,
+   "varstore_offset": 822,
+   "setup_question": "TwtrL",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 40,
+   "size": 1,
+   "varstore_offset": 823,
+   "setup_question": "TwtrS",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 41,
+   "size": 1,
+   "varstore_offset": 824,
+   "setup_question": "TwrwrSc",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 42,
+   "size": 1,
+   "varstore_offset": 825,
+   "setup_question": "TwrwrSd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 43,
+   "size": 1,
+   "varstore_offset": 826,
+   "setup_question": "TwrwrDd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 44,
+   "size": 1,
+   "varstore_offset": 827,
+   "setup_question": "TrdrdSc",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 45,
+   "size": 1,
+   "varstore_offset": 828,
+   "setup_question": "TrdrdSd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 46,
+   "size": 1,
+   "varstore_offset": 829,
+   "setup_question": "TrdrdDd",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 47,
+   "size": 1,
+   "varstore_offset": 830,
+   "setup_question": "Tcksrx Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 49,
+   "size": 1,
+   "varstore_offset": 833,
+   "setup_question": "Tcksre Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 51,
+   "size": 1,
+   "varstore_offset": 835,
+   "setup_question": "Tpd Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 53,
+   "size": 1,
+   "varstore_offset": 837,
+   "setup_question": "Address Command Tristate Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 54,
+   "size": 1,
+   "varstore_offset": 838,
+   "setup_question": "Cmd2T",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 55,
+   "size": 1,
+   "varstore_offset": 839,
+   "setup_question": "Data Scramble",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 56,
+   "size": 1,
+   "varstore_offset": 840,
+   "setup_question": "On DIMM Temperature Sensor Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 57,
+   "size": 1,
+   "varstore_offset": 841,
+   "setup_question": "CmdThrottleMode Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 59,
+   "size": 1,
+   "varstore_offset": 843,
+   "setup_question": "Write CRC Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 60,
+   "size": 1,
+   "varstore_offset": 844,
+   "setup_question": "Gear Down Mode",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 61,
+   "size": 1,
+   "varstore_offset": 845,
+   "setup_question": "DRAM Hardware History Mechanism",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 62,
+   "size": 1,
+   "varstore_offset": 846,
+   "setup_question": "DRAM Parity",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 63,
+   "size": 1,
+   "varstore_offset": 847,
+   "setup_question": "RCD Parity",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 65,
+   "size": 1,
+   "varstore_offset": 848,
+   "setup_question": "AddrTweakEn Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 67,
+   "size": 1,
+   "varstore_offset": 851,
+   "setup_question": "Data Encryption",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 68,
+   "size": 1,
+   "varstore_offset": 852,
+   "setup_question": "Force Encryption",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 69,
+   "size": 1,
+   "varstore_offset": 853,
+   "setup_question": "UMC Key 0",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 70,
+   "size": 1,
+   "varstore_offset": 854,
+   "setup_question": "DRAM Fine Granularity Refresh",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 104,
+   "size": 1,
+   "varstore_offset": 855,
+   "setup_question": "CABI Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 105,
+   "size": 1,
+   "varstore_offset": 856,
+   "setup_question": "DBI Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 106,
+   "size": 1,
+   "varstore_offset": 857,
+   "setup_question": "Disable Data Masking",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 107,
+   "size": 1,
+   "varstore_offset": 858,
+   "setup_question": "Disable Address Tweak",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 101,
+   "size": 1,
+   "varstore_offset": 859,
+   "setup_question": "Scramble Control",
+   "written": "when_not_auto",
+   "auto_value": null,
+   "stored_equals_auto": null
+  },
+  {
+   "entry_type": 15,
+   "token": 71,
+   "size": 1,
+   "varstore_offset": 865,
+   "setup_question": "Power Down Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 72,
+   "size": 1,
+   "varstore_offset": 866,
+   "setup_question": "Power Down Mode",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 73,
+   "size": 1,
+   "varstore_offset": 867,
+   "setup_question": "Power Down Delay Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 75,
+   "size": 1,
+   "varstore_offset": 869,
+   "setup_question": "Aggressive Power Down Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 76,
+   "size": 1,
+   "varstore_offset": 870,
+   "setup_question": "Aggressive Power Down Delay Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 78,
+   "size": 1,
+   "varstore_offset": 872,
+   "setup_question": "Phy Power Saving",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 79,
+   "size": 1,
+   "varstore_offset": 873,
+   "setup_question": "Power Down Phy Power Save Disable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 80,
+   "size": 1,
+   "varstore_offset": 874,
+   "setup_question": "All Memory Clks Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 81,
+   "size": 1,
+   "varstore_offset": 875,
+   "setup_question": "All CKE Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 82,
+   "size": 1,
+   "varstore_offset": 876,
+   "setup_question": "All CS Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 83,
+   "size": 1,
+   "varstore_offset": 877,
+   "setup_question": "Memory P-state",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 84,
+   "size": 1,
+   "varstore_offset": 878,
+   "setup_question": "DRAM Address Command Parity Retry",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 86,
+   "size": 1,
+   "varstore_offset": 880,
+   "setup_question": "EDC Enable",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 87,
+   "size": 1,
+   "varstore_offset": 881,
+   "setup_question": "Enable EDC Replay",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 88,
+   "size": 1,
+   "varstore_offset": 882,
+   "setup_question": "Inject TX Command Parity Errors",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 118,
+   "size": 1,
+   "varstore_offset": 883,
+   "setup_question": "Hybrid All-bank/Per-X-bank refresh Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 119,
+   "size": 1,
+   "varstore_offset": 884,
+   "setup_question": "Per-X-bank refresh Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 121,
+   "size": 1,
+   "varstore_offset": 887,
+   "setup_question": "Auto-Calibration Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 122,
+   "size": 1,
+   "varstore_offset": 888,
+   "setup_question": "Additional CAS-CAS Delay Cycles Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 124,
+   "size": 1,
+   "varstore_offset": 890,
+   "setup_question": "Additional Read to Write Turnaround Cycles Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 126,
+   "size": 1,
+   "varstore_offset": 892,
+   "setup_question": "VMEMP Voltage Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 127,
+   "size": 1,
+   "varstore_offset": 893,
+   "setup_question": "APUDFE Training Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 128,
+   "size": 1,
+   "varstore_offset": 894,
+   "setup_question": "UMCCTRL_MISC Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 145,
+   "size": 1,
+   "varstore_offset": 959,
+   "setup_question": "UMCCONFIG0-15 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 178,
+   "size": 1,
+   "varstore_offset": 1088,
+   "setup_question": "UMCCONFIG16-3x Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 221,
+   "size": 1,
+   "varstore_offset": 1257,
+   "setup_question": "UMCCONFIG19 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 239,
+   "size": 1,
+   "varstore_offset": 1323,
+   "setup_question": "UMCCONFIG20 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 257,
+   "size": 1,
+   "varstore_offset": 1389,
+   "setup_question": "UMCCONFIG30 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 275,
+   "size": 1,
+   "varstore_offset": 1455,
+   "setup_question": "UMCCONFIG97-107 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 298,
+   "size": 1,
+   "varstore_offset": 1544,
+   "setup_question": "DFE RX Value Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 315,
+   "size": 1,
+   "varstore_offset": 1561,
+   "setup_question": "MR0 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 324,
+   "size": 1,
+   "varstore_offset": 1594,
+   "setup_question": "MR3 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 333,
+   "size": 1,
+   "varstore_offset": 1627,
+   "setup_question": "MR4 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 342,
+   "size": 1,
+   "varstore_offset": 1660,
+   "setup_question": "MR8 Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  },
+  {
+   "entry_type": 15,
+   "token": 351,
+   "size": 1,
+   "varstore_offset": 1795,
+   "setup_question": "DF Clock Override Control",
+   "written": "when_not_auto",
+   "auto_value": 255,
+   "stored_equals_auto": true
+  }
+ ],
  "parameters": [
   {
    "id": "apcb.PSPG.0x02.0x0001",
@@ -418,6 +1848,7 @@
    "attribute_offset": 11210940,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -443,6 +1874,7 @@
    "attribute_offset": 11210944,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -468,6 +1900,7 @@
    "attribute_offset": 11211028,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -508,6 +1941,7 @@
    "attribute_offset": 11211032,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -548,6 +1982,7 @@
    "attribute_offset": 11211036,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -588,6 +2023,7 @@
    "attribute_offset": 11211040,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -628,6 +2064,7 @@
    "attribute_offset": 11211044,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -668,6 +2105,7 @@
    "attribute_offset": 11211048,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -708,6 +2146,7 @@
    "attribute_offset": 11211052,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -748,6 +2187,7 @@
    "attribute_offset": 11211088,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -788,6 +2228,7 @@
    "attribute_offset": 11211092,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -828,6 +2269,7 @@
    "attribute_offset": 11211096,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -868,6 +2310,7 @@
    "attribute_offset": 11211100,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -908,6 +2351,7 @@
    "attribute_offset": 11211104,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -948,6 +2392,7 @@
    "attribute_offset": 11211108,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -988,6 +2433,7 @@
    "attribute_offset": 11211112,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1028,6 +2474,7 @@
    "attribute_offset": 11211164,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1068,6 +2515,7 @@
    "attribute_offset": 11211168,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1108,6 +2556,7 @@
    "attribute_offset": 11211172,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1148,6 +2597,7 @@
    "attribute_offset": 11211176,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1188,6 +2638,7 @@
    "attribute_offset": 11211180,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1228,6 +2679,7 @@
    "attribute_offset": 11211184,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1268,6 +2720,7 @@
    "attribute_offset": 11211188,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1308,6 +2761,7 @@
    "attribute_offset": 11211192,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1348,6 +2802,7 @@
    "attribute_offset": 11211196,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1388,6 +2843,7 @@
    "attribute_offset": 11211200,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1427,12 +2883,21 @@
    "image_offset": 11211288,
    "attribute_offset": 11211204,
    "consumer": {
-    "status": "source_claimed",
-    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "status": "inferred",
+    "setup_question": "Memory Clock Speed",
+    "varstore": "AmdSetup",
+    "varstore_offset": 790,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x07",
+      "grade": "code_found",
+      "statement": "Memory Clock Speed (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 when it is not Auto. The image stores Auto (255), so that token is absent here."
+     },
      {
       "source": "mtsistemi-bios-compare",
       "locator": "cards/en.json line 11",
@@ -1440,16 +2905,10 @@
       "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
      },
      {
-      "source": "cap018-setting-claims",
-      "locator": "questions[prompt='Memory Clock Speed']",
-      "grade": "documented",
-      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
-     },
-     {
       "source": "this-model",
       "locator": "apcb.MEMG.0x07.0x070b",
       "grade": "hypothesis",
-      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+      "statement": "That the ABL lets CBS 0x0D token 0x07 override this MEM token is inferred; no code combining them was examined. Which of 0x070B and 0x0717 is the clock is not determined."
      }
     ]
    },
@@ -1487,6 +2946,7 @@
    "attribute_offset": 11211208,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1527,6 +2987,7 @@
    "attribute_offset": 11211212,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1567,6 +3028,7 @@
    "attribute_offset": 11211216,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1607,6 +3069,7 @@
    "attribute_offset": 11211220,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1647,6 +3110,7 @@
    "attribute_offset": 11211224,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1687,6 +3151,7 @@
    "attribute_offset": 11211228,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1726,17 +3191,26 @@
    "image_offset": 11211298,
    "attribute_offset": 11211232,
    "consumer": {
-    "status": "hypothesis",
-    "setup_question": "UMA Frame buffer Size (AmdSetup offset 607)",
+    "status": "inferred",
+    "setup_question": "UMA Frame buffer Size",
+    "varstore": "AmdSetup",
+    "varstore_offset": 607,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x06",
+      "grade": "code_found",
+      "statement": "UMA Frame buffer Size (AmdSetup offset 607, 4 bytes) is written to CBS entry 0x0D token 0x06 when it is not Auto; the image stores Auto (0xFFFFFFFF)."
+     },
      {
       "source": "this-model",
       "locator": "apcb.MEMG.0x07.0x0712",
       "grade": "hypothesis",
-      "statement": "The 8192 value matches the source-claimed stock UMA size; no reader of this token was traced."
+      "statement": "That this MEM token is the UMA size the CBS token overrides rests on the matching 8192 value only."
      }
     ]
    },
@@ -1774,6 +3248,7 @@
    "attribute_offset": 11211236,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1814,6 +3289,7 @@
    "attribute_offset": 11211240,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1854,6 +3330,7 @@
    "attribute_offset": 11211244,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1894,6 +3371,7 @@
    "attribute_offset": 11211248,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -1933,12 +3411,21 @@
    "image_offset": 11211309,
    "attribute_offset": 11211252,
    "consumer": {
-    "status": "source_claimed",
-    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "status": "inferred",
+    "setup_question": "Memory Clock Speed",
+    "varstore": "AmdSetup",
+    "varstore_offset": 790,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x07",
+      "grade": "code_found",
+      "statement": "Memory Clock Speed (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 when it is not Auto. The image stores Auto (255), so that token is absent here."
+     },
      {
       "source": "mtsistemi-bios-compare",
       "locator": "cards/en.json line 11",
@@ -1946,16 +3433,10 @@
       "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
      },
      {
-      "source": "cap018-setting-claims",
-      "locator": "questions[prompt='Memory Clock Speed']",
-      "grade": "documented",
-      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
-     },
-     {
       "source": "this-model",
       "locator": "apcb.MEMG.0x07.0x0717",
       "grade": "hypothesis",
-      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+      "statement": "That the ABL lets CBS 0x0D token 0x07 override this MEM token is inferred; no code combining them was examined. Which of 0x070B and 0x0717 is the clock is not determined."
      }
     ]
    },
@@ -1993,6 +3474,7 @@
    "attribute_offset": 11211256,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2033,6 +3515,7 @@
    "attribute_offset": 11211260,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2073,6 +3556,7 @@
    "attribute_offset": 11211264,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2113,6 +3597,7 @@
    "attribute_offset": 11211336,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2153,6 +3638,7 @@
    "attribute_offset": 11211340,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2193,6 +3679,7 @@
    "attribute_offset": 11211344,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2233,6 +3720,7 @@
    "attribute_offset": 11211348,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2273,6 +3761,7 @@
    "attribute_offset": 11211352,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2313,6 +3802,7 @@
    "attribute_offset": 11211356,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2353,6 +3843,7 @@
    "attribute_offset": 11211360,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2393,6 +3884,7 @@
    "attribute_offset": 11211364,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2433,6 +3925,7 @@
    "attribute_offset": 11211368,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2473,6 +3966,7 @@
    "attribute_offset": 11211372,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2512,12 +4006,21 @@
    "image_offset": 11211460,
    "attribute_offset": 11211376,
    "consumer": {
-    "status": "source_claimed",
-    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "status": "inferred",
+    "setup_question": "Memory Clock Speed",
+    "varstore": "AmdSetup",
+    "varstore_offset": 790,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x07",
+      "grade": "code_found",
+      "statement": "Memory Clock Speed (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 when it is not Auto. The image stores Auto (255), so that token is absent here."
+     },
      {
       "source": "mtsistemi-bios-compare",
       "locator": "cards/en.json line 11",
@@ -2525,16 +4028,10 @@
       "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
      },
      {
-      "source": "cap018-setting-claims",
-      "locator": "questions[prompt='Memory Clock Speed']",
-      "grade": "documented",
-      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
-     },
-     {
       "source": "this-model",
       "locator": "apcb.MEMG.0x08.0x070b",
       "grade": "hypothesis",
-      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+      "statement": "That the ABL lets CBS 0x0D token 0x07 override this MEM token is inferred; no code combining them was examined. Which of 0x070B and 0x0717 is the clock is not determined."
      }
     ]
    },
@@ -2572,6 +4069,7 @@
    "attribute_offset": 11211380,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2612,6 +4110,7 @@
    "attribute_offset": 11211384,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2652,6 +4151,7 @@
    "attribute_offset": 11211388,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2692,6 +4192,7 @@
    "attribute_offset": 11211392,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2732,6 +4233,7 @@
    "attribute_offset": 11211396,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2772,6 +4274,7 @@
    "attribute_offset": 11211400,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2811,17 +4314,26 @@
    "image_offset": 11211470,
    "attribute_offset": 11211404,
    "consumer": {
-    "status": "hypothesis",
-    "setup_question": "UMA Frame buffer Size (AmdSetup offset 607)",
+    "status": "inferred",
+    "setup_question": "UMA Frame buffer Size",
+    "varstore": "AmdSetup",
+    "varstore_offset": 607,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x06",
+      "grade": "code_found",
+      "statement": "UMA Frame buffer Size (AmdSetup offset 607, 4 bytes) is written to CBS entry 0x0D token 0x06 when it is not Auto; the image stores Auto (0xFFFFFFFF)."
+     },
      {
       "source": "this-model",
       "locator": "apcb.MEMG.0x08.0x0712",
       "grade": "hypothesis",
-      "statement": "The 8192 value matches the source-claimed stock UMA size; no reader of this token was traced."
+      "statement": "That this MEM token is the UMA size the CBS token overrides rests on the matching 8192 value only."
      }
     ]
    },
@@ -2859,6 +4371,7 @@
    "attribute_offset": 11211408,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2899,6 +4412,7 @@
    "attribute_offset": 11211412,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2939,6 +4453,7 @@
    "attribute_offset": 11211416,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -2979,6 +4494,7 @@
    "attribute_offset": 11211420,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3018,12 +4534,21 @@
    "image_offset": 11211481,
    "attribute_offset": 11211424,
    "consumer": {
-    "status": "source_claimed",
-    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "status": "inferred",
+    "setup_question": "Memory Clock Speed",
+    "varstore": "AmdSetup",
+    "varstore_offset": 790,
+    "written": "when_not_auto",
     "candidates": [
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe type 0x0D list, token 0x07",
+      "grade": "code_found",
+      "statement": "Memory Clock Speed (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 when it is not Auto. The image stores Auto (255), so that token is absent here."
+     },
      {
       "source": "mtsistemi-bios-compare",
       "locator": "cards/en.json line 11",
@@ -3031,16 +4556,10 @@
       "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
      },
      {
-      "source": "cap018-setting-claims",
-      "locator": "questions[prompt='Memory Clock Speed']",
-      "grade": "documented",
-      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
-     },
-     {
       "source": "this-model",
       "locator": "apcb.MEMG.0x08.0x0717",
       "grade": "hypothesis",
-      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+      "statement": "That the ABL lets CBS 0x0D token 0x07 override this MEM token is inferred; no code combining them was examined. Which of 0x070B and 0x0717 is the clock is not determined."
      }
     ]
    },
@@ -3078,6 +4597,7 @@
    "attribute_offset": 11211428,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3118,6 +4638,7 @@
    "attribute_offset": 11211432,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3158,6 +4679,7 @@
    "attribute_offset": 11211436,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [
      "PSP ABL entries 0x30-0x34"
     ],
@@ -3198,6 +4720,7 @@
    "attribute_offset": 11211780,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -3229,6 +4752,7 @@
    "attribute_offset": 11211784,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -3260,6 +4784,7 @@
    "attribute_offset": 11211812,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -3291,6 +4816,7 @@
    "attribute_offset": 11211816,
    "consumer": {
     "status": "UNKNOWN",
+    "reason": "No host code writes this token: CbsSetupDxe, the only caller of the APCB protocol, writes CBS entry types 0x0D and 0x0F only. No host reader was found: no module holds this list's attribute words and no other module locates the protocol. The PSP ABLs, the documented consumers of the APCB, are compressed and were not examined.",
     "candidates": [],
     "claims": []
    },
@@ -3321,9 +4847,28 @@
    "image_offset": 11211884,
    "attribute_offset": 11211860,
    "consumer": {
-    "status": "UNKNOWN",
-    "candidates": [],
-    "claims": []
+    "status": "code_found",
+    "setup_question": "NumEncryptedGuests",
+    "varstore": "AmdSetup",
+    "varstore_offset": 9,
+    "written": "always",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
+    ],
+    "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x5b98",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe writes CBS entry 0x0D token 0x1d (always) from AmdSetup offset 9 through the APCB protocol call with flag 0."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab146c",
+      "grade": "decoded",
+      "statement": "The image value equals the stored AmdSetup bytes at that offset."
+     }
+    ]
    },
    "claims": [
     {
@@ -3346,9 +4891,28 @@
    "image_offset": 11211888,
    "attribute_offset": 11211864,
    "consumer": {
-    "status": "UNKNOWN",
-    "candidates": [],
-    "claims": []
+    "status": "code_found",
+    "setup_question": "SEV-ES ASID Space Limit",
+    "varstore": "AmdSetup",
+    "varstore_offset": 13,
+    "written": "always",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
+    ],
+    "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x5b98",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe writes CBS entry 0x0D token 0x1e (always) from AmdSetup offset 13 through the APCB protocol call with flag 0."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab1470",
+      "grade": "decoded",
+      "statement": "The image value equals the stored AmdSetup bytes at that offset."
+     }
+    ]
    },
    "claims": [
     {
@@ -3371,9 +4935,28 @@
    "image_offset": 11211892,
    "attribute_offset": 11211868,
    "consumer": {
-    "status": "UNKNOWN",
-    "candidates": [],
-    "claims": []
+    "status": "code_found",
+    "setup_question": "Tref",
+    "varstore": "AmdSetup",
+    "varstore_offset": 804,
+    "written": "always",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
+    ],
+    "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x5b98",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe writes CBS entry 0x0D token 0x15 (always) from AmdSetup offset 804 through the APCB protocol call with flag 0."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab1474",
+      "grade": "decoded",
+      "statement": "The image value equals the stored AmdSetup bytes at that offset."
+     }
+    ]
    },
    "claims": [
     {
@@ -3396,9 +4979,28 @@
    "image_offset": 11211894,
    "attribute_offset": 11211872,
    "consumer": {
-    "status": "UNKNOWN",
-    "candidates": [],
-    "claims": []
+    "status": "code_found",
+    "setup_question": "TrfcPb",
+    "varstore": "AmdSetup",
+    "varstore_offset": 807,
+    "written": "always",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
+    ],
+    "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x5b98",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe writes CBS entry 0x0D token 0x17 (always) from AmdSetup offset 807 through the APCB protocol call with flag 0."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab1476",
+      "grade": "decoded",
+      "statement": "The image value equals the stored AmdSetup bytes at that offset."
+     }
+    ]
    },
    "claims": [
     {
@@ -3421,9 +5023,28 @@
    "image_offset": 11211896,
    "attribute_offset": 11211876,
    "consumer": {
-    "status": "UNKNOWN",
-    "candidates": [],
-    "claims": []
+    "status": "code_found",
+    "setup_question": "Trfc",
+    "varstore": "AmdSetup",
+    "varstore_offset": 810,
+    "written": "always",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
+    ],
+    "claims": [
+     {
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x5b98",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe writes CBS entry 0x0D token 0x19 (always) from AmdSetup offset 810 through the APCB protocol call with flag 0."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab1478",
+      "grade": "decoded",
+      "statement": "The image value equals the stored AmdSetup bytes at that offset."
+     }
+    ]
    },
    "claims": [
     {
@@ -3445,1187 +5066,1890 @@
     {
      "token": 20,
      "size": 1,
-     "image_offset": 11212852
+     "image_offset": 11212852,
+     "setup_question": "Max I/O request limit",
+     "varstore_offset": 568,
+     "written": "always"
     },
     {
      "token": 110,
      "size": 1,
-     "image_offset": 11212853
+     "image_offset": 11212853,
+     "setup_question": "DBGU_DF trace to DRAM",
+     "varstore_offset": 594,
+     "written": "always"
     },
     {
      "token": 111,
      "size": 1,
-     "image_offset": 11212854
+     "image_offset": 11212854,
+     "setup_question": "DF TCB IOMS trace to DRAM",
+     "varstore_offset": 595,
+     "written": "always"
     },
     {
      "token": 112,
      "size": 1,
-     "image_offset": 11212855
+     "image_offset": 11212855,
+     "setup_question": "DF TCB IOCS trace to DRAM",
+     "varstore_offset": 596,
+     "written": "always"
     },
     {
      "token": 116,
      "size": 1,
-     "image_offset": 11212856
+     "image_offset": 11212856,
+     "setup_question": "Local vector table offset valid",
+     "varstore_offset": 602,
+     "written": "always"
     },
     {
      "token": 117,
      "size": 1,
-     "image_offset": 11212857
+     "image_offset": 11212857,
+     "setup_question": "Local vector table offset",
+     "varstore_offset": 603,
+     "written": "always"
     },
     {
      "token": 108,
      "size": 1,
-     "image_offset": 11212858
+     "image_offset": 11212858,
+     "setup_question": "DBGU_NBIO Port 80 Tracing",
+     "varstore_offset": 632,
+     "written": "always"
     },
     {
      "token": 109,
      "size": 1,
-     "image_offset": 11212859
+     "image_offset": 11212859,
+     "setup_question": "DBGU_NBIO Port 80 Timestamps",
+     "varstore_offset": 634,
+     "written": "always"
     },
     {
      "token": 48,
      "size": 2,
-     "image_offset": 11212860
+     "image_offset": 11212860,
+     "setup_question": "Tcksrx",
+     "varstore_offset": 831,
+     "written": "always"
     },
     {
      "token": 50,
      "size": 1,
-     "image_offset": 11212862
+     "image_offset": 11212862,
+     "setup_question": "Tcksre",
+     "varstore_offset": 834,
+     "written": "always"
     },
     {
      "token": 52,
      "size": 1,
-     "image_offset": 11212863
+     "image_offset": 11212863,
+     "setup_question": "Tpd",
+     "varstore_offset": 836,
+     "written": "always"
     },
     {
      "token": 58,
      "size": 1,
-     "image_offset": 11212864
+     "image_offset": 11212864,
+     "setup_question": "CmdThrottleMode",
+     "varstore_offset": 842,
+     "written": "always"
     },
     {
      "token": 66,
      "size": 2,
-     "image_offset": 11212865
+     "image_offset": 11212865,
+     "setup_question": "AddrTweakTMEn",
+     "varstore_offset": 849,
+     "written": "always"
     },
     {
      "token": 103,
      "size": 1,
-     "image_offset": 11212867
+     "image_offset": 11212867,
+     "setup_question": "Scramble Enable",
+     "varstore_offset": 860,
+     "written": "always"
     },
     {
      "token": 102,
      "size": 4,
-     "image_offset": 11212868
+     "image_offset": 11212868,
+     "setup_question": "Scramble Key",
+     "varstore_offset": 861,
+     "written": "always"
     },
     {
      "token": 74,
      "size": 1,
-     "image_offset": 11212872
+     "image_offset": 11212872,
+     "setup_question": "Power Down Delay",
+     "varstore_offset": 868,
+     "written": "always"
     },
     {
      "token": 77,
      "size": 1,
-     "image_offset": 11212873
+     "image_offset": 11212873,
+     "setup_question": "Aggressive Power Down Delay",
+     "varstore_offset": 871,
+     "written": "always"
     },
     {
      "token": 85,
      "size": 1,
-     "image_offset": 11212874
+     "image_offset": 11212874,
+     "setup_question": "Max Parity Error Replay",
+     "varstore_offset": 879,
+     "written": "always"
     },
     {
      "token": 120,
      "size": 2,
-     "image_offset": 11212875
+     "image_offset": 11212875,
+     "setup_question": "RefAb insertion period",
+     "varstore_offset": 885,
+     "written": "always"
     },
     {
      "token": 123,
      "size": 1,
-     "image_offset": 11212877
+     "image_offset": 11212877,
+     "setup_question": "Additional CAS-CAS Delay Cycles",
+     "varstore_offset": 889,
+     "written": "always"
     },
     {
      "token": 125,
      "size": 1,
-     "image_offset": 11212878
+     "image_offset": 11212878,
+     "setup_question": "Additional Read to Write Turnaround Cycles",
+     "varstore_offset": 891,
+     "written": "always"
     },
     {
      "token": 129,
      "size": 4,
-     "image_offset": 11212879
+     "image_offset": 11212879,
+     "setup_question": "UMCCTRL_MISC0 Mask",
+     "varstore_offset": 895,
+     "written": "always"
     },
     {
      "token": 130,
      "size": 4,
-     "image_offset": 11212883
+     "image_offset": 11212883,
+     "setup_question": "UMCCTRL_MISC1 Mask",
+     "varstore_offset": 899,
+     "written": "always"
     },
     {
      "token": 131,
      "size": 4,
-     "image_offset": 11212887
+     "image_offset": 11212887,
+     "setup_question": "UMCCTRL_MISC2 Mask",
+     "varstore_offset": 903,
+     "written": "always"
     },
     {
      "token": 132,
      "size": 4,
-     "image_offset": 11212891
+     "image_offset": 11212891,
+     "setup_question": "UMCCTRL_MISC3 Mask",
+     "varstore_offset": 907,
+     "written": "always"
     },
     {
      "token": 133,
      "size": 4,
-     "image_offset": 11212895
+     "image_offset": 11212895,
+     "setup_question": "UMCCTRL_MISC4 Mask",
+     "varstore_offset": 911,
+     "written": "always"
     },
     {
      "token": 134,
      "size": 4,
-     "image_offset": 11212899
+     "image_offset": 11212899,
+     "setup_question": "UMCCTRL_MISC5 Mask",
+     "varstore_offset": 915,
+     "written": "always"
     },
     {
      "token": 135,
      "size": 4,
-     "image_offset": 11212903
+     "image_offset": 11212903,
+     "setup_question": "UMCCTRL_MISC6 Mask",
+     "varstore_offset": 919,
+     "written": "always"
     },
     {
      "token": 136,
      "size": 4,
-     "image_offset": 11212907
+     "image_offset": 11212907,
+     "setup_question": "UMCCTRL_MISC9 Mask",
+     "varstore_offset": 923,
+     "written": "always"
     },
     {
      "token": 137,
      "size": 4,
-     "image_offset": 11212911
+     "image_offset": 11212911,
+     "setup_question": "UMCCTRL_MISC0 Value",
+     "varstore_offset": 927,
+     "written": "always"
     },
     {
      "token": 138,
      "size": 4,
-     "image_offset": 11212915
+     "image_offset": 11212915,
+     "setup_question": "UMCCTRL_MISC1 Value",
+     "varstore_offset": 931,
+     "written": "always"
     },
     {
      "token": 139,
      "size": 4,
-     "image_offset": 11212919
+     "image_offset": 11212919,
+     "setup_question": "UMCCTRL_MISC2 Value",
+     "varstore_offset": 935,
+     "written": "always"
     },
     {
      "token": 140,
      "size": 4,
-     "image_offset": 11212923
+     "image_offset": 11212923,
+     "setup_question": "UMCCTRL_MISC3 Value",
+     "varstore_offset": 939,
+     "written": "always"
     },
     {
      "token": 141,
      "size": 4,
-     "image_offset": 11212927
+     "image_offset": 11212927,
+     "setup_question": "UMCCTRL_MISC4 Value",
+     "varstore_offset": 943,
+     "written": "always"
     },
     {
      "token": 142,
      "size": 4,
-     "image_offset": 11212931
+     "image_offset": 11212931,
+     "setup_question": "UMCCTRL_MISC5 Value",
+     "varstore_offset": 947,
+     "written": "always"
     },
     {
      "token": 143,
      "size": 4,
-     "image_offset": 11212935
+     "image_offset": 11212935,
+     "setup_question": "UMCCTRL_MISC6 Value",
+     "varstore_offset": 951,
+     "written": "always"
     },
     {
      "token": 144,
      "size": 4,
-     "image_offset": 11212939
+     "image_offset": 11212939,
+     "setup_question": "UMCCTRL_MISC9 Value",
+     "varstore_offset": 955,
+     "written": "always"
     },
     {
      "token": 146,
      "size": 4,
-     "image_offset": 11212943
+     "image_offset": 11212943,
+     "setup_question": "UMCCONFIG0 Mask",
+     "varstore_offset": 960,
+     "written": "always"
     },
     {
      "token": 147,
      "size": 4,
-     "image_offset": 11212947
+     "image_offset": 11212947,
+     "setup_question": "UMCCONFIG1 Mask",
+     "varstore_offset": 964,
+     "written": "always"
     },
     {
      "token": 148,
      "size": 4,
-     "image_offset": 11212951
+     "image_offset": 11212951,
+     "setup_question": "UMCCONFIG2 Mask",
+     "varstore_offset": 968,
+     "written": "always"
     },
     {
      "token": 149,
      "size": 4,
-     "image_offset": 11212955
+     "image_offset": 11212955,
+     "setup_question": "UMCCONFIG3 Mask",
+     "varstore_offset": 972,
+     "written": "always"
     },
     {
      "token": 150,
      "size": 4,
-     "image_offset": 11212959
+     "image_offset": 11212959,
+     "setup_question": "UMCCONFIG4 Mask",
+     "varstore_offset": 976,
+     "written": "always"
     },
     {
      "token": 151,
      "size": 4,
-     "image_offset": 11212963
+     "image_offset": 11212963,
+     "setup_question": "UMCCONFIG5 Mask",
+     "varstore_offset": 980,
+     "written": "always"
     },
     {
      "token": 152,
      "size": 4,
-     "image_offset": 11212967
+     "image_offset": 11212967,
+     "setup_question": "UMCCONFIG6 Mask",
+     "varstore_offset": 984,
+     "written": "always"
     },
     {
      "token": 153,
      "size": 4,
-     "image_offset": 11212971
+     "image_offset": 11212971,
+     "setup_question": "UMCCONFIG7 Mask",
+     "varstore_offset": 988,
+     "written": "always"
     },
     {
      "token": 154,
      "size": 4,
-     "image_offset": 11212975
+     "image_offset": 11212975,
+     "setup_question": "UMCCONFIG8 Mask",
+     "varstore_offset": 992,
+     "written": "always"
     },
     {
      "token": 155,
      "size": 4,
-     "image_offset": 11212979
+     "image_offset": 11212979,
+     "setup_question": "UMCCONFIG9 Mask",
+     "varstore_offset": 996,
+     "written": "always"
     },
     {
      "token": 156,
      "size": 4,
-     "image_offset": 11212983
+     "image_offset": 11212983,
+     "setup_question": "UMCCONFIG10 Mask",
+     "varstore_offset": 1000,
+     "written": "always"
     },
     {
      "token": 157,
      "size": 4,
-     "image_offset": 11212987
+     "image_offset": 11212987,
+     "setup_question": "UMCCONFIG11 Mask",
+     "varstore_offset": 1004,
+     "written": "always"
     },
     {
      "token": 158,
      "size": 4,
-     "image_offset": 11212991
+     "image_offset": 11212991,
+     "setup_question": "UMCCONFIG12 Mask",
+     "varstore_offset": 1008,
+     "written": "always"
     },
     {
      "token": 159,
      "size": 4,
-     "image_offset": 11212995
+     "image_offset": 11212995,
+     "setup_question": "UMCCONFIG13 Mask",
+     "varstore_offset": 1012,
+     "written": "always"
     },
     {
      "token": 160,
      "size": 4,
-     "image_offset": 11212999
+     "image_offset": 11212999,
+     "setup_question": "UMCCONFIG14 Mask",
+     "varstore_offset": 1016,
+     "written": "always"
     },
     {
      "token": 161,
      "size": 4,
-     "image_offset": 11213003
+     "image_offset": 11213003,
+     "setup_question": "UMCCONFIG15 Mask",
+     "varstore_offset": 1020,
+     "written": "always"
     },
     {
      "token": 162,
      "size": 4,
-     "image_offset": 11213007
+     "image_offset": 11213007,
+     "setup_question": "UMCCONFIG0 Value",
+     "varstore_offset": 1024,
+     "written": "always"
     },
     {
      "token": 163,
      "size": 4,
-     "image_offset": 11213011
+     "image_offset": 11213011,
+     "setup_question": "UMCCONFIG1 Value",
+     "varstore_offset": 1028,
+     "written": "always"
     },
     {
      "token": 164,
      "size": 4,
-     "image_offset": 11213015
+     "image_offset": 11213015,
+     "setup_question": "UMCCONFIG2 Value",
+     "varstore_offset": 1032,
+     "written": "always"
     },
     {
      "token": 165,
      "size": 4,
-     "image_offset": 11213019
+     "image_offset": 11213019,
+     "setup_question": "UMCCONFIG3 Value",
+     "varstore_offset": 1036,
+     "written": "always"
     },
     {
      "token": 166,
      "size": 4,
-     "image_offset": 11213023
+     "image_offset": 11213023,
+     "setup_question": "UMCCONFIG4 Value",
+     "varstore_offset": 1040,
+     "written": "always"
     },
     {
      "token": 167,
      "size": 4,
-     "image_offset": 11213027
+     "image_offset": 11213027,
+     "setup_question": "UMCCONFIG5 Value",
+     "varstore_offset": 1044,
+     "written": "always"
     },
     {
      "token": 168,
      "size": 4,
-     "image_offset": 11213031
+     "image_offset": 11213031,
+     "setup_question": "UMCCONFIG6 Value",
+     "varstore_offset": 1048,
+     "written": "always"
     },
     {
      "token": 169,
      "size": 4,
-     "image_offset": 11213035
+     "image_offset": 11213035,
+     "setup_question": "UMCCONFIG7 Value",
+     "varstore_offset": 1052,
+     "written": "always"
     },
     {
      "token": 170,
      "size": 4,
-     "image_offset": 11213039
+     "image_offset": 11213039,
+     "setup_question": "UMCCONFIG8 Value",
+     "varstore_offset": 1056,
+     "written": "always"
     },
     {
      "token": 171,
      "size": 4,
-     "image_offset": 11213043
+     "image_offset": 11213043,
+     "setup_question": "UMCCONFIG9 Value",
+     "varstore_offset": 1060,
+     "written": "always"
     },
     {
      "token": 172,
      "size": 4,
-     "image_offset": 11213047
+     "image_offset": 11213047,
+     "setup_question": "UMCCONFIG10 Value",
+     "varstore_offset": 1064,
+     "written": "always"
     },
     {
      "token": 173,
      "size": 4,
-     "image_offset": 11213051
+     "image_offset": 11213051,
+     "setup_question": "UMCCONFIG11 Value",
+     "varstore_offset": 1068,
+     "written": "always"
     },
     {
      "token": 174,
      "size": 4,
-     "image_offset": 11213055
+     "image_offset": 11213055,
+     "setup_question": "UMCCONFIG12 Value",
+     "varstore_offset": 1072,
+     "written": "always"
     },
     {
      "token": 175,
      "size": 4,
-     "image_offset": 11213059
+     "image_offset": 11213059,
+     "setup_question": "UMCCONFIG13 Value",
+     "varstore_offset": 1076,
+     "written": "always"
     },
     {
      "token": 176,
      "size": 4,
-     "image_offset": 11213063
+     "image_offset": 11213063,
+     "setup_question": "UMCCONFIG14 Value",
+     "varstore_offset": 1080,
+     "written": "always"
     },
     {
      "token": 177,
      "size": 4,
-     "image_offset": 11213067
+     "image_offset": 11213067,
+     "setup_question": "UMCCONFIG15 Value",
+     "varstore_offset": 1084,
+     "written": "always"
     },
     {
      "token": 179,
      "size": 4,
-     "image_offset": 11213071
+     "image_offset": 11213071,
+     "setup_question": "UMCCONFIG16 Mask",
+     "varstore_offset": 1089,
+     "written": "always"
     },
     {
      "token": 180,
      "size": 4,
-     "image_offset": 11213075
+     "image_offset": 11213075,
+     "setup_question": "UMCCONFIG17 Mask",
+     "varstore_offset": 1093,
+     "written": "always"
     },
     {
      "token": 181,
      "size": 4,
-     "image_offset": 11213079
+     "image_offset": 11213079,
+     "setup_question": "UMCCONFIG18 Mask",
+     "varstore_offset": 1097,
+     "written": "always"
     },
     {
      "token": 182,
      "size": 4,
-     "image_offset": 11213083
+     "image_offset": 11213083,
+     "setup_question": "UMCCONFIG19 Mask",
+     "varstore_offset": 1101,
+     "written": "always"
     },
     {
      "token": 183,
      "size": 4,
-     "image_offset": 11213087
+     "image_offset": 11213087,
+     "setup_question": "UMCCONFIG20 Mask",
+     "varstore_offset": 1105,
+     "written": "always"
     },
     {
      "token": 184,
      "size": 4,
-     "image_offset": 11213091
+     "image_offset": 11213091,
+     "setup_question": "UMCCONFIG21 Mask",
+     "varstore_offset": 1109,
+     "written": "always"
     },
     {
      "token": 185,
      "size": 4,
-     "image_offset": 11213095
+     "image_offset": 11213095,
+     "setup_question": "UMCCONFIG22 Mask",
+     "varstore_offset": 1113,
+     "written": "always"
     },
     {
      "token": 186,
      "size": 4,
-     "image_offset": 11213099
+     "image_offset": 11213099,
+     "setup_question": "UMCCONFIG23 Mask",
+     "varstore_offset": 1117,
+     "written": "always"
     },
     {
      "token": 187,
      "size": 4,
-     "image_offset": 11213103
+     "image_offset": 11213103,
+     "setup_question": "UMCCONFIG24 Mask",
+     "varstore_offset": 1121,
+     "written": "always"
     },
     {
      "token": 188,
      "size": 4,
-     "image_offset": 11213107
+     "image_offset": 11213107,
+     "setup_question": "UMCCONFIG25 Mask",
+     "varstore_offset": 1125,
+     "written": "always"
     },
     {
      "token": 189,
      "size": 4,
-     "image_offset": 11213111
+     "image_offset": 11213111,
+     "setup_question": "UMCCONFIG26 Mask",
+     "varstore_offset": 1129,
+     "written": "always"
     },
     {
      "token": 190,
      "size": 4,
-     "image_offset": 11213115
+     "image_offset": 11213115,
+     "setup_question": "UMCCONFIG27 Mask",
+     "varstore_offset": 1133,
+     "written": "always"
     },
     {
      "token": 191,
      "size": 4,
-     "image_offset": 11213119
+     "image_offset": 11213119,
+     "setup_question": "UMCCONFIG28 Mask",
+     "varstore_offset": 1137,
+     "written": "always"
     },
     {
      "token": 192,
      "size": 4,
-     "image_offset": 11213123
+     "image_offset": 11213123,
+     "setup_question": "UMCCONFIG29 Mask",
+     "varstore_offset": 1141,
+     "written": "always"
     },
     {
      "token": 193,
      "size": 4,
-     "image_offset": 11213127
+     "image_offset": 11213127,
+     "setup_question": "UMCCONFIG30 Mask",
+     "varstore_offset": 1145,
+     "written": "always"
     },
     {
      "token": 194,
      "size": 4,
-     "image_offset": 11213131
+     "image_offset": 11213131,
+     "setup_question": "UMCCONFIG31 Mask",
+     "varstore_offset": 1149,
+     "written": "always"
     },
     {
      "token": 195,
      "size": 4,
-     "image_offset": 11213135
+     "image_offset": 11213135,
+     "setup_question": "UMCCONFIG32 Mask",
+     "varstore_offset": 1153,
+     "written": "always"
     },
     {
      "token": 196,
      "size": 4,
-     "image_offset": 11213139
+     "image_offset": 11213139,
+     "setup_question": "UMCCONFIG33 Mask",
+     "varstore_offset": 1157,
+     "written": "always"
     },
     {
      "token": 197,
      "size": 4,
-     "image_offset": 11213143
+     "image_offset": 11213143,
+     "setup_question": "UMCCONFIG34 Mask",
+     "varstore_offset": 1161,
+     "written": "always"
     },
     {
      "token": 198,
      "size": 4,
-     "image_offset": 11213147
+     "image_offset": 11213147,
+     "setup_question": "UMCCONFIG35 Mask",
+     "varstore_offset": 1165,
+     "written": "always"
     },
     {
      "token": 199,
      "size": 4,
-     "image_offset": 11213151
+     "image_offset": 11213151,
+     "setup_question": "UMCCONFIG36 Mask",
+     "varstore_offset": 1169,
+     "written": "always"
     },
     {
      "token": 200,
      "size": 4,
-     "image_offset": 11213155
+     "image_offset": 11213155,
+     "setup_question": "UMCCONFIG16 Value",
+     "varstore_offset": 1173,
+     "written": "always"
     },
     {
      "token": 201,
      "size": 4,
-     "image_offset": 11213159
+     "image_offset": 11213159,
+     "setup_question": "UMCCONFIG17 Value",
+     "varstore_offset": 1177,
+     "written": "always"
     },
     {
      "token": 202,
      "size": 4,
-     "image_offset": 11213163
+     "image_offset": 11213163,
+     "setup_question": "UMCCONFIG18 Value",
+     "varstore_offset": 1181,
+     "written": "always"
     },
     {
      "token": 203,
      "size": 4,
-     "image_offset": 11213167
+     "image_offset": 11213167,
+     "setup_question": "UMCCONFIG19 Value",
+     "varstore_offset": 1185,
+     "written": "always"
     },
     {
      "token": 204,
      "size": 4,
-     "image_offset": 11213171
+     "image_offset": 11213171,
+     "setup_question": "UMCCONFIG20 Value",
+     "varstore_offset": 1189,
+     "written": "always"
     },
     {
      "token": 205,
      "size": 4,
-     "image_offset": 11213175
+     "image_offset": 11213175,
+     "setup_question": "UMCCONFIG21 Value",
+     "varstore_offset": 1193,
+     "written": "always"
     },
     {
      "token": 206,
      "size": 4,
-     "image_offset": 11213179
+     "image_offset": 11213179,
+     "setup_question": "UMCCONFIG22 Value",
+     "varstore_offset": 1197,
+     "written": "always"
     },
     {
      "token": 207,
      "size": 4,
-     "image_offset": 11213183
+     "image_offset": 11213183,
+     "setup_question": "UMCCONFIG23 Value",
+     "varstore_offset": 1201,
+     "written": "always"
     },
     {
      "token": 208,
      "size": 4,
-     "image_offset": 11213187
+     "image_offset": 11213187,
+     "setup_question": "UMCCONFIG24 Value",
+     "varstore_offset": 1205,
+     "written": "always"
     },
     {
      "token": 209,
      "size": 4,
-     "image_offset": 11213191
+     "image_offset": 11213191,
+     "setup_question": "UMCCONFIG25 Value",
+     "varstore_offset": 1209,
+     "written": "always"
     },
     {
      "token": 210,
      "size": 4,
-     "image_offset": 11213195
+     "image_offset": 11213195,
+     "setup_question": "UMCCONFIG26 Value",
+     "varstore_offset": 1213,
+     "written": "always"
     },
     {
      "token": 211,
      "size": 4,
-     "image_offset": 11213199
+     "image_offset": 11213199,
+     "setup_question": "UMCCONFIG27 Value",
+     "varstore_offset": 1217,
+     "written": "always"
     },
     {
      "token": 212,
      "size": 4,
-     "image_offset": 11213203
+     "image_offset": 11213203,
+     "setup_question": "UMCCONFIG28 Value",
+     "varstore_offset": 1221,
+     "written": "always"
     },
     {
      "token": 213,
      "size": 4,
-     "image_offset": 11213207
+     "image_offset": 11213207,
+     "setup_question": "UMCCONFIG29 Value",
+     "varstore_offset": 1225,
+     "written": "always"
     },
     {
      "token": 214,
      "size": 4,
-     "image_offset": 11213211
+     "image_offset": 11213211,
+     "setup_question": "UMCCONFIG30 Value",
+     "varstore_offset": 1229,
+     "written": "always"
     },
     {
      "token": 215,
      "size": 4,
-     "image_offset": 11213215
+     "image_offset": 11213215,
+     "setup_question": "UMCCONFIG31 Value",
+     "varstore_offset": 1233,
+     "written": "always"
     },
     {
      "token": 216,
      "size": 4,
-     "image_offset": 11213219
+     "image_offset": 11213219,
+     "setup_question": "UMCCONFIG32 Value",
+     "varstore_offset": 1237,
+     "written": "always"
     },
     {
      "token": 217,
      "size": 4,
-     "image_offset": 11213223
+     "image_offset": 11213223,
+     "setup_question": "UMCCONFIG33 Value",
+     "varstore_offset": 1241,
+     "written": "always"
     },
     {
      "token": 218,
      "size": 4,
-     "image_offset": 11213227
+     "image_offset": 11213227,
+     "setup_question": "UMCCONFIG34 Value",
+     "varstore_offset": 1245,
+     "written": "always"
     },
     {
      "token": 219,
      "size": 4,
-     "image_offset": 11213231
+     "image_offset": 11213231,
+     "setup_question": "UMCCONFIG35 Value",
+     "varstore_offset": 1249,
+     "written": "always"
     },
     {
      "token": 220,
      "size": 4,
-     "image_offset": 11213235
+     "image_offset": 11213235,
+     "setup_question": "UMCCONFIG36 Value",
+     "varstore_offset": 1253,
+     "written": "always"
     },
     {
      "token": 222,
      "size": 1,
-     "image_offset": 11213239
+     "image_offset": 11213239,
+     "setup_question": "UMCCONFIG19 UMC Select",
+     "varstore_offset": 1258,
+     "written": "always"
     },
     {
      "token": 223,
      "size": 4,
-     "image_offset": 11213240
+     "image_offset": 11213240,
+     "setup_question": "UMCCONFIG19 Mask UMC0",
+     "varstore_offset": 1259,
+     "written": "always"
     },
     {
      "token": 224,
      "size": 4,
-     "image_offset": 11213244
+     "image_offset": 11213244,
+     "setup_question": "UMCCONFIG19 Mask UMC1",
+     "varstore_offset": 1263,
+     "written": "always"
     },
     {
      "token": 225,
      "size": 4,
-     "image_offset": 11213248
+     "image_offset": 11213248,
+     "setup_question": "UMCCONFIG19 Mask UMC2",
+     "varstore_offset": 1267,
+     "written": "always"
     },
     {
      "token": 226,
      "size": 4,
-     "image_offset": 11213252
+     "image_offset": 11213252,
+     "setup_question": "UMCCONFIG19 Mask UMC3",
+     "varstore_offset": 1271,
+     "written": "always"
     },
     {
      "token": 227,
      "size": 4,
-     "image_offset": 11213256
+     "image_offset": 11213256,
+     "setup_question": "UMCCONFIG19 Mask UMC4",
+     "varstore_offset": 1275,
+     "written": "always"
     },
     {
      "token": 228,
      "size": 4,
-     "image_offset": 11213260
+     "image_offset": 11213260,
+     "setup_question": "UMCCONFIG19 Mask UMC5",
+     "varstore_offset": 1279,
+     "written": "always"
     },
     {
      "token": 229,
      "size": 4,
-     "image_offset": 11213264
+     "image_offset": 11213264,
+     "setup_question": "UMCCONFIG19 Mask UMC6",
+     "varstore_offset": 1283,
+     "written": "always"
     },
     {
      "token": 230,
      "size": 4,
-     "image_offset": 11213268
+     "image_offset": 11213268,
+     "setup_question": "UMCCONFIG19 Mask UMC7",
+     "varstore_offset": 1287,
+     "written": "always"
     },
     {
      "token": 231,
      "size": 4,
-     "image_offset": 11213272
+     "image_offset": 11213272,
+     "setup_question": "UMCCONFIG19 Value UMC0",
+     "varstore_offset": 1291,
+     "written": "always"
     },
     {
      "token": 232,
      "size": 4,
-     "image_offset": 11213276
+     "image_offset": 11213276,
+     "setup_question": "UMCCONFIG19 Value UMC1",
+     "varstore_offset": 1295,
+     "written": "always"
     },
     {
      "token": 233,
      "size": 4,
-     "image_offset": 11213280
+     "image_offset": 11213280,
+     "setup_question": "UMCCONFIG19 Value UMC2",
+     "varstore_offset": 1299,
+     "written": "always"
     },
     {
      "token": 234,
      "size": 4,
-     "image_offset": 11213284
+     "image_offset": 11213284,
+     "setup_question": "UMCCONFIG19 Value UMC3",
+     "varstore_offset": 1303,
+     "written": "always"
     },
     {
      "token": 235,
      "size": 4,
-     "image_offset": 11213288
+     "image_offset": 11213288,
+     "setup_question": "UMCCONFIG19 Value UMC4",
+     "varstore_offset": 1307,
+     "written": "always"
     },
     {
      "token": 236,
      "size": 4,
-     "image_offset": 11213292
+     "image_offset": 11213292,
+     "setup_question": "UMCCONFIG19 Value UMC5",
+     "varstore_offset": 1311,
+     "written": "always"
     },
     {
      "token": 237,
      "size": 4,
-     "image_offset": 11213296
+     "image_offset": 11213296,
+     "setup_question": "UMCCONFIG19 Value UMC6",
+     "varstore_offset": 1315,
+     "written": "always"
     },
     {
      "token": 238,
      "size": 4,
-     "image_offset": 11213300
+     "image_offset": 11213300,
+     "setup_question": "UMCCONFIG19 Value UMC7",
+     "varstore_offset": 1319,
+     "written": "always"
     },
     {
      "token": 240,
      "size": 1,
-     "image_offset": 11213304
+     "image_offset": 11213304,
+     "setup_question": "UMCCONFIG20 UMC Select",
+     "varstore_offset": 1324,
+     "written": "always"
     },
     {
      "token": 241,
      "size": 4,
-     "image_offset": 11213305
+     "image_offset": 11213305,
+     "setup_question": "UMCCONFIG20 Mask UMC0",
+     "varstore_offset": 1325,
+     "written": "always"
     },
     {
      "token": 242,
      "size": 4,
-     "image_offset": 11213309
+     "image_offset": 11213309,
+     "setup_question": "UMCCONFIG20 Mask UMC1",
+     "varstore_offset": 1329,
+     "written": "always"
     },
     {
      "token": 243,
      "size": 4,
-     "image_offset": 11213313
+     "image_offset": 11213313,
+     "setup_question": "UMCCONFIG20 Mask UMC2",
+     "varstore_offset": 1333,
+     "written": "always"
     },
     {
      "token": 244,
      "size": 4,
-     "image_offset": 11213317
+     "image_offset": 11213317,
+     "setup_question": "UMCCONFIG20 Mask UMC3",
+     "varstore_offset": 1337,
+     "written": "always"
     },
     {
      "token": 245,
      "size": 4,
-     "image_offset": 11213321
+     "image_offset": 11213321,
+     "setup_question": "UMCCONFIG20 Mask UMC4",
+     "varstore_offset": 1341,
+     "written": "always"
     },
     {
      "token": 246,
      "size": 4,
-     "image_offset": 11213325
+     "image_offset": 11213325,
+     "setup_question": "UMCCONFIG20 Mask UMC5",
+     "varstore_offset": 1345,
+     "written": "always"
     },
     {
      "token": 247,
      "size": 4,
-     "image_offset": 11213329
+     "image_offset": 11213329,
+     "setup_question": "UMCCONFIG20 Mask UMC6",
+     "varstore_offset": 1349,
+     "written": "always"
     },
     {
      "token": 248,
      "size": 4,
-     "image_offset": 11213333
+     "image_offset": 11213333,
+     "setup_question": "UMCCONFIG20 Mask UMC7",
+     "varstore_offset": 1353,
+     "written": "always"
     },
     {
      "token": 249,
      "size": 4,
-     "image_offset": 11213337
+     "image_offset": 11213337,
+     "setup_question": "UMCCONFIG20 Value UMC0",
+     "varstore_offset": 1357,
+     "written": "always"
     },
     {
      "token": 250,
      "size": 4,
-     "image_offset": 11213341
+     "image_offset": 11213341,
+     "setup_question": "UMCCONFIG20 Value UMC1",
+     "varstore_offset": 1361,
+     "written": "always"
     },
     {
      "token": 251,
      "size": 4,
-     "image_offset": 11213345
+     "image_offset": 11213345,
+     "setup_question": "UMCCONFIG20 Value UMC2",
+     "varstore_offset": 1365,
+     "written": "always"
     },
     {
      "token": 252,
      "size": 4,
-     "image_offset": 11213349
+     "image_offset": 11213349,
+     "setup_question": "UMCCONFIG20 Value UMC3",
+     "varstore_offset": 1369,
+     "written": "always"
     },
     {
      "token": 253,
      "size": 4,
-     "image_offset": 11213353
+     "image_offset": 11213353,
+     "setup_question": "UMCCONFIG20 Value UMC4",
+     "varstore_offset": 1373,
+     "written": "always"
     },
     {
      "token": 254,
      "size": 4,
-     "image_offset": 11213357
+     "image_offset": 11213357,
+     "setup_question": "UMCCONFIG20 Value UMC5",
+     "varstore_offset": 1377,
+     "written": "always"
     },
     {
      "token": 255,
      "size": 4,
-     "image_offset": 11213361
+     "image_offset": 11213361,
+     "setup_question": "UMCCONFIG20 Value UMC6",
+     "varstore_offset": 1381,
+     "written": "always"
     },
     {
      "token": 256,
      "size": 4,
-     "image_offset": 11213365
+     "image_offset": 11213365,
+     "setup_question": "UMCCONFIG20 Value UMC7",
+     "varstore_offset": 1385,
+     "written": "always"
     },
     {
      "token": 258,
      "size": 1,
-     "image_offset": 11213369
+     "image_offset": 11213369,
+     "setup_question": "UMCCONFIG30 UMC Select",
+     "varstore_offset": 1390,
+     "written": "always"
     },
     {
      "token": 259,
      "size": 4,
-     "image_offset": 11213370
+     "image_offset": 11213370,
+     "setup_question": "UMCCONFIG30 Mask UMC0",
+     "varstore_offset": 1391,
+     "written": "always"
     },
     {
      "token": 260,
      "size": 4,
-     "image_offset": 11213374
+     "image_offset": 11213374,
+     "setup_question": "UMCCONFIG30 Mask UMC1",
+     "varstore_offset": 1395,
+     "written": "always"
     },
     {
      "token": 261,
      "size": 4,
-     "image_offset": 11213378
+     "image_offset": 11213378,
+     "setup_question": "UMCCONFIG30 Mask UMC2",
+     "varstore_offset": 1399,
+     "written": "always"
     },
     {
      "token": 262,
      "size": 4,
-     "image_offset": 11213382
+     "image_offset": 11213382,
+     "setup_question": "UMCCONFIG30 Mask UMC3",
+     "varstore_offset": 1403,
+     "written": "always"
     },
     {
      "token": 263,
      "size": 4,
-     "image_offset": 11213386
+     "image_offset": 11213386,
+     "setup_question": "UMCCONFIG30 Mask UMC4",
+     "varstore_offset": 1407,
+     "written": "always"
     },
     {
      "token": 264,
      "size": 4,
-     "image_offset": 11213390
+     "image_offset": 11213390,
+     "setup_question": "UMCCONFIG30 Mask UMC5",
+     "varstore_offset": 1411,
+     "written": "always"
     },
     {
      "token": 265,
      "size": 4,
-     "image_offset": 11213394
+     "image_offset": 11213394,
+     "setup_question": "UMCCONFIG30 Mask UMC6",
+     "varstore_offset": 1415,
+     "written": "always"
     },
     {
      "token": 266,
      "size": 4,
-     "image_offset": 11213398
+     "image_offset": 11213398,
+     "setup_question": "UMCCONFIG30 Mask UMC7",
+     "varstore_offset": 1419,
+     "written": "always"
     },
     {
      "token": 267,
      "size": 4,
-     "image_offset": 11213402
+     "image_offset": 11213402,
+     "setup_question": "UMCCONFIG30 Value UMC0",
+     "varstore_offset": 1423,
+     "written": "always"
     },
     {
      "token": 268,
      "size": 4,
-     "image_offset": 11213406
+     "image_offset": 11213406,
+     "setup_question": "UMCCONFIG30 Value UMC1",
+     "varstore_offset": 1427,
+     "written": "always"
     },
     {
      "token": 269,
      "size": 4,
-     "image_offset": 11213410
+     "image_offset": 11213410,
+     "setup_question": "UMCCONFIG30 Value UMC2",
+     "varstore_offset": 1431,
+     "written": "always"
     },
     {
      "token": 270,
      "size": 4,
-     "image_offset": 11213414
+     "image_offset": 11213414,
+     "setup_question": "UMCCONFIG30 Value UMC3",
+     "varstore_offset": 1435,
+     "written": "always"
     },
     {
      "token": 271,
      "size": 4,
-     "image_offset": 11213418
+     "image_offset": 11213418,
+     "setup_question": "UMCCONFIG30 Value UMC4",
+     "varstore_offset": 1439,
+     "written": "always"
     },
     {
      "token": 272,
      "size": 4,
-     "image_offset": 11213422
+     "image_offset": 11213422,
+     "setup_question": "UMCCONFIG30 Value UMC5",
+     "varstore_offset": 1443,
+     "written": "always"
     },
     {
      "token": 273,
      "size": 4,
-     "image_offset": 11213426
+     "image_offset": 11213426,
+     "setup_question": "UMCCONFIG30 Value UMC6",
+     "varstore_offset": 1447,
+     "written": "always"
     },
     {
      "token": 274,
      "size": 4,
-     "image_offset": 11213430
+     "image_offset": 11213430,
+     "setup_question": "UMCCONFIG30 Value UMC7",
+     "varstore_offset": 1451,
+     "written": "always"
     },
     {
      "token": 276,
      "size": 4,
-     "image_offset": 11213434
+     "image_offset": 11213434,
+     "setup_question": "UMCCONFIG97 Mask",
+     "varstore_offset": 1456,
+     "written": "always"
     },
     {
      "token": 277,
      "size": 4,
-     "image_offset": 11213438
+     "image_offset": 11213438,
+     "setup_question": "UMCCONFIG98 Mask",
+     "varstore_offset": 1460,
+     "written": "always"
     },
     {
      "token": 278,
      "size": 4,
-     "image_offset": 11213442
+     "image_offset": 11213442,
+     "setup_question": "UMCCONFIG99 Mask",
+     "varstore_offset": 1464,
+     "written": "always"
     },
     {
      "token": 279,
      "size": 4,
-     "image_offset": 11213446
+     "image_offset": 11213446,
+     "setup_question": "UMCCONFIG100 Mask",
+     "varstore_offset": 1468,
+     "written": "always"
     },
     {
      "token": 280,
      "size": 4,
-     "image_offset": 11213450
+     "image_offset": 11213450,
+     "setup_question": "UMCCONFIG101 Mask",
+     "varstore_offset": 1472,
+     "written": "always"
     },
     {
      "token": 281,
      "size": 4,
-     "image_offset": 11213454
+     "image_offset": 11213454,
+     "setup_question": "UMCCONFIG102 Mask",
+     "varstore_offset": 1476,
+     "written": "always"
     },
     {
      "token": 282,
      "size": 4,
-     "image_offset": 11213458
+     "image_offset": 11213458,
+     "setup_question": "UMCCONFIG103 Mask",
+     "varstore_offset": 1480,
+     "written": "always"
     },
     {
      "token": 283,
      "size": 4,
-     "image_offset": 11213462
+     "image_offset": 11213462,
+     "setup_question": "UMCCONFIG104 Mask",
+     "varstore_offset": 1484,
+     "written": "always"
     },
     {
      "token": 284,
      "size": 4,
-     "image_offset": 11213466
+     "image_offset": 11213466,
+     "setup_question": "UMCCONFIG105 Mask",
+     "varstore_offset": 1488,
+     "written": "always"
     },
     {
      "token": 285,
      "size": 4,
-     "image_offset": 11213470
+     "image_offset": 11213470,
+     "setup_question": "UMCCONFIG106 Mask",
+     "varstore_offset": 1492,
+     "written": "always"
     },
     {
      "token": 286,
      "size": 4,
-     "image_offset": 11213474
+     "image_offset": 11213474,
+     "setup_question": "UMCCONFIG107 Mask",
+     "varstore_offset": 1496,
+     "written": "always"
     },
     {
      "token": 287,
      "size": 4,
-     "image_offset": 11213478
+     "image_offset": 11213478,
+     "setup_question": "UMCCONFIG97 Value",
+     "varstore_offset": 1500,
+     "written": "always"
     },
     {
      "token": 288,
      "size": 4,
-     "image_offset": 11213482
+     "image_offset": 11213482,
+     "setup_question": "UMCCONFIG98 Value",
+     "varstore_offset": 1504,
+     "written": "always"
     },
     {
      "token": 289,
      "size": 4,
-     "image_offset": 11213486
+     "image_offset": 11213486,
+     "setup_question": "UMCCONFIG99 Value",
+     "varstore_offset": 1508,
+     "written": "always"
     },
     {
      "token": 290,
      "size": 4,
-     "image_offset": 11213490
+     "image_offset": 11213490,
+     "setup_question": "UMCCONFIG100 Value",
+     "varstore_offset": 1512,
+     "written": "always"
     },
     {
      "token": 291,
      "size": 4,
-     "image_offset": 11213494
+     "image_offset": 11213494,
+     "setup_question": "UMCCONFIG101 Value",
+     "varstore_offset": 1516,
+     "written": "always"
     },
     {
      "token": 292,
      "size": 4,
-     "image_offset": 11213498
+     "image_offset": 11213498,
+     "setup_question": "UMCCONFIG102 Value",
+     "varstore_offset": 1520,
+     "written": "always"
     },
     {
      "token": 293,
      "size": 4,
-     "image_offset": 11213502
+     "image_offset": 11213502,
+     "setup_question": "UMCCONFIG103 Value",
+     "varstore_offset": 1524,
+     "written": "always"
     },
     {
      "token": 294,
      "size": 4,
-     "image_offset": 11213506
+     "image_offset": 11213506,
+     "setup_question": "UMCCONFIG104 Value",
+     "varstore_offset": 1528,
+     "written": "always"
     },
     {
      "token": 295,
      "size": 4,
-     "image_offset": 11213510
+     "image_offset": 11213510,
+     "setup_question": "UMCCONFIG105 Value",
+     "varstore_offset": 1532,
+     "written": "always"
     },
     {
      "token": 296,
      "size": 4,
-     "image_offset": 11213514
+     "image_offset": 11213514,
+     "setup_question": "UMCCONFIG106 Value",
+     "varstore_offset": 1536,
+     "written": "always"
     },
     {
      "token": 297,
      "size": 4,
-     "image_offset": 11213518
+     "image_offset": 11213518,
+     "setup_question": "UMCCONFIG107 Value",
+     "varstore_offset": 1540,
+     "written": "always"
     },
     {
      "token": 299,
      "size": 1,
-     "image_offset": 11213522
+     "image_offset": 11213522,
+     "setup_question": "DFE RX Value UMC0 Channel0",
+     "varstore_offset": 1545,
+     "written": "always"
     },
     {
      "token": 300,
      "size": 1,
-     "image_offset": 11213523
+     "image_offset": 11213523,
+     "setup_question": "DFE RX Value UMC1 Channel0",
+     "varstore_offset": 1546,
+     "written": "always"
     },
     {
      "token": 301,
      "size": 1,
-     "image_offset": 11213524
+     "image_offset": 11213524,
+     "setup_question": "DFE RX Value UMC2 Channel0",
+     "varstore_offset": 1547,
+     "written": "always"
     },
     {
      "token": 302,
      "size": 1,
-     "image_offset": 11213525
+     "image_offset": 11213525,
+     "setup_question": "DFE RX Value UMC3 Channel0",
+     "varstore_offset": 1548,
+     "written": "always"
     },
     {
      "token": 303,
      "size": 1,
-     "image_offset": 11213526
+     "image_offset": 11213526,
+     "setup_question": "DFE RX Value UMC4 Channel0",
+     "varstore_offset": 1549,
+     "written": "always"
     },
     {
      "token": 304,
      "size": 1,
-     "image_offset": 11213527
+     "image_offset": 11213527,
+     "setup_question": "DFE RX Value UMC5 Channel0",
+     "varstore_offset": 1550,
+     "written": "always"
     },
     {
      "token": 305,
      "size": 1,
-     "image_offset": 11213528
+     "image_offset": 11213528,
+     "setup_question": "DFE RX Value UMC6 Channel0",
+     "varstore_offset": 1551,
+     "written": "always"
     },
     {
      "token": 306,
      "size": 1,
-     "image_offset": 11213529
+     "image_offset": 11213529,
+     "setup_question": "DFE RX Value UMC7 Channel0",
+     "varstore_offset": 1552,
+     "written": "always"
     },
     {
      "token": 307,
      "size": 1,
-     "image_offset": 11213530
+     "image_offset": 11213530,
+     "setup_question": "DFE RX Value UMC0 Channel1",
+     "varstore_offset": 1553,
+     "written": "always"
     },
     {
      "token": 308,
      "size": 1,
-     "image_offset": 11213531
+     "image_offset": 11213531,
+     "setup_question": "DFE RX Value UMC1 Channel1",
+     "varstore_offset": 1554,
+     "written": "always"
     },
     {
      "token": 309,
      "size": 1,
-     "image_offset": 11213532
+     "image_offset": 11213532,
+     "setup_question": "DFE RX Value UMC2 Channel1",
+     "varstore_offset": 1555,
+     "written": "always"
     },
     {
      "token": 310,
      "size": 1,
-     "image_offset": 11213533
+     "image_offset": 11213533,
+     "setup_question": "DFE RX Value UMC3 Channel1",
+     "varstore_offset": 1556,
+     "written": "always"
     },
     {
      "token": 311,
      "size": 1,
-     "image_offset": 11213534
+     "image_offset": 11213534,
+     "setup_question": "DFE RX Value UMC4 Channel1",
+     "varstore_offset": 1557,
+     "written": "always"
     },
     {
      "token": 312,
      "size": 1,
-     "image_offset": 11213535
+     "image_offset": 11213535,
+     "setup_question": "DFE RX Value UMC5 Channel1",
+     "varstore_offset": 1558,
+     "written": "always"
     },
     {
      "token": 313,
      "size": 1,
-     "image_offset": 11213536
+     "image_offset": 11213536,
+     "setup_question": "DFE RX Value UMC6 Channel1",
+     "varstore_offset": 1559,
+     "written": "always"
     },
     {
      "token": 314,
      "size": 1,
-     "image_offset": 11213537
+     "image_offset": 11213537,
+     "setup_question": "DFE RX Value UMC7 Channel1",
+     "varstore_offset": 1560,
+     "written": "always"
     },
     {
      "token": 316,
      "size": 4,
-     "image_offset": 11213538
+     "image_offset": 11213538,
+     "setup_question": "MR0 MP0 Mask",
+     "varstore_offset": 1562,
+     "written": "always"
     },
     {
      "token": 317,
      "size": 4,
-     "image_offset": 11213542
+     "image_offset": 11213542,
+     "setup_question": "MR0 MP0 Value",
+     "varstore_offset": 1566,
+     "written": "always"
     },
     {
      "token": 318,
      "size": 4,
-     "image_offset": 11213546
+     "image_offset": 11213546,
+     "setup_question": "MR0 MP1 Mask",
+     "varstore_offset": 1570,
+     "written": "always"
     },
     {
      "token": 319,
      "size": 4,
-     "image_offset": 11213550
+     "image_offset": 11213550,
+     "setup_question": "MR0 MP1 Value",
+     "varstore_offset": 1574,
+     "written": "always"
     },
     {
      "token": 320,
      "size": 4,
-     "image_offset": 11213554
+     "image_offset": 11213554,
+     "setup_question": "MR0 MP2 Mask",
+     "varstore_offset": 1578,
+     "written": "always"
     },
     {
      "token": 321,
      "size": 4,
-     "image_offset": 11213558
+     "image_offset": 11213558,
+     "setup_question": "MR0 MP2 Value",
+     "varstore_offset": 1582,
+     "written": "always"
     },
     {
      "token": 322,
      "size": 4,
-     "image_offset": 11213562
+     "image_offset": 11213562,
+     "setup_question": "MR0 MP3 Mask",
+     "varstore_offset": 1586,
+     "written": "always"
     },
     {
      "token": 323,
      "size": 4,
-     "image_offset": 11213566
+     "image_offset": 11213566,
+     "setup_question": "MR0 MP3 Value",
+     "varstore_offset": 1590,
+     "written": "always"
     },
     {
      "token": 325,
      "size": 4,
-     "image_offset": 11213570
+     "image_offset": 11213570,
+     "setup_question": "MR3 MP0 Mask",
+     "varstore_offset": 1595,
+     "written": "always"
     },
     {
      "token": 326,
      "size": 4,
-     "image_offset": 11213574
+     "image_offset": 11213574,
+     "setup_question": "MR3 MP0 Value",
+     "varstore_offset": 1599,
+     "written": "always"
     },
     {
      "token": 327,
      "size": 4,
-     "image_offset": 11213578
+     "image_offset": 11213578,
+     "setup_question": "MR3 MP1 Mask",
+     "varstore_offset": 1603,
+     "written": "always"
     },
     {
      "token": 328,
      "size": 4,
-     "image_offset": 11213582
+     "image_offset": 11213582,
+     "setup_question": "MR3 MP1 Value",
+     "varstore_offset": 1607,
+     "written": "always"
     },
     {
      "token": 329,
      "size": 4,
-     "image_offset": 11213586
+     "image_offset": 11213586,
+     "setup_question": "MR3 MP2 Mask",
+     "varstore_offset": 1611,
+     "written": "always"
     },
     {
      "token": 330,
      "size": 4,
-     "image_offset": 11213590
+     "image_offset": 11213590,
+     "setup_question": "MR3 MP2 Value",
+     "varstore_offset": 1615,
+     "written": "always"
     },
     {
      "token": 331,
      "size": 4,
-     "image_offset": 11213594
+     "image_offset": 11213594,
+     "setup_question": "MR3 MP3 Mask",
+     "varstore_offset": 1619,
+     "written": "always"
     },
     {
      "token": 332,
      "size": 4,
-     "image_offset": 11213598
+     "image_offset": 11213598,
+     "setup_question": "MR3 MP3 Value",
+     "varstore_offset": 1623,
+     "written": "always"
     },
     {
      "token": 334,
      "size": 4,
-     "image_offset": 11213602
+     "image_offset": 11213602,
+     "setup_question": "MR4 MP0 Mask",
+     "varstore_offset": 1628,
+     "written": "always"
     },
     {
      "token": 335,
      "size": 4,
-     "image_offset": 11213606
+     "image_offset": 11213606,
+     "setup_question": "MR4 MP0 Value",
+     "varstore_offset": 1632,
+     "written": "always"
     },
     {
      "token": 336,
      "size": 4,
-     "image_offset": 11213610
+     "image_offset": 11213610,
+     "setup_question": "MR4 MP1 Mask",
+     "varstore_offset": 1636,
+     "written": "always"
     },
     {
      "token": 337,
      "size": 4,
-     "image_offset": 11213614
+     "image_offset": 11213614,
+     "setup_question": "MR4 MP1 Value",
+     "varstore_offset": 1640,
+     "written": "always"
     },
     {
      "token": 338,
      "size": 4,
-     "image_offset": 11213618
+     "image_offset": 11213618,
+     "setup_question": "MR4 MP2 Mask",
+     "varstore_offset": 1644,
+     "written": "always"
     },
     {
      "token": 339,
      "size": 4,
-     "image_offset": 11213622
+     "image_offset": 11213622,
+     "setup_question": "MR4 MP2 Value",
+     "varstore_offset": 1648,
+     "written": "always"
     },
     {
      "token": 340,
      "size": 4,
-     "image_offset": 11213626
+     "image_offset": 11213626,
+     "setup_question": "MR4 MP3 Mask",
+     "varstore_offset": 1652,
+     "written": "always"
     },
     {
      "token": 341,
      "size": 4,
-     "image_offset": 11213630
+     "image_offset": 11213630,
+     "setup_question": "MR4 MP3 Value",
+     "varstore_offset": 1656,
+     "written": "always"
     },
     {
      "token": 343,
      "size": 4,
-     "image_offset": 11213634
+     "image_offset": 11213634,
+     "setup_question": "MR8 MP0 Mask",
+     "varstore_offset": 1661,
+     "written": "always"
     },
     {
      "token": 344,
      "size": 4,
-     "image_offset": 11213638
+     "image_offset": 11213638,
+     "setup_question": "MR8 MP0 Value",
+     "varstore_offset": 1665,
+     "written": "always"
     },
     {
      "token": 345,
      "size": 4,
-     "image_offset": 11213642
+     "image_offset": 11213642,
+     "setup_question": "MR8 MP1 Mask",
+     "varstore_offset": 1669,
+     "written": "always"
     },
     {
      "token": 346,
      "size": 4,
-     "image_offset": 11213646
+     "image_offset": 11213646,
+     "setup_question": "MR8 MP1 Value",
+     "varstore_offset": 1673,
+     "written": "always"
     },
     {
      "token": 347,
      "size": 4,
-     "image_offset": 11213650
+     "image_offset": 11213650,
+     "setup_question": "MR8 MP2 Mask",
+     "varstore_offset": 1677,
+     "written": "always"
     },
     {
      "token": 348,
      "size": 4,
-     "image_offset": 11213654
+     "image_offset": 11213654,
+     "setup_question": "MR8 MP2 Value",
+     "varstore_offset": 1681,
+     "written": "always"
     },
     {
      "token": 349,
      "size": 4,
-     "image_offset": 11213658
+     "image_offset": 11213658,
+     "setup_question": "MR8 MP3 Mask",
+     "varstore_offset": 1685,
+     "written": "always"
     },
     {
      "token": 350,
      "size": 4,
-     "image_offset": 11213662
+     "image_offset": 11213662,
+     "setup_question": "MR8 MP3 Value",
+     "varstore_offset": 1689,
+     "written": "always"
     },
     {
      "token": 352,
      "size": 2,
-     "image_offset": 11213666
+     "image_offset": 11213666,
+     "setup_question": "DF Clock Override",
+     "varstore_offset": 1796,
+     "written": "always"
     }
    ],
    "consumer": {
-    "status": "UNKNOWN",
+    "status": "code_found",
+    "varstore": "AmdSetup",
     "candidates": [
-     "CbsSetupDxe",
-     "CbsBaseDxe",
-     "AmiApcbLibInterface",
-     "PSP ABL entries 0x30-0x34"
+     "PSP ABL entries 0x30-0x34 (reader, not examined)"
     ],
     "claims": [
      {
-      "source": "this-model",
-      "locator": "cbs_parameter_lists",
-      "grade": "hypothesis",
-      "statement": "Candidates are named by module or PSPTool entry name only; no code path from these modules to this list was found."
+      "source": "apcb-consumers",
+      "locator": "CbsSetupDxe attribute builder 0x62d4, value builder 0x8a3c",
+      "grade": "code_found",
+      "statement": "CbsSetupDxe always writes all 233 tokens of this list, in this order and with these sizes, from the AmdSetup offsets listed per token, through the APCB protocol call with flag 1 (entry type 0x0F)."
+     },
+     {
+      "source": "apcb-decode",
+      "locator": "CBS entry 0x0F",
+      "grade": "decoded",
+      "statement": "All 233 of 233 values equal the image's stored AmdSetup bytes at those offsets."
      }
     ]
    },
-   "reason": "Entry id 0x0F is not named by the format source and its 233 values would reproduce most of the APCB; token ids, sizes and offsets are published, values stay in the private decode."
+   "reason": "Its 233 values would reproduce most of the APCB; token ids, sizes, offsets and setup-question links are published, values stay in the private decode."
   }
  ],
  "memory": [
@@ -4772,6 +7096,12 @@
      "locator": "units",
      "grade": "hypothesis",
      "statement": "MHz is the unit the community sources use; the APCB itself carries no unit."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x07",
+     "grade": "code_found",
+     "statement": "Setup question 'Memory Clock Speed' (AmdSetup offset 790) is written to CBS entry 0x0D token 0x07 only when it differs from its Auto value 0xff. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
     }
    ]
   },
@@ -4830,6 +7160,12 @@
      "locator": "apcb.MEMG.0x08.0x0712",
      "grade": "hypothesis",
      "statement": "That token 0x0712 is the UMA size rests only on the matching value."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x06",
+     "grade": "code_found",
+     "statement": "Setup question 'UMA Frame buffer Size' (AmdSetup offset 607) is written to CBS entry 0x0D token 0x06 only when it differs from its Auto value 0xffffffff. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
     }
    ]
   },
@@ -4860,6 +7196,12 @@
      "locator": "memory.uma_mode",
      "grade": "hypothesis",
      "statement": "The meaning of value 1 on this platform is not documented here."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x05",
+     "grade": "code_found",
+     "statement": "Setup question 'UMA Mode' (AmdSetup offset 606) is written to CBS entry 0x0D token 0x05 only when it differs from its Auto value 0xf. The image's stored value equals Auto, so the token is absent and the value above comes from the build-time MEM list."
     }
    ]
   },
@@ -4900,6 +7242,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x08",
+     "grade": "code_found",
+     "statement": "Setup question 'Tcl' (AmdSetup offset 791, 1 byte(s)) is written to CBS entry 0x0D token 0x08 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -4920,6 +7268,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x09",
+     "grade": "code_found",
+     "statement": "Setup question 'Tras' (AmdSetup offset 792, 1 byte(s)) is written to CBS entry 0x0D token 0x09 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -4940,6 +7294,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0a",
+     "grade": "code_found",
+     "statement": "Setup question 'Trcdrd' (AmdSetup offset 793, 1 byte(s)) is written to CBS entry 0x0D token 0x0a (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -4960,6 +7320,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0b",
+     "grade": "code_found",
+     "statement": "Setup question 'Trcdwr' (AmdSetup offset 794, 1 byte(s)) is written to CBS entry 0x0D token 0x0b (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -4980,6 +7346,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0e",
+     "grade": "code_found",
+     "statement": "Setup question 'TrcAb' (AmdSetup offset 797, 1 byte(s)) is written to CBS entry 0x0D token 0x0e (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5000,6 +7372,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0f",
+     "grade": "code_found",
+     "statement": "Setup question 'TrcPb' (AmdSetup offset 798, 1 byte(s)) is written to CBS entry 0x0D token 0x0f (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5020,6 +7398,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0c",
+     "grade": "code_found",
+     "statement": "Setup question 'TrpAb' (AmdSetup offset 795, 1 byte(s)) is written to CBS entry 0x0D token 0x0c (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5040,6 +7424,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x0d",
+     "grade": "code_found",
+     "statement": "Setup question 'TrpPb' (AmdSetup offset 796, 1 byte(s)) is written to CBS entry 0x0D token 0x0d (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5060,6 +7450,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x11",
+     "grade": "code_found",
+     "statement": "Setup question 'TrrdS' (AmdSetup offset 800, 1 byte(s)) is written to CBS entry 0x0D token 0x11 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5080,6 +7476,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x10",
+     "grade": "code_found",
+     "statement": "Setup question 'TrrdL' (AmdSetup offset 799, 1 byte(s)) is written to CBS entry 0x0D token 0x10 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5100,6 +7502,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x12",
+     "grade": "code_found",
+     "statement": "Setup question 'Trtp' (AmdSetup offset 801, 1 byte(s)) is written to CBS entry 0x0D token 0x12 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5120,6 +7528,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x13",
+     "grade": "code_found",
+     "statement": "Setup question 'TFaw' (AmdSetup offset 802, 1 byte(s)) is written to CBS entry 0x0D token 0x13 (when_not_auto). Its Auto value is 0xff and the image's stored value equals it, so the token is absent and the timing is left to firmware."
     }
    ]
   },
@@ -5140,6 +7554,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x15",
+     "grade": "code_found",
+     "statement": "Setup question 'Tref' (AmdSetup offset 804, 2 byte(s)) is written to CBS entry 0x0D token 0x15 (always). Its control question 'Tref Control' (token 0x14) is written only when not Auto and is absent from the image, so the timing is left to firmware."
     }
    ]
   },
@@ -5160,6 +7580,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x17",
+     "grade": "code_found",
+     "statement": "Setup question 'TrfcPb' (AmdSetup offset 807, 2 byte(s)) is written to CBS entry 0x0D token 0x17 (always). Its control question 'TrfcPb Control' (token 0x16) is written only when not Auto and is absent from the image, so the timing is left to firmware."
     }
    ]
   },
@@ -5180,6 +7606,12 @@
      "locator": "all decoded parameter entries",
      "grade": "hypothesis",
      "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x19",
+     "grade": "code_found",
+     "statement": "Setup question 'Trfc' (AmdSetup offset 810, 2 byte(s)) is written to CBS entry 0x0D token 0x19 (always). Its control question 'Trfc Control' (token 0x18) is written only when not Auto and is absent from the image, so the timing is left to firmware."
     }
    ]
   },
@@ -5387,15 +7819,21 @@
      "locator": "image offset 0xab147c",
      "grade": "decoded",
      "statement": "Entry 0x0F parses exactly as a parameter list: 233 parameters, terminator present, no unused value bytes."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "AmdApcbObrDxe parameter-type switch; CbsSetupDxe protocol call with flag 1",
+     "grade": "code_found",
+     "statement": "The library maps parameter type 0x0F to group 0x1707 with last token 0x162, and CbsSetupDxe writes this list as type 0x0F."
     }
    ],
-   "resolution": "Recorded with format_basis 'structure_only'; token meanings unknown."
+   "resolution": "Resolved in host code: the APCB library accepts parameter type 0x0F for group 0x1707 with tokens up to 0x162, and CbsSetupDxe writes this list with entry type 0x0F. Every token is linked to a CBS setup question (cbs_parameter_lists); what the ABL does with each is not examined."
   }
  ],
  "limitations": [
   "Derived from two image files; not evidence that either image is installed on any board.",
   "Decoded values establish bytes and layout only. Token meanings come from sources written for other AMD platforms, and three of them conflict with the values.",
-  "No reader of any APCB parameter was traced in code; consumer fields are UNKNOWN, a hypothesis, or a community claim.",
+  "Setup-question links are writer paths found in host code (CbsSetupDxe). No reader of any APCB parameter was traced: the PSP ABLs were not examined.",
   "No training was run or observed. training_outcome_observed is fixed false and memory.training.outcome is UNKNOWN.",
   "CBS entry 0x0F values are withheld from this public model; they stay in the private decode."
  ]
