@@ -110,6 +110,11 @@ class ProvenanceTests(unittest.TestCase):
         for entry in MODEL["firmware_entries"]:
             self.assertEqual(entry["executing_slot"], "unknown")
 
+    def test_workbench_copy_matches_canonical_model(self):
+        canonical = (ROOT / "research/firmware/smu-model.json").read_bytes()
+        bundled = (ROOT / "apps/bc250-cloud/python/models/smu-model.json").read_bytes()
+        self.assertEqual(bundled, canonical, "copy research/firmware/smu-model.json into the workbench")
+
     def test_no_firmware_bytes_or_code_addresses(self):
         text = (ROOT / "research/firmware/smu-model.json").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"[0-9a-fA-F]{65,}", text), "long hex run")
