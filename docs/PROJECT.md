@@ -29,3 +29,7 @@ Before grouping into projects, technical work remains tracked by workstream and 
 
 ## Adaptive setup / source-discrepancy handling
 Hardware-specific installation begins with [staged hardware fingerprinting](HARDWARE-CHECK.md), not assumed GenCAD or community part identity. The pre-power visual stage gates safety-critical connector/cooling uncertainties; a separate controlled post-power inventory may follow attended electrical clearance. Each variant remains source-qualified, and only a human-reviewed conservative install profile may be proposed. JSON Schema and a synthetic example are provided for offline checks, but no physical installer or authenticated approval system is yet implemented.
+
+
+## Engineering workbench as product foundation
+The [instrumented UI platform](UI-PLATFORM.md) treats the desktop engineering bench as the development and testing environment for the eventual controller-first game/media interface. Original scenes, components, focus semantics, state and input recording are shared; only presentation, layout and authorized service access differ. Rust is the default for new BC-250-owned durable logic. Workstream ownership remains with PLAT/UX for platform/UI, LAB for experiment authorization/evidence, CONSOLE for original optional shell content, and MEDIA2 for real media backends. See [ADR](decisions/ADR-001-RUST-UI-PLATFORM.md) and [filed tickets](UI-TICKETS.md).
