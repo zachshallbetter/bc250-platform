@@ -66,6 +66,27 @@ The graph leaves the secure OS, SMU load and ABL stages unordered, so those even
 
 The `smu-firmware-load` stage event also carries an `smu_model` object drawn from the bundled [SMU model](../research/firmware/SMU-MODEL.md) (`apps/bc250-cloud/python/models/smu-model.json`, kept identical to the research file by a repository test). It lists the two P3.00 SMU directory entries with `executing_slot: unknown`, the amdgpu mailbox and queue 0 interfaces, and the 11 kernel-mapped messages, each with a grade summary and linked disagreement ids, plus `messages_sent: 0` and `power_behavior_verified: false`. Responses record the model's SHA-256 under `source_reference.smu_model`. The server refuses to start if the SMU model grants any access, claims verified power behavior, or has a record without a known source and grade. No SMU message is sent or answered.
 
+Outcome labels (LAB-014, `python-control-v0.4`). Every simulated outcome carries a `basis`:
+
+| Where | Field |
+|---|---|
+| Each event | `basis` |
+| Each `final_state` value | `final_state_basis.<key>` |
+| Each modeled assertion | `assertion_basis.<name>` |
+
+The basis values are:
+- `cited_stage`, with the boot-chain `stages` that justify it;
+- `synthetic_model`;
+- `synthetic_fault`;
+- `source_claims`;
+- `model_rule`;
+- `not_modeled`;
+- `initial` (a value that was never set).
+
+Boot outcomes always cite the stages emitted in the same run: `firmware: synthetic_ready`, `memory: trained`, `apu: enumerated`, `system: ready`, and the `memory_trained` and `ready` assertions. Nothing is a board observation.
+
+The assertion list is now `modeled_assertions`. `observed_assertions` remains as a deprecated, identical alias for existing clients. Event traces gain the `basis` key, so `trace_sha256` values change; they remain deterministic. `apps/bc250-cloud/python/test_outcomes.py` enforces the labels across all six scenarios.
+
 GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
 
 The first browser workbench includes an experiment studio, trace timeline, hardware source inspector, and instrumented mock console-scene preview. The workbench does not run PC games, decode media, interrogate PCI/GPU hardware or execute any BIOS code. A user must not treat it as evidence of actual voltage/current, firmware compatibility, thermal safety or a working recovery system.

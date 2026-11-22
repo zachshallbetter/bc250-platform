@@ -148,8 +148,9 @@ class ModelTests(unittest.TestCase):
                     server.load_boot_chain(path)
 
     def test_model_version_marks_smu_model_references(self):
-        # v0.2 introduced boot-chain events; v0.3 adds smu_model citations to the SMU-load stage.
-        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["model_version"], "python-control-v0.3")
+        # v0.2 introduced boot-chain events; v0.3 added smu_model citations to the SMU-load stage;
+        # v0.4 (LAB-014) adds a basis label to every event, final_state value and modeled assertion.
+        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["model_version"], "python-control-v0.4")
 
     def test_smu_load_stage_cites_smu_model_without_observation(self):
         run = server.simulate({"scenario": "nominal_boot"})

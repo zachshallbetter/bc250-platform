@@ -17,7 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 import firmware
 import smu
 
-MODEL_VERSION = "python-control-v0.3"
+MODEL_VERSION = "python-control-v0.4"
 GENCAD_SHA = "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
 COMMUNITY_REV = "f4815845a768ed259693cc75282d6dca4660ba78"
 MAX_BODY = 8192
@@ -33,6 +33,10 @@ EXPECTED = {
     "flash_identity_conflict": ("review_required", "variants_preserved"),
     "watchdog_timeout": ("fault_detected", "safe_shutdown"),
 }
+# How a simulated outcome (event, final_state value or modeled assertion) is justified (LAB-014).
+# None of these is a board observation.
+OUTCOME_BASES = ("initial", "cited_stage", "synthetic_model", "synthetic_fault", "source_claims",
+                 "model_rule", "not_modeled")
 DEFAULT_FAULT_TICKS = {"power_good_timeout": 2, "fan_tach_loss": 6, "watchdog_timeout": 7}
 CLAIMS = (
     ("U25", "AMD APU / graphics", "AMD Robin", None),
@@ -228,10 +232,26 @@ def simulate(request: object) -> dict:
     state = {"system": "starting", "rails": "off", "firmware": "unknown",
              "fan": "unknown", "memory": "unknown", "apu": "unknown"}
     events, observed = [], set()
+    state_basis = {key: {"basis": "initial", "stages": [], "tick": None} for key in state}
+    assertion_basis: dict = {}
+
+    def stages_at(tick: int) -> list:
+        return [s for s in BOOT_CHAIN["order"] if STAGE_TICKS[s] == tick]
+
+    def set_state(tick: int, key: str, value: str, basis: str, stages: list | None = None) -> None:
+        state[key] = value
+        state_basis[key] = {"basis": basis, "stages": list(stages or []), "tick": tick}
+
+    def note(tick: int, names: tuple, basis: str, stages: list | None = None) -> None:
+        for name in names:
+            observed.add(name)
+            assertion_basis[name] = {"basis": basis, "stages": list(stages or []), "tick": tick}
 
     def emit(tick: int, component: str, name: str, detail: str, boot_chain: dict | None = None,
-             smu_model: dict | None = None) -> None:
-        event = {"tick": tick, "component": component, "event": name, "detail": detail}
+             smu_model: dict | None = None, basis: str = "synthetic_model") -> None:
+        if boot_chain is not None:
+            basis = "synthetic_fault" if boot_chain["status"] == "synthetic_fault_injected" else "cited_stage"
+        event = {"tick": tick, "component": component, "event": name, "detail": detail, "basis": basis}
         if boot_chain is not None:
             event["boot_chain"] = boot_chain
         if smu_model is not None:
@@ -251,49 +271,52 @@ def simulate(request: object) -> dict:
 
     for tick in range(max_ticks):
         if tick == 0:
-            state["rails"] = "starting"
+            set_state(tick, "rails", "starting", "synthetic_model")
             emit(tick, "PSU", "power_requested", "Synthetic supply request only.")
         elif tick == 1:
             if scenario == "power_good_timeout":
-                state["rails"] = "waiting_power_good"
-                emit(tick, "PUA1", "power_good_pending", "Fictional timeout delays power-good.")
+                set_state(tick, "rails", "waiting_power_good", "synthetic_fault")
+                emit(tick, "PUA1", "power_good_pending", "Fictional timeout delays power-good.", basis="synthetic_fault")
             else:
-                state["rails"] = "power_good"
-                observed.add("power_good")
+                set_state(tick, "rails", "power_good", "synthetic_model")
+                note(tick, ("power_good",), "synthetic_model")
                 emit(tick, "PUA1", "core_gfx_pgood", "Modeled regulator response.")
                 emit(tick, "PUIO1", "memio_pgood", "Modeled memory-I/O regulator response.")
         elif tick == 2 and state["rails"] == "power_good":
             if scenario == "flash_identity_conflict":
-                state["firmware"] = "unverified_variant"
-                state["system"] = "review_required"
-                observed.update(("review_required", "variants_preserved"))
-                emit(tick, "BIOS_A1", "identity_conflict", "Both source claims retained; no actual chip inspected.")
-                emit(tick, "SIO1_R", "identity_conflict", "GenCAD and community part identities differ.")
+                set_state(tick, "firmware", "unverified_variant", "source_claims")
+                set_state(tick, "system", "review_required", "source_claims")
+                note(tick, ("review_required", "variants_preserved"), "source_claims")
+                emit(tick, "BIOS_A1", "identity_conflict", "Both source claims retained; no actual chip inspected.",
+                     basis="source_claims")
+                emit(tick, "SIO1_R", "identity_conflict", "GenCAD and community part identities differ.",
+                     basis="source_claims")
             else:
-                state["firmware"] = "synthetic_ready"
+                set_state(tick, "firmware", "synthetic_ready", "cited_stage", stages_at(tick))
                 emit_stages(tick)
                 emit(tick, "SIO1_R", "sio_program_not_modeled",
-                     "Separate Super I/O program; not part of the PSP boot chain and not acquired (FW-001).")
+                     "Separate Super I/O program; not part of the PSP boot chain and not acquired (FW-001).",
+                     basis="not_modeled")
         elif tick == 3 and state["firmware"] == "synthetic_ready":
-            state["fan"] = "tach_modeled"
-            observed.add("fan_ok")
+            set_state(tick, "fan", "tach_modeled", "synthetic_model")
+            note(tick, ("fan_ok",), "synthetic_model")
             emit(tick, "UIO1", "tach_modeled", "Not calibrated against real fan RPM or PWM.")
         elif tick == 4 and state["fan"] == "tach_modeled":
             if scenario == "memory_training_failure":
-                state["memory"] = "training_failed"
-                state["system"] = "review_required"
-                observed.update(("fault_detected", "boot_blocked"))
+                set_state(tick, "memory", "training_failed", "synthetic_fault", ["abl-silicon-init"])
+                set_state(tick, "system", "review_required", "synthetic_fault", ["abl-silicon-init"])
+                note(tick, ("fault_detected", "boot_blocked"), "synthetic_fault", ["abl-silicon-init"])
                 emit(tick, "GDDR6", "training_failed",
                      "Injected synthetic fault at the ABL memory-init stage; no GDDR6 emulation.",
                      stage_citation("abl-silicon-init", "synthetic_fault_injected"))
             else:
-                state["memory"] = "trained"
-                observed.add("memory_trained")
+                set_state(tick, "memory", "trained", "cited_stage", stages_at(tick))
+                note(tick, ("memory_trained",), "cited_stage", stages_at(tick))
                 emit_stages(tick)
         elif tick == 5 and state["memory"] == "trained":
-            state["apu"] = "enumerated"
-            state["system"] = "ready"
-            observed.add("ready")
+            set_state(tick, "apu", "enumerated", "cited_stage", stages_at(tick))
+            set_state(tick, "system", "ready", "cited_stage", stages_at(tick))
+            note(tick, ("ready",), "cited_stage", stages_at(tick))
             emit_stages(tick)
             emit(tick, "SU1", "io_fixture_enumerated", "Synthetic I/O enumeration.")
 
@@ -304,20 +327,22 @@ def simulate(request: object) -> dict:
         )
         for active, component, name in fault_conditions:
             if active and tick == fault_tick:
-                observed.update(("fault_detected", "safe_shutdown"))
-                state["system"], state["apu"] = "shutdown", "stopped"
+                note(tick, ("fault_detected", "safe_shutdown"), "synthetic_fault")
+                set_state(tick, "system", "shutdown", "synthetic_fault")
+                set_state(tick, "apu", "stopped", "synthetic_fault")
                 if name == "power_good_timeout":
-                    state["rails"] = "off"
+                    set_state(tick, "rails", "off", "synthetic_fault")
                 if name == "tach_missing":
-                    state["fan"] = "tach_missing"
+                    set_state(tick, "fan", "tach_missing", "synthetic_fault")
                     observed.discard("fan_ok")
-                emit(tick, component, name, "Invented virtual-tick fault.")
-                emit(tick, "UIO1", "shutdown_modeled", "No physical shutdown action.")
+                    assertion_basis.pop("fan_ok", None)
+                emit(tick, component, name, "Invented virtual-tick fault.", basis="synthetic_fault")
+                emit(tick, "UIO1", "shutdown_modeled", "No physical shutdown action.", basis="synthetic_fault")
                 break
         if state["system"] in ("shutdown", "review_required") or (scenario == "nominal_boot" and state["system"] == "ready"):
             break
     if state["system"] == "starting" or (state["system"] == "ready" and scenario != "nominal_boot"):
-        state["system"] = "incomplete"
+        set_state(tick, "system", "incomplete", "model_rule")
 
     expected = list(EXPECTED[scenario])
     missing = [item for item in expected if item not in observed]
@@ -341,8 +366,11 @@ def simulate(request: object) -> dict:
         "request": {"scenario": scenario, "variant_profile": variant,
                     "max_ticks": max_ticks, "fault_tick": fault_tick},
         "selected_flash_claims": flashes, "virtual_ticks_executed": (tick + 1),
-        "events": events, "final_state": state,
-        "expected_assertions": expected, "observed_assertions": sorted(observed),
+        "events": events, "final_state": state, "final_state_basis": state_basis,
+        "expected_assertions": expected, "modeled_assertions": sorted(observed),
+        "assertion_basis": {name: assertion_basis[name] for name in sorted(observed)},
+        # Deprecated alias of modeled_assertions, kept for existing clients; nothing here is observed on a board.
+        "observed_assertions": sorted(observed),
         "missing_assertions": missing, "success": not missing,
         "trace_sha256": sha(events),
         "authorized_hardware_operations": [],
@@ -353,6 +381,9 @@ def simulate(request: object) -> dict:
             "never observed, and no stage satisfies an authentic-boot gate.",
             "The SMU-load stage cites the source-qualified SMU model (CAP-020); no SMU message is sent or "
             "answered, and no power state, clock or limit is observed.",
+            "Every event, final_state value and modeled assertion carries a basis label (cited boot-chain stage, "
+            "synthetic model, synthetic fault, source claims, model rule or not modeled); none is a board "
+            "observation. observed_assertions is a deprecated alias of modeled_assertions.",
             "Source part claims do not verify installed components, electrical safety or compatibility.",
         ],
     }
