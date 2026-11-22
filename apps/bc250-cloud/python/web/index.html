@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131a">
+<title>BC-250 — Engineering Workbench</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e12;--s:#11151b;--s2:#171c24;--edge:#28303b;--muted:#8a94a3;--ink:#e8edf4;--hi:#e1ff78;--teal:#83d7cb;--err:#ff9c8b;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--hi);outline-offset:3px}a{color:var(--hi)}.app{min-height:100vh;display:grid;grid-template-columns:234px minmax(460px,1fr) 340px;grid-template-rows:62px 1fr;grid-template-areas:"top top top" "left main right"}.top{grid-area:top;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--edge);background:#0f1218}.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:-.025em}.glyph{width:30px;height:30px;border:1px solid #596942;border-radius:9px;display:grid;place-items:center;color:var(--hi);font:700 13px var(--mono)}.brand small{font-weight:500;color:var(--muted);margin-left:6px}.topright{display:flex;align-items:center;gap:18px;color:var(--muted);font:11px var(--mono)}.live{display:inline-flex;align-items:center;gap:8px;color:var(--hi);border:1px solid #566b39;padding:8px 11px;border-radius:8px}.dot{width:6px;height:6px;border-radius:50%;background:var(--hi);box-shadow:0 0 8px #d0ff69}.left{grid-area:left;border-right:1px solid var(--edge);background:#101319;padding:23px 14px;display:flex;flex-direction:column;gap:25px}.navtitle,.label{font:600 10px var(--mono);color:#778395;text-transform:uppercase;letter-spacing:.12em}.navtitle{padding:0 11px;margin-bottom:10px}.navbtn{width:100%;border:0;background:transparent;color:#aeb8c5;text-align:left;padding:11px 12px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:11px}.navbtn.active{background:#283329;color:var(--hi)}.navbtn span{width:17px;color:#a7b7aa}.minipanel{margin-top:auto;border:1px solid var(--edge);padding:14px;border-radius:10px;background:#171c22}.minipanel strong{font:600 12px var(--mono);display:block;margin:9px 0 5px}.minipanel p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}.main{grid-area:main;padding:28px 30px 38px;min-width:0;overflow:hidden}.eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--hi);font:11px var(--mono);letter-spacing:.05em}h1{font-size:29px;margin:0;letter-spacing:-.055em;font-weight:650}h2{font-size:16px;margin:0;letter-spacing:-.03em}p{line-height:1.55}.intro{margin:10px 0 25px;color:var(--muted);font-size:13px}.metricrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}.metric{border:1px solid var(--edge);background:var(--s);padding:16px;border-radius:10px;min-height:98px}.metric b{display:block;font-size:22px;font-weight:560;letter-spacing:-.06em;margin-top:13px}.metric em{font-style:normal;color:var(--muted);font:11px var(--mono)}.panel{border:1px solid var(--edge);background:var(--s);border-radius:12px;overflow:hidden;margin-bottom:17px}.ph{padding:16px 18px;border-bottom:1px solid var(--edge);display:flex;align-items:center;justify-content:space-between}.body{padding:18px}.hint{color:var(--muted);font-size:11px;font-family:var(--mono)}.formgrid{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr;gap:11px;margin-bottom:15px}.field span{display:block;color:var(--muted);font:10px var(--mono);margin-bottom:8px}.field select,.field input{background:#0d1117;border:1px solid #36404d;color:var(--ink);border-radius:7px;padding:10px;width:100%;font-size:12px;height:39px}.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}.run{border:0;background:var(--hi);color:#172013;font-weight:750;padding:11px 17px;border-radius:8px;font-size:12px;min-width:138px}.run:hover{background:#efffb0}.run:disabled{opacity:.5;cursor:progress}.status{font:11px var(--mono);color:var(--muted)}.trace{max-height:340px;overflow:auto;padding:5px 18px}.event{display:grid;grid-template-columns:68px 105px minmax(0,1fr);gap:14px;align-items:start;border-bottom:1px solid #252b35;padding:11px 0;font-size:12px}.event:last-child{border-bottom:none}.event time{font:11px var(--mono);color:var(--muted)}.event .component{color:var(--teal);font:11px var(--mono)}.event strong{font-weight:570}.event small{display:block;margin-top:4px;color:var(--muted);line-height:1.4}.empty{color:var(--muted);font-size:12px;padding:30px;text-align:center}.right{grid-area:right;border-left:1px solid var(--edge);background:#101319;padding:22px 16px;min-width:0}.rightsection{border-bottom:1px solid var(--edge);padding-bottom:24px;margin-bottom:22px}.rtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.tag{color:var(--hi);background:#2b3627;border:1px solid #475638;font:10px var(--mono);padding:6px 8px;border-radius:6px}.search{width:100%;border:1px solid var(--edge);background:#0c1016;padding:10px;border-radius:7px;color:var(--ink);font-size:12px;margin-bottom:10px}.chips{max-height:285px;overflow:auto}.chip{border:1px solid transparent;display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px;background:transparent;text-align:left;color:var(--ink);border-radius:7px;gap:5px}.chip:hover,.chip.on{border-color:#405447;background:#1b2623}.chip strong{font:600 11px var(--mono)}.chip small{display:block;font-size:10px;color:var(--muted);margin-top:3px}.chip i{font:10px var(--mono);font-style:normal;color:var(--teal)}.detail{font-size:11px;color:#bbc4ce;line-height:1.55}.rowdetail{padding:10px 0;border-bottom:1px solid #252c34}.rowdetail .label{display:block;margin-bottom:5px}.break{overflow-wrap:anywhere}.warning{color:#ffcd9c}.scene{border:1px solid #343d4b;background:linear-gradient(140deg,#1d2a3c,#141d2b 75%);padding:19px;border-radius:10px}.sceneHead{display:flex;justify-content:space-between;align-items:center}.sceneHead b{font-size:19px;letter-spacing:-.05em}.scenetiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:18px 0}.scenetile{min-height:66px;padding:9px 5px;background:#25354a;color:#c8d8ed;border:1px solid #40536c;border-radius:8px;text-align:center;font-size:11px}.scenetile.focus{border-color:var(--hi);box-shadow:inset 0 0 0 1px var(--hi);color:var(--hi)}.sceneControls{display:flex;gap:7px}.sceneControls button{border:1px solid #53647c;background:#182436;color:#d5e4f7;border-radius:7px;padding:8px 11px;font:11px var(--mono)}.scenedetail{font:10px var(--mono);color:#acbed4;margin-top:11px}.hidden{display:none}.footer{border-top:1px solid var(--edge);padding-top:15px;color:var(--muted);font-size:11px;line-height:1.6}.fail{color:var(--err)}.pass{color:var(--hi)}.separator{height:1px;background:var(--edge);margin:15px 0}
+@media(max-width:1160px){.app{grid-template-columns:190px minmax(360px,1fr);grid-template-areas:"top top" "left main" "right right";grid-template-rows:62px auto auto}.right{border-left:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr;gap:20px}.rightsection{border-bottom:0}.formgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.app{display:block}.top{height:60px;padding:0 15px}.brand small{display:none}.topright{gap:8px}.topright>span:first-child{display:none}.left{border:0;border-bottom:1px solid var(--edge);display:block;padding:9px}.navtitle,.minipanel{display:none}.navitems{display:flex;overflow:auto}.navbtn{white-space:nowrap;width:auto;padding:10px;font-size:12px}.main{padding:21px 15px}.right{display:block;padding:20px 15px}.metricrow{gap:6px}.metric{padding:10px}.metric b{font-size:18px}.formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.event{grid-template-columns:52px 72px 1fr;gap:9px}.event small{font-size:10px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><span class="glyph">B/</span> BC-250 <small>/ engineering workbench</small></div>
+ <div class="topright"><span id="modelLabel">SYNTHETIC MODEL</span><span class="live"><span class="dot"></span> MODEL ONLY</span></div>
+</header>
+<aside class="left">
+ <section><div class="navtitle">WORKSPACES</div><div class="navitems">
+  <button class="navbtn active" data-nav="experiment"><span>◉</span> Experiment studio</button>
+  <button class="navbtn" data-nav="hardware"><span>▦</span> Hardware explorer</button>
+  <button class="navbtn" data-nav="console"><span>▣</span> Console preview</button>
+  <button class="navbtn" data-nav="evidence"><span>◷</span> Evidence &amp; traces</button>
+ </div></section>
+ <section><div class="navtitle">ENVIRONMENT</div><button class="navbtn" disabled><span>◎</span> Physical board — offline</button><button class="navbtn" disabled><span>◇</span> Firmware — unavailable</button></section>
+ <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Simulation · L0</strong><p>No firmware, driver, hardware adapter, or privileged commands. All responses are fictional laboratory data.</p></div>
+</aside>
+<main class="main">
+ <div class="eyebrow"><span class="dot"></span> LABORATORY / SESSION 001</div>
+ <h1>Observe the system.</h1>
+ <p class="intro">Run controlled synthetic experiments, inspect modeled component behavior, and replay the original console scene. No physical BC-250 is connected.</p>
+ <div class="metricrow">
+  <div class="metric"><div class="label">MODEL</div><b id="modelMetric">Loading</b><em>synthetic state machine</em></div>
+  <div class="metric"><div class="label">LAST RUN</div><b id="stateMetric">Not run</b><em id="assertionMetric">0 assertions</em></div>
+  <div class="metric"><div class="label">EVENTS</div><b id="eventsMetric">0</b><em>virtual clock ticks</em></div>
+ </div>
+ <section class="panel" id="experiment">
+  <div class="ph"><h2>Experiment configuration</h2><span class="tag">NO HARDWARE ACCESS</span></div>
+  <div class="body">
+   <div class="formgrid">
+    <label class="field"><span>SCENARIO</span><select id="scenario"></select></label>
+    <label class="field"><span>SOURCE PROFILE</span><select id="profile"><option value="gencad">GenCAD</option><option value="community">Community</option></select></label>
+    <label class="field"><span>FAULT TICK</span><input id="faultTick" type="number" min="1" max="32" placeholder="Default"></label>
+    <label class="field"><span>MAX TICKS</span><input id="maxTicks" type="number" min="1" max="32" value="12"></label>
+   </div>
+   <div class="controls"><span id="runNote" class="status">Choose a scenario to begin.</span><button class="run" id="runBtn">Run experiment ↗</button></div>
+  </div>
+ </section>
+ <section class="panel" id="evidence">
+  <div class="ph"><h2>Execution timeline</h2><span class="hint" id="traceLabel">NO TRACE</span></div>
+  <div id="timeline" class="trace"><div class="empty">Run an experiment to inspect its event sequence.</div></div>
+  <div class="body" style="border-top:1px solid var(--edge)">
+   <div class="label">EVIDENCE</div><div id="evidenceText" class="status" style="margin-top:10px;line-height:1.7">No observations recorded. Simulated runs are never evidence of working physical silicon.</div>
+  </div>
+ </section>
+ <section class="panel" id="console">
+  <div class="ph"><h2>Console scene / instrumented preview</h2><span class="hint">SAME SEMANTIC STATE</span></div>
+  <div class="body"><div class="scene">
+    <div class="sceneHead"><b>Home</b><span class="hint">ORIGINAL SCENE · MOCK</span></div>
+    <div class="scenetiles" id="sceneTiles"><div class="scenetile">Loading</div></div>
+    <div class="sceneControls"><button data-action="navigate_left">← Left</button><button data-action="navigate_right">Right →</button><button data-action="confirm">Confirm</button><button data-action="back">Back</button></div>
+    <div id="sceneStatus" class="scenedetail">Semantic scene inputs are replayed on the Python model API.</div>
+   </div></div>
+ </section>
+ <p class="footer">BC-250 research platform · All ticks, events, capabilities, and faults here are modeled. Neither source documents nor synthetic results establish wiring safety, firmware compatibility, physical recovery, game support, or console performance.</p>
+</main>
+<aside class="right">
+ <section class="rightsection" id="hardware">
+  <div class="rtop"><h2>Hardware graph</h2><span class="tag">SOURCE CLAIMS</span></div>
+  <input id="search" class="search" placeholder="Search components..." aria-label="Search component list">
+  <div id="components" class="chips"><div class="empty">Loading source-qualified parts...</div></div>
+ </section>
+ <section class="rightsection">
+  <div class="rtop"><h2>Component inspector</h2><span class="hint">READ ONLY</span></div>
+  <div id="componentDetail" class="detail">Select a component to inspect alternative source descriptions.</div>
+ </section>
+ <section class="rightsection">
+  <div class="rtop"><h2>Health &amp; limits</h2><span id="health" class="hint">Checking...</span></div>
+  <div class="detail">
+   <div class="rowdetail"><span class="label">ENVIRONMENT</span>Public synthetic service · no physical device</div>
+   <div class="rowdetail"><span class="label">SOURCE VALIDATION</span>GenCAD and community claims remain unverified on an installed board</div>
+   <div class="rowdetail"><span class="label">SAFETY</span><span class="warning">Hardware execution disabled · no elevated permissions</span></div>
+  </div>
+ </section>
+</aside>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=value=>String(value||"").replaceAll("_"," ").replace(/\b\w/g,x=>x.toUpperCase());
+let catalogue=[], activeComponent=null, sceneActions=[], sceneTiles=[];
+async function api(path,options){const res=await fetch(path,{cache:"no-store",...options});let body;try{body=await res.json()}catch{throw Error("Service returned non-JSON response")};if(!res.ok)throw Error(body.error||"HTTP "+res.status);return body}
+function showComponents(filter=""){
+ const found=catalogue.filter(c=>(c.designator+" "+c.gencad_part+" "+(c.community_part||"")+" "+c.role).toLowerCase().includes(filter.toLowerCase()));
+ $("components").innerHTML=found.map(c=>'<button class="chip '+(activeComponent===c.designator?"on":"")+'" data-part="'+escapeHTML(c.designator)+'"><div><strong>'+escapeHTML(c.designator)+'</strong><small>'+escapeHTML(c.role)+'</small></div><i>'+(c.community_part?"2 sources":"CAD")+'</i></button>').join("")||'<div class="empty">No components match your search.</div>';
+ document.querySelectorAll(".chip[data-part]").forEach(btn=>btn.addEventListener("click",()=>{activeComponent=btn.dataset.part;showComponents($("search").value);showComponent()}));
+}
+function showComponent(){
+ const c=catalogue.find(p=>p.designator===activeComponent);if(!c)return;
+ $("componentDetail").innerHTML='<div class="rowdetail"><span class="label">DESIGNATOR / ROLE</span><strong>'+escapeHTML(c.designator)+'</strong> · '+escapeHTML(c.role)+'</div><div class="rowdetail"><span class="label">GENCAD SPECIFICATION</span><span class="break">'+escapeHTML(c.gencad_part)+'</span></div><div class="rowdetail"><span class="label">COMMUNITY REFERENCE</span><span class="break">'+escapeHTML(c.community_part||"Not independently reported")+'</span></div><div class="rowdetail warning"><span class="label">PHYSICAL IDENTITY</span>Not verified. These descriptions are alternatives, not detected hardware.</div>';
+}
+async function run(){
+ const button=$("runBtn");button.disabled=true;$("runNote").textContent="Computing virtual state transitions…";
+ const request={scenario:$("scenario").value,variant_profile:$("profile").value,max_ticks:Number($("maxTicks").value)};
+ if($("faultTick").value)request.fault_tick=Number($("faultTick").value);
+ try{
+  const r=await api("/v1/simulations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+  $("stateMetric").textContent=r.final_state.system.toUpperCase().replaceAll("_"," ");
+  $("eventsMetric").textContent=String(r.events.length);
+  $("assertionMetric").textContent=(r.observed_assertions.length-r.missing_assertions.length)+" / "+r.expected_assertions.length+" expected";
+  $("traceLabel").textContent=r.events.length+" EVENTS · "+r.virtual_ticks_executed+" TICKS";
+  $("runNote").textContent=r.success?"Synthetic checks passed":"Expected condition not observed";
+  $("runNote").className="status "+(r.success?"pass":"fail");
+  $("timeline").innerHTML=r.events.map((e,i)=>'<div class="event"><time>T + '+String(e.tick).padStart(2,"0")+'</time><span class="component">'+escapeHTML(e.component)+'</span><div><strong>'+escapeHTML(label(e.event))+'</strong><small>'+escapeHTML(e.detail)+'</small></div></div>').join("")||'<div class="empty">No virtual events.</div>';
+  $("evidenceText").innerHTML='<span class="'+(r.success?"pass":"fail")+'">'+(r.success?"EXPECTED ASSERTIONS MET":"MISSING: "+escapeHTML(r.missing_assertions.join(", ")))+'</span> · MODEL_ONLY / L0 / UNVERIFIED<br>SHA-256 <span class="break">'+escapeHTML(r.trace_sha256)+'</span><br>Installed board verified: NO · Authorized hardware actions: 0';
+ }catch(e){$("runNote").textContent=e.message;$("runNote").className="status fail"}
+ finally{button.disabled=false}
+}
+function renderScene(result){
+ const focus=result.final_state.focus_id;
+ $("sceneTiles").innerHTML=sceneTiles.map(tile=>'<button class="scenetile '+(tile.id===focus?"focus":"")+'" data-tile="'+escapeHTML(tile.id)+'">'+escapeHTML(tile.title)+'</button>').join("");
+ $("sceneStatus").textContent="FOCUS "+focus+" · OPENED "+(result.final_state.opened_id||"none")+" · "+result.events.length+" actions · MODEL_ONLY";
+ document.querySelectorAll(".scenetile").forEach(button=>button.addEventListener("click",async()=>{const index=sceneTiles.findIndex(t=>t.id===button.dataset.tile);if(index<0)return;sceneActions=[];for(let i=0;i<index;i++)sceneActions.push("navigate_right");await sendScene()}));
+}
+async function sendScene(){try{const result=await api("/v1/scene/replay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({actions:sceneActions})});renderScene(result)}catch(e){$("sceneStatus").textContent="Replay error: "+e.message}}
+function setScenario(){const fixed=["memory_training_failure","flash_identity_conflict"].includes($("scenario").value);$("faultTick").disabled=fixed;$("faultTick").value="";$("runNote").textContent=fixed?"Startup fault uses a fixed model tick.":"Set virtual fault tick or use scenario default."}
+async function init(){
+ try{
+  const [model,components,scenarios,scene,selftest]=await Promise.all([api("/v1/model"),api("/v1/components"),api("/v1/scenarios"),api("/v1/scene"),api("/v1/self-test")]);
+  $("modelLabel").textContent=model.model_version.toUpperCase();
+  $("modelMetric").textContent="v0.1";
+  catalogue=components.component_models;sceneTiles=scene.tiles;
+  $("scenario").innerHTML=scenarios.scenario_names.map(s=>'<option value="'+escapeHTML(s)+'">'+escapeHTML(label(s))+'</option>').join("");
+  $("scenario").value="fan_tach_loss";setScenario();activeComponent="BIOS_A1";showComponents();showComponent();
+  $("health").textContent=selftest.passed?selftest.test_count+" / "+selftest.test_count+" PASS":"SELF-TEST FAILED";
+  await sendScene();
+ }catch(e){$("health").textContent="UNAVAILABLE";$("runNote").textContent="API error: "+e.message;$("runNote").className="status fail";}
+}
+$("runBtn").addEventListener("click",run);$("scenario").addEventListener("change",setScenario);
+$("search").addEventListener("input",e=>showComponents(e.target.value));
+document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",async()=>{sceneActions.push(button.dataset.action);if(sceneActions.length>64)sceneActions=sceneActions.slice(-64);await sendScene()}));
+document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===button));$(button.dataset.nav).scrollIntoView({behavior:"smooth",block:"start"})}));
+init();
+</script>
+</body>
+</html>
