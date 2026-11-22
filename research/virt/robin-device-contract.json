@@ -1,0 +1,1475 @@
+{
+  "$schema": "../../schemas/virtual-device-contract.schema.json",
+  "schema_version": "0.1",
+  "contract_kind": "bc250_virtual_device_contract",
+  "contract_id": "robin-u25",
+  "contract_version": "0.1.0",
+  "issue": "VIRT-002",
+  "as_of": "2026-11-21",
+  "synthetic_fixture": false,
+  "target": {
+    "designator": "U25",
+    "board_part": "100-000000656",
+    "marking_claim": "BL5R2",
+    "gencad_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
+  },
+  "classification": {
+    "origin": "derived_analysis",
+    "verification": "unverified",
+    "availability": "not_assessed",
+    "risk_level": "L0"
+  },
+  "physical_silicon_verified": false,
+  "bios_version_verified": false,
+  "fuse_state_verified": false,
+  "evidence_levels": {
+    "project_physical_observation": "Observed by this project on a fingerprinted board. No field has this level yet.",
+    "project_reproduced": "Reproduced offline by this project from images or CAD.",
+    "upstream_source": "Stated by pinned upstream code or documentation for a chip family; applies only under its stated condition.",
+    "community_observation": "Reported from a community member's board; not reproduced here and not tied to this project's board.",
+    "cad_source_claim": "Stated by the GenCAD file; not a physical observation.",
+    "inferred": "Derived by this contract from other claims; no single source states it.",
+    "unknown": "No usable claim."
+  },
+  "conflict_resolution": {
+    "rule": "Every claim is kept with its source, locator, evidence level and applicability. A field's value is set only when its claims agree or there is a single applicable claim; otherwise the value is null and the status is conflict or unknown. A physical observation never deletes a CAD or community claim, and an upstream claim counts only when its applicability condition is shown to hold for this board.",
+    "precedence_for_display": [
+      "project_physical_observation",
+      "project_reproduced",
+      "community_observation",
+      "upstream_source",
+      "cad_source_claim",
+      "inferred"
+    ],
+    "precedence_note": "Display order only. It never selects a value over a disagreeing claim."
+  },
+  "sources": {
+    "linux-amdgpu-drv": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "69f25130aec0055ab4bd7e69053804e40752c1716caa522d7653329fe35066d2",
+      "bytes": 106711,
+      "inspection": "fetched_and_read",
+      "scope": "amdgpu PCI ID table. Same pin and hash as PR #96 source linux-pci."
+    },
+    "linux-amdgpu-device": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "05766760254ccf26965a7dd2f1d203fcd2992539ee824a7c022d98a4ca506e04",
+      "bytes": 189952,
+      "inspection": "fetched_and_read",
+      "scope": "Cyan Skillfish2 flag for 13FE/143F and the optional gpu_info firmware. Same pin as PR #96 linux-dev."
+    },
+    "linux-amdgpu-discovery": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "8310142d5c51019736e425afb0bfc9a47f011e7b3458d5a46e1f7967712af7e4",
+      "bytes": 122488,
+      "inspection": "fetched_and_read",
+      "scope": "IP discovery: Skillfish2 reads IP versions from the device's discovery table; the hard-coded list is for non-Skillfish2 parts."
+    },
+    "linux-gfx-v10": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/gfx_v10_0.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "e1ad502009074168132ee3a16a50b646f53bd2a4840b6f57e5353827dc76fced",
+      "bytes": 462509,
+      "inspection": "fetched_and_read",
+      "scope": "Cyan Skillfish2 GC firmware file names."
+    },
+    "linux-sdma-v5": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/sdma_v5_0.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "a46d7066ef7768b45c97d30bf4495879182dbadb00d2e9501be407d2543ec3f2",
+      "bytes": 66262,
+      "inspection": "fetched_and_read",
+      "scope": "Cyan Skillfish2 SDMA firmware file names."
+    },
+    "linux-k10temp": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/hwmon/k10temp.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "858ded8d74e2e36230c59cd9e42f5428a68ccb4fd7b8829e57c53d721e93e0ca",
+      "bytes": 16470,
+      "inspection": "fetched_and_read",
+      "scope": "Family 17h model list; labels model 0x47 'Cyan Skillfish'."
+    },
+    "linux-pci-ids": {
+      "kind": "upstream_code",
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/include/linux/pci_ids.h",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "sha256": "5de3114682810de48ea4402ed93c08e2227618bdfa7fba515187cda599aa5504",
+      "bytes": 129908,
+      "inspection": "fetched_and_read",
+      "scope": "AMD data-fabric function IDs by family/model range."
+    },
+    "qemu-cpu": {
+      "kind": "upstream_code",
+      "url": "https://github.com/qemu/qemu/blob/8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e/target/i386/cpu.c",
+      "revision": "8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e",
+      "sha256": "52ade72b7826dae1a2bf51ff39b1b66cf1eaed436411bb0907465f785765fbf9",
+      "bytes": 422468,
+      "inspection": "fetched_and_read",
+      "scope": "x86 CPU model table (EPYC-Rome) and family/model/stepping properties."
+    },
+    "qemu-amd-iommu": {
+      "kind": "upstream_code",
+      "url": "https://github.com/qemu/qemu/blob/8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e/hw/i386/amd_iommu.c",
+      "revision": "8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e",
+      "sha256": "abb9bc8008866204ef5bba0179e855a649d06801e210551a046fe2f1427582de",
+      "bytes": 95350,
+      "inspection": "fetched_and_read",
+      "scope": "Emulated AMD IOMMU PCI device."
+    },
+    "qemu-ati": {
+      "kind": "upstream_code",
+      "url": "https://github.com/qemu/qemu/blob/8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e/hw/display/ati_int.h",
+      "revision": "8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e",
+      "sha256": "174189e85d00cced5c11e4608e41f60b59897e65c37859685a56db1d6b5fe6da",
+      "bytes": 3262,
+      "inspection": "fetched_and_read",
+      "scope": "QEMU's only ATI/AMD display model: Rage128 Pro and Radeon RV100."
+    },
+    "qemu-tree": {
+      "kind": "upstream_code",
+      "url": "https://github.com/qemu/qemu/tree/8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e",
+      "revision": "8f66cb79044c370e3813c56ceb7a75a5ca2d0a0e",
+      "inspection": "git_tree_listed",
+      "scope": "Full file listing at the pin (12,449 paths, not truncated). Used for presence/absence of device models: pc_q35/q35 (Intel ICH9/MCH), amd_iommu, vfio/pci, ati; no amdgpu, AMD PSP/CCP, SMU or AMD FCH model."
+    },
+    "lorek-readme": {
+      "kind": "community_observation",
+      "url": "https://github.com/lorek123/bc250-notes/blob/84ebdf732e7215a1d7a7c847aa12a8a7842618cc/README.md",
+      "revision": "84ebdf732e7215a1d7a7c847aa12a8a7842618cc",
+      "sha256": "f04ee8d7e196624647540508fb1e976c893fa96e41f55703da44771fcd40c035",
+      "inspection": "fetched_and_read",
+      "scope": "Community BC-250 board notes: APU/CPU summary, BIOS used, OS tested. One board; board identity not linked to this project's CAD or images. Same file and hash as PR #96 source acpi-re."
+    },
+    "lorek-iommu": {
+      "kind": "community_observation",
+      "url": "https://github.com/lorek123/bc250-notes/blob/84ebdf732e7215a1d7a7c847aa12a8a7842618cc/iommu-result.md",
+      "revision": "84ebdf732e7215a1d7a7c847aa12a8a7842618cc",
+      "sha256": "f48b076a2174f9f91bdb8c56a298e9e27ac4a5bf9bf2a6ecb62d1ea6a4c3ca61",
+      "inspection": "fetched_and_read",
+      "scope": "Community lspci/IOMMU-group listing and decoded IVRS from one board with IOMMU enabled in BIOS (kernel 6.19.14)."
+    },
+    "robin-dossier": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md",
+      "revision": "main",
+      "inspection": "fetched_and_read",
+      "scope": "Project chip dossier: GenCAD U25 part '100-000000656 · BL5R2', description 'AMD ROBIN', CAD SHA-256 decef01f…"
+    },
+    "psp-boot-chain": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/psp-boot-chain.json",
+      "revision": "main",
+      "inspection": "fetched_and_read",
+      "scope": "CAP-021 source-qualified PSP boot-chain stage graph for the P3.00 images."
+    },
+    "smu-model": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/smu-model.json",
+      "revision": "main",
+      "inspection": "fetched_and_read",
+      "scope": "CAP-020 SMU behavior model: interfaces, messages, limits; links firmware entries fw.p300.psp08/12."
+    },
+    "psp-directory": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/PSP-DIRECTORY-P3.00.md",
+      "revision": "main",
+      "inspection": "fetched_and_read",
+      "scope": "CAP-017 PSP/BIOS directory inventory of the P3.00 images, including header versions."
+    },
+    "pr96-registry": {
+      "kind": "project_unmerged",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/afce8390941b5281a2d440f35baaa06251b6fedc/research/firmware/registry.json",
+      "revision": "afce8390941b5281a2d440f35baaa06251b6fedc",
+      "inspection": "fetched_and_read",
+      "scope": "PR #96 (draft) subsystem registry; cited by id (subsystems gpu, vcn, acpi-smbios; edges gpu-load, vcn, iommu). Not edited."
+    }
+  },
+  "fields": [
+    {
+      "id": "silicon.part_marking",
+      "group": "silicon",
+      "name": "Board part and marking for U25",
+      "value": {
+        "part": "100-000000656",
+        "marking": "BL5R2",
+        "description": "AMD ROBIN"
+      },
+      "evidence_level": "cad_source_claim",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "part": "100-000000656",
+            "marking": "BL5R2",
+            "description": "AMD ROBIN"
+          },
+          "source": "robin-dossier",
+          "locator": "Part identification table",
+          "evidence_level": "cad_source_claim",
+          "applicability": {
+            "scope": "gencad_reference_design",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Photograph of the installed package top marking on a fingerprinted board.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "silicon.die_identity",
+      "group": "silicon",
+      "name": "Die / GPU architecture identity",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "conflict",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "AMD Cyan Skillfish (gfx1013, RDNA 1.5-class)",
+          "source": "lorek-readme",
+          "locator": "line 68",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        },
+        {
+          "value": "PS5 Oberon die: Zen 2 CPU + RDNA 2 GPU",
+          "source": "lorek-readme",
+          "locator": "line 70",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        },
+        {
+          "value": "AMD ROBIN (CAD description)",
+          "source": "robin-dossier",
+          "locator": "Part identification table",
+          "evidence_level": "cad_source_claim",
+          "applicability": {
+            "scope": "gencad_reference_design",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Vendor documentation or a die-level identification; the same community note gives RDNA 1.5-class and RDNA 2.",
+      "is_identifier": false,
+      "synthetic_test_only": false,
+      "notes": "Kept as a conflict; no claim is selected."
+    },
+    {
+      "id": "silicon.stepping_opn",
+      "group": "silicon",
+      "name": "Silicon stepping / OPN",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [],
+      "missing_observation": "CPUID leaf 1 stepping and SMU/PSP-reported silicon revision from a fingerprinted board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "silicon.fuse_harvest_state",
+      "group": "silicon",
+      "name": "Fuse / harvest state of cores and CUs",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "Cores masked, not fused (6 of 8 enabled)",
+          "source": "lorek-readme",
+          "locator": "line 69",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        },
+        {
+          "value": "24 of 40 CUs enabled",
+          "source": "lorek-readme",
+          "locator": "line 68",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Fuse read-out is not available to this project; would need vendor data or an approved read-only capture.",
+      "is_identifier": false,
+      "synthetic_test_only": false,
+      "notes": "Community statements are retained but not adopted; fuse state stays unverified."
+    },
+    {
+      "id": "cpu.family_model",
+      "group": "cpu",
+      "name": "CPUID family / model",
+      "value": {
+        "family": "0x17",
+        "model": "0x47"
+      },
+      "evidence_level": "inferred",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "family": "0x17",
+            "model": "0x47"
+          },
+          "source": "linux-k10temp",
+          "locator": "lines 479-489",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "family_17h_model_47h",
+            "condition": "Applies if the board's CPU is the part Linux labels 'Cyan Skillfish'."
+          }
+        },
+        {
+          "value": "AMD Cyan Skillfish APU, Zen 2 CPU",
+          "source": "lorek-readme",
+          "locator": "lines 68-69",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "CPUID leaf 1 EAX dump (family, model, stepping) from a fingerprinted board.",
+      "is_identifier": true,
+      "synthetic_test_only": false,
+      "notes": "Inferred by combining the community 'Cyan Skillfish' identification with the upstream family/model label; no CPUID dump is pinned."
+    },
+    {
+      "id": "cpu.cores_enabled",
+      "group": "cpu",
+      "name": "Enabled cores / threads",
+      "value": {
+        "cores": 6,
+        "threads": 12
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "cores": 6,
+            "threads": 12
+          },
+          "source": "lorek-readme",
+          "locator": "lines 43, 69",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "CPUID topology leaves and /proc/cpuinfo from a fingerprinted stock board. See also smu-model limit.core_count.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "cpu.feature_flags",
+      "group": "cpu",
+      "name": "CPUID feature flags",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [],
+      "missing_observation": "Full CPUID leaf dump (0x0-0x8000001F) from a fingerprinted board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "cpu.microcode_revision",
+      "group": "cpu",
+      "name": "x86 microcode revision",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [],
+      "missing_observation": "MSR 0x8B / /proc/cpuinfo microcode field on a stock board, with BIOS hash.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "pci.gpu",
+      "group": "pci",
+      "name": "GPU function",
+      "value": {
+        "bdf": "01:00.0",
+        "vendor": "0x1002",
+        "device": "0x13fe"
+      },
+      "evidence_level": "community_observation",
+      "status": "agreeing_sources",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdf": "01:00.0",
+            "vendor": "0x1002",
+            "device": "0x13fe"
+          },
+          "source": "lorek-iommu",
+          "locator": "line 172",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        },
+        {
+          "value": {
+            "vendor": "0x1002",
+            "device": "0x13fe",
+            "chip": "CHIP_CYAN_SKILLFISH",
+            "flags": "AMD_IS_APU"
+          },
+          "source": "linux-amdgpu-drv",
+          "locator": "line 2222",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "pci_id_1002_13fe",
+            "condition": null
+          }
+        },
+        {
+          "value": {
+            "apu_flag": "AMD_APU_IS_CYAN_SKILLFISH2",
+            "devices": [
+              "0x13fe",
+              "0x143f"
+            ]
+          },
+          "source": "linux-amdgpu-device",
+          "locator": "lines 1548-1551",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "pci_id_1002_13fe",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn -vv of a fingerprinted stock board (IDs, revision, subsystem IDs, BARs).",
+      "is_identifier": true,
+      "synthetic_test_only": false,
+      "notes": "Upstream claims apply only if the board's device ID is 0x13fe, which only the community observation reports."
+    },
+    {
+      "id": "pci.gpu_audio",
+      "group": "pci",
+      "name": "GPU audio function",
+      "value": {
+        "bdf": "01:00.1",
+        "vendor": "0x1002",
+        "device": "0x13ff"
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdf": "01:00.1",
+            "vendor": "0x1002",
+            "device": "0x13ff"
+          },
+          "source": "lorek-iommu",
+          "locator": "line 173",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn -vv of a fingerprinted stock board.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "pci.ccp_psp",
+      "group": "pci",
+      "name": "CCP/PSP function",
+      "value": {
+        "bdf": "01:00.2",
+        "vendor": "0x1022",
+        "device": "0x143e"
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdf": "01:00.2",
+            "vendor": "0x1022",
+            "device": "0x143e"
+          },
+          "source": "lorek-iommu",
+          "locator": "line 174",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn -vv of a fingerprinted stock board.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "pci.iommu",
+      "group": "pci",
+      "name": "IOMMU function",
+      "value": {
+        "bdf": "00:00.2",
+        "vendor": "0x1022",
+        "device": "0x13e1"
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": "BIOS IOMMU setting enabled"
+      },
+      "claims": [
+        {
+          "value": {
+            "bdf": "00:00.2",
+            "vendor": "0x1022",
+            "device": "0x13e1"
+          },
+          "source": "lorek-iommu",
+          "locator": "lines 90, 191",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "Present only with IOMMU enabled in BIOS; absent at the P3.00 default per the same source."
+          }
+        }
+      ],
+      "missing_observation": "lspci with IOMMU enabled and disabled on a fingerprinted board, with the BIOS hash and setting values.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "pci.host_bridges",
+      "group": "pci",
+      "name": "Root-complex bridges",
+      "value": {
+        "bdfs": [
+          "00:01.0",
+          "00:08.0",
+          "00:08.1"
+        ],
+        "device_ids": null
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdfs": [
+              "00:01.0",
+              "00:08.0",
+              "00:08.1"
+            ],
+            "names": [
+              "Dummy Host Bridge",
+              "Dummy Host Bridge",
+              "Internal PCIe GPP Bridge 0 to Bus A"
+            ]
+          },
+          "source": "lorek-iommu",
+          "locator": "lines 156-158",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn for numeric IDs; the listing gives names only.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "pci.data_fabric",
+      "group": "pci",
+      "name": "Data-fabric functions",
+      "value": {
+        "bdfs": [
+          "00:18.0-00:18.7"
+        ],
+        "device_ids": null
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdfs": [
+              "00:18.0-00:18.7"
+            ]
+          },
+          "source": "lorek-iommu",
+          "locator": "line 171",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        },
+        {
+          "value": {
+            "function_3_candidate": "0x13f3"
+          },
+          "source": "linux-pci-ids",
+          "locator": "line 573",
+          "evidence_level": "inferred",
+          "applicability": {
+            "scope": "family_17h_models_40h_4fh",
+            "condition": "PCI_DEVICE_ID_AMD_17H_M40H_DF_F3; applies only if model 0x47 uses the 40h-4Fh data fabric. Not confirmed."
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn of 00:18.x on a fingerprinted board.",
+      "is_identifier": true,
+      "synthetic_test_only": false,
+      "notes": "The 0x13f3 candidate is inferred from a macro name and is not adopted as the value."
+    },
+    {
+      "id": "pci.fch_functions",
+      "group": "pci",
+      "name": "FCH (SU1) functions seen on bus 0",
+      "value": {
+        "bdfs": [
+          "00:10.0",
+          "00:11.0",
+          "00:12.0",
+          "00:12.2",
+          "00:13.0",
+          "00:13.2",
+          "00:14.0",
+          "00:14.3",
+          "00:14.4",
+          "00:14.5",
+          "00:15.0",
+          "00:15.1"
+        ]
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "su1_fch_context",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "bdfs": [
+              "00:10.0",
+              "00:11.0",
+              "00:12.0",
+              "00:12.2",
+              "00:13.0",
+              "00:13.2",
+              "00:14.0",
+              "00:14.3",
+              "00:14.4",
+              "00:14.5",
+              "00:15.0",
+              "00:15.1"
+            ]
+          },
+          "source": "lorek-iommu",
+          "locator": "lines 159-170",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "One community board with IOMMU and SVM enabled in BIOS; not this project's board."
+          }
+        }
+      ],
+      "missing_observation": "lspci -nn on a fingerprinted board. These belong to SU1 (Bolton-D2H), not U25; listed for bus context only.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "iommu.mmio_base",
+      "group": "memory_map",
+      "name": "IOMMU MMIO base (IVRS IVHD)",
+      "value": "0xfeb80000",
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": "BIOS IOMMU setting enabled"
+      },
+      "claims": [
+        {
+          "value": "0xfeb80000",
+          "source": "lorek-iommu",
+          "locator": "line 124",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "IVRS present only with IOMMU enabled"
+          }
+        }
+      ],
+      "missing_observation": "Native IVRS capture from a fingerprinted board with the BIOS hash.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "iommu.ivinfo",
+      "group": "iommu",
+      "name": "IVRS IVInfo",
+      "value": "0x00203041",
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": "BIOS IOMMU setting enabled"
+      },
+      "claims": [
+        {
+          "value": "0x00203041",
+          "source": "lorek-iommu",
+          "locator": "line 120",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Native IVRS capture.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "iommu.efr",
+      "group": "iommu",
+      "name": "IVHD type 0x11 EFR image",
+      "value": "0x0421600720094250",
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": "BIOS IOMMU setting enabled"
+      },
+      "claims": [
+        {
+          "value": "0x0421600720094250",
+          "source": "lorek-iommu",
+          "locator": "line 127",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Native IVRS capture and IOMMU MMIO EFR register read on an approved board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.bars",
+      "group": "memory_map",
+      "name": "GPU BAR sizes and addresses",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [],
+      "missing_observation": "lspci -vv BAR listing and resource file of the GPU on a fingerprinted board.",
+      "is_identifier": true,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.interrupts",
+      "group": "interrupts",
+      "name": "GPU interrupt mode / vectors",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [],
+      "missing_observation": "lspci -vv MSI/MSI-X capability and /proc/interrupts on a stock board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.ip_discovery_table",
+      "group": "gpu_ip",
+      "name": "IP discovery table contents",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "Skillfish2 parts read IP versions from the device discovery table at run time",
+          "source": "linux-amdgpu-discovery",
+          "locator": "lines 3660-3669",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish2_family",
+            "condition": "AMD_APU_IS_CYAN_SKILLFISH2 set (device 0x13fe or 0x143f)"
+          }
+        }
+      ],
+      "missing_observation": "amdgpu IP discovery dump (debugfs or driver log) from a fingerprinted stock board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.gc_version",
+      "group": "gpu_ip",
+      "name": "Graphics core IP version",
+      "value": "10.1.3",
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "gfx1013",
+          "source": "lorek-readme",
+          "locator": "lines 3, 68",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        },
+        {
+          "value": "10.1.3",
+          "source": "linux-amdgpu-discovery",
+          "locator": "line 3688",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish_non_skillfish2",
+            "condition": "Hard-coded only for non-Skillfish2 parts; a 0x13fe part takes the discovery path instead."
+          }
+        }
+      ],
+      "missing_observation": "IP discovery dump showing GC_HWIP version.",
+      "is_identifier": false,
+      "synthetic_test_only": false,
+      "notes": "The upstream hard-coded 10.1.3 does not apply to device 0x13fe; it is retained for comparison only."
+    },
+    {
+      "id": "gpu.uvd_vcn_version",
+      "group": "gpu_ip",
+      "name": "Video codec IP version",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "2.0.3",
+          "source": "linux-amdgpu-discovery",
+          "locator": "line 3689",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish_non_skillfish2",
+            "condition": "Hard-coded only for non-Skillfish2 parts."
+          }
+        },
+        {
+          "value": "Upstream 2.0.3 VCN switch leaves the block unregistered",
+          "source": "pr96-registry",
+          "locator": "subsystems.vcn; edge vcn",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "uvd_2_0_3",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "IP discovery dump showing UVD_HWIP version and driver registration outcome.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.mp1_smu_version",
+      "group": "gpu_ip",
+      "name": "MP1 (SMU) IP version",
+      "value": null,
+      "evidence_level": "inferred",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "11.0.8",
+          "source": "linux-amdgpu-discovery",
+          "locator": "line 3685",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish_non_skillfish2",
+            "condition": "Hard-coded only for non-Skillfish2 parts."
+          }
+        },
+        {
+          "value": "smu_v11_0 block added for MP1 11.0.8 when AMD_APU_IS_CYAN_SKILLFISH2",
+          "source": "linux-amdgpu-discovery",
+          "locator": "lines 2941-2943",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish2_family",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "IP discovery dump showing MP1_HWIP version. SMU behavior: see smu-model.json (CAP-020).",
+      "is_identifier": false,
+      "synthetic_test_only": false,
+      "notes": "Upstream supports Skillfish2 SMU only when discovery reports 11.0.8; what the board reports is unknown."
+    },
+    {
+      "id": "gpu.cu_count",
+      "group": "gpu_ip",
+      "name": "Enabled compute units",
+      "value": {
+        "enabled": 24,
+        "total": 40
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "enabled": 24,
+            "total": 40
+          },
+          "source": "lorek-readme",
+          "locator": "line 68",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "amdgpu gfx info (CU mask) from a fingerprinted stock board.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "gpu.driver_firmware_names",
+      "group": "firmware",
+      "name": "Driver-requested GC/SDMA firmware files",
+      "value": {
+        "gc": [
+          "amdgpu/cyan_skillfish2_ce.bin",
+          "amdgpu/cyan_skillfish2_pfp.bin",
+          "amdgpu/cyan_skillfish2_me.bin",
+          "amdgpu/cyan_skillfish2_mec.bin",
+          "amdgpu/cyan_skillfish2_mec2.bin",
+          "amdgpu/cyan_skillfish2_rlc.bin"
+        ],
+        "sdma": [
+          "amdgpu/cyan_skillfish2_sdma.bin",
+          "amdgpu/cyan_skillfish2_sdma1.bin"
+        ],
+        "optional_table": "amdgpu/cyan_skillfish_gpu_info.bin"
+      },
+      "evidence_level": "upstream_source",
+      "status": "agreeing_sources",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "GC firmware names",
+          "source": "linux-gfx-v10",
+          "locator": "lines 258-263",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish2_family",
+            "condition": null
+          }
+        },
+        {
+          "value": "SDMA firmware names",
+          "source": "linux-sdma-v5",
+          "locator": "lines 55-56",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish2_family",
+            "condition": null
+          }
+        },
+        {
+          "value": "Optional gpu_info table",
+          "source": "linux-amdgpu-device",
+          "locator": "line 103",
+          "evidence_level": "upstream_source",
+          "applicability": {
+            "scope": "cyan_skillfish_family",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Kernel log of firmware requests and load results on a stock board; package hashes of the files actually loaded.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "firmware.psp_boot_chain",
+      "group": "firmware",
+      "name": "PSP boot-chain model",
+      "value": {
+        "model": "research/firmware/psp-boot-chain.json",
+        "stages": 9
+      },
+      "evidence_level": "project_reproduced",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "model": "research/firmware/psp-boot-chain.json"
+          },
+          "source": "psp-boot-chain",
+          "locator": "stages",
+          "evidence_level": "project_reproduced",
+          "applicability": {
+            "scope": "p300_images",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Physical boot trace (PLAT-001/FW-001); the model's order is never observed.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "firmware.bios_version_installed",
+      "group": "firmware",
+      "name": "BIOS version installed on a board",
+      "value": null,
+      "evidence_level": "unknown",
+      "status": "unknown",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "P3.00 modded (TuxThePenguin0, NBIO chipset menu)",
+          "source": "lorek-readme",
+          "locator": "line 71",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": "No image hash given, so it cannot be matched to this project's P3.00 images."
+          }
+        }
+      ],
+      "missing_observation": "SPI read-back hash or SMBIOS type 0 strings from a fingerprinted board under an approved manifest.",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "firmware.smu_image_version",
+      "group": "firmware",
+      "name": "SMU firmware header version in the P3.00 image",
+      "value": "0.58.6.0",
+      "evidence_level": "project_reproduced",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": "0.58.6.0",
+          "source": "psp-directory",
+          "locator": "Entries table, $PSP 0x08 and 0x12",
+          "evidence_level": "project_reproduced",
+          "applicability": {
+            "scope": "p300_images",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "SMU-reported running firmware version from the driver on a stock board; which slot runs is unknown (smu-model dis.second_smu_slot).",
+      "is_identifier": false,
+      "synthetic_test_only": false
+    },
+    {
+      "id": "acpi.table_set",
+      "group": "acpi",
+      "name": "ACPI tables published",
+      "value": {
+        "default": [
+          "DSDT",
+          "SSDT1",
+          "SSDT2"
+        ],
+        "iommu_enabled_adds": [
+          "SSDT3",
+          "IVRS"
+        ]
+      },
+      "evidence_level": "community_observation",
+      "status": "single_source",
+      "applicability": {
+        "scope": "robin_u25",
+        "condition": null
+      },
+      "claims": [
+        {
+          "value": {
+            "default": [
+              "DSDT",
+              "SSDT1",
+              "SSDT2"
+            ],
+            "iommu_enabled_adds": [
+              "SSDT3",
+              "IVRS"
+            ]
+          },
+          "source": "lorek-iommu",
+          "locator": "lines 83-90",
+          "evidence_level": "community_observation",
+          "applicability": {
+            "scope": "community_board",
+            "condition": null
+          }
+        }
+      ],
+      "missing_observation": "Full ACPI table dump with BIOS hash and setting values from a fingerprinted board.",
+      "is_identifier": false,
+      "synthetic_test_only": false,
+      "notes": "Only tables compared in the source are listed; FADT, MADT and others are not stated there."
+    }
+  ],
+  "qemu_reconciliation": [
+    {
+      "id": "recon.cpu",
+      "surface": "x86 CPU model",
+      "field_refs": [
+        "cpu.family_model",
+        "cpu.cores_enabled",
+        "cpu.feature_flags",
+        "cpu.microcode_revision"
+      ],
+      "qemu_status": "stock_model_differs",
+      "qemu_refs": [
+        {
+          "source": "qemu-cpu",
+          "locator": "lines 6764-6769 (EPYC-Rome: family 23, model 49, stepping 0)"
+        },
+        {
+          "source": "qemu-cpu",
+          "locator": "lines 11012-11018 (family/model/stepping properties)"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "EPYC-Rome is family 0x17 model 0x31, not the inferred 0x47. The family/model/stepping properties can be overridden, but the feature-flag set cannot be matched without a CPUID dump."
+    },
+    {
+      "id": "recon.host_topology",
+      "surface": "Root complex, host bridges and data fabric",
+      "field_refs": [
+        "pci.host_bridges",
+        "pci.data_fabric"
+      ],
+      "qemu_status": "custom_device_required",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "hw/pci-host/q35.c, hw/i386/pc_q35.c (Intel MCH/ICH9)"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "QEMU's x86 machines model Intel chipsets. AMD host-bridge and data-fabric config space would need custom devices, and their contents need capture."
+    },
+    {
+      "id": "recon.iommu",
+      "surface": "AMD IOMMU",
+      "field_refs": [
+        "pci.iommu",
+        "iommu.mmio_base",
+        "iommu.ivinfo",
+        "iommu.efr"
+      ],
+      "qemu_status": "stock_model_differs",
+      "qemu_refs": [
+        {
+          "source": "qemu-amd-iommu",
+          "locator": "lines 2848-2861 (amd-iommu, vendor AMD, device 0x1419)"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "QEMU emulates an AMD IOMMU with device ID 0x1419; the community board reports 0x13e1. Base address and EFR would need configuring and confirming."
+    },
+    {
+      "id": "recon.gpu",
+      "surface": "GPU (1002:13fe) and its IP blocks",
+      "field_refs": [
+        "pci.gpu",
+        "gpu.bars",
+        "gpu.interrupts",
+        "gpu.ip_discovery_table",
+        "gpu.gc_version",
+        "gpu.uvd_vcn_version",
+        "gpu.cu_count",
+        "gpu.driver_firmware_names"
+      ],
+      "qemu_status": "custom_device_required",
+      "qemu_refs": [
+        {
+          "source": "qemu-ati",
+          "locator": "lines 29-32 (Rage128 Pro 0x5046, Radeon RV100 0x5159)"
+        },
+        {
+          "source": "qemu-tree",
+          "locator": "no amdgpu device under hw/"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "QEMU has no amdgpu-class device. gfx1013 support in LLVM does not imply emulation. VFIO passthrough exists in QEMU (hw/vfio/pci.c) but is excluded by the VIRT safety gate."
+    },
+    {
+      "id": "recon.gpu_audio",
+      "surface": "GPU audio (1002:13ff)",
+      "field_refs": [
+        "pci.gpu_audio"
+      ],
+      "qemu_status": "custom_device_required",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "no matching device model"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "Function identity from one community listing only."
+    },
+    {
+      "id": "recon.psp_ccp",
+      "surface": "PSP/CCP (1022:143e) and the PSP boot chain",
+      "field_refs": [
+        "pci.ccp_psp",
+        "firmware.psp_boot_chain"
+      ],
+      "qemu_status": "custom_device_required",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "no AMD PSP/CCP model under hw/"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "QEMU starts the x86 core from a firmware image with no PSP stage. Executing PSP firmware is out of scope; VIRT-004 owns the boot-dependency feasibility."
+    },
+    {
+      "id": "recon.smu",
+      "surface": "SMU (MP1) mailbox",
+      "field_refs": [
+        "gpu.mp1_smu_version",
+        "firmware.smu_image_version"
+      ],
+      "qemu_status": "custom_device_required",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "no SMU model under hw/"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "Any responses must come from the CAP-020 smu-model with its grades, not invented values."
+    },
+    {
+      "id": "recon.acpi",
+      "surface": "ACPI tables",
+      "field_refs": [
+        "acpi.table_set",
+        "iommu.mmio_base"
+      ],
+      "qemu_status": "stock_model_differs",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "hw/i386/acpi-build.c (QEMU-generated tables)"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "QEMU builds its own tables; native DSDT/SSDT/IVRS content must come from a capture."
+    },
+    {
+      "id": "recon.silicon",
+      "surface": "Silicon identity, stepping, fuses and installed BIOS",
+      "field_refs": [
+        "silicon.part_marking",
+        "silicon.die_identity",
+        "silicon.stepping_opn",
+        "silicon.fuse_harvest_state",
+        "firmware.bios_version_installed"
+      ],
+      "qemu_status": "physical_capture_required",
+      "qemu_refs": [],
+      "needs_physical_capture": true,
+      "notes": "Not an emulation question; stays unverified until board evidence exists."
+    },
+    {
+      "id": "recon.fch",
+      "surface": "FCH (SU1) functions",
+      "field_refs": [
+        "pci.fch_functions"
+      ],
+      "qemu_status": "out_of_scope",
+      "qemu_refs": [
+        {
+          "source": "qemu-tree",
+          "locator": "hw/isa/lpc_ich9.c, hw/ide/ahci.c, hw/usb/hcd-xhci-pci.c (generic/Intel models)"
+        }
+      ],
+      "needs_physical_capture": true,
+      "notes": "SU1 needs its own contract; listed for bus context only."
+    }
+  ],
+  "minimum_viable_device_surface": [
+    {
+      "field": "cpu.family_model",
+      "why": "Firmware and kernels branch on CPUID family/model."
+    },
+    {
+      "field": "pci.gpu",
+      "why": "amdgpu binds by PCI ID and sets the Skillfish2 path from it."
+    },
+    {
+      "field": "gpu.ip_discovery_table",
+      "why": "Skillfish2 IP versions come only from this table."
+    },
+    {
+      "field": "gpu.bars",
+      "why": "Driver and firmware map registers and VRAM through BARs."
+    },
+    {
+      "field": "pci.ccp_psp",
+      "why": "GPU firmware loading on this family goes through the PSP; its absence must be modeled explicitly."
+    },
+    {
+      "field": "gpu.mp1_smu_version",
+      "why": "The SMU path is gated on the reported MP1 version."
+    },
+    {
+      "field": "pci.iommu",
+      "why": "Only if the IOMMU-enabled configuration is modeled."
+    },
+    {
+      "field": "acpi.table_set",
+      "why": "OS enumeration depends on the published tables."
+    }
+  ],
+  "limitations": [
+    "Nothing here was observed on a physical BC-250 by this project.",
+    "Community observations come from one board whose identity, BIOS image and silicon are not linked to this project's CAD or images.",
+    "Upstream Linux claims describe chip families and apply only under their stated conditions.",
+    "QEMU statements describe the pinned source tree, not a running configuration.",
+    "No PCI, CPUID or register behavior is defined beyond what the cited sources state."
+  ]
+}
