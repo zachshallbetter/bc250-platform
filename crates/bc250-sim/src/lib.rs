@@ -15,7 +15,7 @@ pub enum Fault {
 impl Fault {
     pub fn parse(value: &str) -> Option<Self> {
         match value {
-            "none" => Some(Self::None),
+            "none" | "nominal_boot" => Some(Self::None),
             "fan_tach_loss" => Some(Self::FanTachLoss),
             "power_good_timeout" => Some(Self::PowerGoodTimeout),
             _ => None,
