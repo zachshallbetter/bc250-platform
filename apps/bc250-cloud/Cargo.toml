@@ -1,0 +1,14 @@
+[package]
+name = "bc250-cloud"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+description = "Bounded cloud API for original synthetic BC-250 hardware models"
+
+[dependencies]
+axum = "0.8"
+bc250-core = { path = "../../crates/bc250-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net"] }
