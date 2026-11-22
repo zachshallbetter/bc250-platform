@@ -195,3 +195,8 @@ cargo run -p bc250ctl -- scene-replay
 ```
 
 **The Rust tests require an installed toolchain; passing CI is not yet confirmed.** These tools remain L0 synthetic/offline and are not approved for physical board operation. The repository has no selected top-level redistribution license; consult [licensing](docs/LICENSING.md) before distribution.
+
+
+### Offline GenCAD graph export
+
+`python tools/gencad.py path/to/private-complete.cad --graph --strict --output /private/graph.json` emits a versioned source-only graph for future UI exploration. [Schema](schemas/board-graph.schema.json) · [Tests](tests/test_board_graph.py). Do not commit a complete derived proprietary graph, and do not use net labels as safe wiring or physical board verification.
