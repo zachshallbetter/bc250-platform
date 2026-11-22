@@ -2,7 +2,7 @@
 
 > **Host firmware executed against a virtual SIO interface.** The BC-250 BIOS's own `FanTuningPei` PEIM ran in the VIRT-011 sandboxed emulator. A stubbed PEI variable service answered from a versioned Setup fixture, and a software model answered every port access. This is not hardware evidence. The fan curves and thresholds below are source-derived and unverified, and **they are not safe operating limits.**
 
-**Status:** reproduced offline on 2026-11-21 with [`tools/sio_exec.py`](../../tools/sio_exec.py) 0.1 and [`tools/sio_exec_worker.py`](../../tools/sio_exec_worker.py) 0.2. Ticket: [VIRT-012](https://github.com/zachshallbetter/bc250-platform/issues/116), the follow-up to [VIRT-011](VIRT-011-NCT6686D-EXEC.md). Static reference: [CAP-019](NCT6686D-BIOS-INIT.md), sections 2 and 3. Setup source: the reviewed CAP-016 workbench export [`apps/bc250-cloud/python/profiles/stock-p3.00.json`](../../apps/bc250-cloud/python/profiles/stock-p3.00.json).
+**Status:** reproduced offline on 2026-11-21 with [`tools/sio_exec.py`](../../tools/sio_exec.py) 0.1 and [`tools/sio_exec_worker.py`](../../tools/sio_exec_worker.py) 0.3. Worker 0.3 replaces 0.2's unidentified "marker" PPI with the SMBus2 PPI that SmBusPei installs (see below). Ticket: [VIRT-012](https://github.com/zachshallbetter/bc250-platform/issues/116), the follow-up to [VIRT-011](VIRT-011-NCT6686D-EXEC.md). Static reference: [CAP-019](NCT6686D-BIOS-INIT.md), sections 2 and 3. Setup source: the reviewed CAP-016 workbench export [`apps/bc250-cloud/python/profiles/stock-p3.00.json`](../../apps/bc250-cloud/python/profiles/stock-p3.00.json).
 
 **The EC's own program stays blocked.** The values written here go to the EC register window. What the Super I/O's microcontroller program (`SIO1_R`, not acquired, FW-001) does with them is UNKNOWN. These traces cannot show fan speeds, PWM output or thermal behavior.
 
@@ -22,20 +22,28 @@ Traces, comparisons and payloads stay in git-ignored `firmware-dumps/virt-012/`.
 
 ## Environment changes since VIRT-011
 
-The isolation is unchanged: the same macOS `sandbox-exec` profile (network, sockets, file writes, fork, exec and IOKit denied), the same rlimits and parent-enforced kills, an unprivileged worker, and no unsandboxed fallback. Versions recorded in every trace: PEI services `0.2`, EC model `nct6686d-ec-window-0.1`, PM timer model `acpi-pm-timer-0x408-0.1`. The SIO, ECAM and CPU models are unchanged. Under worker 0.2, NCT6686DPeiInit still gives VIRT-011's trace hash `19af9956…3f48`.
+The isolation is unchanged: the same macOS `sandbox-exec` profile (network, sockets, file writes, fork, exec and IOKit denied), the same rlimits and parent-enforced kills, an unprivileged worker, and no unsandboxed fallback. Versions recorded in every trace: PEI services `0.3`, EC model `nct6686d-ec-window-0.1`, PM timer model `acpi-pm-timer-0x408-0.1`. The SIO, ECAM and CPU models are unchanged. Under worker 0.3, NCT6686DPeiInit still gives VIRT-011's trace hash `19af9956…3f48`.
 
 | Added | Behavior | Stops the run when |
 |---|---|---|
 | `NotifyPpi` | Records the notify descriptors. After the entry returns, each notify whose PPI is installed is called in order, as a PEI core would | A descriptor isn't a notify type, or the list has no terminator within 16 entries |
 | `LocatePpi` | Answers only for installed PPIs | The PPI isn't installed (`unsupported_ppi`) |
 | `ReadOnlyVariable2.GetVariable` | Installed only with a fixture. Returns `EFI_BUFFER_TOO_SMALL` with the size, or copies the data; output may go only to stack or module data | The variable isn't in the fixture (`missing_variable`) or the output address isn't writable |
-| Marker PPI | A PPI declared installed without an interface. Its interface pointer is an unmapped guard address, so any dereference stops the run | Dereferenced |
+| `EFI_PEI_SMBUS2_PPI` (`--install-ppi Smbus2`) | Installed as SmBusPei installs it, so notifies on it are dispatched. Its interface has the EDK2 layout (Execute, ArpDevice, GetArpMap, Notify, then a 16-byte Identifier, left zero); every function is a trap | Any function is called (`unsupported_service`): there is no SMBus model and no SMBus access |
 | EC window | Page/index/data at the LDN 0x0B base (Linux `nct6683` protocol). It decodes only while LDN 0x0B is active with its base registers written. Unwritten registers read `ec_read_default` (a model assumption) | Any access while LDN 0x0B is inactive |
 | ACPI PM timer, I/O 0x408 | 24-bit counter in virtual time: +358 ticks (about 100 µs) per read, so delay loops end deterministically | Any write, or a read that isn't 32 bits |
 
 `NextVariableName` and every other service still stop the run.
 
-**The notify PPI is unidentified.** `FanTuningPei`'s entry point does one thing: it registers a notify callback on PPI `9ca93627-b65b-4324-a202-c0b461764543`. The callback does the fan work. In this image, that GUID also appears in `AmdCpmInitPeim`, `AmdCpmOemInitPeim`, `AmiAgesaPei`, `SmBusPei` and `PlatformCustomizePei`. Its identity is not pinned to a source, so the runs declare it as a **marker PPI**. The runs got through without stopping, which shows the callback never dereferences that PPI's interface.
+**The notify PPI is the SMBus2 PPI, installed by SmBusPei.** `FanTuningPei`'s entry point does one thing: it registers a notify callback on PPI `9ca93627-b65b-4324-a202-c0b461764543`. The callback does the fan work. Static reading of the P3.00 modules that reference those GUID bytes, with `tools/bios_profile.py` and `tools/sio_init.py`:
+
+| Module | Use of the GUID | Grade |
+|---|---|---|
+| `SmBusPei` | **Installs it.** Code fills an allocated structure with four function pointers at +0x0..+0xC, an identifier GUID copied to +0x10, and a PPI descriptor at +0x4C: flags `0x80000010` (PPI, end of list), the GUID's address, and the structure's own address as the interface. It passes structure+0x4C to `[PeiServices+0x18]` (InstallPpi). That happens on four code paths, each after a NotifyPpi on a second descriptor at +0x40 (EndOfPei, `605ea650-…`) | `code_found` |
+| `FanTuningPei`, `AmdCpmOemInitPeim` | Static notify descriptor (flags `0x80000020`) passed to `[PeiServices+0x24]` (NotifyPpi) | `code_found` (consumers) |
+| `AmiAgesaPei`, `AmdCpmInitPeim`, `PlatformCustomizePei` | GUID pushed for `[PeiServices+0x20]` (LocatePpi) | `code_found` (consumers) |
+
+**What it signals:** `9ca93627-b65b-4324-a202-c0b461764543` is `gEfiPeiSmbus2PpiGuid` in EDK2 `MdePkg/MdePkg.dec` (tag `edk2-stable202405`, commit `3e722403`). SmBusPei's interface matches that header's `EFI_PEI_SMBUS2_PPI` layout: four functions, then a controller Identifier GUID. The installer is `code_found`. The PPI's name is `inferred`, from the public GUID value plus the matching layout. So `FanTuningPei` programs the fans once the SMBus controller interface is installed. Its callback never calls that interface: every run reached its end, and any call into the trapped SMBus2 functions would have stopped it. The dependency is therefore ordering only. Running SmBusPei itself is out of scope, and so is any SMBus access.
 
 ## Result
 
@@ -60,16 +68,16 @@ Before the channels, `0A:01` is read and written with bit 7 set; after them, wit
 
 | Variant | Runs per image | `trace_sha256` | `ec_write_trace_sha256` |
 |---|---|---|---|
-| `ifr-defaults` | 3 + 3 | `2ab36057c70d1d78e2fa6cb7d0f464c7ec30e7545f51cd03a0caa5b5480e507b` | `e8efcb89c21ed099fbdde505b81d79763897d5931a273316fc34022e605f767d` |
-| `fan-full-speed` | 3 + 3 | `eeaa1b41c547f1c3…` | `0e0f9ac586f6b2bf…` |
-| `fan-customize` | 3 + 3 | `2b6a0171fa0ece47…` | `046f33754d1cba9b…` |
-| `fan-customize-edited` | 3 + 3 | `8d1b13e048f71285…` | `28a6c2a849b6dd96…` |
-| `imc-fan-enabled` | 3 + 3 | `d13997b4ab52b492…` | `e8efcb89c21ed099…` (same as defaults) |
-| `imc-fan-edited` | 3 + 3 | `fdc86e4945e72195…` | `e8efcb89c21ed099…` (same as defaults) |
-| `mode-table-b-no-question` | 3 + 3 | `721d3330010f2345…` | `438cdeb821b1e369…` |
-| `mode-unprogrammed-no-question` | 3 + 3 | `e7d8153b00737137…` | `8f541850af702cf4…` |
+| `ifr-defaults` | 3 + 3 | `49ab3442d680acdd009e035cc9d8c280ed8da3e36aeda695c97ce821635a57cc` | `e8efcb89c21ed099fbdde505b81d79763897d5931a273316fc34022e605f767d` |
+| `fan-full-speed` | 3 + 3 | `e6f55bdbc713b825…` | `0e0f9ac586f6b2bf…` |
+| `fan-customize` | 3 + 3 | `610d61f453e5cbdd…` | `046f33754d1cba9b…` |
+| `fan-customize-edited` | 3 + 3 | `8e87208c93468750…` | `28a6c2a849b6dd96…` |
+| `imc-fan-enabled` | 3 + 3 | `4badddbb698cbf26…` | `e8efcb89c21ed099…` (same as defaults) |
+| `imc-fan-edited` | 3 + 3 | `7fee2191cf7c04d6…` | `e8efcb89c21ed099…` (same as defaults) |
+| `mode-table-b-no-question` | 3 + 3 | `233668d0445f476e…` | `438cdeb821b1e369…` |
+| `mode-unprogrammed-no-question` | 3 + 3 | `6a0dbac4a85c2c16…` | `8f541850af702cf4…` |
 
-Every variant gave one `trace_sha256` across its 3 runs on each image, and the same hash on both images. `trace_sha256` covers every event, including the fixture's `data_sha256` in the GetVariable event, so it differs for every fixture. `ec_write_trace_sha256` covers only the ordered `[page, index, value]` EC data writes. The Super I/O port trace (`9234e65e…`) is identical for every variant except `mode-unprogrammed-no-question`.
+Every variant gave one `trace_sha256` across its 3 runs on each image, and the same hash on both images. These are the worker 0.3 hashes. Against the 0.2 marker runs, only the notify-dispatch event changed (it now names `Smbus2`): the EC write hashes, Super I/O port hashes, instruction counts and comparison results are identical. `trace_sha256` covers every event, including the fixture's `data_sha256` in the GetVariable event, so it differs for every fixture. `ec_write_trace_sha256` covers only the ordered `[page, index, value]` EC data writes. The Super I/O port trace (`9234e65e…`) is identical for every variant except `mode-unprogrammed-no-question`.
 
 **Read-default sensitivity.** With `read_default` 0xFF instead of 0x00 (IFR defaults), the run makes the same 162 EC writes to the same registers in the same order, and every page-0x0B curve byte is identical. Only the 27 values the code derives from reads change (`0A:01`, `0A:00`, `0C:FC`, `09:fan`, the `0A` configuration bytes). The polling loops end sooner: 301 PM timer reads instead of 465, 17,449 instructions. The curve blocks therefore do not depend on the model's read assumptions; the read-modify-write values do.
 
@@ -111,7 +119,7 @@ Agreement means CAP-019's static reading and the emulator see the same code the 
 The venv is the one VIRT-011 uses (`firmware-dumps/emu-venv`, `unicorn==2.1.3`). For each variant listed by `python tools/sio_exec.py run --help`:
 
 ```bash
-firmware-dumps/emu-venv/bin/python tools/sio_exec.py run --module FanTuningPei --rom firmware-dumps/roms/BC250_3.00.ROM --sha256sums firmware-dumps/roms/SHA256SUMS --payload-sha256 7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3 --variant ifr-defaults --marker-ppi 9ca93627-b65b-4324-a202-c0b461764543 --repeat 3 --output firmware-dumps/virt-012/stock/ifr-defaults.json
+firmware-dumps/emu-venv/bin/python tools/sio_exec.py run --module FanTuningPei --rom firmware-dumps/roms/BC250_3.00.ROM --sha256sums firmware-dumps/roms/SHA256SUMS --payload-sha256 7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3 --variant ifr-defaults --install-ppi Smbus2 --repeat 3 --output firmware-dumps/virt-012/stock/ifr-defaults.json
 ```
 
 Then pass each trace to `fan-compare` as `--trace VARIANT=PATH` (with `--module FanTuningPei` and the same `--rom`, `--sha256sums` and `--payload-sha256`). `ifr-defaults` is required. `fan-compare` refuses a trace whose fixture variant or payload doesn't match.
@@ -120,7 +128,7 @@ Then pass each trace to `fan-compare` as `--trace VARIANT=PATH` (with `--module 
 
 [`tests/test_sio_exec.py`](../../tests/test_sio_exec.py) adds two groups, both on original synthetic code ([`tests/sio_exec_fixture.py`](../../tests/sio_exec_fixture.py)).
 
-**Synthetic notify/variable PEIM.** It registers a notify on a test GUID; its callback reads `Setup` and writes byte 19 to EC `0B:05`. The tests show:
+**Synthetic notify/variable PEIM.** It registers a notify on the SMBus2 PPI; its callback reads `Setup` and writes byte 19 to EC `0B:05`. A second synthetic PEIM calls the SMBus2 PPI's Execute from its callback, and the run stops there. The tests show:
 - the fixture value drives that write deterministically, with the Super I/O trace unchanged;
 - a missing variable stops the run (`missing_variable`);
 - a variable PPI without a fixture stops it (`unsupported_ppi`);
@@ -128,6 +136,7 @@ Then pass each trace to `fan-compare` as `--trace VARIANT=PATH` (with `--module 
 - a small buffer gets `EFI_BUFFER_TOO_SMALL` and the size;
 - the EC window doesn't decode before LDN 0x0B is programmed;
 - the PM timer advances in virtual time;
+- calling an SMBus2 function stops the run (`unsupported_service`), and asking to install an unknown PPI is refused at load;
 - the sandboxed run matches the in-process run.
 
 **Setup fixture and prediction:**
@@ -140,7 +149,7 @@ The VIRT-011 tests are unchanged except that the missing-service test now calls 
 
 ## Limits
 
-- Marker PPI: the notify trigger's identity is unresolved. Dispatching it stands for "after that PPI is installed", not a model of the PPI.
+- The SMBus2 PPI is modeled as installed, not as SmBusPei's behavior. The run shows when FanTuningPei's work would start (after SMBus2 is installed), not whether SmBusPei succeeds on a board.
 - Values the code reads back, from the EC window and from unwritten Super I/O registers, are model assumptions. The read-modify-write values and the poll counts depend on them; the curve blocks do not.
 - The PM timer runs in virtual time, so delay lengths are not measured.
 - The LPC decode for the EC window is assumed, as in NCT6686DPeiInit's trace. This run does not check it.
@@ -149,5 +158,4 @@ The VIRT-011 tests are unchanged except that the missing-service test now calls 
 ## Next
 
 - `FanTuningDxe` (x64, DXE) would need a DXE environment, which is out of scope for this runner.
-- Identify PPI `9ca93627-…4543` from a pinned source before treating the dispatch order as board behavior.
 - Executing the EC's own program stays blocked on an authorized `SIO1_R` image (FW-001).

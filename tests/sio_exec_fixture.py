@@ -113,7 +113,7 @@ def mmio_module(offset, write=False):
 
 
 # ------------------------------------------------------------------ VIRT-012: notify + variable service
-MARKER_GUID = "11111111-2222-4333-8444-555555555555"   # arbitrary test GUID
+SMBUS2_GUID = "9ca93627-b65b-4324-a202-c0b461764543"   # EFI_PEI_SMBUS2_PPI (EDK2 MdePkg)
 VARIABLE_PPI_GUID = "2ab86ef5-ecb5-4134-b556-3854ca1fe1b4"  # EFI_PEI_READ_ONLY_VARIABLE2_PPI (PI spec)
 SETUP_GUID = "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9"
 SELECTOR = 19          # byte the synthetic callback copies to EC page 0x0B index 0x05
@@ -136,10 +136,10 @@ def synthetic_setup(selector=2, name="Setup", variant="synthetic"):
 
 
 def notify_variable_module(size=SYN_SIZE, name="Setup"):
-    """Entry registers a notify on MARKER_GUID. The callback locates ReadOnlyVariable2, reads the
+    """Entry registers a notify on the SMBus2 PPI. The callback locates ReadOnlyVariable2, reads the
     variable `name` into .data, programs LDN 0x0B to base 0x0A20 and writes Setup[19] to EC 0B:05."""
     d = DATA_VA
-    desc, marker, vguid, sguid, vname, ppi_slot, size_slot, buf = (d, d + 0x10, d + 0x20, d + 0x30, d + 0x40,
+    desc, notify_guid, vguid, sguid, vname, ppi_slot, size_slot, buf = (d, d + 0x10, d + 0x20, d + 0x30, d + 0x40,
                                                                     d + 0x50, d + 0x54, d + 0x60)
     p32 = lambda v: struct.pack("<I", v)
     text = bytearray()
@@ -164,10 +164,23 @@ def notify_variable_module(size=SYN_SIZE, name="Setup"):
     text += b"\x88\xc8" + OUT                                     # mov al, cl; out
     text += b"\x66\xba\x20\x0a" + mov_al(0xFF) + OUT + RET0
     data = bytearray(0x60 + SYN_SIZE)
-    data[0:12] = struct.pack("<III", 0x80000020, marker, callback)
-    data[0x10:0x20] = _guid(MARKER_GUID)
+    data[0:12] = struct.pack("<III", 0x80000020, notify_guid, callback)
+    data[0x10:0x20] = _guid(SMBUS2_GUID)
     data[0x20:0x30] = _guid(VARIABLE_PPI_GUID)
     data[0x30:0x40] = _guid(SETUP_GUID)
     encoded = (name + "\0").encode("utf-16-le")
     data[0x40:0x40 + len(encoded)] = encoded
+    return module(text, bytes(data))
+
+
+def smbus_call_module():
+    """Entry registers a notify on the SMBus2 PPI; the callback calls the PPI's Execute (slot 0)."""
+    p32 = lambda v: struct.pack("<I", v)
+    text = bytearray(b"\x8b\x44\x24\x08" + b"\x68" + p32(DATA_VA) + b"\x50" + b"\x8b\x00" + b"\xff\x50\x24")
+    text += b"\x83\xc4\x08\xc3"
+    callback = TEXT_VA + len(text)
+    text += b"\x8b\x44\x24\x0c\xff\x10" + RET0              # mov eax, [esp+12] (Ppi); call [eax]
+    data = bytearray(0x20)
+    data[0:12] = struct.pack("<III", 0x80000020, DATA_VA + 0x10, callback)
+    data[0x10:0x20] = _guid(SMBUS2_GUID)
     return module(text, bytes(data))

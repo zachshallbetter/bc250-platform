@@ -51,6 +51,7 @@ WORKER_PATH = Path(__file__).resolve().parent / "sio_exec_worker.py"
 LABEL = "host firmware executed against a virtual SIO interface"
 SUPPORTED_MODULES = ("NCT6686DPeiInit", "FanTuningPei")
 NEEDS_FIXTURE = ("FanTuningPei",)  # reads Setup through ReadOnlyVariable2
+TRAP_PPI_NAMES = ("Smbus2",)  # tools/sio_exec_worker.py TRAP_PPIS
 DEFAULT_LIMITS = {"max_instructions": 1_000_000, "max_guest_bytes": 1 << 20, "wall_clock_seconds": 20.0,
                   "cpu_seconds": 15, "max_rss_bytes": 512 << 20}
 CANONICAL = "JSON, keys sorted, separators (',', ':'), ASCII, UTF-8, no trailing newline"
@@ -259,26 +260,27 @@ def setup_fixture(variant="ifr-defaults", export_path=DEFAULT_EXPORT):
             "changes": changes}
 
 
-def job_for(payload, limits, read_default, ec_read_default=None, fixture=None, marker_ppis=()):
+def job_for(payload, limits, read_default, ec_read_default=None, fixture=None, install_ppis=()):
     """Worker job for one run; `fixture` (setup_fixture()) installs ReadOnlyVariable2 with its variable."""
     job = {"job": "execute", "payload_b64": base64.b64encode(payload).decode(),
            "payload_sha256": hashlib.sha256(payload).hexdigest(),
            "limits": {k: limits[k] for k in ("max_instructions", "max_guest_bytes")},
            "model": {"read_default": read_default,
                      "ec_read_default": read_default if ec_read_default is None else ec_read_default}}
-    if marker_ppis:
-        job["marker_ppis"] = list(marker_ppis)
+    if install_ppis:
+        job["install_ppis"] = list(install_ppis)
+        job["model"]["install_ppis"] = list(install_ppis)
     if fixture is not None:
         job["ppis"] = {"ReadOnlyVariable2": {"variables": [
             {k: fixture[k] for k in ("name", "guid", "attributes", "data_hex")}]}}
     return job
 
 
-def execute(payload, *, limits=None, read_default=0x00, ec_read_default=None, fixture=None, marker_ppis=(),
+def execute(payload, *, limits=None, read_default=0x00, ec_read_default=None, fixture=None, install_ppis=(),
             python=None, module=None, source=None):
     """Run a TE payload in the sandboxed worker and return the trace document."""
     limits = dict(DEFAULT_LIMITS, **(limits or {}))
-    job = job_for(payload, limits, read_default, ec_read_default, fixture, marker_ppis)
+    job = job_for(payload, limits, read_default, ec_read_default, fixture, install_ppis)
     events, result, sandbox = run_worker(job, limits, python)
     return build_trace(events, result, sandbox, limits, job["model"], payload, module, source, fixture)
 
@@ -299,6 +301,7 @@ def build_trace(events, result, sandbox, limits, model, payload, module=None, so
         "limits": limits,
         "model": {"sio": w.ENVIRONMENT["sio_model"], "read_default": model["read_default"],
                   "ec_read_default": model["ec_read_default"],
+                  "trap_ppis": list(model.get("install_ppis", [])),
                   "pm_timer": f"I/O {w.PM_TIMER_PORT:#x}, +{w.PM_TIMER_STEP} ticks per read (virtual time)",
                   "chip_id": "0xD440 at 0x20/0x21 (Linux nct6683 NCT6686D_ID; revision not pinned)",
                   "ecam_registers": sorted(f"{p + o:#x}" for p, regs in w.ECAM_MODEL.items() for o in regs)},
@@ -501,8 +504,8 @@ def main(argv=None):
     run.add_argument("--python", help="interpreter with unicorn installed (default: this one)")
     run.add_argument("--variant", choices=sorted(FIXTURE_VARIANTS),
                      help="Setup fixture variant for the PEI variable service (required for FanTuningPei)")
-    run.add_argument("--marker-ppi", action="append", default=[],
-                     help="PPI GUID to treat as installed without an interface (dispatches its notifies)")
+    run.add_argument("--install-ppi", action="append", default=[], choices=sorted(TRAP_PPI_NAMES),
+                     help="install this PPI with every function a stopping trap (dispatches its notifies)")
     sub.choices["compare"].add_argument("--trace", required=True)
     sub.choices["fan-compare"].add_argument("--trace", action="append", required=True,
                                             help="VARIANT=PATH; ifr-defaults is required")
@@ -537,7 +540,7 @@ def main(argv=None):
         raise SystemExit(f"{args.module} reads Setup: pass --variant")
     fixture = setup_fixture(args.variant) if args.variant else None
     traces = [execute(payload, read_default=args.read_default, python=args.python, fixture=fixture,
-                      marker_ppis=args.marker_ppi, module=_module_meta(f, payload), source=source)
+                      install_ppis=args.install_ppi, module=_module_meta(f, payload), source=source)
               for _ in range(args.repeat)]
     hashes = sorted({t["hashes"]["trace_sha256"] for t in traces})
     doc = traces[0]

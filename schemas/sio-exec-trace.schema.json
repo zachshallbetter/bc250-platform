@@ -49,10 +49,11 @@
     },
     "model": {
       "type": "object",
-      "required": ["sio", "read_default", "ec_read_default", "pm_timer", "chip_id", "ecam_registers"],
+      "required": ["sio", "read_default", "ec_read_default", "pm_timer", "chip_id", "ecam_registers", "trap_ppis"],
       "additionalProperties": false,
       "properties": {"sio": {"type": "string"}, "read_default": {"$ref": "#/$defs/byte"},
                      "ec_read_default": {"$ref": "#/$defs/byte"}, "pm_timer": {"type": "string"},
+                     "trap_ppis": {"type": "array", "items": {"enum": ["Smbus2"]}},
                      "chip_id": {"type": "string"}, "ecam_registers": {"type": "array", "items": {"type": "string"}}}
     },
     "input": {
@@ -172,8 +173,7 @@
          "then": {"required": ["access", "address", "size", "eip"],
                   "properties": {"access": {"enum": ["read", "write", "fetch"]}}}},
         {"if": {"properties": {"kind": {"const": "notify_dispatch"}}},
-         "then": {"required": ["guid", "marker"],
-                  "properties": {"guid": {"type": "string"}, "marker": {"type": "boolean"}}}}
+         "then": {"required": ["guid"], "properties": {"guid": {"type": "string"}}}}
       ]
     }
   }

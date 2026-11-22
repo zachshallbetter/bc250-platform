@@ -22,8 +22,8 @@ Execution environment (versions in ENVIRONMENT, recorded in every trace):
   PPI is installed is called in order, as a PEI core would. LocatePpi answers
   only for installed PPIs (``unsupported_ppi`` otherwise). ReadOnlyVariable2 is
   installed only when the job supplies a Setup fixture, and GetVariable stops on
-  a variable the fixture lacks (``missing_variable``). A job may also declare
-  marker PPIs: installed, with an unmapped interface pointer.
+  a variable the fixture lacks (``missing_variable``). A job may also install
+  the PPIs in TRAP_PPIS, whose every function is a stopping trap.
 - Port I/O: 0x2E/0x2F go to the NCT6686D configuration model; the EC window
   (page/index/data) decodes at the LDN 0x0B base only while that LDN is active;
   the ACPI PM timer at 0x408 advances in virtual time. Any other port stops the
@@ -45,9 +45,9 @@ import os
 import struct
 import sys
 
-WORKER_VERSION = "0.2"
+WORKER_VERSION = "0.3"
 ENVIRONMENT = {
-    "pei_services": "0.2",   # table layout, trap addresses, SUPPORTED_SERVICES, notify dispatch
+    "pei_services": "0.3",   # table layout, trap addresses, SUPPORTED_SERVICES, notify dispatch, TRAP_PPIS
     "sio_model": "nct6686d-config-0.1",
     "ec_model": "nct6686d-ec-window-0.1",
     "pm_timer_model": "acpi-pm-timer-0x408-0.1",
@@ -82,11 +82,16 @@ PPI_NAMES = {
     "2ab86ef5-ecb5-4134-b556-3854ca1fe1b4": "ReadOnlyVariable2",
     "f894643d-c449-42d1-8ea8-85bdd8c65bde": "MemoryDiscovered",
     "605ea650-c65c-42e1-ba80-91a52ab618c6": "EndOfPei",
+    "9ca93627-b65b-4324-a202-c0b461764543": "Smbus2",
 }
-# Marker PPIs: a job may declare a PPI installed without modeling its interface, so notify
-# callbacks registered on it are dispatched. The interface pointer is an unmapped guard address:
-# any dereference stops the run (unmapped_memory) instead of returning invented contents.
-MARKER_INTERFACE = 0x00300000
+# PPIs a job may install with every function a stopping trap, so notify callbacks registered
+# on them are dispatched but any use of the interface stops the run (unsupported_service).
+# Layouts follow EDK2 MdePkg (edk2-stable202405, 3e722403). EFI_PEI_SMBUS2_PPI ends with a
+# 16-byte controller Identifier GUID, left zero: the model does not invent one.
+TRAP_PPIS = {
+    "Smbus2": {"guid": "9ca93627-b65b-4324-a202-c0b461764543",
+               "functions": ("Execute", "ArpDevice", "GetArpMap", "Notify"), "trailer": 16},
+}
 EFI_SUCCESS, EFI_BUFFER_TOO_SMALL = 0, 0x80000005
 PPI_TERMINATE, PPI_NOTIFY_MASK = 0x80000000, 0x60   # EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST, NOTIFY_*
 MAX_NOTIFY_DESCRIPTORS = 16
@@ -288,7 +293,10 @@ class Run:
         for var in (job.get("ppis") or {}).get("ReadOnlyVariable2", {}).get("variables", []):
             self.variables[(var["name"], var["guid"])] = (var["attributes"], bytes.fromhex(var["data_hex"]))
         self.installed = {}  # PPI GUID -> (descriptor address, interface address)
-        self.markers = list(job.get("marker_ppis") or [])
+        self.trap_ppis = list(job.get("install_ppis") or [])
+        unknown = [n for n in self.trap_ppis if n not in TRAP_PPIS]
+        if unknown:
+            raise Stop(f"unknown PPI(s) to install: {unknown}")
         self.ecam = {page: {} for page in ECAM_MODEL}
         self.mapped = 0
         payload = base64.b64decode(job["payload_b64"])
@@ -354,11 +362,16 @@ class Run:
             uc.mem_write(gaddr, guid_bytes(guid))
             uc.mem_write(desc, struct.pack("<III", PPI_TERMINATE | 0x10, gaddr, iface))
             self.installed[guid] = (desc, iface)
-        for k, guid in enumerate(self.markers[:8]):
-            desc, gaddr = TABLE_BASE + 0x480 + 0x20 * k, TABLE_BASE + 0x490 + 0x20 * k
-            uc.mem_write(gaddr, guid_bytes(guid))
-            uc.mem_write(desc, struct.pack("<III", PPI_TERMINATE | 0x10, gaddr, MARKER_INTERFACE))
-            self.installed[guid] = (desc, MARKER_INTERFACE)
+        for k, name in enumerate(self.trap_ppis):
+            layout = TRAP_PPIS[name]
+            base = TABLE_BASE + 0x500 + 0x80 * k        # interface, then GUID, then descriptor
+            fns = [trap(f"{name}.{fn}") for fn in layout["functions"]]
+            iface, gaddr = base, base + 0x40
+            desc = gaddr + 0x10
+            uc.mem_write(iface, struct.pack(f"<{len(fns)}I", *fns) + b"\0" * layout["trailer"])
+            uc.mem_write(gaddr, guid_bytes(layout["guid"]))
+            uc.mem_write(desc, struct.pack("<III", PPI_TERMINATE | 0x10, gaddr, iface))
+            self.installed[layout["guid"]] = (desc, iface)
         uc.mem_write(cpu_io, struct.pack(f"<{len(CPU_IO_PPI)}I", *[trap("CpuIo." + n) for n in CPU_IO_PPI]))
         uc.mem_write(pci_cfg, struct.pack("<3IH", *[trap("PciCfg." + n) for n in PCI_CFG2_PPI], 0))
 
@@ -645,8 +658,7 @@ class Run:
             done += 1
             if n["guid"] not in self.installed:
                 continue
-            self.event("notify_dispatch", guid=n["guid"], ppi=PPI_NAMES.get(n["guid"]),
-                       marker=n["guid"] in self.markers)
+            self.event("notify_dispatch", guid=n["guid"], ppi=PPI_NAMES.get(n["guid"]))
             ok = self._call(n["notify"], [self.services_ptr, n["descriptor"], self.installed[n["guid"]][1]])
             phases.append({"phase": "notify", "guid": n["guid"], "returned": ok,
                            "return_status": uc.reg_read(X.UC_X86_REG_EAX) if ok else None})
