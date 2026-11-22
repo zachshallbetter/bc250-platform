@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zachshallbetter/bc250-platform/schemas/peripheral-fixture.schema.json",
+  "title": "BC-250 source-only peripheral fixture",
+  "description": "VIRT-008: a peripheral fixture built only from cited source facts. It can never be labelled calibrated or physical, and reads of anything not declared or written in the same run are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "fixture_kind", "fixture_id", "issue", "device", "designator", "provenance",
+               "calibration", "physical_observation", "label", "sources", "config_interface", "declared_registers",
+               "ec_window", "unmodeled_access", "limitations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "0.1"},
+    "fixture_kind": {"const": "bc250_peripheral_fixture"},
+    "fixture_id": {"$ref": "#/$defs/id"},
+    "issue": {"type": "string"},
+    "device": {"$ref": "#/$defs/id"},
+    "designator": {"type": "string"},
+    "provenance": {"const": "source_only"},
+    "calibration": {"const": "none"},
+    "physical_observation": {"const": false},
+    "label": {"type": "string", "pattern": "^Source-only fixture"},
+    "sources": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "url", "revision", "inspection", "scope"],
+        "properties": {
+          "kind": {"enum": ["project_reproduced", "project_document", "upstream_code"]},
+          "url": {"type": "string", "pattern": "^https://"},
+          "revision": {"type": "string", "minLength": 1},
+          "inspection": {"enum": ["read_in_repo", "fetched_and_read"]},
+          "scope": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "config_interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index_port", "data_port", "enter_sequence", "exit_value", "ldn_index", "global_registers_below",
+                   "evidence_level", "sources"],
+      "properties": {
+        "index_port": {"$ref": "#/$defs/port"},
+        "data_port": {"$ref": "#/$defs/port"},
+        "enter_sequence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/byte"}},
+        "exit_value": {"$ref": "#/$defs/byte"},
+        "ldn_index": {"$ref": "#/$defs/byte"},
+        "global_registers_below": {"$ref": "#/$defs/byte"},
+        "evidence_level": {"$ref": "#/$defs/evidence_level"},
+        "sources": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "declared_registers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scope", "register", "value", "evidence_level", "sources", "note"],
+        "properties": {
+          "scope": {"oneOf": [{"const": "global"}, {"$ref": "#/$defs/byte"}]},
+          "register": {"$ref": "#/$defs/byte"},
+          "value": {"$ref": "#/$defs/byte"},
+          "evidence_level": {"$ref": "#/$defs/evidence_level"},
+          "sources": {"$ref": "#/$defs/refs"},
+          "note": {"type": "string"}
+        }
+      }
+    },
+    "ec_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ldn", "base_high_register", "base_low_register", "activate_register", "page_offset", "index_offset",
+                   "data_offset", "frame_value", "evidence_level", "sources"],
+      "properties": {
+        "ldn": {"$ref": "#/$defs/byte"},
+        "base_high_register": {"$ref": "#/$defs/byte"},
+        "base_low_register": {"$ref": "#/$defs/byte"},
+        "activate_register": {"$ref": "#/$defs/byte"},
+        "page_offset": {"type": "integer", "minimum": 0, "maximum": 7},
+        "index_offset": {"type": "integer", "minimum": 0, "maximum": 7},
+        "data_offset": {"type": "integer", "minimum": 0, "maximum": 7},
+        "frame_value": {"$ref": "#/$defs/byte"},
+        "evidence_level": {"$ref": "#/$defs/evidence_level"},
+        "sources": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "unmodeled_access": {"const": "raise"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "byte": {"type": "integer", "minimum": 0, "maximum": 255},
+    "port": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "evidence_level": {"enum": ["project_reproduced", "upstream_source", "cad_source_claim", "inferred"]},
+    "refs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "locator"],
+        "properties": {"source": {"$ref": "#/$defs/id"}, "locator": {"type": "string", "minLength": 1}}
+      }
+    }
+  }
+}
