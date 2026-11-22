@@ -21,7 +21,7 @@ The EFS is at `0x820000`. The exporter identifies a 19-entry `$PSP` at `0x8e0000
 |---|---|
 | PSP `0x01`, `0x02` | Bootloader and secure OS type IDs. Host-facing PEI/DXE modules are separate anchors. |
 | PSP `0x08`, `0x12` | Two 262,656-byte SMU-family regions. The second has only 343 nonzero bytes. This agrees with community notes about one substantial firmware region. CPU/GPU responsibilities and exact runtime firmware remain unresolved. |
-| PSP `0x44` | xHCI-labeled directory slot, 26,128 directory bytes. PSPTool identifies a 528-byte packed wrapper with a 16-byte signed payload. Runtime use and the remaining slot bytes need explanation. |
+| PSP `0x44` | xHCI-labeled directory slot, 26,128 directory bytes. Three packed files fill the slot (528, 12,800, 12,800 bytes). PSPTool reports the first file. Runtime selection is unresolved. See [CAP-017’s directory findings](PSP-DIRECTORY-P3.00.md). |
 | BIOS `0x60` | 8,192-byte primary slot, APCB header `0x20` bytes, observed format field `0x0020`, declared APCB length 2,916 bytes. |
 | BIOS `0x61` | Directory entry with zero size and no resolved ROM offset. |
 | BIOS `0x62` | BIOS reset image type. Bounded raw range hashed. |
@@ -77,5 +77,7 @@ The older RescueMei DXE lineage is marked superseded by its maintainer. The sepa
 2. Run `python3 tools/gencad.py /path/to/authorized.cad --strict --graph --output /path/to/private-graph.json`. Compare SHA-256 and counts. Confirm the dependency graph's PWM pairs and SIO resistor-array graph against the actual node lists.
 3. For each `embedded_range_hashed` record, take its parent image with the matching digest and hash `image[offset:offset+bytes]`. Check positive size and bounds first. Compare P3.00 images over each addressable directory entry separately. For APCB, read little-endian header length/version at offsets 4/6 and length at 8. Read each group as tag (4 bytes), ID, header size, a 32-bit uninterpreted field and 32-bit size. Check header, length and end bounds before advancing. Compare only group metadata. The backup slot is a whole-range erased-fill check.
 4. Run the repository tests with the development requirements installed. Registry validation covers cross-links, canonical issue IDs, hashes, artifact scope and unknown physical status. Original ROMs, private profiles, raw CAD and community firmware are excluded from the tests and commit.
+
+The [peripheral path trace](../board/PERIPHERAL-PATHS.md) records the M.2 switch branches and the USB and Ethernet connector paths from GenCAD.
 
 The machine-readable dependency edges name source and target, evidence, revision scope and the missing link. They are research records and do not drive the live workbench.
