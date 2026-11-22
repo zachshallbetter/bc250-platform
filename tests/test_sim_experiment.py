@@ -79,6 +79,43 @@ class SimulationTests(unittest.TestCase):
         with self.assertRaises(module.ExperimentRejected):
             module.run_simulation(self.fixture("read-only-inventory.json"))
 
+    def test_fault_is_computed_not_replayed_from_scenario_name(self):
+        """Disabling an expected synthetic fault must fail the experiment."""
+        manifest = self.fixture("fan-tach-loss.json")
+        manifest["simulation_inputs"] = {"fault": "none"}
+        report = module.run_simulation(manifest)
+        self.assertFalse(report["success"])
+        self.assertEqual(report["missing_assertions"], ["fault_detected", "safe_shutdown"])
+        self.assertNotIn("shutdown_modeled", [event["event"] for event in report["events"]])
+        self.assertEqual(report["classification"]["origin"], "synthetic_model")
+        self.assertFalse(list(Draft202012Validator(self.evidence_schema).iter_errors(report)))
+
+    def test_virtual_timeout_fails_expected_fault_assertions(self):
+        manifest = self.fixture("power-good-timeout.json")
+        manifest["timeout_seconds"] = 1
+        result = module.run_simulation(manifest)
+        self.assertFalse(result["success"])
+        self.assertIn("fault_detected", result["missing_assertions"])
+        self.assertEqual([event["tick"] for event in result["events"]], [0])
+
+    def test_fault_tick_changes_real_event_order(self):
+        manifest = self.fixture("fan-tach-loss.json")
+        manifest["simulation_inputs"] = {"fault": "fan_tach_loss", "fault_tick": 4}
+        report = module.run_simulation(manifest)
+        self.assertTrue(report["success"])
+        self.assertEqual(report["events"][-1]["tick"], 4)
+        self.assertIn("ready", [event["event"] for event in report["events"]])
+        self.assertEqual(report, module.run_simulation(manifest))
+
+    def test_simulation_options_cannot_escape_allowlist(self):
+        manifest = self.fixture()
+        manifest["simulation_inputs"] = {"fault": "write_flash", "fault_tick": 2}
+        with self.assertRaises(module.ExperimentRejected):
+            module.run_simulation(manifest)
+        manifest["simulation_inputs"] = {"fault": "none", "command": "sudo"}
+        with self.assertRaises(module.ExperimentRejected):
+            module.run_simulation(manifest)
+
     def test_cli_write_once(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "result.json"
