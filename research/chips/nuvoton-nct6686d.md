@@ -40,6 +40,8 @@ This is a **selected subset** of the device's   connections, not a full pinout o
 | Physical calibration | Observe actual board revision/markings and safe, approved read-only diagnostics before promoting to reproduced evidence. |
 | Restricted content policy | Link to vendor/upstream documentation; do not commit proprietary firmware, datasheet files or production programming images without explicit rights. |
 
+BIOS-side initialization recovered from the P3.00 image (config ports 0x2E/0x2F, hardware-monitor/EC base 0x0A20, five Setup-selected fan curves) is in [NCT6686D BIOS initialization](../firmware/NCT6686D-BIOS-INIT.md). It is source-derived and unverified, and it says nothing about the program in `SIO1_R`.
+
 ## Open questions
 
 | # | Unknown / validation requirement |
