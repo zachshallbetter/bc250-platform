@@ -21,3 +21,15 @@ Safety and correctness are acceptance requirements independent of workstream: st
 
 ## Backlog structure
 Each record has `id`, `workstream`, `priority`, `depends_on`, `execution_stage`, `outcome_type`, `risk_level`, `safety_gate`, `acceptance`, and `definition_of_done`; `scope_note` is optional. Tickets filed on GitHub use the same ID and refer to canonical JSON. Workstream grouping and project membership are intentionally separate future decisions.
+
+
+## Unified laboratory + entertainment UI boundary
+The [shared UI platform](UI-PLATFORM.md) makes **UX** the owner of renderer-neutral scene/component contracts, native workbench panels, instrumented preview, semantic input/focus, deterministic UI replay, and the same-scene TV presentation. **PLAT-010** establishes the shared Rust workspace and headless API surface. UX does **not** authorize physical operations, implement codecs, replace existing Steam, duplicate evidence storage, or create another console runtime.
+
+- CONSOLE-008 owns optional original game/TV launcher product scenes and assets, consuming the shared UX contract rather than writing a parallel UI system; UX-001 retains stock Steam Big Picture readiness.
+- MEDIA2 owns real codecs, capture, streaming and capability fallback. UX-020 only hosts instrumented media/playback views and shows validated backend results.
+- LAB owns experiment manifests, authorization, worker isolation, durable artifacts and the authoritative test state. UX-015/016 are untrusted typed clients with simulation fixtures.
+- CAP supplies board/source discrepancy, fingerprint, and capability evidence; UX-014 is a source-graded viewer only.
+- Rendering technology (egui/wgpu or alternative) remains pending the UX-010 measurement spike.
+
+See the [12 new filed tasks](UI-TICKETS.md). No Project boards are created by these workstream assignments.
