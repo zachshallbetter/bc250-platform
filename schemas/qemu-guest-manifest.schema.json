@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Generic QEMU guest manifest v0.1 (VIRT-001)",
+  "description": "Inventory a generic QEMU x86-64 guest reported after a passing tools/qemu_smoke.py run. It describes QEMU's default virtual PC under TCG, never BC-250 or AMD Robin hardware.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "manifest_kind", "label", "bc250_hardware", "harness", "qemu", "image", "run", "guest", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "manifest_kind": {"const": "generic_qemu_guest_manifest"},
+    "label": {"type": "string", "pattern": "NOT BC-250"},
+    "bc250_hardware": {"const": false},
+    "harness": {
+      "type": "object", "additionalProperties": false, "required": ["tool", "version"],
+      "properties": {"tool": {"const": "tools/qemu_smoke.py"}, "version": {"type": "string"}}
+    },
+    "qemu": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "binary", "binary_sha256", "accelerator", "machine", "cpu_model", "firmware", "network", "passthrough", "command"],
+      "properties": {
+        "version": {"type": "string"},
+        "binary": {"const": "qemu-system-x86_64"},
+        "binary_sha256": {"$ref": "#/$defs/sha256"},
+        "accelerator": {"const": "tcg"},
+        "machine": {"type": "string"},
+        "cpu_model": {"type": "string"},
+        "firmware": {"type": "string"},
+        "network": {"const": "none"},
+        "passthrough": {"const": "none"},
+        "command": {
+          "type": "array", "items": {"type": "string"},
+          "not": {"contains": {"enum": ["hvf", "kvm", "whpx", "-enable-kvm", "vfio-pci", "-device"]}}
+        }
+      }
+    },
+    "image": {
+      "type": "object", "additionalProperties": false, "required": ["file_name", "url", "version", "sha256", "bytes"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "url": {"type": ["string", "null"]},
+        "version": {"type": ["string", "null"]},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "checksum_verified": {"type": "boolean"},
+        "signature_verified": {"type": "boolean"},
+        "signing_key_fingerprint": {"type": "string"}
+      }
+    },
+    "run": {
+      "type": "object", "additionalProperties": false, "required": ["passed", "duration_seconds", "timeout_seconds"],
+      "properties": {
+        "passed": {"const": true},
+        "duration_seconds": {"type": "number", "minimum": 0},
+        "timeout_seconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "guest": {
+      "type": "object", "additionalProperties": false, "required": ["arch", "kernel", "cpu", "pci", "acpi_tables"],
+      "properties": {
+        "arch": {"const": "x86_64"},
+        "kernel": {"type": "string"},
+        "cpu": {"type": "object"},
+        "pci": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["bdf", "vendor", "device", "class"],
+            "properties": {"bdf": {"type": "string"}, "vendor": {"type": "string"}, "device": {"type": "string"},
+                           "class": {"type": "string"}}
+          }
+        },
+        "acpi_tables": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}
