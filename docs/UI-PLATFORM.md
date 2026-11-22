@@ -142,6 +142,6 @@ We prefer a **Rust Cargo workspace** and shared domain types. Candidates: `egui/
 
 ## Links and ticket boundaries
 
-[Architecture](ARCHITECTURE.md) · [Simulation](SIMULATION.md) · [Hardware fingerprint](HARDWARE-CHECK.md) · [Capability evidence](CAPABILITY-EVIDENCE.md) · [Safety](SAFETY.md) · [ADR](decisions/ADR-001-RUST-UI-PLATFORM.md) · [Canonical backlog](../backlog/issues.json)
+[Filed implementation tickets](UI-TICKETS.md) · [Architecture](ARCHITECTURE.md) · [Simulation](SIMULATION.md) · [Hardware fingerprint](HARDWARE-CHECK.md) · [Capability evidence](CAPABILITY-EVIDENCE.md) · [Safety](SAFETY.md) · [ADR](decisions/ADR-001-RUST-UI-PLATFORM.md) · [Canonical backlog](../backlog/issues.json)
 
 Existing tasks retained: **UX-001–009** (stock UX/TV/input/power integration), **CONSOLE-008** (optional original launcher), **LAB-003–007/012** (manifest/policy/evidence/harness/remote dashboard), **MEDIA2-003/008/009/011** (real media pipeline, capability fallback, correctness, streaming UX), **CAP-001/SDK-008** (capability classification and API). New UI-core tickets must not duplicate these owners.
