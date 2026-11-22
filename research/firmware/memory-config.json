@@ -1,0 +1,5402 @@
+{
+ "$schema": "../../schemas/memory-config.schema.json",
+ "schema_version": "0.1",
+ "model_id": "bc250-memory-config",
+ "as_of": "2026-11-21",
+ "issue": "CAP-022",
+ "classification": "source_qualified_model",
+ "hardware_access": "none",
+ "training_outcome_observed": false,
+ "grade_definitions": {
+  "decoded": "Read from the image by tools/apcb_decode.py at the cited offset. Establishes the bytes and their layout, not their meaning.",
+  "documented": "Stated in pinned public code or documentation, or in this project's own pinned record.",
+  "source_claimed": "Reported by an external author, including one-board observations; not reproduced here.",
+  "hypothesis": "Inferred by this model; no source states it."
+ },
+ "sources": {
+  "bc250-p300-stock": {
+   "kind": "firmware_image",
+   "locator": "firmware-dumps/roms/BC250_3.00.ROM (private, git-ignored)",
+   "revision": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+   "scope": "Stock P3.00 image; APCB decoded from BIOS directory type 0x60."
+  },
+  "bc250-p300-chipset-menu": {
+   "kind": "firmware_image",
+   "locator": "firmware-dumps/roms/BC250_3.00_CHIPSETMENU.ROM (private, git-ignored)",
+   "revision": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+   "scope": "Community-modified P3.00 image; APCB byte-identical to stock."
+  },
+  "apcb-decode": {
+   "kind": "project_tool",
+   "locator": "tools/apcb_decode.py",
+   "revision": "decoder-0.1",
+   "scope": "Decoder that produced every 'decoded' claim; real-image output kept in git-ignored firmware-dumps/apcb/."
+  },
+  "oxide-amd-apcb": {
+   "kind": "public_code",
+   "locator": "https://github.com/oxidecomputer/amd-apcb/tree/1ec66d607de2437813cdd9ffa91719a4b163b3cf",
+   "revision": "1ec66d607de2437813cdd9ffa91719a4b163b3cf",
+   "path": "src/ondisk.rs, src/naples.rs, src/apcb.rs, README.md",
+   "scope": "APCB header, group, entry and parameter-list layout; group, entry and token names; checksum rule.",
+   "license_note": "MPL-2.0. Layout and names cited by line; no code copied."
+  },
+  "coreboot-psp-integration": {
+   "kind": "public_documentation",
+   "locator": "https://github.com/coreboot/coreboot/blob/962344e61a08b9eae8f485e5445fa6c4a3796576/Documentation/soc/amd/psp_integration.md",
+   "revision": "962344e61a08b9eae8f485e5445fa6c4a3796576",
+   "path": "Documentation/soc/amd/psp_integration.md",
+   "scope": "PSP and BIOS directory entry types: ABLs, APCB 0x60, APCB backup 0x68, APOB NV 0x63."
+  },
+  "cap017-psp-directory": {
+   "kind": "project_record",
+   "locator": "research/firmware/PSP-DIRECTORY-P3.00.md",
+   "revision": "4cd303e",
+   "scope": "P3.00 directory entries, ABL header versions, PSPTool cross-check."
+  },
+  "micron-dossier": {
+   "kind": "project_record",
+   "locator": "research/chips/micron-gddr6-mt61k512m32kpa-14c.md",
+   "revision": "4cd303e",
+   "scope": "GDDR6 part number and the eight GenCAD designators."
+  },
+  "cap018-setting-claims": {
+   "kind": "project_record",
+   "locator": "research/firmware/setting-claims.json",
+   "revision": "4cd303e",
+   "scope": "Setup questions, varstore offsets and graded effect claims (CAP-018)."
+  },
+  "pr96-registry": {
+   "kind": "project_record",
+   "locator": "https://github.com/zachshallbetter/bc250-platform/blob/afce8390941b5281a2d440f35baaa06251b6fedc/research/firmware/README.md",
+   "revision": "afce8390941b5281a2d440f35baaa06251b6fedc",
+   "path": "research/firmware/README.md, research/firmware/registry.json",
+   "scope": "Draft PR #96: independent APCB group walk and registry ids apcb-primary, apcb-backup."
+  },
+  "mtsistemi-bios-compare": {
+   "kind": "community_tool",
+   "locator": "https://github.com/MTSistemi/bc250-bios-compare/blob/82d9a62cca5f7e26ff9cc50aa83f88bbc350cd91/cards/en.json",
+   "revision": "82d9a62cca5f7e26ff9cc50aa83f88bbc350cd91",
+   "path": "cards/en.json",
+   "scope": "Hand-written setting cards, including Memory Clock Speed and the APCB block at 0xAB1000."
+  },
+  "skillfishos-memcfg": {
+   "kind": "community_tool",
+   "locator": "https://github.com/MTSistemi/SkillFishOS/blob/fafa656a9e1a8da001a73d1fa7f3bc46d1301a76/system/usr/local/bin/skillfish-memcfg",
+   "revision": "fafa656a9e1a8da001a73d1fa7f3bc46d1301a76",
+   "path": "system/usr/local/bin/skillfish-memcfg",
+   "scope": "Extended-CMOS memory-configuration request block: layout, clock, UMA and timing field names.",
+   "license_note": "GPL-3.0-or-later. Facts cited by line; no code copied."
+  },
+  "elektricm-vram": {
+   "kind": "community_documentation",
+   "locator": "https://github.com/elektricM/amd-bc250-docs/blob/954b706f0f2a426385229507c1acba00cc812f66/docs/bios/vram.md",
+   "revision": "954b706f0f2a426385229507c1acba00cc812f66",
+   "path": "docs/bios/vram.md",
+   "scope": "Stock P3.00 RAM/VRAM split and the extended-CMOS block used to change it."
+  },
+  "this-model": {
+   "kind": "project_record",
+   "locator": "research/firmware/memory-config.json",
+   "revision": "cap-022-model-0.1",
+   "scope": "Inferences made by this model; grade is always hypothesis."
+  }
+ },
+ "images": [
+  {
+   "label": "stock-p3.00",
+   "sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+   "apcb_offset": 11210752,
+   "apcb_size": 2916,
+   "apcb_sha256": "42e37b5ad8dd18ca0d6b24a0f8c6e6bc3383832765df35f607c3ad5e7be2d5df",
+   "checksum_valid": true,
+   "matches_stock": true
+  },
+  {
+   "label": "chipset-menu-p3.00",
+   "sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+   "apcb_offset": 11210752,
+   "apcb_size": 2916,
+   "apcb_sha256": "42e37b5ad8dd18ca0d6b24a0f8c6e6bc3383832765df35f607c3ad5e7be2d5df",
+   "checksum_valid": true,
+   "matches_stock": true
+  }
+ ],
+ "apcb_layout": {
+  "header": {
+   "header_size": 32,
+   "version": 32,
+   "apcb_size": 2916,
+   "unique_apcb_instance": 8718,
+   "checksum_valid": true
+  },
+  "groups": [
+   {
+    "signature": "UNKN",
+    "group_id": 2823,
+    "source_name": "UNKNOWN",
+    "apcb_offset": 32,
+    "size": 124,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 65535,
+      "source_name": "UNKNOWN",
+      "apcb_offset": 48,
+      "size": 108,
+      "context_type": 3,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "f2e87f8926b89c4b02f3e9eb012bdf5cb9363bff92c6a2c4df3cee58103beb45",
+      "parameter_count": 0,
+      "reason": "context type 3 / entry id 0xffff has no decoder here"
+     }
+    ]
+   },
+   {
+    "signature": "PSPG",
+    "group_id": 5889,
+    "source_name": "Psp",
+    "apcb_offset": 156,
+    "size": 88,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 2,
+      "source_name": "Parameters",
+      "apcb_offset": 172,
+      "size": 40,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "b04340b92c5d2b26b6c861bbd607d4b55a913507d8de180d80be249daecbed9d",
+      "parameter_count": 2,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 96,
+      "source_name": "BoardIdGettingMethod",
+      "apcb_offset": 212,
+      "size": 32,
+      "context_type": 0,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "33f7f0df0570b56e4def1e8b8bbb177f654d142fdef72b9ba0d4d27fac7384c0",
+      "parameter_count": 0,
+      "reason": "context type 0 / entry id 0x60 has no decoder here"
+     }
+    ]
+   },
+   {
+    "signature": "DFG",
+    "group_id": 5891,
+    "source_name": "Df",
+    "apcb_offset": 244,
+    "size": 136,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 5,
+      "source_name": "DefaultParameters",
+      "apcb_offset": 260,
+      "size": 60,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "402b9de24006cc4065e0d9399a9aef21dc4d565a54f80dbdba3789b5cb8172bd",
+      "parameter_count": 7,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 6,
+      "source_name": "Parameters",
+      "apcb_offset": 320,
+      "size": 60,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "402b9de24006cc4065e0d9399a9aef21dc4d565a54f80dbdba3789b5cb8172bd",
+      "parameter_count": 7,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     }
+    ]
+   },
+   {
+    "signature": "MEMG",
+    "group_id": 5892,
+    "source_name": "Memory",
+    "apcb_offset": 380,
+    "size": 616,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 7,
+      "source_name": "DefaultParameters",
+      "apcb_offset": 396,
+      "size": 172,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "89133b2fdbfc3f239d2640beeb1ea0cace2fb42f78ce3b71307e571b37424d86",
+      "parameter_count": 26,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 8,
+      "source_name": "Parameters",
+      "apcb_offset": 568,
+      "size": 172,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "89133b2fdbfc3f239d2640beeb1ea0cace2fb42f78ce3b71307e571b37424d86",
+      "parameter_count": 26,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 49,
+      "source_name": "DimmInfoSmbus",
+      "apcb_offset": 740,
+      "size": 48,
+      "context_type": 0,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "245802571a660e0ec91d0396a9fc864a4481ea4ccad29c610da7d90b3cf6f43b",
+      "parameter_count": 0,
+      "reason": "context type 0 / entry id 0x31 has no decoder here"
+     },
+     {
+      "entry_id": 80,
+      "source_name": "ConsoleOutControl",
+      "apcb_offset": 788,
+      "size": 36,
+      "context_type": 0,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "fa026e755384148c1daf5bff070acefc9f44ab50f835ad8fba790f0d5a71adb9",
+      "parameter_count": 0,
+      "reason": "context type 0 / entry id 0x50 has no decoder here"
+     },
+     {
+      "entry_id": 82,
+      "source_name": "ErrorOutControl",
+      "apcb_offset": 824,
+      "size": 124,
+      "context_type": 0,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "803c08d087cff36c58f8ca25e967924c45dcdb15857c39866da2741b18bd83de",
+      "parameter_count": 0,
+      "reason": "context type 0 / entry id 0x52 has no decoder here"
+     },
+     {
+      "entry_id": 83,
+      "source_name": "ExtVoltageControl",
+      "apcb_offset": 948,
+      "size": 48,
+      "context_type": 0,
+      "format": "UNKNOWN",
+      "status": "UNKNOWN",
+      "sha256": "035f8525c2b4cd9d41d8a16d031fbe82ecb4291051fe4b2432eaf613b77c6e61",
+      "parameter_count": 0,
+      "reason": "context type 0 / entry id 0x53 has no decoder here"
+     }
+    ]
+   },
+   {
+    "signature": "FCHG",
+    "group_id": 5894,
+    "source_name": "Fch",
+    "apcb_offset": 996,
+    "size": 80,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 11,
+      "source_name": "DefaultParameters",
+      "apcb_offset": 1012,
+      "size": 32,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "28b9a591e83e8c6ccc521862a0111b85553700f40db8e023e6280e951e4d8efc",
+      "parameter_count": 2,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 12,
+      "source_name": "Parameters",
+      "apcb_offset": 1044,
+      "size": 32,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "28b9a591e83e8c6ccc521862a0111b85553700f40db8e023e6280e951e4d8efc",
+      "parameter_count": 2,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     }
+    ]
+   },
+   {
+    "signature": "CBSG",
+    "group_id": 5895,
+    "source_name": "Cbs",
+    "apcb_offset": 1076,
+    "size": 1840,
+    "status": "decoded",
+    "entries": [
+     {
+      "entry_id": 13,
+      "source_name": "DefaultParameters",
+      "apcb_offset": 1092,
+      "size": 56,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "f1cbf235a689a2a66654543715a83c84155d1c187367e95351c7733282c6b77b",
+      "parameter_count": 5,
+      "format_basis": "source_entry_id",
+      "values_published": true
+     },
+     {
+      "entry_id": 15,
+      "source_name": "UNKNOWN",
+      "apcb_offset": 1148,
+      "size": 1768,
+      "context_type": 0,
+      "format": "parameters",
+      "status": "decoded",
+      "sha256": "742c42db9d9fc2bc343702f68ae16eed31b4a5a2236ea651f663c0204b7f6a13",
+      "parameter_count": 233,
+      "format_basis": "structure_only",
+      "values_published": false
+     }
+    ]
+   }
+  ],
+  "other_bios_slots": [
+   {
+    "type": 99,
+    "source_name": "APOB_NV_COPY",
+    "offset": 11218944,
+    "size": 8192,
+    "erased": true,
+    "claims": [
+     {
+      "source": "apcb-decode",
+      "locator": "image offset 0xab3000",
+      "grade": "decoded",
+      "statement": "All 8192 bytes are 0xFF in both images."
+     },
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 356-359",
+      "grade": "documented",
+      "statement": "BIOS type 0x63 is the APOB data NV copy, written by host firmware and replayed by PSP ABLs during S3 resume and some S5 boots."
+     }
+    ]
+   }
+  ]
+ },
+ "parameters": [
+  {
+   "id": "apcb.PSPG.0x02.0x0001",
+   "group": "PSPG",
+   "entry_id": 2,
+   "token": 1,
+   "source_name": "UNKNOWN",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 1111707713,
+   "image_offset": 11210952,
+   "attribute_offset": 11210940,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab10c8",
+     "grade": "decoded",
+     "statement": "PSPG entry 0x02 parameter 0: token 0x0001, 4-byte value 0x42435041."
+    }
+   ]
+  },
+  {
+   "id": "apcb.PSPG.0x02.0x0002",
+   "group": "PSPG",
+   "entry_id": 2,
+   "token": 2,
+   "source_name": "UNKNOWN",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 554771968,
+   "image_offset": 11210956,
+   "attribute_offset": 11210944,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab10cc",
+     "grade": "decoded",
+     "statement": "PSPG entry 0x02 parameter 1: token 0x0002, 4-byte value 0x21112600."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0301",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 769,
+   "source_name": "DfGmiEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 3,
+   "image_offset": 11211060,
+   "attribute_offset": 11211028,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1134",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 0: token 0x0301, 1-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0301 'DfGmiEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0302",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 770,
+   "source_name": "DfXgmiEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 128,
+   "image_offset": 11211061,
+   "attribute_offset": 11211032,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1135",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 1: token 0x0302, 1-byte value 0x80."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0302 'DfXgmiEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0303",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 771,
+   "source_name": "DfSaveRestoreMemEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 7,
+   "image_offset": 11211062,
+   "attribute_offset": 11211036,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1136",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 2: token 0x0303, 1-byte value 0x7."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0303 'DfSaveRestoreMemEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0304",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 772,
+   "source_name": "DfSysStorageAtTopOfMem",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 7,
+   "image_offset": 11211063,
+   "attribute_offset": 11211040,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1137",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 3: token 0x0304, 1-byte value 0x7."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0304 'DfSysStorageAtTopOfMem' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0305",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 773,
+   "source_name": "DfProbeFilter",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 3,
+   "image_offset": 11211064,
+   "attribute_offset": 11211044,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1138",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 4: token 0x0305, 1-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0305 'DfProbeFilter' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0306",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 774,
+   "source_name": "DfBottomIo",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 268435456,
+   "image_offset": 11211065,
+   "attribute_offset": 11211048,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1139",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 5: token 0x0306, 4-byte value 0x10000000."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0306 'DfBottomIo' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x05.0x0308",
+   "group": "DFG",
+   "entry_id": 5,
+   "token": 776,
+   "source_name": "DfMemInterleavingSize",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 65535,
+   "image_offset": 11211069,
+   "attribute_offset": 11211052,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab113d",
+     "grade": "decoded",
+     "statement": "DFG entry 0x05 parameter 6: token 0x0308, 2-byte value 0xffff."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0308 'DfMemInterleavingSize' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0301",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 769,
+   "source_name": "DfGmiEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 3,
+   "image_offset": 11211120,
+   "attribute_offset": 11211088,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1170",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 0: token 0x0301, 1-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0301 'DfGmiEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0302",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 770,
+   "source_name": "DfXgmiEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 128,
+   "image_offset": 11211121,
+   "attribute_offset": 11211092,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1171",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 1: token 0x0302, 1-byte value 0x80."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0302 'DfXgmiEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0303",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 771,
+   "source_name": "DfSaveRestoreMemEncrypt",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 7,
+   "image_offset": 11211122,
+   "attribute_offset": 11211096,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1172",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 2: token 0x0303, 1-byte value 0x7."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0303 'DfSaveRestoreMemEncrypt' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0304",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 772,
+   "source_name": "DfSysStorageAtTopOfMem",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 7,
+   "image_offset": 11211123,
+   "attribute_offset": 11211100,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1173",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 3: token 0x0304, 1-byte value 0x7."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0304 'DfSysStorageAtTopOfMem' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0305",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 773,
+   "source_name": "DfProbeFilter",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 3,
+   "image_offset": 11211124,
+   "attribute_offset": 11211104,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1174",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 4: token 0x0305, 1-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0305 'DfProbeFilter' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0306",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 774,
+   "source_name": "DfBottomIo",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 268435456,
+   "image_offset": 11211125,
+   "attribute_offset": 11211108,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1175",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 5: token 0x0306, 4-byte value 0x10000000."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0306 'DfBottomIo' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.DFG.0x06.0x0308",
+   "group": "DFG",
+   "entry_id": 6,
+   "token": 776,
+   "source_name": "DfMemInterleavingSize",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 65535,
+   "image_offset": 11211129,
+   "attribute_offset": 11211112,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1179",
+     "grade": "decoded",
+     "statement": "DFG entry 0x06 parameter 6: token 0x0308, 2-byte value 0xffff."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0308 'DfMemInterleavingSize' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0701",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1793,
+   "source_name": "MemBottomIo",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 128,
+   "image_offset": 11211272,
+   "attribute_offset": 11211164,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1208",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 0: token 0x0701, 2-byte value 0x80."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0701 'MemBottomIo' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0702",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1794,
+   "source_name": "MemHoleRemapping",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 65535,
+   "image_offset": 11211274,
+   "attribute_offset": 11211168,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab120a",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 1: token 0x0702, 2-byte value 0xffff."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0702 'MemHoleRemapping' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0703",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1795,
+   "source_name": "MemLimitToBelow1TiB",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 3,
+   "image_offset": 11211276,
+   "attribute_offset": 11211172,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab120c",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 2: token 0x0703, 2-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0703 'MemLimitToBelow1TiB' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0704",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1796,
+   "source_name": "MemUserTimingMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211278,
+   "attribute_offset": 11211176,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab120e",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 3: token 0x0704, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0704 'MemUserTimingMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0705",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1797,
+   "source_name": "MemClockValue",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211279,
+   "attribute_offset": 11211180,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab120f",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 4: token 0x0705, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 326",
+     "grade": "documented",
+     "statement": "The format source names token 0x0705 'MemClockValue' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0706",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1798,
+   "source_name": "MemEnableChipSelectInterleaving",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211280,
+   "attribute_offset": 11211184,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1210",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 5: token 0x0706, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0706 'MemEnableChipSelectInterleaving' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0707",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1799,
+   "source_name": "MemEnableChannelInterleaving",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211281,
+   "attribute_offset": 11211188,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1211",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 6: token 0x0707, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0707 'MemEnableChannelInterleaving' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0708",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1800,
+   "source_name": "MemEnableEccFeature",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211282,
+   "attribute_offset": 11211192,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1212",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 7: token 0x0708, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0708 'MemEnableEccFeature' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0709",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1801,
+   "source_name": "MemEnablePowerDown",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211283,
+   "attribute_offset": 11211196,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1213",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 8: token 0x0709, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0709 'MemEnablePowerDown' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070a",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1802,
+   "source_name": "MemEnableParity",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 0,
+   "image_offset": 11211284,
+   "attribute_offset": 11211200,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1214",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 9: token 0x070a, 4-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070a 'MemEnableParity' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070b",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1803,
+   "source_name": "MemEnableBankSwizzle",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 1750,
+   "image_offset": 11211288,
+   "attribute_offset": 11211204,
+   "consumer": {
+    "status": "source_claimed",
+    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "mtsistemi-bios-compare",
+      "locator": "cards/en.json line 11",
+      "grade": "source_claimed",
+      "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
+     },
+     {
+      "source": "cap018-setting-claims",
+      "locator": "questions[prompt='Memory Clock Speed']",
+      "grade": "documented",
+      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
+     },
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x07.0x070b",
+      "grade": "hypothesis",
+      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1218",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 10: token 0x070b, 4-byte value 0x6d6."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 332",
+     "grade": "documented",
+     "statement": "The format source names token 0x070b 'MemEnableBankSwizzle' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x07.0x070b",
+     "grade": "hypothesis",
+     "statement": "Value 1750 is not a plausible boolean bank-swizzle switch; it equals the source-claimed stock memory clock in MHz."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070c",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1804,
+   "source_name": "MemEnableClearing",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211292,
+   "attribute_offset": 11211208,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab121c",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 11: token 0x070c, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070c 'MemEnableClearing' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070d",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1805,
+   "source_name": "MemUmaMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211293,
+   "attribute_offset": 11211212,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab121d",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 12: token 0x070d, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 334",
+     "grade": "documented",
+     "statement": "The format source names token 0x070d 'MemUmaMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070e",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1806,
+   "source_name": "MemUmaSize",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211294,
+   "attribute_offset": 11211216,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab121e",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 13: token 0x070e, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 335",
+     "grade": "documented",
+     "statement": "The format source names token 0x070e 'MemUmaSize' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x070f",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1807,
+   "source_name": "MemRestoreControl",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211295,
+   "attribute_offset": 11211220,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab121f",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 14: token 0x070f, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070f 'MemRestoreControl' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0710",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1808,
+   "source_name": "MemSaveMemContextControl",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211296,
+   "attribute_offset": 11211224,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1220",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 15: token 0x0710, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0710 'MemSaveMemContextControl' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0711",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1809,
+   "source_name": "MemIsCapsuleMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211297,
+   "attribute_offset": 11211228,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1221",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 16: token 0x0711, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0711 'MemIsCapsuleMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0712",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1810,
+   "source_name": "MemForceTraining",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 8192,
+   "image_offset": 11211298,
+   "attribute_offset": 11211232,
+   "consumer": {
+    "status": "hypothesis",
+    "setup_question": "UMA Frame buffer Size (AmdSetup offset 607)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x07.0x0712",
+      "grade": "hypothesis",
+      "statement": "The 8192 value matches the source-claimed stock UMA size; no reader of this token was traced."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1222",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 17: token 0x0712, 4-byte value 0x2000."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 339",
+     "grade": "documented",
+     "statement": "The format source names token 0x0712 'MemForceTraining' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x07.0x0712",
+     "grade": "hypothesis",
+     "statement": "Value 8192 is not a plausible force-training switch; it equals the source-claimed stock UMA size in MB."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0713",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1811,
+   "source_name": "MemDimmTypeMixedConfig",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211302,
+   "attribute_offset": 11211236,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1226",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 18: token 0x0713, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0713 'MemDimmTypeMixedConfig' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0714",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1812,
+   "source_name": "MemEnableAmp",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211303,
+   "attribute_offset": 11211240,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1227",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 19: token 0x0714, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0714 'MemEnableAmp' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0715",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1813,
+   "source_name": "MemDramDoubleRefreshRate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211304,
+   "attribute_offset": 11211244,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1228",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 20: token 0x0715, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0715 'MemDramDoubleRefreshRate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0716",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1814,
+   "source_name": "MemPmuTrainingMode",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 16773376,
+   "image_offset": 11211305,
+   "attribute_offset": 11211248,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1229",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 21: token 0x0716, 4-byte value 0xfff100."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0716 'MemPmuTrainingMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0717",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1815,
+   "source_name": "MemEccRedirection",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 1750,
+   "image_offset": 11211309,
+   "attribute_offset": 11211252,
+   "consumer": {
+    "status": "source_claimed",
+    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "mtsistemi-bios-compare",
+      "locator": "cards/en.json line 11",
+      "grade": "source_claimed",
+      "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
+     },
+     {
+      "source": "cap018-setting-claims",
+      "locator": "questions[prompt='Memory Clock Speed']",
+      "grade": "documented",
+      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
+     },
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x07.0x0717",
+      "grade": "hypothesis",
+      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab122d",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 22: token 0x0717, 4-byte value 0x6d6."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 344",
+     "grade": "documented",
+     "statement": "The format source names token 0x0717 'MemEccRedirection' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x07.0x0717",
+     "grade": "hypothesis",
+     "statement": "Value 1750 is not a plausible ECC-redirection switch; it equals the source-claimed stock memory clock in MHz."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0718",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1816,
+   "source_name": "MemScrubDramRate",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 0,
+   "image_offset": 11211313,
+   "attribute_offset": 11211256,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1231",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 23: token 0x0718, 4-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0718 'MemScrubDramRate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x0719",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1817,
+   "source_name": "MemScrubL2Rate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 2,
+   "image_offset": 11211317,
+   "attribute_offset": 11211260,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1235",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 24: token 0x0719, 1-byte value 0x2."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0719 'MemScrubL2Rate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x07.0x071a",
+   "group": "MEMG",
+   "entry_id": 7,
+   "token": 1818,
+   "source_name": "MemScrubL3Rate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211318,
+   "attribute_offset": 11211264,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1236",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x07 parameter 25: token 0x071a, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x071a 'MemScrubL3Rate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0701",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1793,
+   "source_name": "MemBottomIo",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 128,
+   "image_offset": 11211444,
+   "attribute_offset": 11211336,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12b4",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 0: token 0x0701, 2-byte value 0x80."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0701 'MemBottomIo' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0702",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1794,
+   "source_name": "MemHoleRemapping",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 65535,
+   "image_offset": 11211446,
+   "attribute_offset": 11211340,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12b6",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 1: token 0x0702, 2-byte value 0xffff."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0702 'MemHoleRemapping' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0703",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1795,
+   "source_name": "MemLimitToBelow1TiB",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 3,
+   "image_offset": 11211448,
+   "attribute_offset": 11211344,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12b8",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 2: token 0x0703, 2-byte value 0x3."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0703 'MemLimitToBelow1TiB' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0704",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1796,
+   "source_name": "MemUserTimingMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211450,
+   "attribute_offset": 11211348,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12ba",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 3: token 0x0704, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0704 'MemUserTimingMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0705",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1797,
+   "source_name": "MemClockValue",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211451,
+   "attribute_offset": 11211352,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12bb",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 4: token 0x0705, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 326",
+     "grade": "documented",
+     "statement": "The format source names token 0x0705 'MemClockValue' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0706",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1798,
+   "source_name": "MemEnableChipSelectInterleaving",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211452,
+   "attribute_offset": 11211356,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12bc",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 5: token 0x0706, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0706 'MemEnableChipSelectInterleaving' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0707",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1799,
+   "source_name": "MemEnableChannelInterleaving",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211453,
+   "attribute_offset": 11211360,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12bd",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 6: token 0x0707, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0707 'MemEnableChannelInterleaving' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0708",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1800,
+   "source_name": "MemEnableEccFeature",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211454,
+   "attribute_offset": 11211364,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12be",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 7: token 0x0708, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0708 'MemEnableEccFeature' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0709",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1801,
+   "source_name": "MemEnablePowerDown",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211455,
+   "attribute_offset": 11211368,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12bf",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 8: token 0x0709, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0709 'MemEnablePowerDown' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070a",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1802,
+   "source_name": "MemEnableParity",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 0,
+   "image_offset": 11211456,
+   "attribute_offset": 11211372,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12c0",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 9: token 0x070a, 4-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070a 'MemEnableParity' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070b",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1803,
+   "source_name": "MemEnableBankSwizzle",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 1750,
+   "image_offset": 11211460,
+   "attribute_offset": 11211376,
+   "consumer": {
+    "status": "source_claimed",
+    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "mtsistemi-bios-compare",
+      "locator": "cards/en.json line 11",
+      "grade": "source_claimed",
+      "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
+     },
+     {
+      "source": "cap018-setting-claims",
+      "locator": "questions[prompt='Memory Clock Speed']",
+      "grade": "documented",
+      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
+     },
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x08.0x070b",
+      "grade": "hypothesis",
+      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12c4",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 10: token 0x070b, 4-byte value 0x6d6."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 332",
+     "grade": "documented",
+     "statement": "The format source names token 0x070b 'MemEnableBankSwizzle' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x08.0x070b",
+     "grade": "hypothesis",
+     "statement": "Value 1750 is not a plausible boolean bank-swizzle switch; it equals the source-claimed stock memory clock in MHz."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070c",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1804,
+   "source_name": "MemEnableClearing",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211464,
+   "attribute_offset": 11211380,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12c8",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 11: token 0x070c, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070c 'MemEnableClearing' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070d",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1805,
+   "source_name": "MemUmaMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211465,
+   "attribute_offset": 11211384,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12c9",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 12: token 0x070d, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 334",
+     "grade": "documented",
+     "statement": "The format source names token 0x070d 'MemUmaMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070e",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1806,
+   "source_name": "MemUmaSize",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211466,
+   "attribute_offset": 11211388,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12ca",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 13: token 0x070e, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 335",
+     "grade": "documented",
+     "statement": "The format source names token 0x070e 'MemUmaSize' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x070f",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1807,
+   "source_name": "MemRestoreControl",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211467,
+   "attribute_offset": 11211392,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12cb",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 14: token 0x070f, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x070f 'MemRestoreControl' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0710",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1808,
+   "source_name": "MemSaveMemContextControl",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211468,
+   "attribute_offset": 11211396,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12cc",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 15: token 0x0710, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0710 'MemSaveMemContextControl' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0711",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1809,
+   "source_name": "MemIsCapsuleMode",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211469,
+   "attribute_offset": 11211400,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12cd",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 16: token 0x0711, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0711 'MemIsCapsuleMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0712",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1810,
+   "source_name": "MemForceTraining",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 8192,
+   "image_offset": 11211470,
+   "attribute_offset": 11211404,
+   "consumer": {
+    "status": "hypothesis",
+    "setup_question": "UMA Frame buffer Size (AmdSetup offset 607)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x08.0x0712",
+      "grade": "hypothesis",
+      "statement": "The 8192 value matches the source-claimed stock UMA size; no reader of this token was traced."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12ce",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 17: token 0x0712, 4-byte value 0x2000."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 339",
+     "grade": "documented",
+     "statement": "The format source names token 0x0712 'MemForceTraining' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x08.0x0712",
+     "grade": "hypothesis",
+     "statement": "Value 8192 is not a plausible force-training switch; it equals the source-claimed stock UMA size in MB."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0713",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1811,
+   "source_name": "MemDimmTypeMixedConfig",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211474,
+   "attribute_offset": 11211408,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12d2",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 18: token 0x0713, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0713 'MemDimmTypeMixedConfig' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0714",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1812,
+   "source_name": "MemEnableAmp",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211475,
+   "attribute_offset": 11211412,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12d3",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 19: token 0x0714, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0714 'MemEnableAmp' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0715",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1813,
+   "source_name": "MemDramDoubleRefreshRate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211476,
+   "attribute_offset": 11211416,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12d4",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 20: token 0x0715, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0715 'MemDramDoubleRefreshRate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0716",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1814,
+   "source_name": "MemPmuTrainingMode",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 16773376,
+   "image_offset": 11211477,
+   "attribute_offset": 11211420,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12d5",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 21: token 0x0716, 4-byte value 0xfff100."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0716 'MemPmuTrainingMode' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0717",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1815,
+   "source_name": "MemEccRedirection",
+   "name_fit": "conflicts",
+   "size": 4,
+   "value": 1750,
+   "image_offset": 11211481,
+   "attribute_offset": 11211424,
+   "consumer": {
+    "status": "source_claimed",
+    "setup_question": "Memory Clock Speed (AmdSetup offset 790)",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "mtsistemi-bios-compare",
+      "locator": "cards/en.json line 11",
+      "grade": "source_claimed",
+      "statement": "The stock Memory Clock Speed corresponds to 1750 MHz and the value that applies is the one in the APCB block at 0xAB1000."
+     },
+     {
+      "source": "cap018-setting-claims",
+      "locator": "questions[prompt='Memory Clock Speed']",
+      "grade": "documented",
+      "statement": "CAP-018 records the Memory Clock Speed question at AmdSetup offset 790 and found no code path from it to this APCB value."
+     },
+     {
+      "source": "this-model",
+      "locator": "apcb.MEMG.0x08.0x0717",
+      "grade": "hypothesis",
+      "statement": "Which of the two 1750-valued tokens (0x070B, 0x0717) the memory clock comes from is not determined."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12d9",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 22: token 0x0717, 4-byte value 0x6d6."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig line 344",
+     "grade": "documented",
+     "statement": "The format source names token 0x0717 'MemEccRedirection' (written for Naples-era platforms)."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x08.0x0717",
+     "grade": "hypothesis",
+     "statement": "Value 1750 is not a plausible ECC-redirection switch; it equals the source-claimed stock memory clock in MHz."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0718",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1816,
+   "source_name": "MemScrubDramRate",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 0,
+   "image_offset": 11211485,
+   "attribute_offset": 11211428,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12dd",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 23: token 0x0718, 4-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0718 'MemScrubDramRate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x0719",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1817,
+   "source_name": "MemScrubL2Rate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 2,
+   "image_offset": 11211489,
+   "attribute_offset": 11211432,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12e1",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 24: token 0x0719, 1-byte value 0x2."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x0719 'MemScrubL2Rate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.MEMG.0x08.0x071a",
+   "group": "MEMG",
+   "entry_id": 8,
+   "token": 1818,
+   "source_name": "MemScrubL3Rate",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 1,
+   "image_offset": 11211490,
+   "attribute_offset": 11211436,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "coreboot-psp-integration",
+      "locator": "lines 201-205",
+      "grade": "documented",
+      "statement": "ABLs initialize APU silicon including the memory interface before the x86 cores leave reset."
+     }
+    ]
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab12e2",
+     "grade": "decoded",
+     "statement": "MEMG entry 0x08 parameter 25: token 0x071a, 1-byte value 0x1."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x071a 'MemScrubL3Rate' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.FCHG.0x0b.0x1c01",
+   "group": "FCHG",
+   "entry_id": 11,
+   "token": 7169,
+   "source_name": "FchConsoleOutEnable",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211792,
+   "attribute_offset": 11211780,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1410",
+     "grade": "decoded",
+     "statement": "FCHG entry 0x0b parameter 0: token 0x1c01, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x1c01 'FchConsoleOutEnable' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.FCHG.0x0b.0x1c02",
+   "group": "FCHG",
+   "entry_id": 11,
+   "token": 7170,
+   "source_name": "FchConsoleOutSerialPort",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211793,
+   "attribute_offset": 11211784,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1411",
+     "grade": "decoded",
+     "statement": "FCHG entry 0x0b parameter 1: token 0x1c02, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x1c02 'FchConsoleOutSerialPort' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.FCHG.0x0c.0x1c01",
+   "group": "FCHG",
+   "entry_id": 12,
+   "token": 7169,
+   "source_name": "FchConsoleOutEnable",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211824,
+   "attribute_offset": 11211812,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1430",
+     "grade": "decoded",
+     "statement": "FCHG entry 0x0c parameter 0: token 0x1c01, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x1c01 'FchConsoleOutEnable' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.FCHG.0x0c.0x1c02",
+   "group": "FCHG",
+   "entry_id": 12,
+   "token": 7170,
+   "source_name": "FchConsoleOutSerialPort",
+   "name_fit": "unchecked",
+   "size": 1,
+   "value": 0,
+   "image_offset": 11211825,
+   "attribute_offset": 11211816,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1431",
+     "grade": "decoded",
+     "statement": "FCHG entry 0x0c parameter 1: token 0x1c02, 1-byte value 0x0."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs ParameterTokenConfig",
+     "grade": "documented",
+     "statement": "The format source names token 0x1c02 'FchConsoleOutSerialPort' (written for Naples-era platforms)."
+    }
+   ]
+  },
+  {
+   "id": "apcb.CBSG.0x0d.0x001d",
+   "group": "CBSG",
+   "entry_id": 13,
+   "token": 29,
+   "source_name": "Cbs1d",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 14,
+   "image_offset": 11211884,
+   "attribute_offset": 11211860,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab146c",
+     "grade": "decoded",
+     "statement": "CBSG entry 0x0d parameter 0: token 0x001d, 4-byte value 0xe."
+    }
+   ]
+  },
+  {
+   "id": "apcb.CBSG.0x0d.0x001e",
+   "group": "CBSG",
+   "entry_id": 13,
+   "token": 30,
+   "source_name": "Cbs1e",
+   "name_fit": "unchecked",
+   "size": 4,
+   "value": 1,
+   "image_offset": 11211888,
+   "attribute_offset": 11211864,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1470",
+     "grade": "decoded",
+     "statement": "CBSG entry 0x0d parameter 1: token 0x001e, 4-byte value 0x1."
+    }
+   ]
+  },
+  {
+   "id": "apcb.CBSG.0x0d.0x0015",
+   "group": "CBSG",
+   "entry_id": 13,
+   "token": 21,
+   "source_name": "Cbs15",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 0,
+   "image_offset": 11211892,
+   "attribute_offset": 11211868,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1474",
+     "grade": "decoded",
+     "statement": "CBSG entry 0x0d parameter 2: token 0x0015, 2-byte value 0x0."
+    }
+   ]
+  },
+  {
+   "id": "apcb.CBSG.0x0d.0x0017",
+   "group": "CBSG",
+   "entry_id": 13,
+   "token": 23,
+   "source_name": "Cbs17",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 1,
+   "image_offset": 11211894,
+   "attribute_offset": 11211872,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1476",
+     "grade": "decoded",
+     "statement": "CBSG entry 0x0d parameter 3: token 0x0017, 2-byte value 0x1."
+    }
+   ]
+  },
+  {
+   "id": "apcb.CBSG.0x0d.0x0019",
+   "group": "CBSG",
+   "entry_id": 13,
+   "token": 25,
+   "source_name": "Cbs19",
+   "name_fit": "unchecked",
+   "size": 2,
+   "value": 1,
+   "image_offset": 11211896,
+   "attribute_offset": 11211876,
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [],
+    "claims": []
+   },
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab1478",
+     "grade": "decoded",
+     "statement": "CBSG entry 0x0d parameter 4: token 0x0019, 2-byte value 0x1."
+    }
+   ]
+  }
+ ],
+ "cbs_parameter_lists": [
+  {
+   "group": "CBSG",
+   "entry_id": 15,
+   "parameter_count": 233,
+   "values_published": false,
+   "tokens": [
+    {
+     "token": 20,
+     "size": 1,
+     "image_offset": 11212852
+    },
+    {
+     "token": 110,
+     "size": 1,
+     "image_offset": 11212853
+    },
+    {
+     "token": 111,
+     "size": 1,
+     "image_offset": 11212854
+    },
+    {
+     "token": 112,
+     "size": 1,
+     "image_offset": 11212855
+    },
+    {
+     "token": 116,
+     "size": 1,
+     "image_offset": 11212856
+    },
+    {
+     "token": 117,
+     "size": 1,
+     "image_offset": 11212857
+    },
+    {
+     "token": 108,
+     "size": 1,
+     "image_offset": 11212858
+    },
+    {
+     "token": 109,
+     "size": 1,
+     "image_offset": 11212859
+    },
+    {
+     "token": 48,
+     "size": 2,
+     "image_offset": 11212860
+    },
+    {
+     "token": 50,
+     "size": 1,
+     "image_offset": 11212862
+    },
+    {
+     "token": 52,
+     "size": 1,
+     "image_offset": 11212863
+    },
+    {
+     "token": 58,
+     "size": 1,
+     "image_offset": 11212864
+    },
+    {
+     "token": 66,
+     "size": 2,
+     "image_offset": 11212865
+    },
+    {
+     "token": 103,
+     "size": 1,
+     "image_offset": 11212867
+    },
+    {
+     "token": 102,
+     "size": 4,
+     "image_offset": 11212868
+    },
+    {
+     "token": 74,
+     "size": 1,
+     "image_offset": 11212872
+    },
+    {
+     "token": 77,
+     "size": 1,
+     "image_offset": 11212873
+    },
+    {
+     "token": 85,
+     "size": 1,
+     "image_offset": 11212874
+    },
+    {
+     "token": 120,
+     "size": 2,
+     "image_offset": 11212875
+    },
+    {
+     "token": 123,
+     "size": 1,
+     "image_offset": 11212877
+    },
+    {
+     "token": 125,
+     "size": 1,
+     "image_offset": 11212878
+    },
+    {
+     "token": 129,
+     "size": 4,
+     "image_offset": 11212879
+    },
+    {
+     "token": 130,
+     "size": 4,
+     "image_offset": 11212883
+    },
+    {
+     "token": 131,
+     "size": 4,
+     "image_offset": 11212887
+    },
+    {
+     "token": 132,
+     "size": 4,
+     "image_offset": 11212891
+    },
+    {
+     "token": 133,
+     "size": 4,
+     "image_offset": 11212895
+    },
+    {
+     "token": 134,
+     "size": 4,
+     "image_offset": 11212899
+    },
+    {
+     "token": 135,
+     "size": 4,
+     "image_offset": 11212903
+    },
+    {
+     "token": 136,
+     "size": 4,
+     "image_offset": 11212907
+    },
+    {
+     "token": 137,
+     "size": 4,
+     "image_offset": 11212911
+    },
+    {
+     "token": 138,
+     "size": 4,
+     "image_offset": 11212915
+    },
+    {
+     "token": 139,
+     "size": 4,
+     "image_offset": 11212919
+    },
+    {
+     "token": 140,
+     "size": 4,
+     "image_offset": 11212923
+    },
+    {
+     "token": 141,
+     "size": 4,
+     "image_offset": 11212927
+    },
+    {
+     "token": 142,
+     "size": 4,
+     "image_offset": 11212931
+    },
+    {
+     "token": 143,
+     "size": 4,
+     "image_offset": 11212935
+    },
+    {
+     "token": 144,
+     "size": 4,
+     "image_offset": 11212939
+    },
+    {
+     "token": 146,
+     "size": 4,
+     "image_offset": 11212943
+    },
+    {
+     "token": 147,
+     "size": 4,
+     "image_offset": 11212947
+    },
+    {
+     "token": 148,
+     "size": 4,
+     "image_offset": 11212951
+    },
+    {
+     "token": 149,
+     "size": 4,
+     "image_offset": 11212955
+    },
+    {
+     "token": 150,
+     "size": 4,
+     "image_offset": 11212959
+    },
+    {
+     "token": 151,
+     "size": 4,
+     "image_offset": 11212963
+    },
+    {
+     "token": 152,
+     "size": 4,
+     "image_offset": 11212967
+    },
+    {
+     "token": 153,
+     "size": 4,
+     "image_offset": 11212971
+    },
+    {
+     "token": 154,
+     "size": 4,
+     "image_offset": 11212975
+    },
+    {
+     "token": 155,
+     "size": 4,
+     "image_offset": 11212979
+    },
+    {
+     "token": 156,
+     "size": 4,
+     "image_offset": 11212983
+    },
+    {
+     "token": 157,
+     "size": 4,
+     "image_offset": 11212987
+    },
+    {
+     "token": 158,
+     "size": 4,
+     "image_offset": 11212991
+    },
+    {
+     "token": 159,
+     "size": 4,
+     "image_offset": 11212995
+    },
+    {
+     "token": 160,
+     "size": 4,
+     "image_offset": 11212999
+    },
+    {
+     "token": 161,
+     "size": 4,
+     "image_offset": 11213003
+    },
+    {
+     "token": 162,
+     "size": 4,
+     "image_offset": 11213007
+    },
+    {
+     "token": 163,
+     "size": 4,
+     "image_offset": 11213011
+    },
+    {
+     "token": 164,
+     "size": 4,
+     "image_offset": 11213015
+    },
+    {
+     "token": 165,
+     "size": 4,
+     "image_offset": 11213019
+    },
+    {
+     "token": 166,
+     "size": 4,
+     "image_offset": 11213023
+    },
+    {
+     "token": 167,
+     "size": 4,
+     "image_offset": 11213027
+    },
+    {
+     "token": 168,
+     "size": 4,
+     "image_offset": 11213031
+    },
+    {
+     "token": 169,
+     "size": 4,
+     "image_offset": 11213035
+    },
+    {
+     "token": 170,
+     "size": 4,
+     "image_offset": 11213039
+    },
+    {
+     "token": 171,
+     "size": 4,
+     "image_offset": 11213043
+    },
+    {
+     "token": 172,
+     "size": 4,
+     "image_offset": 11213047
+    },
+    {
+     "token": 173,
+     "size": 4,
+     "image_offset": 11213051
+    },
+    {
+     "token": 174,
+     "size": 4,
+     "image_offset": 11213055
+    },
+    {
+     "token": 175,
+     "size": 4,
+     "image_offset": 11213059
+    },
+    {
+     "token": 176,
+     "size": 4,
+     "image_offset": 11213063
+    },
+    {
+     "token": 177,
+     "size": 4,
+     "image_offset": 11213067
+    },
+    {
+     "token": 179,
+     "size": 4,
+     "image_offset": 11213071
+    },
+    {
+     "token": 180,
+     "size": 4,
+     "image_offset": 11213075
+    },
+    {
+     "token": 181,
+     "size": 4,
+     "image_offset": 11213079
+    },
+    {
+     "token": 182,
+     "size": 4,
+     "image_offset": 11213083
+    },
+    {
+     "token": 183,
+     "size": 4,
+     "image_offset": 11213087
+    },
+    {
+     "token": 184,
+     "size": 4,
+     "image_offset": 11213091
+    },
+    {
+     "token": 185,
+     "size": 4,
+     "image_offset": 11213095
+    },
+    {
+     "token": 186,
+     "size": 4,
+     "image_offset": 11213099
+    },
+    {
+     "token": 187,
+     "size": 4,
+     "image_offset": 11213103
+    },
+    {
+     "token": 188,
+     "size": 4,
+     "image_offset": 11213107
+    },
+    {
+     "token": 189,
+     "size": 4,
+     "image_offset": 11213111
+    },
+    {
+     "token": 190,
+     "size": 4,
+     "image_offset": 11213115
+    },
+    {
+     "token": 191,
+     "size": 4,
+     "image_offset": 11213119
+    },
+    {
+     "token": 192,
+     "size": 4,
+     "image_offset": 11213123
+    },
+    {
+     "token": 193,
+     "size": 4,
+     "image_offset": 11213127
+    },
+    {
+     "token": 194,
+     "size": 4,
+     "image_offset": 11213131
+    },
+    {
+     "token": 195,
+     "size": 4,
+     "image_offset": 11213135
+    },
+    {
+     "token": 196,
+     "size": 4,
+     "image_offset": 11213139
+    },
+    {
+     "token": 197,
+     "size": 4,
+     "image_offset": 11213143
+    },
+    {
+     "token": 198,
+     "size": 4,
+     "image_offset": 11213147
+    },
+    {
+     "token": 199,
+     "size": 4,
+     "image_offset": 11213151
+    },
+    {
+     "token": 200,
+     "size": 4,
+     "image_offset": 11213155
+    },
+    {
+     "token": 201,
+     "size": 4,
+     "image_offset": 11213159
+    },
+    {
+     "token": 202,
+     "size": 4,
+     "image_offset": 11213163
+    },
+    {
+     "token": 203,
+     "size": 4,
+     "image_offset": 11213167
+    },
+    {
+     "token": 204,
+     "size": 4,
+     "image_offset": 11213171
+    },
+    {
+     "token": 205,
+     "size": 4,
+     "image_offset": 11213175
+    },
+    {
+     "token": 206,
+     "size": 4,
+     "image_offset": 11213179
+    },
+    {
+     "token": 207,
+     "size": 4,
+     "image_offset": 11213183
+    },
+    {
+     "token": 208,
+     "size": 4,
+     "image_offset": 11213187
+    },
+    {
+     "token": 209,
+     "size": 4,
+     "image_offset": 11213191
+    },
+    {
+     "token": 210,
+     "size": 4,
+     "image_offset": 11213195
+    },
+    {
+     "token": 211,
+     "size": 4,
+     "image_offset": 11213199
+    },
+    {
+     "token": 212,
+     "size": 4,
+     "image_offset": 11213203
+    },
+    {
+     "token": 213,
+     "size": 4,
+     "image_offset": 11213207
+    },
+    {
+     "token": 214,
+     "size": 4,
+     "image_offset": 11213211
+    },
+    {
+     "token": 215,
+     "size": 4,
+     "image_offset": 11213215
+    },
+    {
+     "token": 216,
+     "size": 4,
+     "image_offset": 11213219
+    },
+    {
+     "token": 217,
+     "size": 4,
+     "image_offset": 11213223
+    },
+    {
+     "token": 218,
+     "size": 4,
+     "image_offset": 11213227
+    },
+    {
+     "token": 219,
+     "size": 4,
+     "image_offset": 11213231
+    },
+    {
+     "token": 220,
+     "size": 4,
+     "image_offset": 11213235
+    },
+    {
+     "token": 222,
+     "size": 1,
+     "image_offset": 11213239
+    },
+    {
+     "token": 223,
+     "size": 4,
+     "image_offset": 11213240
+    },
+    {
+     "token": 224,
+     "size": 4,
+     "image_offset": 11213244
+    },
+    {
+     "token": 225,
+     "size": 4,
+     "image_offset": 11213248
+    },
+    {
+     "token": 226,
+     "size": 4,
+     "image_offset": 11213252
+    },
+    {
+     "token": 227,
+     "size": 4,
+     "image_offset": 11213256
+    },
+    {
+     "token": 228,
+     "size": 4,
+     "image_offset": 11213260
+    },
+    {
+     "token": 229,
+     "size": 4,
+     "image_offset": 11213264
+    },
+    {
+     "token": 230,
+     "size": 4,
+     "image_offset": 11213268
+    },
+    {
+     "token": 231,
+     "size": 4,
+     "image_offset": 11213272
+    },
+    {
+     "token": 232,
+     "size": 4,
+     "image_offset": 11213276
+    },
+    {
+     "token": 233,
+     "size": 4,
+     "image_offset": 11213280
+    },
+    {
+     "token": 234,
+     "size": 4,
+     "image_offset": 11213284
+    },
+    {
+     "token": 235,
+     "size": 4,
+     "image_offset": 11213288
+    },
+    {
+     "token": 236,
+     "size": 4,
+     "image_offset": 11213292
+    },
+    {
+     "token": 237,
+     "size": 4,
+     "image_offset": 11213296
+    },
+    {
+     "token": 238,
+     "size": 4,
+     "image_offset": 11213300
+    },
+    {
+     "token": 240,
+     "size": 1,
+     "image_offset": 11213304
+    },
+    {
+     "token": 241,
+     "size": 4,
+     "image_offset": 11213305
+    },
+    {
+     "token": 242,
+     "size": 4,
+     "image_offset": 11213309
+    },
+    {
+     "token": 243,
+     "size": 4,
+     "image_offset": 11213313
+    },
+    {
+     "token": 244,
+     "size": 4,
+     "image_offset": 11213317
+    },
+    {
+     "token": 245,
+     "size": 4,
+     "image_offset": 11213321
+    },
+    {
+     "token": 246,
+     "size": 4,
+     "image_offset": 11213325
+    },
+    {
+     "token": 247,
+     "size": 4,
+     "image_offset": 11213329
+    },
+    {
+     "token": 248,
+     "size": 4,
+     "image_offset": 11213333
+    },
+    {
+     "token": 249,
+     "size": 4,
+     "image_offset": 11213337
+    },
+    {
+     "token": 250,
+     "size": 4,
+     "image_offset": 11213341
+    },
+    {
+     "token": 251,
+     "size": 4,
+     "image_offset": 11213345
+    },
+    {
+     "token": 252,
+     "size": 4,
+     "image_offset": 11213349
+    },
+    {
+     "token": 253,
+     "size": 4,
+     "image_offset": 11213353
+    },
+    {
+     "token": 254,
+     "size": 4,
+     "image_offset": 11213357
+    },
+    {
+     "token": 255,
+     "size": 4,
+     "image_offset": 11213361
+    },
+    {
+     "token": 256,
+     "size": 4,
+     "image_offset": 11213365
+    },
+    {
+     "token": 258,
+     "size": 1,
+     "image_offset": 11213369
+    },
+    {
+     "token": 259,
+     "size": 4,
+     "image_offset": 11213370
+    },
+    {
+     "token": 260,
+     "size": 4,
+     "image_offset": 11213374
+    },
+    {
+     "token": 261,
+     "size": 4,
+     "image_offset": 11213378
+    },
+    {
+     "token": 262,
+     "size": 4,
+     "image_offset": 11213382
+    },
+    {
+     "token": 263,
+     "size": 4,
+     "image_offset": 11213386
+    },
+    {
+     "token": 264,
+     "size": 4,
+     "image_offset": 11213390
+    },
+    {
+     "token": 265,
+     "size": 4,
+     "image_offset": 11213394
+    },
+    {
+     "token": 266,
+     "size": 4,
+     "image_offset": 11213398
+    },
+    {
+     "token": 267,
+     "size": 4,
+     "image_offset": 11213402
+    },
+    {
+     "token": 268,
+     "size": 4,
+     "image_offset": 11213406
+    },
+    {
+     "token": 269,
+     "size": 4,
+     "image_offset": 11213410
+    },
+    {
+     "token": 270,
+     "size": 4,
+     "image_offset": 11213414
+    },
+    {
+     "token": 271,
+     "size": 4,
+     "image_offset": 11213418
+    },
+    {
+     "token": 272,
+     "size": 4,
+     "image_offset": 11213422
+    },
+    {
+     "token": 273,
+     "size": 4,
+     "image_offset": 11213426
+    },
+    {
+     "token": 274,
+     "size": 4,
+     "image_offset": 11213430
+    },
+    {
+     "token": 276,
+     "size": 4,
+     "image_offset": 11213434
+    },
+    {
+     "token": 277,
+     "size": 4,
+     "image_offset": 11213438
+    },
+    {
+     "token": 278,
+     "size": 4,
+     "image_offset": 11213442
+    },
+    {
+     "token": 279,
+     "size": 4,
+     "image_offset": 11213446
+    },
+    {
+     "token": 280,
+     "size": 4,
+     "image_offset": 11213450
+    },
+    {
+     "token": 281,
+     "size": 4,
+     "image_offset": 11213454
+    },
+    {
+     "token": 282,
+     "size": 4,
+     "image_offset": 11213458
+    },
+    {
+     "token": 283,
+     "size": 4,
+     "image_offset": 11213462
+    },
+    {
+     "token": 284,
+     "size": 4,
+     "image_offset": 11213466
+    },
+    {
+     "token": 285,
+     "size": 4,
+     "image_offset": 11213470
+    },
+    {
+     "token": 286,
+     "size": 4,
+     "image_offset": 11213474
+    },
+    {
+     "token": 287,
+     "size": 4,
+     "image_offset": 11213478
+    },
+    {
+     "token": 288,
+     "size": 4,
+     "image_offset": 11213482
+    },
+    {
+     "token": 289,
+     "size": 4,
+     "image_offset": 11213486
+    },
+    {
+     "token": 290,
+     "size": 4,
+     "image_offset": 11213490
+    },
+    {
+     "token": 291,
+     "size": 4,
+     "image_offset": 11213494
+    },
+    {
+     "token": 292,
+     "size": 4,
+     "image_offset": 11213498
+    },
+    {
+     "token": 293,
+     "size": 4,
+     "image_offset": 11213502
+    },
+    {
+     "token": 294,
+     "size": 4,
+     "image_offset": 11213506
+    },
+    {
+     "token": 295,
+     "size": 4,
+     "image_offset": 11213510
+    },
+    {
+     "token": 296,
+     "size": 4,
+     "image_offset": 11213514
+    },
+    {
+     "token": 297,
+     "size": 4,
+     "image_offset": 11213518
+    },
+    {
+     "token": 299,
+     "size": 1,
+     "image_offset": 11213522
+    },
+    {
+     "token": 300,
+     "size": 1,
+     "image_offset": 11213523
+    },
+    {
+     "token": 301,
+     "size": 1,
+     "image_offset": 11213524
+    },
+    {
+     "token": 302,
+     "size": 1,
+     "image_offset": 11213525
+    },
+    {
+     "token": 303,
+     "size": 1,
+     "image_offset": 11213526
+    },
+    {
+     "token": 304,
+     "size": 1,
+     "image_offset": 11213527
+    },
+    {
+     "token": 305,
+     "size": 1,
+     "image_offset": 11213528
+    },
+    {
+     "token": 306,
+     "size": 1,
+     "image_offset": 11213529
+    },
+    {
+     "token": 307,
+     "size": 1,
+     "image_offset": 11213530
+    },
+    {
+     "token": 308,
+     "size": 1,
+     "image_offset": 11213531
+    },
+    {
+     "token": 309,
+     "size": 1,
+     "image_offset": 11213532
+    },
+    {
+     "token": 310,
+     "size": 1,
+     "image_offset": 11213533
+    },
+    {
+     "token": 311,
+     "size": 1,
+     "image_offset": 11213534
+    },
+    {
+     "token": 312,
+     "size": 1,
+     "image_offset": 11213535
+    },
+    {
+     "token": 313,
+     "size": 1,
+     "image_offset": 11213536
+    },
+    {
+     "token": 314,
+     "size": 1,
+     "image_offset": 11213537
+    },
+    {
+     "token": 316,
+     "size": 4,
+     "image_offset": 11213538
+    },
+    {
+     "token": 317,
+     "size": 4,
+     "image_offset": 11213542
+    },
+    {
+     "token": 318,
+     "size": 4,
+     "image_offset": 11213546
+    },
+    {
+     "token": 319,
+     "size": 4,
+     "image_offset": 11213550
+    },
+    {
+     "token": 320,
+     "size": 4,
+     "image_offset": 11213554
+    },
+    {
+     "token": 321,
+     "size": 4,
+     "image_offset": 11213558
+    },
+    {
+     "token": 322,
+     "size": 4,
+     "image_offset": 11213562
+    },
+    {
+     "token": 323,
+     "size": 4,
+     "image_offset": 11213566
+    },
+    {
+     "token": 325,
+     "size": 4,
+     "image_offset": 11213570
+    },
+    {
+     "token": 326,
+     "size": 4,
+     "image_offset": 11213574
+    },
+    {
+     "token": 327,
+     "size": 4,
+     "image_offset": 11213578
+    },
+    {
+     "token": 328,
+     "size": 4,
+     "image_offset": 11213582
+    },
+    {
+     "token": 329,
+     "size": 4,
+     "image_offset": 11213586
+    },
+    {
+     "token": 330,
+     "size": 4,
+     "image_offset": 11213590
+    },
+    {
+     "token": 331,
+     "size": 4,
+     "image_offset": 11213594
+    },
+    {
+     "token": 332,
+     "size": 4,
+     "image_offset": 11213598
+    },
+    {
+     "token": 334,
+     "size": 4,
+     "image_offset": 11213602
+    },
+    {
+     "token": 335,
+     "size": 4,
+     "image_offset": 11213606
+    },
+    {
+     "token": 336,
+     "size": 4,
+     "image_offset": 11213610
+    },
+    {
+     "token": 337,
+     "size": 4,
+     "image_offset": 11213614
+    },
+    {
+     "token": 338,
+     "size": 4,
+     "image_offset": 11213618
+    },
+    {
+     "token": 339,
+     "size": 4,
+     "image_offset": 11213622
+    },
+    {
+     "token": 340,
+     "size": 4,
+     "image_offset": 11213626
+    },
+    {
+     "token": 341,
+     "size": 4,
+     "image_offset": 11213630
+    },
+    {
+     "token": 343,
+     "size": 4,
+     "image_offset": 11213634
+    },
+    {
+     "token": 344,
+     "size": 4,
+     "image_offset": 11213638
+    },
+    {
+     "token": 345,
+     "size": 4,
+     "image_offset": 11213642
+    },
+    {
+     "token": 346,
+     "size": 4,
+     "image_offset": 11213646
+    },
+    {
+     "token": 347,
+     "size": 4,
+     "image_offset": 11213650
+    },
+    {
+     "token": 348,
+     "size": 4,
+     "image_offset": 11213654
+    },
+    {
+     "token": 349,
+     "size": 4,
+     "image_offset": 11213658
+    },
+    {
+     "token": 350,
+     "size": 4,
+     "image_offset": 11213662
+    },
+    {
+     "token": 352,
+     "size": 2,
+     "image_offset": 11213666
+    }
+   ],
+   "consumer": {
+    "status": "UNKNOWN",
+    "candidates": [
+     "CbsSetupDxe",
+     "CbsBaseDxe",
+     "AmiApcbLibInterface",
+     "PSP ABL entries 0x30-0x34"
+    ],
+    "claims": [
+     {
+      "source": "this-model",
+      "locator": "cbs_parameter_lists",
+      "grade": "hypothesis",
+      "statement": "Candidates are named by module or PSPTool entry name only; no code path from these modules to this list was found."
+     }
+    ]
+   },
+   "reason": "Entry id 0x0F is not named by the format source and its 233 values would reproduce most of the APCB; token ids, sizes and offsets are published, values stay in the private decode."
+  }
+ ],
+ "memory": [
+  {
+   "id": "memory.type",
+   "quantity": "Memory technology",
+   "status": "known",
+   "value": "GDDR6",
+   "claims": [
+    {
+     "source": "micron-dossier",
+     "locator": "line 10",
+     "grade": "documented",
+     "statement": "All eight GenCAD memory devices are Micron MT61K512M32KPA-14:C, a 16Gb x32 GDDR6 part."
+    }
+   ]
+  },
+  {
+   "id": "memory.device_part",
+   "quantity": "Memory device part number",
+   "status": "known",
+   "value": "MT61K512M32KPA-14:C",
+   "claims": [
+    {
+     "source": "micron-dossier",
+     "locator": "lines 10-12",
+     "grade": "documented",
+     "statement": "Part number from the GenCAD DEVICE records; package markings not checked on a board."
+    }
+   ]
+  },
+  {
+   "id": "memory.device_count",
+   "quantity": "Memory devices",
+   "status": "known",
+   "value": 8,
+   "claims": [
+    {
+     "source": "micron-dossier",
+     "locator": "line 11",
+     "grade": "documented",
+     "statement": "Designators U27, U29, U31, U33, U37, U39, U41, U43."
+    }
+   ]
+  },
+  {
+   "id": "memory.device_density",
+   "quantity": "Density per device",
+   "status": "known",
+   "value": 16,
+   "units": "Gbit",
+   "claims": [
+    {
+     "source": "micron-dossier",
+     "locator": "line 10",
+     "grade": "documented",
+     "statement": "16Gb x32 per the part family description."
+    }
+   ]
+  },
+  {
+   "id": "memory.total_capacity",
+   "quantity": "Total memory",
+   "status": "known",
+   "value": 16,
+   "units": "GiB",
+   "claims": [
+    {
+     "source": "this-model",
+     "locator": "8 x 16 Gbit",
+     "grade": "hypothesis",
+     "statement": "Eight 16 Gbit devices give 16 GiB if all are populated as in the CAD."
+    },
+    {
+     "source": "elektricm-vram",
+     "locator": "docs/bios/vram.md line 3",
+     "grade": "source_claimed",
+     "statement": "The BC-250 shares 16GB of memory between the CPU and GPU."
+    }
+   ]
+  },
+  {
+   "id": "memory.bus_width",
+   "quantity": "Memory interface width",
+   "status": "known",
+   "value": 256,
+   "units": "bit",
+   "claims": [
+    {
+     "source": "this-model",
+     "locator": "8 x x32",
+     "grade": "hypothesis",
+     "statement": "Eight x32 devices imply a 256-bit interface; channel and pseudo-channel use is not documented here."
+    }
+   ]
+  },
+  {
+   "id": "memory.channel_organization",
+   "quantity": "Channels and pseudo-channels",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "this-model",
+     "locator": "apcb_layout",
+     "grade": "hypothesis",
+     "statement": "No APCB parameter decoded here describes channel organization."
+    }
+   ]
+  },
+  {
+   "id": "memory.clock",
+   "quantity": "Configured memory clock",
+   "status": "known",
+   "value": 1750,
+   "units": "MHz",
+   "parameters": [
+    "apcb.MEMG.0x07.0x070b",
+    "apcb.MEMG.0x07.0x0717",
+    "apcb.MEMG.0x08.0x070b",
+    "apcb.MEMG.0x08.0x0717"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "tokens 0x070B and 0x0717 in MEMG entries 0x07 and 0x08",
+     "grade": "decoded",
+     "statement": "Four 4-byte parameters hold 1750 (0x6D6)."
+    },
+    {
+     "source": "mtsistemi-bios-compare",
+     "locator": "cards/en.json line 11",
+     "grade": "source_claimed",
+     "statement": "The stock value corresponds to 1750 MHz; the APCB block at 0xAB1000 is what applies."
+    },
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 22-24",
+     "grade": "source_claimed",
+     "statement": "ClockSpeed 1750 read from the board's CMOS block matched dmidecode -t 17."
+    },
+    {
+     "source": "this-model",
+     "locator": "units",
+     "grade": "hypothesis",
+     "statement": "MHz is the unit the community sources use; the APCB itself carries no unit."
+    }
+   ]
+  },
+  {
+   "id": "memory.data_rate",
+   "quantity": "Per-pin data rate",
+   "status": "UNKNOWN",
+   "value": null,
+   "units": "Gbit/s",
+   "claims": [
+    {
+     "source": "micron-dossier",
+     "locator": "line 10",
+     "grade": "documented",
+     "statement": "The part family is rated 14 Gb/s."
+    },
+    {
+     "source": "this-model",
+     "locator": "memory.clock",
+     "grade": "hypothesis",
+     "statement": "1750 MHz times 8 would be 14 Gb/s per pin; the clock-to-data-rate ratio for this controller is not documented here."
+    }
+   ]
+  },
+  {
+   "id": "memory.uma_size",
+   "quantity": "Stock UMA (GPU carve-out) size",
+   "status": "known",
+   "value": 8192,
+   "units": "MiB",
+   "parameters": [
+    "apcb.MEMG.0x07.0x0712",
+    "apcb.MEMG.0x08.0x0712"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x0712 in MEMG entries 0x07 and 0x08",
+     "grade": "decoded",
+     "statement": "Two 4-byte parameters hold 8192 (0x2000)."
+    },
+    {
+     "source": "elektricm-vram",
+     "locator": "docs/bios/vram.md line 13",
+     "grade": "source_claimed",
+     "statement": "The stock 3.00 BIOS splits the memory into 8GB RAM and 8GB VRAM."
+    },
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 7-8, 23-25",
+     "grade": "source_claimed",
+     "statement": "Factory UMA_SIZE is 8192 MB, matching amdgpu mem_info_vram_total on their board."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.MEMG.0x08.0x0712",
+     "grade": "hypothesis",
+     "statement": "That token 0x0712 is the UMA size rests only on the matching value."
+    }
+   ]
+  },
+  {
+   "id": "memory.uma_mode",
+   "quantity": "UMA mode selector",
+   "status": "known",
+   "value": 1,
+   "parameters": [
+    "apcb.MEMG.0x07.0x070d",
+    "apcb.MEMG.0x08.0x070d"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x070D",
+     "grade": "decoded",
+     "statement": "Value 1 in both MEMG parameter entries."
+    },
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs line 334",
+     "grade": "documented",
+     "statement": "The format source names token 0x070D MemUmaMode."
+    },
+    {
+     "source": "this-model",
+     "locator": "memory.uma_mode",
+     "grade": "hypothesis",
+     "statement": "The meaning of value 1 on this platform is not documented here."
+    }
+   ]
+  },
+  {
+   "id": "memory.uma_runtime_override",
+   "quantity": "Runtime UMA override path",
+   "status": "known",
+   "value": "extended CMOS request block 0x90-0xAB via I/O ports 0x72/0x73",
+   "claims": [
+    {
+     "source": "elektricm-vram",
+     "locator": "docs/bios/vram.md lines 51-52",
+     "grade": "source_claimed",
+     "statement": "bc250memcfg writes the split into extended CMOS block 0x90-0xAB with its own checksum, not into the SPI flash."
+    },
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 53-72",
+     "grade": "source_claimed",
+     "statement": "The block starts with a signature the tool sets to 'APCB' and firmware answers with '$ABL' (accepted), 'CHKE', 'SIGE', 'CMSB' or 'WDTF'; clock at +6, UMA size at +0x1A."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.tcl",
+   "quantity": "GDDR6 timing tCL",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tCL is a field of the extended-CMOS memory block at offset 0x8 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.tras",
+   "quantity": "GDDR6 timing tRAS",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRAS is a field of the extended-CMOS memory block at offset 0x9 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trcdrd",
+   "quantity": "GDDR6 timing tRCDRD",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRCDRD is a field of the extended-CMOS memory block at offset 0xa from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trcdwr",
+   "quantity": "GDDR6 timing tRCDWR",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRCDWR is a field of the extended-CMOS memory block at offset 0xb from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trcab",
+   "quantity": "GDDR6 timing tRCAb",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRCAb is a field of the extended-CMOS memory block at offset 0xc from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trcpb",
+   "quantity": "GDDR6 timing tRCPb",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRCPb is a field of the extended-CMOS memory block at offset 0xd from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trpab",
+   "quantity": "GDDR6 timing tRPAb",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRPAb is a field of the extended-CMOS memory block at offset 0xe from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trppb",
+   "quantity": "GDDR6 timing tRPPb",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRPPb is a field of the extended-CMOS memory block at offset 0xf from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trrds",
+   "quantity": "GDDR6 timing tRRDS",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRRDS is a field of the extended-CMOS memory block at offset 0x10 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trrdl",
+   "quantity": "GDDR6 timing tRRDL",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRRDL is a field of the extended-CMOS memory block at offset 0x11 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trtp",
+   "quantity": "GDDR6 timing tRTP",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRTP is a field of the extended-CMOS memory block at offset 0x12 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.tfaw",
+   "quantity": "GDDR6 timing tFAW",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tFAW is a field of the extended-CMOS memory block at offset 0x13 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.tref",
+   "quantity": "GDDR6 timing tREF",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tREF is a field of the extended-CMOS memory block at offset 0x14 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.rfcpb",
+   "quantity": "GDDR6 timing RFCPb",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "RFCPb is a field of the extended-CMOS memory block at offset 0x16 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.timing.trfc",
+   "quantity": "GDDR6 timing tRFC",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 84-89",
+     "grade": "source_claimed",
+     "statement": "tRFC is a field of the extended-CMOS memory block at offset 0x18 from its signature; the tool reads but never writes it."
+    },
+    {
+     "source": "this-model",
+     "locator": "all decoded parameter entries",
+     "grade": "hypothesis",
+     "statement": "No published APCB parameter is identified as this timing; CBS list 0x0F is not mapped to names."
+    }
+   ]
+  },
+  {
+   "id": "memory.training.pmu_training_mode",
+   "quantity": "Training-mode parameter (source name MemPmuTrainingMode)",
+   "status": "known",
+   "value": 16773376,
+   "parameters": [
+    "apcb.MEMG.0x07.0x0716",
+    "apcb.MEMG.0x08.0x0716"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x0716",
+     "grade": "decoded",
+     "statement": "Value 0xfff100 in both MEMG parameter entries."
+    },
+    {
+     "source": "this-model",
+     "locator": "naples-token-names",
+     "grade": "hypothesis",
+     "statement": "Only the raw value is known; three other tokens in this list carry values that contradict their source names, so this name is unconfirmed."
+    }
+   ]
+  },
+  {
+   "id": "memory.training.restore_control",
+   "quantity": "Training-result restore control (source name MemRestoreControl)",
+   "status": "known",
+   "value": 1,
+   "parameters": [
+    "apcb.MEMG.0x07.0x070f",
+    "apcb.MEMG.0x08.0x070f"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x070f",
+     "grade": "decoded",
+     "statement": "Value 0x1 in both MEMG parameter entries."
+    },
+    {
+     "source": "this-model",
+     "locator": "naples-token-names",
+     "grade": "hypothesis",
+     "statement": "Only the raw value is known; three other tokens in this list carry values that contradict their source names, so this name is unconfirmed."
+    }
+   ]
+  },
+  {
+   "id": "memory.training.save_context_control",
+   "quantity": "Training-context save control (source name MemSaveMemContextControl)",
+   "status": "known",
+   "value": 0,
+   "parameters": [
+    "apcb.MEMG.0x07.0x0710",
+    "apcb.MEMG.0x08.0x0710"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x0710",
+     "grade": "decoded",
+     "statement": "Value 0x0 in both MEMG parameter entries."
+    },
+    {
+     "source": "this-model",
+     "locator": "naples-token-names",
+     "grade": "hypothesis",
+     "statement": "Only the raw value is known; three other tokens in this list carry values that contradict their source names, so this name is unconfirmed."
+    }
+   ]
+  },
+  {
+   "id": "memory.ecc_feature",
+   "quantity": "ECC feature switch (source name MemEnableEccFeature)",
+   "status": "known",
+   "value": 1,
+   "parameters": [
+    "apcb.MEMG.0x07.0x0708",
+    "apcb.MEMG.0x08.0x0708"
+   ],
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "token 0x0708",
+     "grade": "decoded",
+     "statement": "Value 0x1 in both MEMG parameter entries."
+    },
+    {
+     "source": "this-model",
+     "locator": "naples-token-names",
+     "grade": "hypothesis",
+     "statement": "Only the raw value is known; three other tokens in this list carry values that contradict their source names, so this name is unconfirmed."
+    }
+   ]
+  },
+  {
+   "id": "memory.training.saved_result",
+   "quantity": "Saved training output in the image",
+   "status": "known",
+   "value": "none: BIOS type 0x63 (APOB NV copy) is erased",
+   "claims": [
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab3000",
+     "grade": "decoded",
+     "statement": "All 8192 bytes of BIOS type 0x63 are 0xFF in both images."
+    },
+    {
+     "source": "coreboot-psp-integration",
+     "locator": "lines 356-359",
+     "grade": "documented",
+     "statement": "Type 0x63 holds the APOB NV copy that ABLs replay on S3 resume and some S5 boots."
+    }
+   ]
+  },
+  {
+   "id": "memory.training.outcome",
+   "quantity": "Memory training outcome",
+   "status": "UNKNOWN",
+   "value": null,
+   "claims": [
+    {
+     "source": "this-model",
+     "locator": "training_outcome_observed",
+     "grade": "hypothesis",
+     "statement": "No training run was observed. Any simulator training event is synthetic and must not be read as this value."
+    }
+   ]
+  }
+ ],
+ "disagreements": [
+  {
+   "id": "naples-token-names",
+   "topic": "Do the format source's Naples token names fit the BC-250 APCB?",
+   "positions": [
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/naples.rs lines 332, 339, 344",
+     "grade": "documented",
+     "statement": "Tokens 0x070B, 0x0712, 0x0717 are MemEnableBankSwizzle, MemForceTraining, MemEccRedirection."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "MEMG entries 0x07, 0x08",
+     "grade": "decoded",
+     "statement": "Those tokens hold 1750, 8192 and 1750: the source-claimed memory clock and UMA size, not switches."
+    }
+   ],
+   "resolution": "Names are kept as source names with name_fit 'conflicts'; no meaning is asserted from a name alone."
+  },
+  {
+   "id": "bios-0x63-role",
+   "topic": "Is BIOS directory type 0x63 an APCB backup?",
+   "positions": [
+    {
+     "source": "pr96-registry",
+     "locator": "research/firmware/README.md line 28; registry artifact apcb-backup",
+     "grade": "source_claimed",
+     "statement": "Type 0x63 is recorded as the APCB backup slot."
+    },
+    {
+     "source": "coreboot-psp-integration",
+     "locator": "lines 345-359",
+     "grade": "documented",
+     "statement": "The APCB backup is type 0x68; type 0x63 is the APOB data NV copy."
+    }
+   ],
+   "resolution": "This model follows coreboot and PSPTool (APOB_NV_COPY). The image has no type 0x68 entry, so no APCB backup exists in it."
+  },
+  {
+   "id": "memcfg-target",
+   "topic": "Does skillfish-memcfg act on the flash APCB at 0xAB1000?",
+   "positions": [
+    {
+     "source": "mtsistemi-bios-compare",
+     "locator": "cards/en.json line 11",
+     "grade": "source_claimed",
+     "statement": "The APCB block at 0xAB1000 is the block skillfish-memcfg works on."
+    },
+    {
+     "source": "skillfishos-memcfg",
+     "locator": "lines 12-16, 53-54",
+     "grade": "source_claimed",
+     "statement": "The tool reads and writes an extended-CMOS block through ports 0x72/0x73, not the SPI flash."
+    }
+   ],
+   "resolution": "Both are community statements by the same author group. This model treats the flash APCB and the CMOS request block as separate inputs whose interaction at boot is unverified."
+  },
+  {
+   "id": "cbs-entry-0x0f",
+   "topic": "What is CBS entry 0x0F?",
+   "positions": [
+    {
+     "source": "oxide-amd-apcb",
+     "locator": "src/ondisk.rs CbsEntryId",
+     "grade": "documented",
+     "statement": "The source names CBS entries 0x0D and 0x0E only."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "image offset 0xab147c",
+     "grade": "decoded",
+     "statement": "Entry 0x0F parses exactly as a parameter list: 233 parameters, terminator present, no unused value bytes."
+    }
+   ],
+   "resolution": "Recorded with format_basis 'structure_only'; token meanings unknown."
+  }
+ ],
+ "limitations": [
+  "Derived from two image files; not evidence that either image is installed on any board.",
+  "Decoded values establish bytes and layout only. Token meanings come from sources written for other AMD platforms, and three of them conflict with the values.",
+  "No reader of any APCB parameter was traced in code; consumer fields are UNKNOWN, a hypothesis, or a community claim.",
+  "No training was run or observed. training_outcome_observed is fixed false and memory.training.outcome is UNKNOWN.",
+  "CBS entry 0x0F values are withheld from this public model; they stay in the private decode."
+ ]
+}

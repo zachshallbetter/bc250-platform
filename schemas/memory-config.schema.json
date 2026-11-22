@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zachshallbetter/bc250-platform/schemas/memory-config.schema.json",
+  "title": "BC-250 source-qualified memory-configuration model (CAP-022)",
+  "description": "GDDR6 topology, APCB-decoded configuration and training-related parameters. Every field carries graded claims; a missing value is status UNKNOWN, never a guess. No field records a training outcome.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "model_id", "as_of", "issue", "classification", "hardware_access",
+               "training_outcome_observed", "grade_definitions", "sources", "images", "apcb_layout", "parameters",
+               "cbs_parameter_lists", "memory", "disagreements", "limitations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "0.1"},
+    "model_id": {"const": "bc250-memory-config"},
+    "as_of": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "issue": {"const": "CAP-022"},
+    "classification": {"const": "source_qualified_model"},
+    "hardware_access": {"const": "none"},
+    "training_outcome_observed": {"const": false, "description": "Fixed false: nothing here observes memory training."},
+    "grade_definitions": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decoded", "documented", "source_claimed", "hypothesis"],
+      "properties": {
+        "decoded": {"type": "string"}, "documented": {"type": "string"},
+        "source_claimed": {"type": "string"}, "hypothesis": {"type": "string"}
+      }
+    },
+    "sources": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9][a-z0-9-]*$"},
+      "additionalProperties": {"$ref": "#/$defs/source"}
+    },
+    "images": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/image"}},
+    "apcb_layout": {"$ref": "#/$defs/apcb_layout"},
+    "parameters": {"type": "array", "items": {"$ref": "#/$defs/parameter"}},
+    "cbs_parameter_lists": {"type": "array", "items": {"$ref": "#/$defs/withheld_list"}},
+    "memory": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+    "disagreements": {"type": "array", "items": {"$ref": "#/$defs/disagreement"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "hex64": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "locator", "revision", "scope"],
+      "properties": {
+        "kind": {"enum": ["firmware_image", "project_tool", "project_record", "public_code", "public_documentation",
+                          "community_tool", "community_documentation"]},
+        "locator": {"type": "string"},
+        "revision": {"type": "string", "minLength": 7},
+        "path": {"type": "string"},
+        "scope": {"type": "string"},
+        "license_note": {"type": "string"}
+      }
+    },
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["source", "locator", "grade", "statement"],
+      "properties": {
+        "source": {"type": "string"},
+        "locator": {"type": "string"},
+        "grade": {"enum": ["decoded", "documented", "source_claimed", "hypothesis"]},
+        "statement": {"type": "string", "minLength": 1}
+      }
+    },
+    "image": {
+      "type": "object", "additionalProperties": false,
+      "required": ["label", "sha256", "apcb_offset", "apcb_size", "apcb_sha256", "checksum_valid", "matches_stock"],
+      "properties": {
+        "label": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/hex64"},
+        "apcb_offset": {"type": "integer", "minimum": 0},
+        "apcb_size": {"type": "integer", "minimum": 0},
+        "apcb_sha256": {"$ref": "#/$defs/hex64"},
+        "checksum_valid": {"type": "boolean"},
+        "matches_stock": {"type": "boolean"}
+      }
+    },
+    "apcb_layout": {
+      "type": "object", "additionalProperties": false,
+      "required": ["header", "groups", "other_bios_slots"],
+      "properties": {
+        "header": {
+          "type": "object", "additionalProperties": false,
+          "required": ["header_size", "version", "apcb_size", "unique_apcb_instance", "checksum_valid"],
+          "properties": {
+            "header_size": {"type": "integer"}, "version": {"type": "integer"}, "apcb_size": {"type": "integer"},
+            "unique_apcb_instance": {"type": "integer"}, "checksum_valid": {"type": "boolean"}
+          }
+        },
+        "groups": {"type": "array", "items": {"$ref": "#/$defs/group"}},
+        "other_bios_slots": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["type", "source_name", "offset", "size", "erased", "claims"],
+          "properties": {
+            "type": {"type": "integer"}, "source_name": {"type": "string"}, "offset": {"type": "integer"},
+            "size": {"type": "integer"}, "erased": {"type": "boolean"},
+            "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}}
+          }
+        }}
+      }
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["signature", "group_id", "source_name", "apcb_offset", "size", "status", "entries"],
+      "properties": {
+        "signature": {"type": "string"}, "group_id": {"type": "integer"}, "source_name": {"type": "string"},
+        "apcb_offset": {"type": "integer"}, "size": {"type": "integer"},
+        "status": {"enum": ["decoded", "UNKNOWN"]},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}}
+      }
+    },
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entry_id", "source_name", "apcb_offset", "size", "context_type", "format", "status", "sha256",
+                   "parameter_count"],
+      "properties": {
+        "entry_id": {"type": "integer"}, "source_name": {"type": "string"}, "apcb_offset": {"type": "integer"},
+        "size": {"type": "integer"}, "context_type": {"type": "integer"},
+        "format": {"enum": ["parameters", "UNKNOWN"]},
+        "format_basis": {"enum": ["source_entry_id", "structure_only"]},
+        "status": {"enum": ["decoded", "UNKNOWN"]},
+        "reason": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/hex64"},
+        "parameter_count": {"type": "integer", "minimum": 0},
+        "values_published": {"type": "boolean"}
+      }
+    },
+    "consumer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "claims"],
+      "properties": {
+        "status": {"enum": ["source_claimed", "hypothesis", "UNKNOWN"]},
+        "setup_question": {"type": "string"},
+        "candidates": {"type": "array", "items": {"type": "string"}},
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "parameter": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "group", "entry_id", "token", "source_name", "name_fit", "size", "value", "image_offset",
+                   "attribute_offset", "consumer", "claims"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^apcb\\.[A-Z]+\\.0x[0-9a-f]{2}\\.0x[0-9a-f]{4}$"},
+        "group": {"type": "string"}, "entry_id": {"type": "integer"}, "token": {"type": "integer"},
+        "source_name": {"type": "string"},
+        "name_fit": {"enum": ["unchecked", "conflicts", "consistent"],
+                     "description": "Whether the decoded value is plausible for the source name; 'consistent' is still not a verified meaning."},
+        "size": {"enum": [1, 2, 4, 8]},
+        "value": {"type": "integer", "minimum": 0},
+        "image_offset": {"type": "integer"},
+        "attribute_offset": {"type": "integer"},
+        "consumer": {"$ref": "#/$defs/consumer"},
+        "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}}
+      }
+    },
+    "withheld_list": {
+      "type": "object", "additionalProperties": false,
+      "required": ["group", "entry_id", "parameter_count", "values_published", "tokens", "consumer", "reason"],
+      "properties": {
+        "group": {"type": "string"}, "entry_id": {"type": "integer"}, "parameter_count": {"type": "integer"},
+        "values_published": {"const": false},
+        "tokens": {"type": "array", "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["token", "size", "image_offset"],
+          "properties": {"token": {"type": "integer"}, "size": {"enum": [1, 2, 4, 8]}, "image_offset": {"type": "integer"}}
+        }},
+        "consumer": {"$ref": "#/$defs/consumer"},
+        "reason": {"type": "string"}
+      }
+    },
+    "field": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "quantity", "status", "value", "claims"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^memory\\.[a-z0-9_.]+$"},
+        "quantity": {"type": "string"},
+        "status": {"enum": ["known", "UNKNOWN"],
+                   "description": "known: a value is recorded with the grades in claims; UNKNOWN: no value is asserted."},
+        "value": {"type": ["integer", "string", "null"]},
+        "units": {"type": "string"},
+        "parameters": {"type": "array", "items": {"type": "string"}},
+        "claims": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "UNKNOWN"}}}, "then": {"properties": {"value": {"const": null}}}},
+        {"if": {"properties": {"status": {"const": "known"}}}, "then": {"properties": {"value": {"not": {"const": null}}}}}
+      ]
+    },
+    "disagreement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "topic", "positions", "resolution"],
+      "properties": {
+        "id": {"type": "string"}, "topic": {"type": "string"},
+        "positions": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/claim"}},
+        "resolution": {"type": "string"}
+      }
+    }
+  }
+}
