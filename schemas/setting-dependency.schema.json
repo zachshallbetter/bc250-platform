@@ -117,6 +117,10 @@
   },
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "registry_edges": {
+      "description": "Ids of dependency_edges in research/firmware/registry.json (PR #96) that this question refines. Records reference those edges rather than restating them. Grade mapping to the registry's verification enum: code_found = private_artifact_reproduced, documented = upstream_source, source_claimed = community_report, hypothesis = hypothesis; measured has no registry value yet.",
+      "type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"}
+    },
     "guid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
     "grade": {
       "description": "Link grade. code_found: the instruction or data is in the analyzed image. documented: a pinned public specification or source states it. source_claimed: an external author reports it (legacy SOURCE_CLAIMED; origin=external_source, unverified). measured: observed on a fingerprinted board by this project. hypothesis: inferred, untested.",
@@ -184,10 +188,11 @@
         "function_va": {"type": ["integer", "null"], "minimum": 0},
         "instruction": {
           "description": "Image location of the instruction: offset in the module's PE32/TE payload (identified by payload_sha256) and its virtual address under the module's own image base.",
-          "type": "object", "additionalProperties": false, "required": ["payload_offset", "virtual_address", "length"],
+          "type": "object", "additionalProperties": false, "required": ["payload_offset", "virtual_address", "rva", "length"],
           "properties": {
             "payload_offset": {"type": "integer", "minimum": 0},
             "virtual_address": {"type": ["integer", "null"], "minimum": 0},
+            "rva": {"type": ["integer", "null"], "minimum": 0, "description": "virtual_address minus the module image base (the module RVA convention used by research/firmware/registry.json notes)."},
             "length": {"type": "integer", "minimum": 1, "maximum": 15},
             "objdump_agrees": {"type": "boolean"}
           }
@@ -236,7 +241,7 @@
     },
     "record": {
       "type": "object", "additionalProperties": false,
-      "required": ["question", "other_menu_locations", "storage", "ids_nv_ids", "consumers", "claimed_effects", "offset_comparisons", "effect_grade", "workbench", "unknowns"],
+      "required": ["question", "other_menu_locations", "storage", "ids_nv_ids", "registry_edges", "consumers", "claimed_effects", "offset_comparisons", "effect_grade", "workbench", "unknowns"],
       "properties": {
         "question": {
           "type": "object", "additionalProperties": false,
@@ -277,6 +282,7 @@
           }
         },
         "ids_nv_ids": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 65535}},
+        "registry_edges": {"$ref": "#/$defs/registry_edges"},
         "consumers": {"type": "array", "items": {"$ref": "#/$defs/consumer"}},
         "claimed_effects": {"type": "array", "items": {"$ref": "#/$defs/claimed_effect"}},
         "offset_comparisons": {"type": "array", "items": {"$ref": "#/$defs/offset_comparison"}},
@@ -306,8 +312,9 @@
           "type": "array",
           "items": {
             "type": "object", "additionalProperties": false,
-            "required": ["varstore", "offset", "prompt", "claimed_effects", "offset_comparisons", "unknowns"],
+            "required": ["varstore", "offset", "prompt", "registry_edges", "claimed_effects", "offset_comparisons", "unknowns"],
             "properties": {
+              "registry_edges": {"$ref": "#/$defs/registry_edges"},
               "varstore": {"enum": ["AmdSetup", "Setup"]},
               "offset": {"type": "integer", "minimum": 0},
               "prompt": {"type": "string"},
