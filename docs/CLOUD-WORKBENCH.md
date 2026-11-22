@@ -58,7 +58,7 @@ Firmware boot progress follows the source-qualified [PSP boot-chain model](../re
 - any unknown edges or UNKNOWN entries;
 - `authentic_gate_satisfied: false`.
 
-The graph leaves the secure OS, SMU load and ABL stages unordered, so those events say `order_among_siblings: arbitrary`. The memory-training-failure scenario injects its fault at the ABL stage (`status: synthetic_fault_injected`). The Super I/O program is outside this graph and is reported as `sio_program_not_modeled`. Responses record the model's SHA-256 under `source_reference.boot_chain_model`. The server refuses to start if the model claims board observation, carries a satisfied authentic-boot gate, or has an edge without a grade or source. Ticks remain fictional.
+The graph leaves the secure OS, SMU load and ABL stages unordered, so those events say `order_among_siblings: arbitrary`. The memory-training-failure scenario injects its fault at the ABL stage (`status: synthetic_fault_injected`). The Super I/O program is outside this graph and is reported as `sio_program_not_modeled`. Responses record the model's SHA-256 under `source_reference.boot_chain_model`. They report `model_version: python-control-v0.2`, so traces from before this event vocabulary (`v0.1`) can be told apart. The server refuses to start if the model claims board observation, has a stage status other than `modeled_unverified`, carries a satisfied authentic-boot gate, or has an edge with an unknown stage, an unsupported grade or no source. Ticks remain fictional.
 
 GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
 
