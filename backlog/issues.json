@@ -3032,7 +3032,8 @@
     "objective": "Gather approved identifiers, tables, hashes and version relationships without modifying registers or firmware.",
     "acceptance": [
       "Repeatable sanitized inventory on stock board; no unsafe accesses",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nGather approved identifiers, tables, hashes and version relationships without modifying registers or firmware.\n\n## Dependencies\n- `CAP-001`\n- `FW-001`\n- `PLAT-001`\n\n## Acceptance criteria\n- [ ] Repeatable sanitized inventory on stock board; no unsafe accesses\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-002`.",
@@ -3046,7 +3047,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-003",
@@ -3061,7 +3063,8 @@
     "objective": "Build evidence-backed map of known SMU commands and power domains from source analysis and read-only observations; separate hypotheses from verified registers.",
     "acceptance": [
       "Revision-pinned map with confidence and access risk level for each interface",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nBuild evidence-backed map of known SMU commands and power domains from source analysis and read-only observations; separate hypotheses from verified registers.\n\n## Dependencies\n- `CAP-002`\n- `FW-002`\n- `MEDIA-004`\n\n## Acceptance criteria\n- [ ] Revision-pinned map with confidence and access risk level for each interface\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-003`.",
@@ -3075,7 +3078,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-004",
@@ -3090,7 +3094,8 @@
     "objective": "Correlate ACPI tables with measured clocks, idle power, state entry and resume behavior.",
     "acceptance": [
       "Measured state transitions and failure/rollback report",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nCorrelate ACPI tables with measured clocks, idle power, state entry and resume behavior.\n\n## Dependencies\n- `CAP-002`\n- `FW-003`\n- `FW-007`\n\n## Acceptance criteria\n- [ ] Measured state transitions and failure/rollback report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-004`.",
@@ -3104,7 +3109,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-005",
@@ -3120,7 +3126,8 @@
     "objective": "Audit memory temperature read paths and externally validate safe approaches before considering any memory mode-register probes.",
     "acceptance": [
       "Board-specific read methods, uncertainty and thermal safeguards documented",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nAudit memory temperature read paths and externally validate safe approaches before considering any memory mode-register probes.\n\n## Dependencies\n- `CAP-002`\n- `PWR-002`\n- `PWR-003`\n\n## Acceptance criteria\n- [ ] Board-specific read methods, uncertainty and thermal safeguards documented\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-005`.",
@@ -3134,7 +3141,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-006",
@@ -3150,7 +3158,8 @@
     "objective": "Compare cold-boot failure signatures and memory training artifacts under stock settings; timing changes reserved for L3 approval.",
     "acceptance": [
       "Repeatable cold-boot test plan and no-flash diagnostic report",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L3",
     "body": "## Outcome\nCompare cold-boot failure signatures and memory training artifacts under stock settings; timing changes reserved for L3 approval.\n\n## Dependencies\n- `CAP-005`\n- `FW-010`\n- `PLAT-004`\n\n## Acceptance criteria\n- [ ] Repeatable cold-boot test plan and no-flash diagnostic report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-006`.",
@@ -3164,7 +3173,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-007",
@@ -3180,7 +3190,8 @@
     "objective": "Identify error counters if physically present, and construct reproducible stress tests to distinguish GPU arithmetic faults from memory instability.",
     "acceptance": [
       "False positives evaluated; results compared with trusted CPU reference",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nIdentify error counters if physically present, and construct reproducible stress tests to distinguish GPU arithmetic faults from memory instability.\n\n## Dependencies\n- `CAP-002`\n- `COMP-003`\n- `COMP-004`\n\n## Acceptance criteria\n- [ ] False positives evaluated; results compared with trusted CPU reference\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-007`.",
@@ -3194,7 +3205,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-008",
@@ -3210,7 +3222,8 @@
     "objective": "Compare runtime governor behavior with community firmware approaches through offline analysis first; do not auto-flash.",
     "acceptance": [
       "Power, rollback, firmware provenance and safety assessment",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L3",
     "body": "## Outcome\nCompare runtime governor behavior with community firmware approaches through offline analysis first; do not auto-flash.\n\n## Dependencies\n- `CAP-003`\n- `PWR-005`\n- `FW-010`\n\n## Acceptance criteria\n- [ ] Power, rollback, firmware provenance and safety assessment\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-008`.",
@@ -3224,7 +3237,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-009",
@@ -3239,7 +3253,8 @@
     "objective": "Identify advertised vs operational functionality via safe diagnostics and explicitly test security assumptions.",
     "acceptance": [
       "Feature-specific pass/fail evidence and limitations",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nIdentify advertised vs operational functionality via safe diagnostics and explicitly test security assumptions.\n\n## Dependencies\n- `CAP-002`\n- `FW-004`\n- `FW-009`\n\n## Acceptance criteria\n- [ ] Feature-specific pass/fail evidence and limitations\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-009`.",
@@ -3253,7 +3268,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-010",
@@ -3269,7 +3285,8 @@
     "objective": "Distinguish GPU display-controller capabilities from DisplayPort adapter and Samsung TV capabilities; baseline modes and hotplug.",
     "acceptance": [
       "Mode/EDID test matrix with no implied unsupported refresh rates",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nDistinguish GPU display-controller capabilities from DisplayPort adapter and Samsung TV capabilities; baseline modes and hotplug.\n\n## Dependencies\n- `GPU-007`\n- `UX-002`\n- `CAP-001`\n\n## Acceptance criteria\n- [ ] Mode/EDID test matrix with no implied unsupported refresh rates\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-010`.",
@@ -3283,7 +3300,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-011",
@@ -3299,7 +3317,8 @@
     "objective": "Prioritize static reverse engineering and fault signature mapping; active GPU fault injection only after independent recovery.",
     "acceptance": [
       "Failure taxonomy and smallest reversible experimental plan",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nPrioritize static reverse engineering and fault signature mapping; active GPU fault injection only after independent recovery.\n\n## Dependencies\n- `CAP-003`\n- `GPU-005`\n- `PLAT-004`\n\n## Acceptance criteria\n- [ ] Failure taxonomy and smallest reversible experimental plan\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-011`.",
@@ -3313,7 +3332,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-012",
@@ -3328,7 +3348,8 @@
     "objective": "Generate evidence-based capability reports and proposed hypotheses for agent review; no automatic risk self-approval.",
     "acceptance": [
       "Report links each claim to source and hardware artifact, with reviewable hypotheses",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nGenerate evidence-based capability reports and proposed hypotheses for agent review; no automatic risk self-approval.\n\n## Dependencies\n- `CAP-001`\n- `LAB-004`\n- `LAB-008`\n\n## Acceptance criteria\n- [ ] Report links each claim to source and hardware artifact, with reviewable hypotheses\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-012`.",
@@ -3342,7 +3363,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-013",
@@ -3357,7 +3379,8 @@
     "objective": "Support anonymized board revision, firmware/driver configuration, feature checks and reproducible confidence levels.",
     "acceptance": [
       "Two-board-compatible schema with private identifiers excluded",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nSupport anonymized board revision, firmware/driver configuration, feature checks and reproducible confidence levels.\n\n## Dependencies\n- `CAP-001`\n- `PLAT-006`\n- `CONSOLE-015`\n\n## Acceptance criteria\n- [ ] Two-board-compatible schema with private identifiers excluded\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-013`.",
@@ -3371,7 +3394,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-014",
@@ -3387,7 +3411,8 @@
     "objective": "Determine measurable limits from stock control and trace feasible gating operations without overriding thermal/power safety.",
     "acceptance": [
       "Measured baseline and evidence-backed candidate improvements",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nDetermine measurable limits from stock control and trace feasible gating operations without overriding thermal/power safety.\n\n## Dependencies\n- `CAP-003`\n- `PWR-004`\n- `PWR-005`\n\n## Acceptance criteria\n- [ ] Measured baseline and evidence-backed candidate improvements\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-014`.",
@@ -3401,7 +3426,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "CAP-015",
@@ -3417,7 +3443,8 @@
     "objective": "Version hashes, disassembly/analysis outputs, patch lineage and legal boundaries without redistributing proprietary images.",
     "acceptance": [
       "Reproducible offline analysis manifest and secure non-public artifact rules",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "A negative, unavailable or contradictory source/board result must retain explicit UNKNOWN/BLOCKED scope, exact revisions and approval level; no undocumented read/write probe is permitted."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nVersion hashes, disassembly/analysis outputs, patch lineage and legal boundaries without redistributing proprietary images.\n\n## Dependencies\n- `CAP-002`\n- `FW-002`\n- `LAB-004`\n\n## Acceptance criteria\n- [ ] Reproducible offline analysis manifest and secure non-public artifact rules\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-015`.",
@@ -3431,7 +3458,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-001",
@@ -3445,7 +3473,8 @@
     "objective": "Declare versioned source refs, compiler flags, build environments, patches and supported gfx1013 targets.",
     "acceptance": [
       "Clean offline-rebuild instructions and checksums",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nDeclare versioned source refs, compiler flags, build environments, patches and supported gfx1013 targets.\n\n## Dependencies\n- `PLAT-006`\n- `COMP-002`\n- `GPU-001`\n\n## Acceptance criteria\n- [ ] Clean offline-rebuild instructions and checksums\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-001`.",
@@ -3459,7 +3488,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-002",
@@ -3473,7 +3503,8 @@
     "objective": "Add compile/lint/static test jobs that never access physical devices, flash firmware or ship proprietary blobs.",
     "acceptance": [
       "CI passes without BC-250 target or secrets",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nAdd compile/lint/static test jobs that never access physical devices, flash firmware or ship proprietary blobs.\n\n## Dependencies\n- `SDK-001`\n- `LAB-007`\n\n## Acceptance criteria\n- [ ] CI passes without BC-250 target or secrets\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-002`.",
@@ -3487,7 +3518,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-003",
@@ -3502,7 +3534,8 @@
     "objective": "Benchmark arithmetic, matmul, quantization, synchronization, reductions and precision differences against CPU oracles.",
     "acceptance": [
       "Deterministic seeds, tolerances and failure artifact format",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nBenchmark arithmetic, matmul, quantization, synchronization, reductions and precision differences against CPU oracles.\n\n## Dependencies\n- `SDK-001`\n- `COMP-003`\n\n## Acceptance criteria\n- [ ] Deterministic seeds, tolerances and failure artifact format\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-003`.",
@@ -3516,7 +3549,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-004",
@@ -3532,7 +3566,8 @@
     "objective": "Test graphics/compute instructions and advertised features using synthetic shaders with image and numerical goldens.",
     "acceptance": [
       "Avoid false support claims; comparison artifacts archived",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nTest graphics/compute instructions and advertised features using synthetic shaders with image and numerical goldens.\n\n## Dependencies\n- `SDK-001`\n- `GPU-003`\n- `GPU-001`\n\n## Acceptance criteria\n- [ ] Avoid false support claims; comparison artifacts archived\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-004`.",
@@ -3546,7 +3581,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-005",
@@ -3562,7 +3598,8 @@
     "objective": "Capture faults, queue traces, driver revisions and reproducible inputs without unsafe arbitrary GPU command injection.",
     "acceptance": [
       "Sanitized logs with minimal reproducer and explicit hardware risk",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nCapture faults, queue traces, driver revisions and reproducible inputs without unsafe arbitrary GPU command injection.\n\n## Dependencies\n- `SDK-003`\n- `GPU-005`\n- `LAB-004`\n\n## Acceptance criteria\n- [ ] Sanitized logs with minimal reproducer and explicit hardware risk\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-005`.",
@@ -3576,7 +3613,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-006",
@@ -3591,7 +3629,8 @@
     "objective": "Provide versioned experimental environment and patch inventory; prohibit installation into stable system.",
     "acceptance": [
       "Reproducible build and reference compute test passes",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nProvide versioned experimental environment and patch inventory; prohibit installation into stable system.\n\n## Dependencies\n- `SDK-001`\n- `COMP-002`\n- `COMP-008`\n\n## Acceptance criteria\n- [ ] Reproducible build and reference compute test passes\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-006`.",
@@ -3605,7 +3644,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-007",
@@ -3621,7 +3661,8 @@
     "objective": "Capture clocks, CU configurations, memory bandwidth and latency, power and thermal conditions alongside outcomes.",
     "acceptance": [
       "Benchmark reports include environmental fingerprints",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nCapture clocks, CU configurations, memory bandwidth and latency, power and thermal conditions alongside outcomes.\n\n## Dependencies\n- `SDK-003`\n- `SDK-004`\n- `PWR-004`\n\n## Acceptance criteria\n- [ ] Benchmark reports include environmental fingerprints\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-007`.",
@@ -3635,7 +3676,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-008",
@@ -3650,7 +3692,8 @@
     "objective": "Expose supported, unverified, blocked and disabled capabilities to applications without deriving features solely from driver flags.",
     "acceptance": [
       "Typed API and stable schema with source/evidence links",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nExpose supported, unverified, blocked and disabled capabilities to applications without deriving features solely from driver flags.\n\n## Dependencies\n- `CAP-001`\n- `SDK-004`\n\n## Acceptance criteria\n- [ ] Typed API and stable schema with source/evidence links\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-008`.",
@@ -3664,7 +3707,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-009",
@@ -3679,7 +3723,8 @@
     "objective": "Use containerized host tools and synthetic device fixtures for development without hardware.",
     "acceptance": [
       "Fresh contributor can execute documented tests without target",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nUse containerized host tools and synthetic device fixtures for development without hardware.\n\n## Dependencies\n- `SDK-002`\n- `LAB-003`\n- `SDK-003`\n\n## Acceptance criteria\n- [ ] Fresh contributor can execute documented tests without target\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-009`.",
@@ -3693,7 +3738,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-010",
@@ -3708,7 +3754,8 @@
     "objective": "Keep stable/research binaries separate, trace signing keys and make release promotion conditional on regression evidence.",
     "acceptance": [
       "No research artifact automatically promoted to stable",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nKeep stable/research binaries separate, trace signing keys and make release promotion conditional on regression evidence.\n\n## Dependencies\n- `LAB-004`\n- `PLAT-009`\n- `SDK-001`\n\n## Acceptance criteria\n- [ ] No research artifact automatically promoted to stable\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-010`.",
@@ -3722,7 +3769,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-011",
@@ -3737,7 +3785,8 @@
     "objective": "Determine hardware counter access and safe kernel/driver exposure; do not claim standard tools work without verification.",
     "acceptance": [
       "Profiler evidence matrix and safe fallback",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nDetermine hardware counter access and safe kernel/driver exposure; do not claim standard tools work without verification.\n\n## Dependencies\n- `SDK-007`\n- `CAP-002`\n\n## Acceptance criteria\n- [ ] Profiler evidence matrix and safe fallback\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-011`.",
@@ -3751,7 +3800,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-012",
@@ -3767,7 +3817,8 @@
     "objective": "Track patch provenance, licensing, rebasing and upstream CI/regressions.",
     "acceptance": [
       "Reviewable patch series with change log",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nTrack patch provenance, licensing, rebasing and upstream CI/regressions.\n\n## Dependencies\n- `SDK-001`\n- `LAB-009`\n- `GPU-010`\n\n## Acceptance criteria\n- [ ] Reviewable patch series with change log\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-012`.",
@@ -3781,7 +3832,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-013",
@@ -3797,7 +3849,8 @@
     "objective": "Build non-proprietary minimal HIP/Vulkan workloads with correctness checks and known memory bounds.",
     "acceptance": [
       "Tested documented examples and performance caveats",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nBuild non-proprietary minimal HIP/Vulkan workloads with correctness checks and known memory bounds.\n\n## Dependencies\n- `SDK-003`\n- `SDK-006`\n- `COMP-007`\n\n## Acceptance criteria\n- [ ] Tested documented examples and performance caveats\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-013`.",
@@ -3811,7 +3864,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "SDK-014",
@@ -3826,7 +3880,8 @@
     "objective": "Document redistribution boundaries, firmware hash-only references, input provenance and safe code review.",
     "acceptance": [
       "Approved template and automated forbidden-file checks",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Attach an independently checkable fixture or compile/test artifact, pinned toolchain and license provenance; unsupported hardware-dependent paths must be explicitly skipped or blocked."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nDocument redistribution boundaries, firmware hash-only references, input provenance and safe code review.\n\n## Dependencies\n- `SDK-001`\n- `CONSOLE-012`\n\n## Acceptance criteria\n- [ ] Approved template and automated forbidden-file checks\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `SDK-014`.",
@@ -3840,7 +3895,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-001",
@@ -3852,7 +3908,8 @@
     "objective": "Assess CPU codec, Vulkan processing and streaming stacks without assuming GPU hardware encoding.",
     "acceptance": [
       "Evidence-based matrix of codecs, dependencies, licensing and acceleration type",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nAssess CPU codec, Vulkan processing and streaming stacks without assuming GPU hardware encoding.\n\n## Dependencies\n- `MEDIA-001`\n- `COMP-001`\n- `SDK-001`\n\n## Acceptance criteria\n- [ ] Evidence-based matrix of codecs, dependencies, licensing and acceleration type\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-001`.",
@@ -3866,7 +3923,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-002",
@@ -3882,7 +3940,8 @@
     "objective": "Benchmark representative H264/AV1/VP9 cases with controlled fixtures; record latency/quality, thermals and watts.",
     "acceptance": [
       "Repeatable baseline and no claims of VCN acceleration",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nBenchmark representative H264/AV1/VP9 cases with controlled fixtures; record latency/quality, thermals and watts.\n\n## Dependencies\n- `MEDIA2-001`\n- `PWR-002`\n- `PWR-003`\n\n## Acceptance criteria\n- [ ] Repeatable baseline and no claims of VCN acceleration\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-002`.",
@@ -3896,7 +3955,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-003",
@@ -3913,7 +3973,8 @@
     "objective": "Prototype display capture, timestamps and audio/video synchronization with consented test media.",
     "acceptance": [
       "Captured output synchronized to reference and measured overhead",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nPrototype display capture, timestamps and audio/video synchronization with consented test media.\n\n## Dependencies\n- `MEDIA2-001`\n- `UX-001`\n- `UX-002`\n\n## Acceptance criteria\n- [ ] Captured output synchronized to reference and measured overhead\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-003`.",
@@ -3927,7 +3988,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-004",
@@ -3943,7 +4005,8 @@
     "objective": "Test color conversion/scaling and candidate codec subroutines, explicitly distinguishing filters from full encoders.",
     "acceptance": [
       "Output reference correctness and GPU CPU utilization measurements",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nTest color conversion/scaling and candidate codec subroutines, explicitly distinguishing filters from full encoders.\n\n## Dependencies\n- `MEDIA2-001`\n- `SDK-004`\n- `COMP-003`\n\n## Acceptance criteria\n- [ ] Output reference correctness and GPU CPU utilization measurements\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-004`.",
@@ -3957,7 +4020,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-005",
@@ -3973,7 +4037,8 @@
     "objective": "Connect capture to tested CPU encoder, packet transport and local client while preserving game performance baseline.",
     "acceptance": [
       "720p30 streaming with stable A/V sync, measured latency and disconnect recovery",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nConnect capture to tested CPU encoder, packet transport and local client while preserving game performance baseline.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-003`\n\n## Acceptance criteria\n- [ ] 720p30 streaming with stable A/V sync, measured latency and disconnect recovery\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-005`.",
@@ -3987,7 +4052,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-006",
@@ -4003,7 +4069,8 @@
     "objective": "Only benchmark full GPU codec implementations if actually available; compare quality/power/latency with CPU baseline.",
     "acceptance": [
       "No speedup claim without fair comparative metrics",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nOnly benchmark full GPU codec implementations if actually available; compare quality/power/latency with CPU baseline.\n\n## Dependencies\n- `MEDIA2-004`\n- `MEDIA2-005`\n- `SDK-007`\n\n## Acceptance criteria\n- [ ] No speedup claim without fair comparative metrics\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-006`.",
@@ -4017,7 +4084,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-007",
@@ -4032,7 +4100,8 @@
     "objective": "Test secure LAN connections, input mapping, controller behavior, bandwidth adaptation and fallback.",
     "acceptance": [
       "End-to-end stream works across selected clients with sanitized logs",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nTest secure LAN connections, input mapping, controller behavior, bandwidth adaptation and fallback.\n\n## Dependencies\n- `MEDIA2-005`\n- `UX-004`\n\n## Acceptance criteria\n- [ ] End-to-end stream works across selected clients with sanitized logs\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-007`.",
@@ -4046,7 +4115,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-008",
@@ -4062,7 +4132,8 @@
     "objective": "Select CPU/compute/VCN only based on validated capability and live health; use safe fallback on errors.",
     "acceptance": [
       "Correct unsupported-feature handling and no failed pipeline lock-in",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nSelect CPU/compute/VCN only based on validated capability and live health; use safe fallback on errors.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-004`\n- `SDK-008`\n\n## Acceptance criteria\n- [ ] Correct unsupported-feature handling and no failed pipeline lock-in\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-008`.",
@@ -4076,7 +4147,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-009",
@@ -4092,7 +4164,8 @@
     "objective": "Golden media, timestamps, drift, dropped frames, quality metrics, error conditions and thermal profiles.",
     "acceptance": [
       "Automated quality criteria and regression report",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nGolden media, timestamps, drift, dropped frames, quality metrics, error conditions and thermal profiles.\n\n## Dependencies\n- `MEDIA2-002`\n- `MEDIA2-003`\n- `SDK-003`\n\n## Acceptance criteria\n- [ ] Automated quality criteria and regression report\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-009`.",
@@ -4106,7 +4179,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-010",
@@ -4122,7 +4196,8 @@
     "objective": "Upgrade resolution only after low-resolution validation, power and temperature checks.",
     "acceptance": [
       "Sustained measured performance, frame drop statistics, end-to-end latency",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nUpgrade resolution only after low-resolution validation, power and temperature checks.\n\n## Dependencies\n- `MEDIA2-005`\n- `MEDIA2-009`\n- `PWR-007`\n\n## Acceptance criteria\n- [ ] Sustained measured performance, frame drop statistics, end-to-end latency\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-010`.",
@@ -4136,7 +4211,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-011",
@@ -4152,7 +4228,8 @@
     "objective": "Expose LAN-only streaming controls with explicit backend, warnings, and game/session resource limits.",
     "acceptance": [
       "Controller UI preserves stable gaming operation",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L1",
     "body": "## Outcome\nExpose LAN-only streaming controls with explicit backend, warnings, and game/session resource limits.\n\n## Dependencies\n- `MEDIA2-007`\n- `MEDIA2-008`\n- `UX-003`\n\n## Acceptance criteria\n- [ ] Controller UI preserves stable gaming operation\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-011`.",
@@ -4166,7 +4243,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-012",
@@ -4182,7 +4260,8 @@
     "objective": "If VCN decoder/encoder passes separate gates, add runtime detection and fallback; otherwise remain unimplemented.",
     "acceptance": [
       "No false VCN claim and safe fallback",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L2",
     "body": "## Outcome\nIf VCN decoder/encoder passes separate gates, add runtime detection and fallback; otherwise remain unimplemented.\n\n## Dependencies\n- `MEDIA-008`\n- `MEDIA-009`\n- `MEDIA2-008`\n\n## Acceptance criteria\n- [ ] No false VCN claim and safe fallback\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nL2/L3 review required. No unattended hardware mutation. Preserve known-good boot and independent recovery.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-012`.",
@@ -4196,7 +4275,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "MEDIA2-013",
@@ -4210,7 +4290,8 @@
     "objective": "Prevent unattended capture, protected-content extraction and accidental raw stream exposure; define authorized session behavior.",
     "acceptance": [
       "No remote streaming without authentication or user authorization",
-      "Record a negative result or blocker if not feasible; attach exact configuration and evidence"
+      "Record a negative result or blocker if not feasible; attach exact configuration and evidence",
+      "Preserve permitted fixture-media provenance, actual codec/transport backend and negative/fallback evidence; no protected-content capture, false acceleration or unauthorized stream."
     ],
     "risk_level": "L0",
     "body": "## Outcome\nPrevent unattended capture, protected-content extraction and accidental raw stream exposure; define authorized session behavior.\n\n## Dependencies\n- `MEDIA2-001`\n- `CONSOLE-012`\n\n## Acceptance criteria\n- [ ] No remote streaming without authentication or user authorization\n- [ ] Source revision, test configuration, measurements and limitations attached\n- [ ] Negative findings recorded if blocked or infeasible\n\n## Risk and recovery\nBegin with non-invasive analysis or simulation. Escalate to L2 if testing could hang hardware.\n\n## Reference\nSee [Capability enablement](../blob/main/docs/CAPABILITY-ENABLEMENT.md), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `MEDIA2-013`.",
@@ -4224,7 +4305,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 observable-gate v1"
   },
   {
     "id": "PLAT-010",
