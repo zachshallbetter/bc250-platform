@@ -19,7 +19,7 @@ The research goal is to **recover practical capability**, not assume that shared
 | Open GitHub issues | **89** filed | All backlog tasks filed |
 | Backlog-only tasks | **66** | Work has been abandoned |
 | Hardware sources indexed | **9** | All nine fully verified |
-| Uploaded GenCAD | **2,163** components; **9,617** footprint pins | Electrical nets present |
+| Uploaded GenCAD | **2,163** components; **1,446** nets; **9,617** node memberships | Electrically verified connectivity or physical PCB match |
 | Simulator | Data parser and fixture tests exist | A BC-250 virtual machine exists |
 
 ### Six engineering outcomes
@@ -104,7 +104,7 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 
 ## Recommended next deliverable
 
-**Hardware Reference Model v0.1**: validate importer integrity; archive exact source hashes; extract geometry/placements safely; acquire the complete `$SIGNALS` data under suitable rights; create a fixture-based power/controller state model; design trace formats and compare synthetic vs device evidence when the board is available.
+**Next engineering slice:** preserve the now-complete GenCAD source graph and provenance, strengthen malformed-input handling, build a state-driven synthetic power/fan model with explicit input faults, unify evidence and UI event contracts, and compare synthetic vs future authorized physical traces. The complete `$SIGNALS` data is already archived privately.
 
 Avoid a cycle-accurate GPU emulator until a small, falsifiable target and good hardware traces justify its cost.
 
