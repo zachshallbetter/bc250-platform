@@ -12,7 +12,11 @@ values). It records:
   (page/index/data at the LDN 0x0B base), directly or through helper functions;
 - AMI-style Super I/O init tables ({u16 port, u8 and-mask, u8 or-mask}) that
   code walks, and fan-curve channel tables that select presets from the Setup
-  variable.
+  variable;
+- stores to PCI ECAM addresses (the FCH LPC bridge decode registers);
+- per channel and selectable curve, the writes the curve-writer function would
+  make, found by tracking it again with that channel's number and curve address
+  as inputs (abstract interpretation of the code, not execution).
 
 Output: JSON (schemas/sio-init.schema.json). Each record carries an evidence
 grade: ``code_found`` when every value was read from an instruction immediate
@@ -27,6 +31,7 @@ are safe operating limits, or what the Super I/O's own program (in its separate
 SPI flash) does with them.
 """
 import argparse
+import itertools
 import json
 import struct
 import sys
@@ -35,14 +40,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bios_profile as bp  # noqa: E402
 
-SCHEMA_VERSION = "0.1"
-EXTRACTOR = {"tool": "tools/sio_init.py", "version": "0.1",
+SCHEMA_VERSION = "0.2"
+EXTRACTOR = {"tool": "tools/sio_init.py", "version": "0.2",
              "disassembler": "stdlib x86 length decoder and constant tracker in tools/sio_init.py"}
 TARGET_MODULES = ("NCT6686DPeiInit", "FanTuningPei", "FanTuningDxe", "SioDxeInit", "GenericSio",
                   "SioDynamicSetup", "SmmGenericSio")
 CONFIG_PAIRS = ((0x2E, 0x2F), (0x4E, 0x4F))
 ENTER_KEYS = (0x87, 0x01, 0x55, 0xA0, 0xAA)  # 0x87 0x87 is the Nuvoton key; others for other vendors
 EXIT_KEY = 0xAA
+ECAM_BASE, ECAM_SIZE = 0xE0000000, 0x10000000  # PCIe ECAM window the P3.00 code addresses
 HWM_LDN = 0x0B  # NCT6683/6686 hardware monitor / EC logical device (Linux nct6683 driver)
 EC_FRAME = 0xFF  # value written to the EC page register to close an access (Linux nct6683 driver)
 MACHINES = {0x14C: 32, 0x8664: 64}
@@ -293,6 +299,8 @@ class State:
         self.stack = []           # pushed values, top last
         self.depth = 0 if entry else None   # bytes pushed since function entry
         self.frame = None         # depth at which ebp/rbp was set to esp
+        self.memory = None        # context runs: callable(addr, size) -> int | None
+        self.clobbers = {}        # leaf callee va -> registers it may change
         if entry and bits == 64:
             for k, r in enumerate(ARG_REGS64):
                 self.regs[r] = (Sym("arg", k), 64)
@@ -326,6 +334,19 @@ class State:
         for r in regs:
             self.regs.pop(r, None)
 
+    def copy(self):
+        other = State(self.bits)
+        other.regs, other.stack = dict(self.regs), list(self.stack)
+        other.depth, other.frame, other.memory = self.depth, self.frame, self.memory
+        other.clobbers = self.clobbers
+        return other
+
+    def unknown(self):
+        """An empty state that keeps this run's memory view and callee clobber sets."""
+        other = State(self.bits)
+        other.memory, other.clobbers = self.memory, self.clobbers
+        return other
+
     def push(self, val):
         self.stack.append(val)
         if self.depth is not None:
@@ -335,6 +356,19 @@ class State:
         if self.depth is not None:
             self.depth -= self.bits // 8
         return self.stack.pop() if self.stack else None
+
+
+def meet(a, b):
+    """State at a join: keep only what every incoming path agrees on."""
+    if a is None:
+        return b.copy()
+    out = a.unknown()
+    out.regs = {k: v for k, v in a.regs.items() if b.regs.get(k) == v}
+    if a.depth is not None and a.depth == b.depth and len(a.stack) == len(b.stack):
+        out.depth = a.depth
+        out.stack = [x if x == y else None for x, y in zip(a.stack, b.stack)]
+        out.frame = a.frame if a.frame == b.frame else None
+    return out
 
 
 def _arg_reg(state, r):
@@ -359,8 +393,9 @@ def _stack_arg(state, base, disp):
     return off // 4 if off >= 0 and off % 4 == 0 else None
 
 
-def _mem_source(state, insn, img):
-    """Symbolic value of a memory operand: a stack argument or initialized data."""
+def _mem_source(state, insn, img, size=1):
+    """Value of a memory operand: a stack argument, initialized data, or (in a
+    context run) the bytes the run's memory view supplies for a known address."""
     mod, rm = insn.modrm >> 6, insn.modrm & 7
     if state.bits == 64 and mod == 0 and rm == 5:
         return Sym("mem", insn.va + insn.length + insn.disp)
@@ -372,6 +407,10 @@ def _mem_source(state, insn, img):
     arg = _stack_arg(state, base, insn.disp)
     if arg is not None:
         return Sym("arg", arg)
+    if state.memory is not None and base != R["sp"]:
+        addr = state.get(base, 64)
+        if isinstance(addr, int):
+            return state.memory((addr + insn.disp) & _mask(64), size)
     if state.bits == 64 and base == R["sp"] and state.depth is not None:
         off = insn.disp - state.depth - 8
         if off >= 0x20 and off % 8 == 0:
@@ -395,6 +434,8 @@ def _alu(op_kind, a, b, width):
 
 GROUP1 = {0: "add", 1: "or", 4: "and", 5: "sub", 6: "xor"}
 ACC_OPS = {0x04: "add", 0x0C: "or", 0x24: "and", 0x2C: "sub", 0x34: "xor"}
+REG_ALU = {o + d: k for o, k in ((0x00, "add"), (0x08, "or"), (0x20, "and"), (0x28, "sub"), (0x30, "xor"))
+           for d in range(4)}
 NOP_OPS = set(range(0x38, 0x3E)) | {0x84, 0x85, 0xA8, 0xA9, 0x90, 0xCC, 0xFA, 0xFB, 0xFC, 0xFD, 0xF8, 0xF9}
 
 
@@ -414,7 +455,7 @@ def step(state, insn, img, events):
                     v = state.get(src, src_w)
                     state.set(dst, v, 32, full=True)
             else:
-                state.set(dst, _mem_source(state, insn, img), 32, full=True)
+                state.set(dst, _mem_source(state, insn, img, src_w // 8), 32, full=True)
             return
         if 0x80 <= op <= 0x8F:
             return
@@ -462,7 +503,10 @@ def step(state, insn, img, events):
         width = 8 if op in (0x88, 0x8A) else wfull
         if insn.modrm >> 6 != 3:
             if op in (0x8A, 0x8B):
-                state.set(_reg(insn, "reg"), _mem_source(state, insn, img), width, full=width >= 32)
+                state.set(_reg(insn, "reg"), _mem_source(state, insn, img, width // 8), width, full=width >= 32)
+            elif insn.modrm >> 6 == 0 and insn.modrm & 7 == 5 and state.bits == 32:
+                events.append({"kind": "store", "va": insn.va, "addr": insn.disp & 0xFFFFFFFF,
+                               "value": state.get(_reg(insn, "reg"), width), "width": width})
             return  # stores do not change registers
         src, dst = (_reg(insn, "reg"), _reg(insn, "rm")) if op in (0x88, 0x89) else (_reg(insn, "rm"), _reg(insn, "reg"))
         if width == 8 and (state.bits == 32 or not insn.rex) and (src >= 4 and src < 8 or dst >= 4 and dst < 8):
@@ -478,6 +522,15 @@ def step(state, insn, img, events):
     if op in (0x30, 0x31, 0x32, 0x33) and insn.modrm >> 6 == 3 and _reg(insn, "reg") == _reg(insn, "rm"):
         width = 8 if op in (0x30, 0x32) else wfull
         state.set(_reg(insn, "reg"), 0, width, full=width >= 32)
+        return
+    if op in REG_ALU and insn.modrm >> 6 == 3:
+        width = 8 if op & 1 == 0 else wfull
+        a, b = (_reg(insn, "rm"), _reg(insn, "reg")) if op & 2 == 0 else (_reg(insn, "reg"), _reg(insn, "rm"))
+        if width == 8 and (state.bits == 32 or not insn.rex) and (4 <= a < 8 or 4 <= b < 8):
+            state.set(a - 4 if 4 <= a < 8 else a, None, 32)
+            return
+        state.set(a, _alu(REG_ALU[op], state.get(a, width), state.get(b, width), width), width,
+                  full=width >= 32)
         return
     if op in ACC_OPS:
         state.set(0, _alu(ACC_OPS[op], state.get(0, 8), insn.imm & 0xFF, 8), 8)
@@ -512,6 +565,20 @@ def step(state, insn, img, events):
         if rm != 4 and not (insn.modrm >> 6 == 0 and rm == 5):
             base = state.get(_reg(insn, "rm"), 32)
             val = _alu("add", base, insn.disp, 64) if base is not None else None
+            known = state.regs.get(_reg(insn, "rm"))
+            if val is None and known and isinstance(known[0], int) and known[1] < 32:
+                # Only the low bits of the base are known: so are the result's.
+                state.set(dst, (known[0] + insn.disp) & _mask(known[1]), known[1])
+                return
+        elif rm == 4:
+            sib = insn.sib
+            idx = ((sib >> 3) & 7) | (8 if insn.rex & 2 else 0)
+            base_r = (sib & 7) | (8 if insn.rex & 1 else 0)
+            no_base = insn.modrm >> 6 == 0 and sib & 7 == 5
+            base = 0 if no_base else state.get(base_r, 32)
+            index = 0 if idx == 4 else state.get(idx, 32)
+            if isinstance(base, int) and isinstance(index, int):
+                val = (base + (index << (sib >> 6)) + insn.disp) & _mask(32 if not insn.rex & 8 else 64)
         state.set(dst, val, wfull, full=True)
         return
     if state.bits == 32 and 0x40 <= op <= 0x4F:
@@ -537,7 +604,7 @@ def step(state, insn, img, events):
         args = [state.stack[-1 - k] if k < len(state.stack) else None for k in range(6)] \
             if state.bits == 32 else [_arg_reg(state, r) for r in ARG_REGS64]
         events.append({"kind": "call", "va": insn.va, "target": insn.rel_target, "args": args})
-        state.clobber(VOLATILE[state.bits])
+        state.clobber(state.clobbers.get(insn.rel_target, VOLATILE[state.bits]))
         return
     if op == 0xFF and (insn.modrm >> 3) & 7 in (2, 3):
         state.clobber(VOLATILE[state.bits])
@@ -549,13 +616,100 @@ def step(state, insn, img, events):
         return
     if op in (0xC6, 0xC7) and insn.modrm >> 6 != 3:
         return  # store immediate
+    if op in (0xA2, 0xA3):  # mov [moffs], al/eax
+        width = 8 if op == 0xA2 else wfull
+        events.append({"kind": "store", "va": insn.va, "addr": insn.imm & _mask(state.bits),
+                       "value": state.get(0, width), "width": width})
+        return
     if op == 0x98:
         state.clobber((0,))
         return
-    if op == 0x99:
-        state.clobber((2,))
+    if op == 0x99:  # cdq/cqo
+        width = 64 if insn.rex & 8 else 32
+        eax = state.get(0, width)
+        state.set(2, None if not isinstance(eax, int) else (_mask(width) if eax >> (width - 1) else 0),
+                  width, full=True)
+        return
+    if _arith(state, insn, w32, wfull):
         return
     _clobber_dest(state, insn)
+
+
+def _signed_of(v, width):
+    return v - (1 << width) if v >> (width - 1) else v
+
+
+def _arith(state, insn, w32, wfull):
+    """Multiply, divide, shift, not and neg on register operands with known values."""
+    op = insn.op
+    if insn.two or insn.modrm is None or insn.modrm >> 6 != 3:
+        return False
+    sub, rm = (insn.modrm >> 3) & 7, _reg(insn, "rm")
+    if op in (0x69, 0x6B):
+        src = state.get(rm, wfull)
+        val = (src * insn.imm) & _mask(wfull) if isinstance(src, int) else None
+        state.set(_reg(insn, "reg"), val, wfull, full=wfull >= 32)
+        return True
+    if op in (0xF6, 0xF7) and sub >= 2:
+        width = 8 if op == 0xF6 else wfull
+        if width == 8 and state.bits == 32 and rm >= 4:
+            return False
+        src = state.get(rm, width)
+        if sub in (2, 3):
+            val = None if not isinstance(src, int) else ((~src if sub == 2 else -src) & _mask(width))
+            state.set(rm, val, width, full=width >= 32)
+            return True
+        acc = state.get(0, width)
+        if width == 8:
+            if sub in (4, 5) and isinstance(acc, int) and isinstance(src, int):
+                prod = acc * src if sub == 4 else _signed_of(acc, 8) * _signed_of(src, 8)
+                state.set(0, prod & 0xFFFF, 16)
+            else:
+                state.set(0, None, 32)
+            return True
+        hi = state.get(2, width)
+        if sub in (4, 5):
+            if isinstance(acc, int) and isinstance(src, int):
+                prod = acc * src if sub == 4 else _signed_of(acc, width) * _signed_of(src, width)
+                prod &= _mask(2 * width)
+                state.set(0, prod & _mask(width), width, full=True)
+                state.set(2, prod >> width, width, full=True)
+            else:
+                state.clobber((0, 2))
+            return True
+        if isinstance(acc, int) and isinstance(hi, int) and isinstance(src, int) and src:
+            num = (hi << width) | acc
+            if sub == 6:
+                q, r = divmod(num, src)
+            else:
+                n, d = _signed_of(num, 2 * width), _signed_of(src, width)
+                q = abs(n) // abs(d) * (1 if (n < 0) == (d < 0) else -1)
+                r = n - q * d
+            if -(1 << (width - 1)) <= q < (1 << width):
+                state.set(0, q & _mask(width), width, full=True)
+                state.set(2, r & _mask(width), width, full=True)
+                return True
+        state.clobber((0, 2))
+        return True
+    if op in (0xC0, 0xC1, 0xD0, 0xD1, 0xD2, 0xD3) and sub in (4, 5, 7):
+        width = 8 if op in (0xC0, 0xD0, 0xD2) else wfull
+        if width == 8 and state.bits == 32 and rm >= 4:
+            return False
+        count = insn.imm if op in (0xC0, 0xC1) else (1 if op in (0xD0, 0xD1) else state.get(1, 8))
+        val = state.get(rm, width)
+        if isinstance(val, int) and isinstance(count, int):
+            count &= 0x3F if width == 64 else 0x1F
+            if sub == 4:
+                val = (val << count) & _mask(width)
+            elif sub == 5:
+                val >>= count
+            else:
+                val = (_signed_of(val, width) >> count) & _mask(width)
+        else:
+            val = None
+        state.set(rm, val, width, full=width >= 32)
+        return True
+    return False
 
 
 def _clobber_dest(state, insn):
@@ -581,38 +735,193 @@ def _clobber_dest(state, insn):
         state.clobber((0, 2))  # mul/imul/div/idiv
 
 
-def trace(img):
-    """Sweep executable sections; return instructions, events per function and errors."""
-    bits = img["bits"]
+STOPS = (0xC3, 0xC2, 0xCC, 0xE9, 0xEB)
+
+
+def code_insns(img):
+    """Linear sweep of every executable section."""
     insns, errors = [], 0
     for s in img["sections"]:
         if not s["exec"]:
             continue
         code = img["data"][s["raw"]:s["raw"] + s["size"]]
-        part, err = sweep(code, img["base"] + s["va"], bits)
+        part, err = sweep(code, img["base"] + s["va"], img["bits"])
         insns += part
         errors += err
-    calls = {i.rel_target for i in insns if not i.two and i.op == 0xE8}
-    calls.add(img["base"] + img["entry"])
-    branches = {i.rel_target for i in insns if i.rel_target is not None} - calls
-    functions, cur, state = {}, None, State(bits)
+    return insns, errors
+
+
+def function_starts(img, insns):
+    starts = {i.rel_target for i in insns if not i.two and i.op == 0xE8}
+    starts.add(img["base"] + img["entry"])
+    return starts
+
+
+def run(img, insns, entry):
+    """Track one function's instructions from an entry state.
+
+    State flows along fall-through and into forward branch targets, where it is
+    merged with what the other incoming paths agree on. Targets of backward
+    branches (loop heads) start from nothing, so loop-carried values are never
+    assumed. Returns the function's port, store and call events in address order.
+    """
+    events = []
+    if not insns:
+        return events
+    lo, hi = insns[0].va, insns[-1].va
+    loop_heads = {i.rel_target for i in insns
+                  if i.rel_target is not None and lo <= i.rel_target <= hi and i.rel_target <= i.va}
+    pending, state, live, cond = {}, entry.copy(), True, None
+    skipped, dead = set(), False  # targets of decided not-taken branches; inside such code
     for insn in insns:
-        if insn.va in calls:
-            cur = insn.va
-            state = State(bits, entry=True)
-        elif insn.va in branches:
-            state.regs.clear()
-            state.stack = []
-            state.depth = state.frame = None
-        if cur is None:
-            cur = insn.va
-        events = functions.setdefault(cur, [])
+        if insn.va in loop_heads:
+            state, live, dead = entry.unknown(), True, False
+        elif insn.va in pending:
+            state = meet(state, pending.pop(insn.va)) if live else pending.pop(insn.va)
+            live, dead = True, False
+        elif not live:
+            if dead or insn.va in skipped:
+                dead, cond = True, None
+                continue  # unreachable on this run's decided path
+            state, live = entry.unknown(), True
+        prev, cond = cond, _compare(state, insn)
         step(state, insn, img, events)
-        if not insn.two and insn.op in (0xC3, 0xC2, 0xE9, 0xEB, 0xCC):
-            state.regs.clear()
-            state.stack = []
-            state.depth = state.frame = None
+        target = insn.rel_target
+        is_call = not insn.two and insn.op == 0xE8
+        taken = _branch_taken(insn, prev)
+        if target is not None and not is_call and lo <= target <= hi and target > insn.va:
+            if taken is False:
+                skipped.add(target)
+            else:
+                pending[target] = meet(pending.get(target), state)
+        if taken is True:
+            skipped.add(insn.va + insn.length)
+        if not insn.two and insn.op in STOPS or taken is True:
+            live = False
+    return events
+
+
+def _compare(state, insn):
+    """(kind, a, b, width) for a cmp/test whose operands are known, else None."""
+    if insn.two or insn.modrm is None and insn.op not in (0x3C, 0x3D, 0xA8, 0xA9):
+        return None
+    op = insn.op
+    wfull = 64 if insn.rex & 8 else (16 if insn.opsize else 32)
+    if op in (0x3C, 0xA8):
+        return ("cmp" if op == 0x3C else "test", state.get(0, 8), insn.imm & 0xFF, 8)
+    if op in (0x3D, 0xA9):
+        return ("cmp" if op == 0x3D else "test", state.get(0, wfull), insn.imm & _mask(wfull), wfull)
+    if insn.modrm >> 6 != 3:
+        return None
+    rm, reg = _reg(insn, "rm"), _reg(insn, "reg")
+    if op in (0x80, 0x83, 0x81) and (insn.modrm >> 3) & 7 == 7:
+        width = 8 if op == 0x80 else wfull
+        return ("cmp", state.get(rm, width), insn.imm & _mask(width), width)
+    if op == 0xF6 and (insn.modrm >> 3) & 7 == 0:
+        return ("test", state.get(rm, 8), insn.imm & 0xFF, 8)
+    if op in (0x38, 0x39, 0x3A, 0x3B, 0x84, 0x85):
+        width = 8 if op in (0x38, 0x3A, 0x84) else wfull
+        a, b = (rm, reg) if op in (0x38, 0x39, 0x84, 0x85) else (reg, rm)
+        return ("test" if op in (0x84, 0x85) else "cmp", state.get(a, width), state.get(b, width), width)
+    return None
+
+
+def _branch_taken(insn, cond):
+    """True/False when a conditional jump right after a known cmp/test is decided, else None."""
+    if cond is None or not isinstance(cond[1], int) or not isinstance(cond[2], int):
+        return None
+    cc = insn.op - 0x70 if not insn.two and 0x70 <= insn.op <= 0x7F else \
+        (insn.op - 0x80 if insn.two and 0x80 <= insn.op <= 0x8F else None)
+    if cc is None:
+        return None
+    kind, a, b, width = cond
+    res = (a & b) if kind == "test" else (a - b) & _mask(width)
+    sa, sb = _signed_of(a, width), _signed_of(b, width)
+    zf, sf = res == 0, bool(res >> (width - 1))
+    cf = False if kind == "test" else a < b
+    of = False if kind == "test" else not (-(1 << (width - 1)) <= sa - sb < (1 << (width - 1)))
+    lt = sf != of
+    table = {0: of, 1: not of, 2: cf, 3: not cf, 4: zf, 5: not zf, 6: cf or zf, 7: not (cf or zf),
+             8: sf, 9: not sf, 0xC: lt, 0xD: not lt, 0xE: zf or lt, 0xF: not (zf or lt)}
+    return table.get(cc)
+
+
+def split_functions(img, insns):
+    """Instruction slices keyed by start: call targets, the entry point, and code that
+    follows a function's last `ret`/`jmp` (reached only indirectly, if at all).
+
+    A function ends at a `ret`, `jmp` or `int3` that no forward branch inside it
+    jumps past; `int3` padding between functions is dropped.
+    """
+    starts = function_starts(img, insns)
+    out, cur, reach = {}, None, -1
+    for insn in insns:
+        if insn.va in starts or cur is None:
+            if not insn.two and insn.op == 0xCC and insn.va not in starts:
+                continue
+            cur, reach = insn.va, -1
+        out.setdefault(cur, []).append(insn)
+        if insn.rel_target is not None and not (not insn.two and insn.op == 0xE8) and insn.rel_target > insn.va:
+            reach = max(reach, insn.rel_target)
+        if not insn.two and insn.op in STOPS and reach <= insn.va:
+            cur = None
+    return out
+
+
+def leaf_writes(img, body):
+    """Registers a call-free function may change, or None if it calls anything.
+
+    Each instruction is stepped from a state whose registers hold placeholders;
+    a register counts as written if the step changes it. A register that is
+    only popped back after being pushed counts as preserved.
+    """
+    written, pushed, popped = set(), set(), set()
+    for insn in body:
+        if not insn.two and insn.op in (0xE8, 0x9A) or not insn.two and insn.op == 0xFF \
+                and insn.modrm is not None and (insn.modrm >> 3) & 7 in (2, 3):
+            return None
+        st = State(img["bits"])
+        st.regs = {r: (Sym("in", r), 64) for r in range(16)}
+        st.stack, st.depth = [Sym("stack", k) for k in range(8)], 0
+        step(st, insn, img, [])
+        changed = {r for r in range(16) if st.regs.get(r) != (Sym("in", r), 64)} - {R["sp"]}
+        if not insn.two and 0x50 <= insn.op <= 0x57:
+            pushed.add((insn.op & 7) | (8 if insn.rex & 1 else 0))
+        elif not insn.two and 0x58 <= insn.op <= 0x5F:
+            popped |= changed
+            continue
+        written |= changed
+    saved = pushed & popped
+    return (written - saved) | (popped - pushed)
+
+
+def trace(img):
+    """Sweep executable sections; return instructions, events per function and errors."""
+    insns, errors = code_insns(img)
+    bodies = split_functions(img, insns)
+    starts = function_starts(img, insns)
+    clobbers = {}
+    for fva, body in bodies.items():
+        w = leaf_writes(img, body)
+        if w is not None:
+            clobbers[fva] = tuple(sorted(w | {0}))
+    functions = {}
+    for fva, body in bodies.items():
+        entry = State(img["bits"], entry=fva in starts)
+        entry.clobbers = clobbers
+        functions[fva] = run(img, body, entry)
+    img["clobbers"] = clobbers
     return insns, functions, errors
+
+
+def context_run(img, body, regs, memory):
+    """Re-run one function with chosen register inputs and a memory view."""
+    entry = State(img["bits"], entry=True)
+    entry.memory = memory
+    entry.clobbers = img.get("clobbers", {})
+    for r, v in regs.items():
+        entry.set(r, v, 64, full=True)
+    return run(img, body, entry)
 
 
 # ------------------------------------------------------------------ protocol interpretation
@@ -627,6 +936,11 @@ def interpret(events, hwm_base, summaries):
             if summary:
                 for op in summary:
                     ops.append(_bind(op, ev))
+            continue
+        if ev["kind"] == "store":
+            if ECAM_BASE <= ev["addr"] < ECAM_BASE + ECAM_SIZE:
+                ops.append({"op": "mmio_write", "va": ev["va"], "address": ev["addr"],
+                            "value": ev["value"], "width": ev["width"]})
             continue
         port = ev["port"]
         if not isinstance(port, int):
@@ -684,7 +998,12 @@ def _subst(v, args):
 
 
 def _bind(op, call):
-    bound = {k: (_subst(v, call["args"]) if k in ("page", "index", "value", "register", "ldn") else v)
+    """Instantiate a helper operation at a call site. The operands reach 8-bit port
+    writes inside the helper, so a bound integer is reduced to its low byte."""
+    def sub(v):
+        v = _subst(v, call["args"])
+        return v & 0xFF if isinstance(v, int) else v
+    bound = {k: (sub(v) if k in ("page", "index", "value", "register", "ldn") else v)
              for k, v in op.items()}
     bound["via_call"] = call["va"]
     bound["helper_va"] = op.get("helper_va", op["va"])
@@ -837,6 +1156,122 @@ def decode_presets(img, va):
     return presets
 
 
+# ------------------------------------------------------------------ curve writer replay
+CUSTOM_VA = 0x7FFF0000  # where a context run places the custom curve built from Setup bytes
+REG_NAMES = {32: ("eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"),
+             64: ("rax", "rcx", "rdx", "rbx", "rsp", "rbp", "rsi", "rdi",
+                  "r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15")}
+
+
+def memory_view(img, extra=None):
+    """Initialized data of the module, plus an optional (address, bytes) region."""
+    def mem(addr, size):
+        if extra and extra[0] <= addr and addr + size <= extra[0] + len(extra[1]):
+            return int.from_bytes(extra[1][addr - extra[0]:addr - extra[0] + size], "little")
+        raw = read(img, addr, size)
+        return int.from_bytes(raw, "little") if raw else None
+    return mem
+
+
+def curve_ops(img, body, fan_reg, curve_reg, fan, curve_va, extra=None):
+    """EC accesses one channel's curve writer makes for given inputs."""
+    events = context_run(img, body, {fan_reg: fan, curve_reg: curve_va}, memory_view(img, extra))
+    return [o for o in interpret(events, img["hwm"], img["summaries"]) if o["op"] in ("ec_write", "ec_read")]
+
+
+def find_curve_writer(img, fan_tables):
+    """The function that programs one channel's curve, and which registers carry the
+    channel number and the curve address.
+
+    Candidates are functions with at least eight EC writes whose index is not
+    constant. Each register pair is tried with a decoded channel and preset; a
+    binding is accepted only if every temperature point of that preset appears
+    among the values written, and the binding resolving most writes wins.
+    """
+    if not fan_tables or img["hwm"] is None:
+        return None
+    entry = fan_tables[0]["entries"][0]
+    preset_va = entry["preset_tables"][0] + 11
+    temps = set(read(img, preset_va, 5))
+    bodies = split_functions(img, img["insns"])
+    regs = (0, 1, 2) if img["bits"] == 32 else ARG_REGS64
+    best = None
+    for fva, events in img["functions"].items():
+        if fva not in bodies:
+            continue
+        ops = interpret(events, img["hwm"], img["summaries"])
+        if sum(1 for o in ops if o["op"] == "ec_write" and isinstance(o.get("page"), int)
+               and not isinstance(o.get("index"), int)) < 8:
+            continue
+        for fan_reg, curve_reg in itertools.permutations(regs, 2):
+            got = curve_ops(img, bodies[fva], fan_reg, curve_reg, entry["fan"], preset_va)
+            resolved = [o for o in got if o["op"] == "ec_write"
+                        and all(isinstance(o.get(k), int) for k in ("page", "index", "value"))]
+            if temps <= {o["value"] for o in resolved} and (best is None or len(resolved) > best["resolved"]):
+                best = {"va": fva, "fan_register": fan_reg, "curve_register": curve_reg,
+                        "resolved": len(resolved), "body": bodies[fva]}
+    return best
+
+
+def build_curve_records(img, meta, fan_tables, writer, questions, setup_bytes):
+    """One record per channel and selectable curve, listing the writes in order."""
+    if writer is None:
+        return []
+    names = REG_NAMES[img["bits"]]
+    records = []
+    for t in fan_tables:
+        for e in t["entries"]:
+            sel_off, mode_off = e["selector_offset"], e["mode_offset"]
+            sel_q = questions.get(sel_off, [])
+            options = {o["value"] for q in sel_q for o in (q.get("options") or [])}
+            stored_mode = setup_bytes[mode_off] if setup_bytes and mode_off < len(setup_bytes) else None
+            stored_sel = setup_bytes[sel_off] if setup_bytes and sel_off < len(setup_bytes) else None
+            selections = [("preset", k, j) for k in range(2) for j in range(4)]
+            if setup_bytes:
+                selections.append(("custom", None, None))
+            for kind, k, j in selections:
+                extra = None
+                if kind == "preset":
+                    curve_va = e["preset_tables"][k] + 11 * j
+                    sel_values = [v for v, pj in FAN_SELECTOR_PRESET.items() if pj == j]
+                else:
+                    curve = setup_bytes[sel_off + 2:sel_off + 11] + b"\0\0\0"
+                    curve_va, extra = CUSTOM_VA, (CUSTOM_VA, curve)
+                    sel_values = sorted(v for v in options | {0} if v not in FAN_SELECTOR_PRESET)
+                mode_values = [v for v, tk in FAN_MODE_TABLE.items() if tk == k] if k is not None \
+                    else sorted(FAN_MODE_TABLE)
+                table_ok = stored_mode in FAN_MODE_TABLE and (k is None or FAN_MODE_TABLE[stored_mode] == k)
+                menu = bool(set(sel_values) & options) and table_ok
+                stored = table_ok and stored_sel in sel_values
+                writes = []
+                for o in curve_ops(img, writer["body"], writer["fan_register"], writer["curve_register"],
+                                   e["fan"], curve_va, extra):
+                    w = {"op": o["op"], "location": _location(img, meta, o["va"]),
+                         **{f: _fmt(o.get(f)) for f in ("page", "index", "value") if f in o}}
+                    unresolved = [f for f in ("page", "index", "value") if f in o and not isinstance(o.get(f), int)]
+                    if unresolved:
+                        w["unresolved"] = unresolved
+                    writes.append(w)
+                setup = {"selector": sel_q, "selector_offset": sel_off, "selector_values": sel_values,
+                         "mode_offset": mode_off, "mode": questions.get(mode_off, []),
+                         "mode_values": mode_values, "menu_selectable": menu, "stored_selection": stored}
+                if kind == "custom":
+                    setup["custom_curve"] = [q for off in range(sel_off + 2, sel_off + 11)
+                                             for q in questions.get(off, [])]
+                records.append({
+                    "module": meta["name"], "kind": "fan_curve_writes", "via": "context_trace",
+                    "location": _location(img, meta, writer["va"]), "fan": e["fan"],
+                    "selection": {"kind": kind, "preset_table": k, "preset": j,
+                                  "curve_va": None if kind == "custom" else curve_va},
+                    "writer": {"va": writer["va"], "fan_register": names[writer["fan_register"]],
+                               "curve_register": names[writer["curve_register"]]},
+                    "setup": setup, "writes": writes, "value_source": "context_trace",
+                    "evidence_grade": "inferred",
+                    "note": "Curve writer re-run statically with this channel and curve as inputs; "
+                            "register binding and inputs come from the decoded channel table."})
+    return records
+
+
 # ------------------------------------------------------------------ setup linkage
 def setup_questions(menus, varstore="Setup"):
     """Map (varstore, offset) to the Setup questions that store there."""
@@ -900,6 +1335,7 @@ def analyze_module(name, guid, kind, payload, image, top_offset, compressed, hwm
         raise bp.ImageError(f"{name}: unsupported machine")
     hit = -1 if compressed else image.find(payload)
     payload_at = hit if hit >= 0 and image.find(payload, hit + 1) < 0 else None
+    container = compressed_container(image, top_offset, payload) if compressed else None
     insns, functions, errors = trace(img)
     tables = find_init_tables(img, insns)
     for t in tables:  # an init table run through the protocol gives the HWM base first
@@ -925,7 +1361,59 @@ def analyze_module(name, guid, kind, payload, image, top_offset, compressed, hwm
             "instructions": len(insns), "undecoded_bytes": errors,
             "port_events": sum(1 for ev in sum(functions.values(), []) if ev["kind"] in ("in", "out")),
             "helpers": len(summaries), "init_tables": len(tables)}
+    if container:
+        meta["compressed_container"] = container
+    img.update(insns=insns, functions=functions, summaries=summaries, hwm=hwm_base)
     return img, meta, ops, tables, hwm_base
+
+
+def compressed_container(image, top_offset, payload):
+    """Where a module stored in an LZMA section sits: the section's image offset and
+    the payload's offset in the decompressed stream (a reproducible two-step locator)."""
+    if top_offset + 0x20 > len(image):
+        return None
+    attrs = image[top_offset + 0x13]
+    size = int.from_bytes(image[top_offset + 0x14:top_offset + 0x17], "little")
+    hdr = 24
+    if attrs & 0x01:
+        size, hdr = struct.unpack_from("<Q", image, top_offset + 0x18)[0], 32
+    try:
+        found = _find_lzma(image, top_offset + hdr, min(top_offset + size, len(image)), 0)
+    except (IndexError, struct.error):
+        return None
+    for sec_off, data_off, data_len in found:
+        key = (id(image), data_off, data_len)
+        if key not in _DECOMPRESSED:
+            _DECOMPRESSED.clear()
+            _DECOMPRESSED[key] = bp._lzma(bytes(image[data_off:data_off + data_len]))
+        dec = _DECOMPRESSED[key]
+        at = dec.find(payload)
+        if at >= 0 and dec.find(payload, at + 1) < 0:
+            return {"section_image_offset": sec_off, "data_image_offset": data_off,
+                    "compressed_size": data_len, "decompressed_size": len(dec),
+                    "payload_decompressed_offset": at}
+    return None
+
+
+_DECOMPRESSED = {}  # one decompressed section kept while modules from it are located
+
+
+def _find_lzma(buf, start, end, depth):
+    """(section offset, data offset, data length) of LZMA GUID-defined sections in [start, end)."""
+    out, pos = [], start
+    while pos + 4 <= end and depth <= bp.MAX_SECTION_DEPTH:
+        size, stype, hdr = int.from_bytes(buf[pos:pos + 3], "little"), buf[pos + 3], 4
+        if size == 0xFFFFFF:
+            size, hdr = struct.unpack_from("<I", buf, pos + 4)[0], 8
+        if size < hdr or pos + size > end:
+            break
+        if stype == 0x02 and bp.guid(buf, pos + hdr) == bp.LZMA_GUID:
+            data_off = pos + struct.unpack_from("<H", buf, pos + hdr + 16)[0]
+            out.append((pos, data_off, pos + size - data_off))
+        elif stype == 0x02:
+            out += _find_lzma(buf, pos + struct.unpack_from("<H", buf, pos + hdr + 16)[0], pos + size, depth + 1)
+        pos = bp.align(pos + size, 4)
+    return out
 
 
 def _hwm_from_ops(ops):
@@ -939,6 +1427,11 @@ def _hwm_from_ops(ops):
 
 def _location(img, meta, va):
     off = file_offset(img, va)
+    cont = meta.get("compressed_container")
+    if cont and off is not None:
+        return {"va": va, "payload_offset": off, "image_offset": None,
+                "compressed": {"section_image_offset": cont["section_image_offset"],
+                               "decompressed_offset": cont["payload_decompressed_offset"] + off}}
     return {"va": va, "payload_offset": off,
             "image_offset": meta["payload_image_offset"] + off
             if meta["payload_image_offset"] is not None and off is not None else None}
@@ -948,10 +1441,11 @@ def build_records(img, meta, ops, fan_tables, questions, setup_bytes=None):
     records = []
     for o in ops:
         kind = {"sio_key": "sio_key", "sio_ldn": "sio_ldn_select", "sio_write": "sio_config_write",
-                "ec_write": "ec_write", "ec_read": "ec_read", "port_write": "port_write"}[o["op"]]
+                "ec_write": "ec_write", "ec_read": "ec_read", "port_write": "port_write",
+                "mmio_write": "mmio_write"}[o["op"]]
         if kind == "ec_read" and o.get("value") is None and o.get("index") is None:
             continue
-        fields = {k: o.get(k) for k in ("port", "ldn", "register", "page", "index", "value")}
+        fields = {k: o.get(k) for k in ("port", "ldn", "register", "page", "index", "address", "value")}
         unresolved = [k for k, v in fields.items() if k in o and not isinstance(v, int)]
         if kind == "ec_read":
             unresolved = [k for k in ("page", "index") if not isinstance(o.get(k), int)]
@@ -971,6 +1465,9 @@ def build_records(img, meta, ops, fan_tables, questions, setup_bytes=None):
             rec["initial_values"] = {k: _initial(img, fields[k]) for k in mem}
         if o.get("mask"):
             rec["mask"] = o["mask"]
+        if kind == "mmio_write":
+            rec["width"] = o["width"]
+            rec["ecam"] = ecam_decode(o["address"])
         if via == "table":
             rec["table"] = {"va": o["table_va"], "entry": o["entry"]}
         if "helper_body" in o:
@@ -1017,6 +1514,13 @@ def build_records(img, meta, ops, fan_tables, questions, setup_bytes=None):
     return records
 
 
+def ecam_decode(addr):
+    """PCIe ECAM fields of an address in the window at ECAM_BASE."""
+    off = addr - ECAM_BASE
+    return {"bus": off >> 20 & 0xFF, "device": off >> 15 & 0x1F, "function": off >> 12 & 0x7,
+            "register": off & 0xFFF}
+
+
 def _initial(img, sym):
     raw = read(img, sym[1] + sym[2], 1)
     return raw[0] if raw else None
@@ -1050,9 +1554,14 @@ def recover(image, file_name, label=None):
             modules.append({"name": f["name"], "guid": f["guid"], "container_ffs_offset": top_offset,
                             "compressed": compressed, "status": "parse_error", "error": str(exc)})
             continue
-        insns, _, _ = trace(img)
-        fan = find_fan_tables(img, insns, setup_size) if setup_size else []
+        fan = find_fan_tables(img, img["insns"], setup_size) if setup_size else []
         recs = build_records(img, meta, ops, fan, questions, setup_bytes)
+        writer = find_curve_writer(img, fan)
+        recs += build_curve_records(img, meta, fan, writer, questions, setup_bytes)
+        if writer:
+            meta["curve_writer"] = {"va": writer["va"],
+                                    "fan_register": REG_NAMES[img["bits"]][writer["fan_register"]],
+                                    "curve_register": REG_NAMES[img["bits"]][writer["curve_register"]]}
         meta["status"] = "analyzed"
         meta["records"] = len(recs)
         modules.append(meta)
@@ -1078,8 +1587,11 @@ def recover(image, file_name, label=None):
         "records": records,
         "limitations": [
             "Static disassembly only; no firmware code is executed or emulated.",
-            "Linear sweep with constant tracking reset at branch targets: values that depend on "
-            "runtime state, loops or memory are recorded as unresolved, not guessed.",
+            "Constant tracking merges forward paths, follows a branch only when its condition is "
+            "known, and starts loop heads from nothing: values that depend on runtime state, loops "
+            "or EC register contents are recorded as unresolved, not guessed.",
+            "Curve replays take their inputs from the decoded channel table; they are graded "
+            "inferred.",
             "Register meanings follow public sources (Linux nct6683 driver, Nuvoton datasheet) and "
             "are not confirmed for the BC-250 Super I/O program.",
             "Fan curves, thresholds and watchdog values are source-derived and unverified; they are "

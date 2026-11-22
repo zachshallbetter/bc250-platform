@@ -5,10 +5,12 @@ from vendor firmware. The code only has to exercise the static decoder: it is
 never executed, and the register numbers and values are arbitrary test data,
 not settings for any board.
 """
+import lzma
 import struct
 import uuid
 
 FFS2_GUID = "8c8ce578-8a3d-4f1c-9935-896185c32dd3"
+LZMA_GUID = "ee4e5898-3914-4259-9d6e-dc7bd79403cf"
 PEI_GUID = "1a1a1a1a-2b2b-4c3c-8d4d-5e5e5e5e5e5e"
 FAN_GUID = "2b2b2b2b-3c3c-4d4d-8e5e-6f6f6f6f6f6f"
 DXE_GUID = "3c3c3c3c-4d4d-4e5e-8f6f-707070707070"
@@ -27,6 +29,18 @@ FAN_PRESETS_A = [[30, 40, 50, 60, 70, 10, 20, 30, 40, 0, 0], [35, 45, 55, 65, 75
 FAN_PRESETS_B = [[31, 41, 51, 61, 71, 11, 21, 31, 41, 0, 0], [36, 46, 56, 66, 76, 16, 26, 36, 46, 0, 0],
                  [41, 51, 61, 71, 81, 21, 31, 41, 51, 0, 0], [0, 0, 0, 0, 0, 98, 98, 98, 98, 0, 0]]
 SETUP_SELECTOR, SETUP_MODE = 0x04, 0x20
+MMIO_ADDR = 0xE00A3048  # ECAM bus 0, device 0x14, function 3, register 0x48 (synthetic store)
+CURVE_STRIDE = 0x10     # synthetic curve writer: EC page 0x0B, index fan * 0x10 + k
+
+
+def ec_write_helper():
+    """cdecl ec_write(page, index, value) through the window at HWM."""
+    code = b"\xba" + d32(HWM) + b"\xb0\xff\xee"     # mov edx, base; mov al, 0xff; out
+    code += b"\x8a\x44\x24\x04\xee"                # mov al, [esp+4] (page); out
+    code += b"\x42\x8a\x44\x24\x08\xee"            # inc edx; mov al, [esp+8] (index); out
+    code += b"\x42\x8a\x44\x24\x0c\xee"            # inc edx; mov al, [esp+12] (value); out
+    code += b"\xba" + d32(HWM) + b"\xb0\xff\xee\xc3"  # close the access; ret
+    return code
 
 
 def g(text):
@@ -106,6 +120,7 @@ def pei_module():
     code += b"\xba" + d32(0x2E) + b"\xb0\xf5\xee"
     code += b"\xba" + d32(0x2F) + b"\xb0\x40\xee"
     code += b"\xba" + d32(0x2E) + b"\xb0\xaa\xee"
+    code += b"\xb0\x05\xa2" + d32(MMIO_ADDR)          # mov al, 5; mov [MMIO_ADDR], al
     code += b"\xc3"
     helper = len(code)
     code += b"\xba" + d32(HWM) + b"\xb0\xff\xee"    # mov edx, base; mov al, 0xff; out
@@ -126,19 +141,45 @@ def fan_module():
     presets_b = presets_a + 44
     data = fan_table_bytes(stride, count, presets_a, presets_b, 4)
     data += bytes(sum(FAN_PRESETS_A, [])) + bytes(sum(FAN_PRESETS_B, []))
-    code = bytearray()
+    code, calls = bytearray(), []        # calls: (offset of the e8, target label)
+
+    def call(label):
+        calls.append((len(code), label))
+        code.extend(b"\xe8\0\0\0\0")
+
     code += bytes([0x6A, count])                    # push count
     code += b"\x8d\x45\xc0"                         # lea eax, [ebp-0x40] (setup buffer)
     code += b"\x68" + d32(data_va)                  # push table
     code += b"\x50"                                 # push eax
-    call_at = len(code)
-    code += b"\xe8\0\0\0\0\x83\xc4\x0c\xc3"
-    callee = len(code)
+    call("loop")
+    code += b"\x83\xc4\x0c\xc3"
+    labels = {"loop": len(code)}
     code += b"\x8b\x74\x24\x08"                     # mov esi, [esp+8]
     code += b"\x83\xc6\x0f"                         # add esi, 0x0f
     code += b"\x83\xc6\x21"                         # add esi, 0x21 (stride)
+    call("writer")
     code += b"\xc3"
-    code[call_at + 1:call_at + 5] = rel32(t + call_at, t + callee)
+    # Curve writer: channel number in al, curve address in ecx.
+    labels["writer"] = len(code)
+    code += b"\x88\xc3\x89\xce"                     # mov bl, al; mov esi, ecx
+    code += b"\x0f\xb6\xfb\xc1\xe7\x04"             # movzx edi, bl; shl edi, 4
+    for k in range(5):                              # temperature points
+        code += bytes([0x0F, 0xB6, 0x46, k, 0x50, 0x8D, 0x47, k, 0x50, 0x6A, 0x0B])
+        call("helper")
+        code += b"\x83\xc4\x0c"
+    for j in range(4):                              # duty points, percent -> 0..255
+        code += bytes([0x0F, 0xB6, 0x46, 5 + j]) + b"\x69\xc0\xff\0\0\0\x99\x6a\x64\x59\xf7\xf9"
+        code += bytes([0x50, 0x8D, 0x47, 8 + j, 0x50, 0x6A, 0x0B])
+        call("helper")
+        code += b"\x83\xc4\x0c"
+    code += b"\x80\xfb\x02\x73\x0e"                 # cmp bl, 2; jae skip (channels 0 and 1 only)
+    code += b"\x6a\x5a\x6a\x40\x6a\x0a"             # ec_write(0x0A, 0x40, 0x5A)
+    call("helper")
+    code += b"\x83\xc4\x0c\xc3"                     # skip: ret
+    labels["helper"] = len(code)
+    code += ec_write_helper()
+    for at, label in calls:
+        code[at + 1:at + 5] = rel32(t + at, t + labels[label])
     return te_image(bytes(code), bytes(data))
 
 
@@ -206,10 +247,20 @@ def ui(name):
     return section(0x15, name.encode("utf-16-le") + b"\0\0")
 
 
+def lzma_section(inner):
+    """GUID-defined LZMA section, laid out as EDK2 LzmaCompress writes it."""
+    data = bytearray(lzma.compress(inner, format=lzma.FORMAT_ALONE))
+    data[5:13] = struct.pack("<Q", len(inner))
+    return section(0x02, g(LZMA_GUID) + struct.pack("<HH", 24, 0x01) + bytes(data))
+
+
 def build_image():
-    """64 KiB image: one volume holding the PEIM (TE) and the driver (PE32+)."""
+    """64 KiB image: one volume holding the PEIM (TE, stored plain) and the driver
+    (PE32+, stored in an LZMA section like the board image's DXE modules)."""
+    dxe_sections = section(0x10, dxe_module())
+    dxe_sections += b"\0" * (-len(dxe_sections) % 4) + ui("FanTuningDxe")
     files = [ffs_file(PEI_GUID, 0x06, [section(0x12, pei_module()), ui("NCT6686DPeiInit")]),
-             ffs_file(DXE_GUID, 0x07, [section(0x10, dxe_module()), ui("FanTuningDxe")])]
+             ffs_file(DXE_GUID, 0x07, [lzma_section(dxe_sections)])]
     image = bytearray(b"\xff" * 0x10000)
     image[0x1000:0x9000] = volume(files, 0x8000)
     return bytes(image)
