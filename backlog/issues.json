@@ -73,16 +73,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Stable/experimental boot separation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Document separately bootable stable and experimental entries with partition/boot metadata and reproducible selections on the actual board after PWR-001",
+      "Demonstrate an interrupted or invalid experimental boot cannot silently replace the known-good stable environment; archive recovery evidence",
+      "Version exact bootloader, kernel and filesystem revisions, and block if independent recovery is not proven"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-004",
@@ -102,16 +103,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Boot health checks and rollback",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define and test a health criterion for a known-good boot; preserve exact boot-attempt ID, last-known-good slot and recovery decision in logs",
+      "Inject a synthetic failed-boot case and demonstrate deterministic fallback logic before any physical disruption",
+      "On the reference board, demonstrate attended rollback and restore with measurements, or retain a BLOCKED result and reason"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-005",
@@ -130,16 +132,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Persistent kernel crash and journal collection",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record a controlled synthetic failure with sequence-numbered pre-fault events and recovery artifact hashes",
+      "After an approved attended on-board reboot, prove the journal and kernel fault records survive and are associated with the correct software revision",
+      "Ensure logs redact sensitive identifiers and preserve an explicit missing-log failure result"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-006",
@@ -271,16 +274,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Stock RADV/Vulkan baseline",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record exact board fingerprint, kernel, Mesa, RADV and Vulkan API/device enumeration for stock configuration",
+      "Render a licensed synthetic reference scene and run a deterministic shader/compute fixture; compare output hashes and errors to expected results",
+      "Capture crash/fallback behavior and explicitly classify unsupported Vulkan paths rather than counting successful enumeration as GPU correctness"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-002",
@@ -558,16 +562,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Review and reproduce existing VCN findings",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Create revision-pinned primary-source references for each reported VCN initialization/decode attempt, including license and firmware prerequisites",
+      "Separate static source claims, runnable reproduction procedures, verified decoded frames and missing prerequisites in a confidence table",
+      "Record a reproducible no-go or evidence gap if upstream claims cannot be lawfully tested; do not assert VCN functionality"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-002",
@@ -586,16 +591,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Record board-specific media IP and harvest state",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record a source-graded board fingerprint and available stock PCI/media/firmware identifiers from a safe approved inventory",
+      "Contrast board-reported information with GenCAD/community claims and capture ambiguous or harvested capabilities as unresolved",
+      "Do not mark VCN decode/encode supported without an independently validated output fixture"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-003",
@@ -900,16 +906,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reproduce Vulkan llama.cpp inference",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Pin llama.cpp source revision, Vulkan backend, model/license, prompt/seed, device configuration and runtime environment",
+      "Run an original or appropriately licensed deterministic inference fixture; check output consistency versus a CPU reference and record throughput/memory/thermals",
+      "Report errors, unsupported operations and fallback explicitly; GPU enumeration alone is not proof of functional inference"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-002",
@@ -1272,16 +1279,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Read-only firmware backup and verification",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Describe a supervised non-invasive read-only firmware backup plan, exact chip alternatives and authorization before any access",
+      "When physical recovery and rights are established, produce two matching hashes plus acquisition metadata with no write commands; otherwise record BLOCKED",
+      "Store private raw images outside the public repository and demonstrate verified redacted/hash-only metadata export"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-003",
@@ -1586,16 +1594,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Temperature and fan sensor discovery",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Enumerate visible sensor names and values with source provenance, stock settings and current cooling configuration",
+      "Correlate available fan/temperature readings to verified components using safe attended tests; retain unknown mapping for unverified readings",
+      "If GDDR6 temperature is not observable, explicitly flag thermal coverage missing and prohibit stress assumptions"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-003",
@@ -1614,16 +1623,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Conservative fixed-airflow safety baseline",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Publish an attended fixed-airflow baseline with actual heatsink, fans, cabling, power source, and measured rail/cooling evidence",
+      "Define unambiguous abort conditions for fan stop, sensor loss, overtemperature or power anomalies before loaded workloads",
+      "Do not permit unattended stress or controller writes until the physical electrical/thermal safety gate is independently demonstrated"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-004",
@@ -1845,16 +1855,17 @@
     "scope_note": "Own validated stock Steam Big Picture bootstrap/controller navigation; shared UX-019 presentation is optional original shell and does not replace stock Steam baseline.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Steam Big Picture boot and controller navigation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Boot a pinned stock Steam Big Picture environment and document Linux/session, GPU/display and controller identifiers",
+      "Complete a controller-only fixture covering launch, navigation, confirm/back and graceful exit, recording lost-focus and disconnect behavior",
+      "Show a reliable fall back to desktop/recovery if Big Picture fails; do not depend on experimental original console shell"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-002",
@@ -1873,16 +1884,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: TV audio, resolution and refresh configuration",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Capture exact GPU/adapter/TV EDID chain, negotiated resolutions, refresh rates and audio sink identities",
+      "Test supported mode/audio selections plus hotplug/disconnect fallback with deterministic observed outputs",
+      "Reject unsupported HDR/VRR/DSC or refresh-rate claims without chain-level measurements"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-003",
@@ -2104,16 +2116,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: Off-device agent development environment",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Provide pinned offline dev environment with clean-machine install, known tool versions, tests and no physical board dependency",
+      "Execute source parser, schema and synthetic simulator tests in isolated CI with no device access or firmware blobs",
+      "Demonstrate failure on malformed manifest/source fixture and document required developer secrets and their non-usage"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-002",
@@ -2133,16 +2146,17 @@
     "scope_note": "Prehardware stage covers building and testing an inert worker stub only; installation and remote execution on BC-250 remain blocked by commissioning, authorization and independent recovery.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Secure on-device test worker",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Implement a headless, inert worker stub with explicit allowlisted request types and no direct shell/firmware/MMIO adapter",
+      "Test rejection of unknown commands, invalid/expired authorization, excessive runtime and simulation-to-hardware mode escalation",
+      "Keep on-board deployment blocked until a separate independently authenticated controller and physical recovery are demonstrated"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-003",
@@ -2159,16 +2173,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Experiment manifest schema",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Version experiment manifest schema and validate all example fixtures with JSON Schema Draft 2020-12",
+      "Reject unknown fields, unsupported scenarios, non-simulation targets, malformed permissions and invalid synthetic fault inputs",
+      "Preserve distinct expected criteria and observed/missing results for a synthetic failure instead of replaying expected success"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-004",
@@ -2187,16 +2202,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Artifact registry and immutable test logs",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Specify and test append-only content-addressed evidence records with source/manifest hashes, schema versions and event sequence",
+      "Detect tampered, duplicate, out-of-order or missing artifacts in offline negative fixtures; retain failed run history",
+      "Treat exclusive local file creation as a prototype only; signed/immutable remote storage remains not implemented until independently verified"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-005",
@@ -2213,16 +2229,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Agent role and permission policies",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define independent actor/service scopes and operation allowlists covering L0–L3 without granting permission from a manifest field",
+      "Test forged approval IDs, UI mode switching, unknown operations and expired session scenarios against server-side rejection",
+      "No physical access until the runtime worker has least privilege, authenticated approval validation and demonstrable recovery prerequisites"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-006",
@@ -2242,16 +2259,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Approval workflow for high-risk operations",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define a separate approver and manifest-binding protocol including target fingerprint, operation hash, expiry, risk and revocation",
+      "Use synthetic fixtures to prove replayed, forged, wrong-target, expired and self-approved requests cannot authorize sensitive operations",
+      "Maintain real L2/L3 execution disabled until independent recovery and physical controls are demonstrated"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-007",
