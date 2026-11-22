@@ -5148,5 +5148,37 @@
       "Stable gaming environment unaffected or verified restored"
     ],
     "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "VIRT-011",
+    "title": "Execute BIOS NCT6686D init code against a modeled Super I/O interface",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nRun the BC-250 BIOS's own Super I/O initialization code (`NCT6686DPeiInit` from the P3.00 image) in a sandboxed x86 emulator against a modeled NCT6686D port interface, capture every I/O access, and compare the trace with CAP-019's static findings. This is the first step from a synthetic model toward authentic firmware driving a virtual component.\n\n## Scope / implementation\n\n- Inputs: only hash-pinned module payloads extracted locally from the private P3.00 images (SHA-256 recorded per module). Proprietary inputs never enter the repository, CI or the cloud workbench.\n- Execution: a CPU emulator (for example Unicorn) in a separate unprivileged local worker with networking and hardware access disabled, and with instruction, memory and wall-clock limits.\n- Every port and MMIO access is intercepted by the model; minimal PEI services are stubbed and versioned. Unexpected I/O, an unsupported service or an out-of-range memory access stops the run and keeps the failure trace.\n- Start with `NCT6686DPeiInit`. Add `FanTuningPei` once the runner provides the PEI variable service and a versioned Setup fixture (from the CAP-016 profile).\n- Register the worker through the machine register; record emulator, stub and fixture versions with each trace.\n\n## Dependencies\n\n- CAP-016 (module extraction and Setup fixture)\n- CAP-019 (independent static reference sequence)\n- VIRT-004 (firmware execution feasibility constraints)\n- VIRT-008 (virtual SIO interface contract)\n\n## Acceptance criteria\n\n1. Repeated runs of hash-pinned NCT6686DPeiInit from the P3.00 image produce the same ordered Super I/O port trace (canonical serialization and hash).\n\n2. The emulated trace agrees with CAP-019's independently, statically recovered write sequence; every disagreement is listed and explained, not hidden.\n\n3. A deliberately missing PEI service, an unexpected I/O port or an out-of-range memory access stops the run with a reproducible failure and a retained trace, never a fabricated pass.\n\n4. The result is labeled \"host firmware executed against a virtual SIO interface\"; no claim covers the EC's own program, physical register behavior or fan safety, and FanTuningPei is added only after the runner provides the PEI variable service and a versioned Setup fixture.\n\n## Non-goals / safety\n\n- Executing the EC's own 8051 program remains blocked until the separate `SIO1_R` image is acquired with authorization (FW-001).\n- No physical board access, SMBus/LPC/SIO register access, firmware flashing or cloud execution of proprietary code. Commit only the runner, stubs, schemas, synthetic tests and port-address/value summaries; no firmware bytes or disassembly listings.\n- Agreement between the emulated and static traces shows the code was decoded and run consistently; it is not hardware validation.\n\n## Evidence and sources\n\n- BIOS P3.00 findings: https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/BIOS-P3.00.md\n- NCT6686D dossier: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/nuvoton-nct6686d.md\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline, sandboxed, maintainer-authorized execution of local firmware inputs)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "CAP-016",
+      "CAP-019",
+      "VIRT-004",
+      "VIRT-008"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline sandboxed emulation only; hash-pinned local firmware inputs kept out of the repository, CI and cloud; unprivileged worker without network or hardware access; resource limits; stop on unexpected I/O.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Authorized by the maintainer on 2026-11-21 as the first authentic-firmware execution milestone. Host BIOS code only; the EC program in SIO1_R stays blocked. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/112",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Repeated runs of hash-pinned NCT6686DPeiInit from the P3.00 image produce the same ordered Super I/O port trace (canonical serialization and hash).",
+      "The emulated trace agrees with CAP-019's independently, statically recovered write sequence; every disagreement is listed and explained, not hidden.",
+      "A deliberately missing PEI service, an unexpected I/O port or an out-of-range memory access stops the run with a reproducible failure and a retained trace, never a fabricated pass.",
+      "The result is labeled \"host firmware executed against a virtual SIO interface\"; no claim covers the EC's own program, physical register behavior or fan safety, and FanTuningPei is added only after the runner provides the PEI variable service and a versioned Setup fixture."
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests and private-run trace hashes, with emulator/stub/fixture versions and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, isolation and failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
   }
 ]
