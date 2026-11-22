@@ -1,0 +1,10 @@
+[package]
+name = "bc250-sim"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Synthetic-only BC-250 board-control state machine"
+
+[dependencies]
+bc250-core = { path = "../bc250-core" }
