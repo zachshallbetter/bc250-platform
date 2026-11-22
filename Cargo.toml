@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/bc250-core",
+    "crates/bc250-sim",
+    "apps/bc250ctl",
+]
+
+[workspace.package]
+edition = "2021"
+rust-version = "1.75"
+license = "UNLICENSED"
