@@ -1,6 +1,8 @@
 """Builds a small, wholly synthetic AMI/AMD-style SPI image for profiler tests.
 
-Every byte is generated here: an AMD EFS with one PSP directory, an AMI NVAR
+Every byte is generated here: an AMD EFS with a PSP and a BIOS directory whose
+entries cover each inventory outcome (parsed header, key, parse failure, erased,
+unnamed type, out of bounds, unresolved address mode, no location), an AMI NVAR
 NVRAM volume (with an update chain and a nested StdDefaults store), and a
 firmware volume holding an LZMA-compressed "Setup" driver (HII strings + IFR)
 and an "AMITSE" module with a top-level page table. No vendor code or data.
@@ -160,7 +162,37 @@ def build_image(modified=False):
     tse = ffs_file(TSE_FILE_GUID, 0x07, [section(0x10, b"MZ" + b"\0" * 14 + tabs),
                                          section(0x15, "AMITSE".encode("utf-16-le") + b"\0\0")])
     image[0x4000:0xC000] = volume([setup, tse], 0x8000)
-    efs = struct.pack("<I", 0x55AA55AA) + b"\0" * 0x10 + struct.pack("<IIIII", 0x21000, 0, 0, 0, 0)
+    efs = struct.pack("<I", 0x55AA55AA) + b"\0" * 0x10 + struct.pack("<IIIII", 0x21000, 0, 0, 0x23000, 0)
     image[0x20000:0x20000 + len(efs)] = efs
-    image[0x21000:0x21020] = b"$PSP" + struct.pack("<III", 0, 1, 0) + struct.pack("<BBHIQ", 1, 0, 0, 0x100, 0x22000)
+    image[0x21000:0x21000 + 16 + 16 * len(PSP_ENTRIES)] = b"$PSP" + struct.pack("<III", 0, len(PSP_ENTRIES), 0) \
+        + b"".join(struct.pack("<BBHIQ", t, 0, 0, size, loc) for t, size, loc in PSP_ENTRIES)
+    image[0x22000:0x22200] = psp_header(signed=1)
+    image[0x22200:0x22240] = b"\x01" * 0x40                # public key: no header expected
+    image[0x22300:0x22400] = psp_header(signed=0xDEADBEEF)  # does not fit the header layout
+    image[0x23000:0x23040] = b"$BHD" + struct.pack("<III", 0, 2, 0) \
+        + struct.pack("<BBHIQQ", 0x61, 0, 0, 0, 0, 0x1000) + struct.pack("<BBHIQQ", 0x60, 0, 0, 0x40, 0x23100, 0)
+    image[0x23100:0x23140] = b"APCB" + b"\0" * 0x3C
     return bytes(image)
+
+
+# (type, size, location) of the synthetic PSP directory entries.
+PSP_ENTRIES = (
+    (0x08, 0x200, 0xFF022000),           # header, physical address masked to the image
+    (0x09, 0x40, 0x22200),               # public key
+    (0x01, 0x100, 0x22300),              # header that fails to parse -> UNKNOWN
+    (0x77, 0x100, 0x22400),              # type with no source name, erased flash
+    (0x02, 0x1000, 0x3F800),             # runs past the image end
+    (0x13, 0x100, 2 << 62 | 0x100),      # relative-to-directory address: not resolved
+)
+HEADER_KEY_ID = bytes(range(0x10, 0x20))
+
+
+def psp_header(signed):
+    header = bytearray(0x200)
+    header[0x10:0x14] = b"$PS1"
+    struct.pack_into("<IIII", header, 0x14, 0x100, 0, 0, 0)
+    struct.pack_into("<II", header, 0x30, signed, 0)
+    header[0x38:0x48] = HEADER_KEY_ID
+    header[0x60:0x64] = bytes([0x00, 0x06, 0x58, 0x00])  # reads as 0.58.6.0
+    struct.pack_into("<I", header, 0x6C, 0x200)
+    return bytes(header[:0x100] if signed != 1 else header)

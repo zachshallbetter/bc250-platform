@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 PROFILE_SCHEMA_VERSION = "0.1"
-EXTRACTOR = {"tool": "tools/bios_profile.py", "version": "0.1"}
+EXTRACTOR = {"tool": "tools/bios_profile.py", "version": "0.2"}
 FV_SIGNATURE = b"_FVH"
 EFS_SIGNATURE = 0x55AA55AA
 EFS_CANDIDATES = (0x020000, 0x820000, 0xC20000, 0xE20000, 0xF20000, 0xFA0000)
@@ -174,8 +174,124 @@ def amd_layout(image):
             continue
         seen.add(off)
         directories.append(_amd_directory(image, off, field, depth=0, seen=seen))
-    return {"efs_offset": efs, "efs_pointers": pointers,
+    return {"efs_offset": efs, "efs_pointers": pointers, "source_names": PSPTOOL_SOURCE,
             "directories": [d for d in directories if d]}
+
+
+# Entry classification and type names follow PSPTool (psptool/file.py and
+# psptool/header_file.py at the commit below). The names are PSPTool's, recorded
+# as source names; this project has not confirmed what any entry contains.
+PSPTOOL_SOURCE = "PSPTool psptool/file.py @ bf7f6bde711f51d1c2d4716bb6de10ad83bc865f"
+PSP_SOURCE_NAMES = {
+    0x01: "PSP_FW_BOOT_LOADER", 0x02: "PSP_FW_TRUSTED_OS", 0x08: "SMU_OFFCHIP_FW",
+    0x09: "SEC_DBG_PUBLIC_KEY", 0x12: "SMU_OFF_CHIP_FW_2", 0x13: "DEBUG_UNLOCK",
+    0x20: "HARDWARE_IP_CONFIG", 0x24: "SEC_GASKET", 0x28: "DRIVER_ENTRIES", 0x30: "ABL0",
+    0x31: "ABL1", 0x32: "ABL2", 0x33: "ABL3", 0x34: "ABL4", 0x44: "FW_XHCI",
+    0x45: "TOS_SECURITY_POLICY", 0x4F: "UMC_FW", 0x50: "BL_PUBLIC_KEY", 0x51: "TOS_PUBLIC_KEY",
+}
+BIOS_SOURCE_NAMES = {0x60: "APCB", 0x61: "APOB", 0x62: "BIOS", 0x63: "APOB_NV_COPY"}
+PUBKEY_TYPES = {0x00, 0x05, 0x09, 0x0A, 0x0D, 0x43, 0x4E, 0x53, 0x81, 0x97, 0xAD}
+KEY_STORE_TYPES = {0x50, 0x51}
+DIRECTORY_TYPES = {0x40, 0x48, 0x49, 0x4A, 0x70}
+NO_HEADER_TYPES = {0x04, 0x06, 0x07, 0x0B, 0x1A, 0x21, 0x22, 0x38, 0x46, 0x54, 0x5F, 0x60, 0x61,
+                   0x62, 0x63, 0x66, 0x67, 0x68, 0x69, 0x6D, 0x7C, 0x7D, 0x7E, 0x7F, 0x82, 0x84,
+                   0x8D, 0x98, 0xA8}
+ADDRESS_MODES = ("physical", "relative_to_bios", "relative_to_directory", "relative_to_slot")
+SIGNATURE_TYPES = {0: "SHA256", 2: "SHA384"}  # PSPTool SignatureType names
+
+
+def _entry_class(etype):
+    if etype in DIRECTORY_TYPES:
+        return "directory"
+    if etype in PUBKEY_TYPES:
+        return "public_key"
+    if etype in KEY_STORE_TYPES:
+        return "key_store"
+    if etype in NO_HEADER_TYPES:
+        return "no_header"
+    return "header"
+
+
+def _psp_header(image, off, size, entry_class):
+    """Parse the 0x100-byte AMD firmware header at `off` (PSPTool's HeaderFile layout).
+
+    Only metadata is read: magic, sizes, flags, the version bytes and the
+    signing key id. IVs, wrapped keys and body bytes are never copied out.
+    Anything that does not fit the layout is reported as UNKNOWN with a reason.
+    """
+    if entry_class == "public_key" and image[off + 0x10:off + 0x14] != b"$PS1":
+        return {"status": "not_expected"}
+    window = image[off:off + min(size, 0x100)]
+    if size and window == b"\xff" * len(window):
+        return {"status": "erased"}
+    if size < 0x100:
+        return {"status": "UNKNOWN", "reason": f"entry size {size:#x} is smaller than a 0x100 header"}
+    h = image[off:off + 0x100]
+    signed, sig_type = u32(h, 0x30), u32(h, 0x34)
+    out = {"status": "parsed", "magic": h[0x10:0x14].hex(),
+           "version": ".".join(f"{b:X}" for b in h[0x60:0x64][::-1]),
+           "version_bytes": h[0x60:0x64][::-1].hex(),
+           "size_signed": u32(h, 0x14), "rom_size": u32(h, 0x6C),
+           "encrypted": u32(h, 0x18) == 1, "compressed": u32(h, 0x48) == 1,
+           "signed": signed in (1, 0xFFFF0000), "signature_type": None,
+           "signature_key_id": None}
+    if signed not in (0, 1, 0xFFFF0000):
+        return {"status": "UNKNOWN", "reason": f"signed field {signed:#x} is not 0, 1 or 0xffff0000"}
+    if out["signed"]:
+        if sig_type not in SIGNATURE_TYPES:
+            return {"status": "UNKNOWN", "reason": f"unknown signature type {sig_type:#x}"}
+        out["signature_type"] = SIGNATURE_TYPES[sig_type]
+        out["signature_key_id"] = h[0x38:0x48].hex()
+    if struct.unpack_from(">I", h, 0x58)[0] & 0b11 == 0b11:  # PSPTool reads this field big-endian
+        return {"status": "UNKNOWN", "reason": "both sha256 and sha384 checksum bits set"}
+    if off + out["rom_size"] > len(image):
+        return {"status": "UNKNOWN", "reason": f"header size {out['rom_size']:#x} runs past the image"}
+    return out
+
+
+def _amd_entry(image, e, bios_style):
+    etype = u8(image, e)
+    flags = u16(image, e + 2)
+    size = u32(image, e + 4)
+    loc = u64(image, e + 8)
+    mode = ADDRESS_MODES[(loc >> 62) & 3]
+    loc_off = loc & (len(image) - 1) if loc not in (0, 0xFFFFFFFFFFFFFFFF) else None
+    names = BIOS_SOURCE_NAMES if bios_style else PSP_SOURCE_NAMES
+    item = {"type": etype, "source_name": names.get(etype, "UNKNOWN"), "flags": flags,
+            "size": size, "offset": loc_off, "address_mode": mode}
+    if bios_style:
+        item.update(region_type=u8(image, e + 1), subprogram=flags >> 8 & 0x7,
+                    instance=flags >> 4 & 0xF, destination=u64(image, e + 16))
+    else:
+        item.update(subprogram=u8(image, e + 1), instance=flags >> 3 & 0xF)
+    entry_class = _entry_class(etype)
+    item["entry_class"] = entry_class
+    if loc_off is not None and mode in ("relative_to_directory", "relative_to_slot"):
+        # Not resolvable without the directory/slot base; seen in no BC-250 image so far.
+        item["offset"] = loc_off = None
+        item["content_status"] = "UNKNOWN"
+    elif loc_off is None:
+        item["content_status"] = "no_location"
+    elif size == 0:
+        item["content_status"] = "zero_size"
+    elif loc_off + size > len(image):
+        item["content_status"] = "out_of_bounds"
+    else:
+        item["content_status"] = "hashed"
+    item["sha256"] = sha256(image[loc_off:loc_off + size]) \
+        if item["content_status"] == "hashed" else None
+    if entry_class in ("directory", "no_header"):
+        item["header"] = {"status": "not_expected"}
+    elif item["content_status"] == "hashed":
+        try:
+            item["header"] = _psp_header(image, loc_off, size, entry_class)
+        except ImageError as exc:
+            item["header"] = {"status": "UNKNOWN", "reason": str(exc)}
+    elif item["content_status"] == "UNKNOWN":
+        item["header"] = {"status": "UNKNOWN", "reason": f"{mode} address not resolved"}
+    else:
+        item["header"] = {"status": "UNKNOWN", "reason": f"entry bytes {item['content_status']}"}
+    return item
 
 
 def _amd_directory(image, off, via, depth, seen):
@@ -189,16 +305,9 @@ def _amd_directory(image, off, via, depth, seen):
     entry_size = 24 if bios_style else 16
     entries, children = [], []
     for i in range(count):
-        e = off + 16 + i * entry_size
-        etype = u8(image, e)
-        size = u32(image, e + 4)
-        loc = u64(image, e + 8) if bios_style else u64(image, e + 8)
-        loc_off = loc & (len(image) - 1) if loc not in (0, 0xFFFFFFFFFFFFFFFF) else None
-        item = {"type": etype, "subprogram": u8(image, e + 1), "size": size,
-                "offset": loc_off}
-        if bios_style:
-            item["destination"] = u64(image, e + 16)
+        item = _amd_entry(image, off + 16 + i * entry_size, bios_style)
         entries.append(item)
+        etype, loc_off = item["type"], item["offset"]
         # Level-2 directory pointers: PSP type 0x40, BIOS type 0x70.
         if etype in (0x40, 0x70) and loc_off is not None and loc_off not in seen and depth < 2:
             seen.add(loc_off)

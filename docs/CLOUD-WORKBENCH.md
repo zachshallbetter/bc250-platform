@@ -54,7 +54,7 @@ The first browser workbench includes an experiment studio, trace timeline, hardw
 
 ## Firmware setup model
 
-`tools/bios_profile.py` turns a BC-250 SPI image into a firmware profile ([schema](../schemas/bios-profile.schema.json)): AMD EFS/PSP/BIOS directory locations, the UEFI module inventory, the HII setup menus (AMD CBS and Setup formsets, AMITSE top-level tabs, questions, options, defaults, varstore offsets, suppress/gray-out conditions) and the NVRAM bytes of the setup variables. With `--base`, it records how a modified image differs from its stock image. Every profile names the extractor version that produced it, and the service rejects any other `schema_version`.
+`tools/bios_profile.py` turns a BC-250 SPI image into a firmware profile ([schema](../schemas/bios-profile.schema.json)): AMD EFS/PSP/BIOS directories with every entry's offset, size, SHA-256 and AMD firmware header fields (version, signing and compression flags, signing key id), the UEFI module inventory, the HII setup menus (AMD CBS and Setup formsets, AMITSE top-level tabs, questions, options, defaults, varstore offsets, suppress/gray-out conditions) and the NVRAM bytes of the setup variables. With `--base`, it records how a modified image differs from its stock image. Every profile names the extractor version that produced it, and the service rejects any other `schema_version`.
 
 ```bash
 python tools/bios_profile.py firmware-dumps/roms/BC250_3.00.ROM --label stock-p3.00 \
