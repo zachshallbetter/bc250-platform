@@ -121,7 +121,7 @@ async function run(){
   const r=await api("/v1/simulations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
   $("stateMetric").textContent=r.final_state.system.toUpperCase().replaceAll("_"," ");
   $("eventsMetric").textContent=String(r.events.length);
-  $("assertionMetric").textContent=(r.observed_assertions.length-r.missing_assertions.length)+" / "+r.expected_assertions.length+" expected";
+  $("assertionMetric").textContent=(r.modeled_assertions.length-r.missing_assertions.length)+" / "+r.expected_assertions.length+" expected";
   $("traceLabel").textContent=r.events.length+" EVENTS · "+r.virtual_ticks_executed+" TICKS";
   $("runNote").textContent=r.success?"Synthetic checks passed":"Expected condition not observed";
   $("runNote").className="status "+(r.success?"pass":"fail");
