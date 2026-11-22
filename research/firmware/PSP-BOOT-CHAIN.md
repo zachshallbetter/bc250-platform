@@ -94,8 +94,9 @@ All 19 `$PSP` payloads have `content_status: UNKNOWN`. 17 carry a signed header 
 
 1. **Load and fail closed.** At import, `load_boot_chain()` runs stdlib-only checks; full schema validation runs in the repository tests. The server refuses to start in any of these cases:
    - `ordering_observed_on_board` or `board_physically_validated` is not `false`;
+   - a stage status is not `modeled_unverified`;
    - any authentic gate is satisfied;
-   - an edge lacks a grade or source;
+   - an edge cites an unknown stage, has an unsupported grade or has no source;
    - the graph has a cycle;
    - the fixed tick plan would contradict an edge.
 2. **Report stages by tick.** Once modeled power-good is reached, stages are reported in topological order, with ties broken by tick and then stage id:
@@ -112,7 +113,7 @@ All 19 `$PSP` payloads have `content_status: UNKNOWN`. 17 carry a signed header 
 4. **Arbitrary order.** `psp-secure-os`, `smu-firmware-load` and `abl-silicon-init` add `order_among_siblings: arbitrary`. Their placement at ticks 2 and 4 is one order the graph allows, not a finding.
 5. **Fault injection.** `memory_training_failure` emits `training_failed` citing `abl-silicon-init` with `status: synthetic_fault_injected`, and no later stage is reported.
 6. **Outside the graph.** The Super I/O program is not part of this graph and is reported as `sio_program_not_modeled`. Flash identity, power-good, fan, watchdog and `io_fixture_enumerated` keep their earlier events. CAP-020 owns SMU behavior after load.
-7. **Response provenance.** `source_reference.boot_chain_model` records the copy's path, its SHA-256, `CAP-021` and `ordering_observed_on_board: false`. A new limitation says stage order is modeled, never observed.
+7. **Response provenance.** `source_reference.boot_chain_model` records the copy's path, its SHA-256, `CAP-021` and `ordering_observed_on_board: false`. `model_version` is `python-control-v0.2`, which marks this event vocabulary. A new limitation says stage order is modeled, never observed.
 
 A simulator event can never satisfy an `authentic_gate`. `tests/test_psp_boot_chain.py` places every `boot_stage_modeled` event from `simulate({"scenario": "nominal_boot"})`, a literal synthetic `firmware_ready` event and relabelled variants into every stage's gate, and the schema rejects them all. A second test checks that no scenario emits an event claiming a satisfied gate.
 

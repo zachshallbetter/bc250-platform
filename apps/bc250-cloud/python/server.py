@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 import firmware
 
-MODEL_VERSION = "python-control-v0.1"
+MODEL_VERSION = "python-control-v0.2"
 GENCAD_SHA = "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
 COMMUNITY_REV = "f4815845a768ed259693cc75282d6dca4660ba78"
 MAX_BODY = 8192
@@ -83,9 +83,20 @@ def load_boot_chain(path: Path = BOOT_CHAIN_PATH) -> dict:
     if set(stages) != set(STAGE_TICKS):
         raise ValueError("boot-chain stages do not match the simulator tick plan")
     for stage in stages.values():
+        if stage["status"] != "modeled_unverified":
+            raise ValueError(f"stage {stage['id']} has unsupported status {stage['status']!r}")
         if stage["authentic_gate"]["satisfied"] is not False:
             raise ValueError("a synthetic boot model cannot carry a satisfied authentic-boot gate")
     entries = {e["id"]: e for e in doc["entries"]}
+    for edge in doc["edges"]:
+        if edge["from"] not in stages or edge["to"] not in stages:
+            raise ValueError(f"edge {edge['id']} cites an unknown stage")
+        if edge["grade"] not in GRADES:
+            raise ValueError(f"edge {edge['id']} has unsupported grade {edge['grade']!r}")
+        if not edge["sources"]:
+            raise ValueError(f"edge {edge['id']} is missing a source")
+        if STAGE_TICKS[edge["from"]] > STAGE_TICKS[edge["to"]]:
+            raise ValueError(f"tick plan violates edge {edge['id']}")
     # Topological order (Kahn), ties broken by tick then stage id, so the order is deterministic.
     incoming = {s: sum(e["to"] == s for e in doc["edges"]) for s in stages}
     order = []
@@ -98,21 +109,11 @@ def load_boot_chain(path: Path = BOOT_CHAIN_PATH) -> dict:
         for edge in doc["edges"]:
             if edge["from"] == ready[0]:
                 incoming[edge["to"]] -= 1
-    for edge in doc["edges"]:
-        if edge["from"] not in stages or edge["to"] not in stages:
-            raise ValueError(f"edge {edge['id']} cites an unknown stage")
-        if STAGE_TICKS[edge["from"]] > STAGE_TICKS[edge["to"]]:
-            raise ValueError(f"tick plan violates edge {edge['id']}")
-    for edge in doc["edges"]:
-        if edge["grade"] not in GRADES or not edge["sources"]:
-            raise ValueError(f"edge {edge['id']} lacks a grade or source")
-        if order.index(edge["from"]) >= order.index(edge["to"]):
-            raise ValueError(f"tick plan violates edge {edge['id']}")
     for stage in stages.values():
         if any(r["entry"] not in entries for r in stage["entries"]):
             raise ValueError(f"stage {stage['id']} cites an unknown entry")
         if any(r["grade"] not in GRADES for r in stage["entries"] + stage["interfaces"]):
-            raise ValueError(f"stage {stage['id']} cites an unknown grade")
+            raise ValueError(f"stage {stage['id']} cites an unsupported grade")
     siblings = {s for u in doc["unknown_edges"] if u["discrepancy"] == "boot-order-siblings" for s in u["stages"]}
     return {"doc": doc, "stages": stages, "entries": entries, "order": order, "siblings": siblings,
             "sha256": hashlib.sha256(raw).hexdigest()}
@@ -211,9 +212,12 @@ def simulate(request: object) -> dict:
         for stage_id in BOOT_CHAIN["order"]:
             if STAGE_TICKS[stage_id] == tick:
                 label = BOOT_CHAIN["stages"][stage_id]["label"]
+                citation = stage_citation(stage_id)
+                grade = citation["weakest_incoming_grade"] or "none, root stage"
                 emit(tick, "U25", "boot_stage_modeled",
-                     f"{label}: modeled from source claims; not executed or observed on a board.",
-                     stage_citation(stage_id))
+                     f"{label}: modeled from the boot-chain graph (weakest incoming grade: {grade}); "
+                     "not executed or observed on a board.",
+                     citation)
 
     for tick in range(max_ticks):
         if tick == 0:

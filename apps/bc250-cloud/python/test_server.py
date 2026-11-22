@@ -116,6 +116,8 @@ class ModelTests(unittest.TestCase):
                                          "grade": "hypothesis", "sources": [{"source": "x"}]}),
             lambda d: d["stages"].pop(),
             lambda d: d.update(schema_version="0.2"),
+            lambda d: d["stages"][0].update(status="observed"),
+            lambda d: d["edges"][0].update(to="not-a-stage"),
         )
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "chain.json"
@@ -123,8 +125,29 @@ class ModelTests(unittest.TestCase):
                 doc = json.loads(json.dumps(good))
                 mutate(doc)
                 path.write_text(json.dumps(doc))
-                with self.subTest(), self.assertRaises((ValueError, KeyError)):
+                with self.subTest(), self.assertRaises(ValueError):
                     server.load_boot_chain(path)
+
+    def test_boot_chain_loader_errors_are_specific(self):
+        good = json.loads(server.BOOT_CHAIN_PATH.read_text())
+        cases = (
+            (lambda d: d["stages"][0].update(status="observed"), "unsupported status"),
+            (lambda d: d["edges"][0].update(to="not-a-stage"), "unknown stage"),
+            (lambda d: d["edges"][0].update(**{"from": "not-a-stage"}), "unknown stage"),
+            (lambda d: d["edges"][0].update(grade="observed"), "unsupported grade"),
+            (lambda d: d["edges"][0].update(sources=[]), "missing a source"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "chain.json"
+            for mutate, message in cases:
+                doc = json.loads(json.dumps(good))
+                mutate(doc)
+                path.write_text(json.dumps(doc))
+                with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
+                    server.load_boot_chain(path)
+
+    def test_model_version_marks_boot_chain_vocabulary(self):
+        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["model_version"], "python-control-v0.2")
 
     def test_replay_uses_stable_semantic_focus(self):
         request = {"actions": ["navigate_right", "confirm", "navigate_right", "back", "navigate_left"]}
