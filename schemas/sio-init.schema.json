@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zachshallbetter/bc250-platform/schemas/sio-init.schema.json",
+  "title": "BC-250 Super I/O initialization recovered from a BIOS image",
+  "description": "Output of tools/sio_init.py: Super I/O configuration and EC/hardware-monitor writes found by static disassembly of BIOS modules. Records are source-derived and unverified; they are not safe operating limits.",
+  "type": "object",
+  "required": ["schema_version", "record_kind", "extractor", "label", "source", "evidence", "target",
+               "modules", "missing_modules", "records", "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "record_kind": {"const": "bc250_sio_init"},
+    "extractor": {
+      "type": "object",
+      "required": ["tool", "version", "disassembler"],
+      "additionalProperties": false,
+      "properties": {
+        "tool": {"const": "tools/sio_init.py"},
+        "version": {"type": "string"},
+        "disassembler": {"type": "string"}
+      }
+    },
+    "label": {"type": "string"},
+    "source": {
+      "type": "object",
+      "required": ["file_name", "size", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "file_name": {"type": "string"},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {"const": "external_source"},
+        "verification": {"const": "unverified"},
+        "availability": {"type": "string"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "target": {
+      "type": "object",
+      "required": ["chip", "designator", "config_ports", "hwm_base", "sio_program"],
+      "additionalProperties": false,
+      "properties": {
+        "chip": {"type": "string"},
+        "designator": {"type": "string"},
+        "config_ports": {"type": "array", "items": {"$ref": "#/$defs/port"}},
+        "hwm_base": {"type": ["integer", "null"], "minimum": 0, "maximum": 65535},
+        "sio_program": {"type": "string", "pattern": "^UNKNOWN"}
+      }
+    },
+    "modules": {"type": "array", "items": {"$ref": "#/$defs/module"}},
+    "missing_modules": {"type": "array", "items": {"type": "string"}},
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "byte": {"type": ["integer", "null"], "minimum": 0, "maximum": 255},
+    "port": {"type": "integer", "minimum": 0, "maximum": 65535},
+    "grade": {"enum": ["code_found", "inferred"]},
+    "location": {
+      "type": "object",
+      "required": ["va", "payload_offset", "image_offset"],
+      "additionalProperties": false,
+      "properties": {
+        "va": {"type": "integer", "minimum": 0},
+        "payload_offset": {"type": ["integer", "null"], "minimum": 0},
+        "image_offset": {"type": ["integer", "null"], "minimum": 0,
+                         "description": "Offset in the flash image; null when the module is stored compressed."}
+      }
+    },
+    "module": {
+      "type": "object",
+      "required": ["name", "guid", "container_ffs_offset", "compressed", "status"],
+      "properties": {
+        "name": {"type": "string"},
+        "guid": {"type": "string"},
+        "container_ffs_offset": {"type": "integer", "minimum": 0, "description": "Offset in the image of the top-level FFS file holding the module (a compressed or nested volume for most modules)."},
+        "compressed": {"type": "boolean"},
+        "status": {"enum": ["analyzed", "no_executable_section", "parse_error"]},
+        "error": {"type": "string"},
+        "payload_format": {"enum": ["pe", "te"]},
+        "bits": {"enum": [32, 64]},
+        "payload_image_offset": {"type": ["integer", "null"], "minimum": 0},
+        "payload_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "image_base": {"type": "integer", "minimum": 0},
+        "instructions": {"type": "integer", "minimum": 0},
+        "undecoded_bytes": {"type": "integer", "minimum": 0},
+        "port_events": {"type": "integer", "minimum": 0},
+        "helpers": {"type": "integer", "minimum": 0},
+        "init_tables": {"type": "integer", "minimum": 0},
+        "records": {"type": "integer", "minimum": 0}
+      },
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "required": ["question_id", "prompt", "varstore", "offset", "form_id"],
+      "properties": {
+        "question_id": {"type": ["integer", "null"]},
+        "prompt": {"type": ["string", "null"]},
+        "varstore": {"type": "string"},
+        "offset": {"type": "integer", "minimum": 0},
+        "width": {"type": ["integer", "null"]},
+        "form_id": {"type": "integer"},
+        "form_title": {"type": ["string", "null"]},
+        "options": {"type": ["array", "null"]},
+        "default": {}
+      }
+    },
+    "preset": {
+      "type": "object",
+      "required": ["va", "temperature_points", "duty_points_percent", "trailing_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "va": {"type": "integer"},
+        "temperature_points": {"type": "array", "minItems": 5, "maxItems": 5, "items": {"$ref": "#/$defs/byte"}},
+        "duty_points_percent": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"$ref": "#/$defs/byte"}},
+        "trailing_bytes": {"type": "array", "items": {"$ref": "#/$defs/byte"}}
+      }
+    },
+    "record": {
+      "type": "object",
+      "required": ["id", "module", "kind", "via", "location", "value_source", "evidence_grade"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^sio-[0-9]{4}$"},
+        "module": {"type": "string"},
+        "kind": {"enum": ["sio_key", "sio_ldn_select", "sio_config_write", "ec_write", "ec_read",
+                          "port_write", "fan_channel_table"]},
+        "via": {"enum": ["direct", "helper_call", "table"]},
+        "location": {"$ref": "#/$defs/location"},
+        "port": {"type": ["integer", "null"], "minimum": 0, "maximum": 65535},
+        "ldn": {"$ref": "#/$defs/byte"},
+        "register": {"$ref": "#/$defs/byte"},
+        "page": {"$ref": "#/$defs/byte"},
+        "index": {"$ref": "#/$defs/byte"},
+        "value": {"type": ["integer", "null"], "minimum": 0},
+        "value_source": {"enum": ["immediate", "table", "initialized_data", "caller_argument", "runtime"]},
+        "unresolved": {"type": ["array", "null"], "items": {"type": "string"}},
+        "symbolic": {"type": ["object", "null"], "additionalProperties": {"type": "string"}},
+        "initial_values": {"type": "object", "additionalProperties": {"$ref": "#/$defs/byte"}},
+        "mask": {
+          "type": "object",
+          "required": ["and", "or"],
+          "additionalProperties": false,
+          "properties": {"and": {"$ref": "#/$defs/byte"}, "or": {"$ref": "#/$defs/byte"}}
+        },
+        "table": {
+          "type": "object",
+          "required": ["va", "entry"],
+          "properties": {
+            "va": {"type": "integer"}, "entry": {"type": "integer", "minimum": 0},
+            "stride": {"type": "integer"}, "count": {"type": "integer"}, "code_ref": {"type": "integer"}
+          }
+        },
+        "helper_va": {"type": ["integer", "null"]},
+        "helper_body": {"type": "integer"},
+        "fan": {"$ref": "#/$defs/byte"},
+        "setup": {
+          "type": "object",
+          "required": ["selector", "mode", "selector_offset", "mode_offset"],
+          "properties": {
+            "selector": {"type": "array", "items": {"$ref": "#/$defs/question"}},
+            "mode": {"type": "array", "items": {"$ref": "#/$defs/question"}},
+            "selector_offset": {"type": "integer", "minimum": 0},
+            "mode_offset": {"type": "integer", "minimum": 0},
+            "stored_selector": {"$ref": "#/$defs/byte"},
+            "stored_mode": {"$ref": "#/$defs/byte"},
+            "selector_to_preset": {"type": "object"},
+            "mode_to_preset_table": {"type": "object"},
+            "custom_curve_offsets": {"type": "object"}
+          }
+        },
+        "presets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["preset_table_va", "presets"],
+            "properties": {
+              "preset_table_va": {"type": "integer"},
+              "presets": {"type": "array", "items": {"$ref": "#/$defs/preset"}}
+            }
+          }
+        },
+        "effective_with_stored_setup": {"type": ["object", "null"]},
+        "evidence_grade": {"$ref": "#/$defs/grade"},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "fan_channel_table"}}},
+         "then": {"required": ["fan", "setup", "presets"], "properties": {"evidence_grade": {"const": "inferred"}}}},
+        {"if": {"properties": {"via": {"const": "helper_call"}}},
+         "then": {"properties": {"evidence_grade": {"const": "inferred"}}}}
+      ]
+    }
+  }
+}
