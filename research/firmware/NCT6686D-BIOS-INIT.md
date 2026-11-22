@@ -4,6 +4,20 @@
 
 **Scope.** This note covers what the **BIOS** programs into the Super I/O (designator `UIO1`). The Super I/O's own microcontroller program lives in a separate SPI flash (`SIO1_R`), which is not part of these images. That program remains **UNKNOWN** (FW-001). The BIOS writes below are inputs to that program; how the program interprets them is not established here.
 
+## Firmware registry cross-reference
+
+The subsystem firmware registry in draft [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96) (at `8e0513e`, not yet on main) keeps the same split. It records the BIOS-side init under subsystem `sio` and lists the Super I/O program separately as an acquisition target. This note supplies the BIOS-side half only:
+
+| Registry id ([`registry.json`](https://github.com/zachshallbetter/bc250-platform/blob/8e0513e0a13abe39518016a9d373dd7f6fcabf7d/research/firmware/registry.json)) | Kind | What this note adds | What stays open |
+|---|---|---|---|
+| `sio` | subsystem | Init table, EC window base 0x0A20, EC pages written, five Setup-selected fan channels and their presets (sections 1–3) | Fan map to J4003, watchdog policy, EC version |
+| `sio-fans` | dependency edge (UIO1 → J4003 / Linux hwmon) | Channel count and order, the curve each Setup value selects, and the EC pages the BIOS writes | Physical fan labels, channel-to-header mapping, EC behavior |
+| `sio-flash` | dependency edge (SIO1_R / SIO1_R_1 → ORN3 / UIO1) | Nothing. No BIOS module touches the Super I/O's SPI flash path | Populated part and image |
+| `sio-oem-image` | artifact (separate EC executable, `not_found`) | Nothing. These BIOS images do not contain the program | The image itself |
+| `sio-image` | acquisition gap (CAP-015, FW-002) | Nothing to acquire from the BIOS side | OEM image or approved read-only acquisition ([ACQUISITION.md](https://github.com/zachshallbetter/bc250-platform/blob/8e0513e0a13abe39518016a9d373dd7f6fcabf7d/research/firmware/ACQUISITION.md)) |
+
+PR #96's [P3.00 consumer trace](https://github.com/zachshallbetter/bc250-platform/blob/8e0513e0a13abe39518016a9d373dd7f6fcabf7d/research/firmware/P3-CONSUMER-TRACE.md#what-the-host-bios-does) separately reports the same structures, by manual static reading: the 45-entry and three-entry tables in `NCT6686DPeiInit`, the read-modify-write routine in `SioDxeInit`, and `FanTuningPei`'s use of Setup offsets `0x13` and `0x105` with custom-curve arrays at `0x15–0x1D`. The two traces agree on every point they share. Both come from the same image files, so their agreement is not board evidence.
+
 ## Sources and method
 
 | Image | SHA-256 |
