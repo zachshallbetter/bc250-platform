@@ -8,7 +8,7 @@
                "modules", "missing_modules", "records", "limitations"],
   "additionalProperties": false,
   "properties": {
-    "schema_version": {"const": "0.1"},
+    "schema_version": {"const": "0.2"},
     "record_kind": {"const": "bc250_sio_init"},
     "extractor": {
       "type": "object",
@@ -71,7 +71,17 @@
         "va": {"type": "integer", "minimum": 0},
         "payload_offset": {"type": ["integer", "null"], "minimum": 0},
         "image_offset": {"type": ["integer", "null"], "minimum": 0,
-                         "description": "Offset in the flash image; null when the module is stored compressed."}
+                         "description": "Offset in the flash image; null when the module is stored compressed."},
+        "compressed": {
+          "type": "object",
+          "description": "For a compressed module: the image offset of its LZMA section and the byte's offset in that section's decompressed stream.",
+          "required": ["section_image_offset", "decompressed_offset"],
+          "additionalProperties": false,
+          "properties": {
+            "section_image_offset": {"type": "integer", "minimum": 0},
+            "decompressed_offset": {"type": "integer", "minimum": 0}
+          }
+        }
       }
     },
     "module": {
@@ -94,7 +104,21 @@
         "port_events": {"type": "integer", "minimum": 0},
         "helpers": {"type": "integer", "minimum": 0},
         "init_tables": {"type": "integer", "minimum": 0},
-        "records": {"type": "integer", "minimum": 0}
+        "records": {"type": "integer", "minimum": 0},
+        "compressed_container": {
+          "type": "object",
+          "required": ["section_image_offset", "data_image_offset", "compressed_size", "decompressed_size",
+                       "payload_decompressed_offset"],
+          "additionalProperties": false,
+          "properties": {
+            "section_image_offset": {"type": "integer", "minimum": 0},
+            "data_image_offset": {"type": "integer", "minimum": 0},
+            "compressed_size": {"type": "integer", "minimum": 0},
+            "decompressed_size": {"type": "integer", "minimum": 0},
+            "payload_decompressed_offset": {"type": "integer", "minimum": 0}
+          }
+        },
+        "curve_writer": {"$ref": "#/$defs/writer"}
       },
       "additionalProperties": false
     },
@@ -111,6 +135,27 @@
         "form_title": {"type": ["string", "null"]},
         "options": {"type": ["array", "null"]},
         "default": {}
+      }
+    },
+    "writer": {
+      "type": "object",
+      "required": ["va", "fan_register", "curve_register"],
+      "additionalProperties": false,
+      "properties": {
+        "va": {"type": "integer"}, "fan_register": {"type": "string"}, "curve_register": {"type": "string"}
+      }
+    },
+    "write": {
+      "type": "object",
+      "required": ["op", "location"],
+      "additionalProperties": false,
+      "properties": {
+        "op": {"enum": ["ec_write", "ec_read"]},
+        "location": {"$ref": "#/$defs/location"},
+        "page": {"$ref": "#/$defs/byte"},
+        "index": {"$ref": "#/$defs/byte"},
+        "value": {"$ref": "#/$defs/byte"},
+        "unresolved": {"type": "array", "items": {"type": "string"}}
       }
     },
     "preset": {
@@ -131,16 +176,28 @@
         "id": {"type": "string", "pattern": "^sio-[0-9]{4}$"},
         "module": {"type": "string"},
         "kind": {"enum": ["sio_key", "sio_ldn_select", "sio_config_write", "ec_write", "ec_read",
-                          "port_write", "fan_channel_table"]},
-        "via": {"enum": ["direct", "helper_call", "table"]},
+                          "port_write", "mmio_write", "fan_channel_table", "fan_curve_writes"]},
+        "via": {"enum": ["direct", "helper_call", "table", "context_trace"]},
         "location": {"$ref": "#/$defs/location"},
         "port": {"type": ["integer", "null"], "minimum": 0, "maximum": 65535},
         "ldn": {"$ref": "#/$defs/byte"},
         "register": {"$ref": "#/$defs/byte"},
         "page": {"$ref": "#/$defs/byte"},
         "index": {"$ref": "#/$defs/byte"},
+        "address": {"type": ["integer", "null"], "minimum": 0},
+        "width": {"enum": [8, 16, 32, 64]},
+        "ecam": {
+          "type": "object",
+          "required": ["bus", "device", "function", "register"],
+          "additionalProperties": false,
+          "properties": {
+            "bus": {"type": "integer"}, "device": {"type": "integer"}, "function": {"type": "integer"},
+            "register": {"type": "integer"}
+          }
+        },
         "value": {"type": ["integer", "null"], "minimum": 0},
-        "value_source": {"enum": ["immediate", "table", "initialized_data", "caller_argument", "runtime"]},
+        "value_source": {"enum": ["immediate", "table", "initialized_data", "caller_argument", "runtime",
+                                  "context_trace"]},
         "unresolved": {"type": ["array", "null"], "items": {"type": "string"}},
         "symbolic": {"type": ["object", "null"], "additionalProperties": {"type": "string"}},
         "initial_values": {"type": "object", "additionalProperties": {"$ref": "#/$defs/byte"}},
@@ -173,9 +230,27 @@
             "stored_mode": {"$ref": "#/$defs/byte"},
             "selector_to_preset": {"type": "object"},
             "mode_to_preset_table": {"type": "object"},
-            "custom_curve_offsets": {"type": "object"}
+            "custom_curve_offsets": {"type": "object"},
+            "selector_values": {"type": "array", "items": {"type": "integer"}},
+            "mode_values": {"type": "array", "items": {"type": "integer"}},
+            "menu_selectable": {"type": "boolean"},
+            "stored_selection": {"type": "boolean"},
+            "custom_curve": {"type": "array", "items": {"$ref": "#/$defs/question"}}
           }
         },
+        "selection": {
+          "type": "object",
+          "required": ["kind", "preset_table", "preset", "curve_va"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {"enum": ["preset", "custom"]},
+            "preset_table": {"type": ["integer", "null"]},
+            "preset": {"type": ["integer", "null"]},
+            "curve_va": {"type": ["integer", "null"]}
+          }
+        },
+        "writer": {"$ref": "#/$defs/writer"},
+        "writes": {"type": "array", "items": {"$ref": "#/$defs/write"}},
         "presets": {
           "type": "array",
           "items": {
@@ -195,7 +270,12 @@
         {"if": {"properties": {"kind": {"const": "fan_channel_table"}}},
          "then": {"required": ["fan", "setup", "presets"], "properties": {"evidence_grade": {"const": "inferred"}}}},
         {"if": {"properties": {"via": {"const": "helper_call"}}},
-         "then": {"properties": {"evidence_grade": {"const": "inferred"}}}}
+         "then": {"properties": {"evidence_grade": {"const": "inferred"}}}},
+        {"if": {"properties": {"kind": {"const": "fan_curve_writes"}}},
+         "then": {"required": ["fan", "selection", "writer", "setup", "writes"],
+                  "properties": {"via": {"const": "context_trace"}, "evidence_grade": {"const": "inferred"}}}},
+        {"if": {"properties": {"kind": {"const": "mmio_write"}}},
+         "then": {"required": ["address", "width", "ecam"]}}
       ]
     }
   }

@@ -39,14 +39,37 @@ class DecoderTests(unittest.TestCase):
     def test_truncated_instruction_is_not_decoded(self):
         self.assertIsNone(si.decode(b"\xb8\x01\x02", 0, 0, 32))
 
-    def test_constant_tracking_resets_at_branch_targets(self):
-        # mov edx, 0x2e; jmp L; L: out dx, al -> port unknown at the branch target.
-        code = bytes.fromhex("ba2e000000" "eb00" "ee" "c3")
+    @staticmethod
+    def ports(hexcode):
+        code = bytes.fromhex(hexcode.replace(" ", ""))
         img = {"bits": 32, "base": 0, "entry": 0, "data": code,
                "sections": [{"va": 0, "size": len(code), "raw": 0, "exec": True}]}
         _, functions, _ = si.trace(img)
-        outs = [e for evs in functions.values() for e in evs if e["kind"] == "out"]
-        self.assertEqual([o["port"] for o in outs], [None])
+        return [e["port"] for evs in functions.values() for e in evs if e["kind"] == "out"]
+
+    def test_forward_branch_carries_state(self):
+        # mov edx, 0x2e; jmp L; L: out dx, al
+        self.assertEqual(self.ports("ba2e000000 eb00 ee c3"), [0x2E])
+
+    def test_join_keeps_only_agreeing_values(self):
+        # mov edx, 0x2e; test eax, eax; je L; mov edx, 0x4e; L: out dx, al
+        self.assertEqual(self.ports("ba2e000000 85c0 7405 ba4e000000 ee c3"), [None])
+        # both paths set 0x2e: the value survives the join
+        self.assertEqual(self.ports("ba2e000000 85c0 7405 ba2e000000 ee c3"), [0x2E])
+
+    def test_loop_head_starts_unknown(self):
+        # mov edx, 0x2e; L: out dx, al; inc edx; jmp L
+        self.assertEqual(self.ports("ba2e000000 ee 42 ebfc"), [None])
+
+    def test_decided_branch_follows_one_path(self):
+        # mov ecx, 3; cmp ecx, 2; jae L; mov edx, 0x4e; jmp M; L: mov edx, 0x2e; M: out dx, al
+        self.assertEqual(self.ports("b903000000 83f902 7307 ba4e000000 eb05 ba2e000000 ee c3"), [0x2E])
+
+    def test_arithmetic_used_by_curve_writers(self):
+        # mov eax, 50; imul eax, eax, 255; cdq; push 100; pop ecx; idiv ecx; mov edx, eax; out dx, al
+        self.assertEqual(self.ports("b832000000 69c0ff000000 99 6a64 59 f7f9 89c2 ee c3"), [50 * 255 // 100])
+        # mov ebx, 3; mov eax, ebx; add al, al; add bl, al; shl bl, 3; movzx edx, bl; out
+        self.assertEqual(self.ports("bb03000000 89d8 00c0 00c3 c0e303 0fb6d3 ee c3"), [72])
 
 
 class ModuleTests(unittest.TestCase):
@@ -89,6 +112,53 @@ class ModuleTests(unittest.TestCase):
         recs = si.build_records(img, meta, ops, [], {})
         self.assertEqual([fields(r) for r in recs if r["kind"] == "ec_write"],
                          [{"kind": "ec_write", "page": 0x0C, "index": 0x22, "value": 0x5A}])
+
+    def test_mmio_store_into_ecam_is_recorded(self):
+        img, meta, ops, _, _ = self.analyze(fx.pei_module(), "te", "NCT6686DPeiInit")
+        recs = [r for r in si.build_records(img, meta, ops, [], {}) if r["kind"] == "mmio_write"]
+        self.assertEqual(len(recs), 1)
+        self.assertEqual((recs[0]["address"], recs[0]["value"], recs[0]["width"]), (fx.MMIO_ADDR, 5, 8))
+        self.assertEqual(recs[0]["ecam"], {"bus": 0, "device": 0x14, "function": 3, "register": 0x48})
+        self.assertEqual(recs[0]["evidence_grade"], "code_found")
+
+    def test_curve_writer_replayed_per_channel_and_selection(self):
+        img, meta, _, _, _ = self.analyze(fx.fan_module(), "te", "FanTuningPei", fx.HWM)
+        tables = si.find_fan_tables(img, img["insns"], setup_size=0x40)
+        writer = si.find_curve_writer(img, tables)
+        self.assertIsNotNone(writer)
+        self.assertEqual((writer["fan_register"], writer["curve_register"]), (0, 1))  # eax, ecx
+        setup = bytearray(0x40)
+        setup[fx.SETUP_SELECTOR], setup[fx.SETUP_MODE] = 2, 0
+        setup[fx.SETUP_SELECTOR + 2:fx.SETUP_SELECTOR + 11] = bytes([11, 22, 33, 44, 55, 10, 20, 30, 40])
+        questions = {fx.SETUP_SELECTOR: [{"question_id": 1, "prompt": "Synthetic fan setting",
+                                          "varstore": "Setup", "offset": fx.SETUP_SELECTOR, "form_id": 7,
+                                          "options": [{"text": "Custom", "value": 0},
+                                                      {"text": "Preset", "value": 2}]}]}
+        recs = si.build_curve_records(img, meta, tables, writer, questions, bytes(setup))
+        self.assertEqual(len(recs), 2 * 9)  # two channels x (8 presets + custom)
+
+        def pick(fan, kind, table=None, preset=None):
+            return next(r for r in recs if r["fan"] == fan and r["selection"]["kind"] == kind
+                        and r["selection"]["preset_table"] == table and r["selection"]["preset"] == preset)
+
+        def block(rec):
+            return {w["index"]: w["value"] for w in rec["writes"] if w["page"] == 0x0B}
+
+        b2 = pick(1, "preset", 1, 2)
+        curve = fx.FAN_PRESETS_B[2]
+        expect = {fx.CURVE_STRIDE + k: curve[k] for k in range(5)}
+        expect.update({fx.CURVE_STRIDE + 8 + j: curve[5 + j] * 255 // 100 for j in range(4)})
+        self.assertEqual(block(b2), expect)
+        self.assertFalse(b2["setup"]["menu_selectable"])  # selector 3 and table B are not on the menu
+        a1 = pick(0, "preset", 0, 1)
+        self.assertTrue(a1["setup"]["stored_selection"] and a1["setup"]["menu_selectable"])
+        self.assertEqual(a1["setup"]["selector_values"], [2])
+        # The writer's channel test (cmp bl, 2) is decided per channel.
+        self.assertIn((0x0A, 0x40, 0x5A), [(w["page"], w["index"], w["value"]) for w in a1["writes"]])
+        custom = pick(1, "custom")
+        self.assertEqual([block(custom)[fx.CURVE_STRIDE + k] for k in range(5)], [11, 22, 33, 44, 55])
+        self.assertEqual(custom["setup"]["selector_values"], [0])
+        self.assertTrue(all(r["evidence_grade"] == "inferred" and r["via"] == "context_trace" for r in recs))
 
     def test_fan_table_and_setup_selection(self):
         img = si.load_image(fx.fan_module(), "te")
@@ -151,6 +221,20 @@ class ImageTests(unittest.TestCase):
         dxe = [fields(r) for r in self.doc["records"]
                if r["module"] == "FanTuningDxe" and r["kind"] != "fan_channel_table"]
         self.assertEqual(dxe, [{"kind": "ec_write", "page": 0x0C, "index": 0x22, "value": 0x5A}])
+
+    def test_compressed_module_location_is_reproducible(self):
+        dxe = next(m for m in self.doc["modules"] if m["name"] == "FanTuningDxe")
+        self.assertTrue(dxe["compressed"])
+        cont = dxe["compressed_container"]
+        image = fx.build_image()
+        stream = si.bp._lzma(image[cont["data_image_offset"]:cont["data_image_offset"] + cont["compressed_size"]])
+        payload = fx.dxe_module()
+        rec = next(r for r in self.doc["records"] if r["module"] == "FanTuningDxe" and r["kind"] == "ec_write")
+        loc = rec["location"]
+        self.assertIsNone(loc["image_offset"])
+        self.assertEqual(loc["compressed"]["section_image_offset"], cont["section_image_offset"])
+        at = loc["compressed"]["decompressed_offset"]
+        self.assertEqual(stream[at:at + 8], payload[loc["payload_offset"]:loc["payload_offset"] + 8])
 
     def test_uncompressed_payload_has_image_offsets(self):
         pei = next(m for m in self.doc["modules"] if m["name"] == "NCT6686DPeiInit")
