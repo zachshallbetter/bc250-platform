@@ -12,11 +12,12 @@ import json
 import os
 from pathlib import Path
 from socketserver import ThreadingMixIn
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import firmware
+import smu
 
-MODEL_VERSION = "python-control-v0.2"
+MODEL_VERSION = "python-control-v0.3"
 GENCAD_SHA = "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
 COMMUNITY_REV = "f4815845a768ed259693cc75282d6dca4660ba78"
 MAX_BODY = 8192
@@ -120,6 +121,32 @@ def load_boot_chain(path: Path = BOOT_CHAIN_PATH) -> dict:
 
 
 BOOT_CHAIN = load_boot_chain()
+# Source-qualified SMU model (CAP-020), bundled at models/smu-model.json; loading refuses a
+# model that grants access or claims verified power behavior.
+SMU_MODEL = smu.load_model()
+SMU_MODEL_SHA = hashlib.sha256(smu.DEFAULT_MODEL_PATH.read_bytes()).hexdigest()
+SMU_STAGE = "smu-firmware-load"
+SMU_INTERFACES = ("if.driver_mailbox", "if.smu_q0")
+SMU_QUERY_PARAMS = frozenset(("interface",))
+
+
+def smu_citation() -> dict:
+    """SMU model references for the synthetic SMU-load stage; nothing is sent or observed."""
+    summary = SMU_MODEL.summary()
+    entries = [{"id": f["id"], "entry_type": f["entry_type"], "offset": f["offset"],
+                "header_version_raw": f["header_version_raw"], "executing_slot": f["executing_slot"],
+                "evidence": smu.grade_summary(f["claims"]), "disagreements": f["disagreements"]}
+               for f in SMU_MODEL.firmware_entries()]
+    interfaces = [{"id": i["id"], "evidence": i["evidence"], "disagreements": i["disagreements"]}
+                  for i in SMU_MODEL.interfaces() if i["id"] in SMU_INTERFACES]
+    mapped = [{"id": m["id"], "message_id": m["message_id"], "names": m["names"],
+               "simulator_response": m["simulator_response"], "evidence": m["evidence"]}
+              for m in SMU_MODEL.message_ids("if.smu_q0") if m["kernel_mapped"]]
+    return {
+        "status": "modeled_unverified", "model": "models/smu-model.json", "target_firmware": summary["target_firmware"],
+        "firmware_entries": entries, "interfaces": interfaces, "kernel_mapped_messages": mapped,
+        "messages_sent": 0, "power_behavior_verified": False, "classification": summary["classification"],
+    }
 
 
 def stage_citation(stage_id: str, status: str = "modeled_unverified") -> dict:
@@ -202,10 +229,13 @@ def simulate(request: object) -> dict:
              "fan": "unknown", "memory": "unknown", "apu": "unknown"}
     events, observed = [], set()
 
-    def emit(tick: int, component: str, name: str, detail: str, boot_chain: dict | None = None) -> None:
+    def emit(tick: int, component: str, name: str, detail: str, boot_chain: dict | None = None,
+             smu_model: dict | None = None) -> None:
         event = {"tick": tick, "component": component, "event": name, "detail": detail}
         if boot_chain is not None:
             event["boot_chain"] = boot_chain
+        if smu_model is not None:
+            event["smu_model"] = smu_model
         events.append(event)
 
     def emit_stages(tick: int) -> None:
@@ -217,7 +247,7 @@ def simulate(request: object) -> dict:
                 emit(tick, "U25", "boot_stage_modeled",
                      f"{label}: modeled from the boot-chain graph (weakest incoming grade: {grade}); "
                      "not executed or observed on a board.",
-                     citation)
+                     citation, smu_citation() if stage_id == SMU_STAGE else None)
 
     for tick in range(max_ticks):
         if tick == 0:
@@ -305,7 +335,9 @@ def simulate(request: object) -> dict:
                              "community_revision": COMMUNITY_REV,
                              "physical_revision_verified": False,
                              "boot_chain_model": {"path": "data/psp-boot-chain.json", "sha256": BOOT_CHAIN["sha256"],
-                                                  "issue": "CAP-021", "ordering_observed_on_board": False}},
+                                                  "issue": "CAP-021", "ordering_observed_on_board": False},
+                             "smu_model": {"path": "models/smu-model.json", "sha256": SMU_MODEL_SHA,
+                                           "issue": "CAP-020", "power_behavior_verified": False}},
         "request": {"scenario": scenario, "variant_profile": variant,
                     "max_ticks": max_ticks, "fault_tick": fault_tick},
         "selected_flash_claims": flashes, "virtual_ticks_executed": (tick + 1),
@@ -319,6 +351,8 @@ def simulate(request: object) -> dict:
             "No CPU/GPU execution, BIOS, GDDR6, rails or firmware is emulated.",
             "Boot-stage events cite the source-qualified PSP boot-chain model (CAP-021); stage order is modeled, "
             "never observed, and no stage satisfies an authentic-boot gate.",
+            "The SMU-load stage cites the source-qualified SMU model (CAP-020); no SMU message is sent or "
+            "answered, and no power state, clock or limit is observed.",
             "Source part claims do not verify installed components, electrical safety or compatibility.",
         ],
     }
@@ -421,8 +455,37 @@ class Handler(BaseHTTPRequestHandler):
                              "physical_device_accessed": False})
         elif path.startswith("/v1/firmware/"):
             self.firmware_get(path.split("/")[3:])
+        elif path == "/v1/smu" or path.startswith("/v1/smu/"):
+            self.smu_get(path.split("/")[3:], urlsplit(self.path).query)
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
+
+    def smu_get(self, parts: list, query: str) -> None:
+        params = parse_qs(query, keep_blank_values=True, max_num_fields=4)
+        if set(params) - SMU_QUERY_PARAMS or any(len(v) != 1 for v in params.values()):
+            self.reply(400, {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
+            return
+        base = {"mode": "MODEL_ONLY", "physical_device_accessed": False, "messages_sent": 0,
+                "model_sha256": SMU_MODEL_SHA}
+        try:
+            if not parts:
+                summary = SMU_MODEL.summary()
+                self.reply(200, {**base, "summary": summary, "power_states": SMU_MODEL.power_states(),
+                                 "clock_domains": SMU_MODEL.clock_domains(), "interfaces": SMU_MODEL.interfaces(),
+                                 "limits": SMU_MODEL.limits(),
+                                 "disagreements": [{"id": d["id"], "topic": d["topic"], "status": d["status"]}
+                                                   for d in SMU_MODEL.disagreements()]})
+            elif parts == ["messages"]:
+                interface = params.get("interface", [None])[0]
+                self.reply(200, {**base, "messages": SMU_MODEL.message_ids(interface)})
+            elif len(parts) == 3 and parts[0] == "messages":
+                self.reply(200, {**base, "message": SMU_MODEL.message(parts[1], parts[2])})
+            elif parts == ["disagreements"]:
+                self.reply(200, {**base, "disagreements": SMU_MODEL.disagreements()})
+            else:
+                self.reply(404, {"error": "not found", "mode": "MODEL_ONLY"})
+        except smu.SmuQueryError as exc:
+            self.reply(404, {"error": str(exc), "mode": "MODEL_ONLY"})
 
     def firmware_get(self, parts: list) -> None:
         model = FIRMWARE.get(parts[0]) if parts else None

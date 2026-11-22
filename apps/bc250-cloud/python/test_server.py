@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 
 import firmware
 import server
+import smu
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "firmware"
 FORMSET = "11111111-2222-4333-8444-555555555555"
@@ -146,8 +147,39 @@ class ModelTests(unittest.TestCase):
                 with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                     server.load_boot_chain(path)
 
-    def test_model_version_marks_boot_chain_vocabulary(self):
-        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["model_version"], "python-control-v0.2")
+    def test_model_version_marks_smu_model_references(self):
+        # v0.2 introduced boot-chain events; v0.3 adds smu_model citations to the SMU-load stage.
+        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["model_version"], "python-control-v0.3")
+
+    def test_smu_load_stage_cites_smu_model_without_observation(self):
+        run = server.simulate({"scenario": "nominal_boot"})
+        cited = [e for e in run["events"] if "smu_model" in e]
+        self.assertEqual(len(cited), 1)
+        event = cited[0]
+        self.assertEqual(event["boot_chain"]["stage"], "smu-firmware-load")
+        ref = event["smu_model"]
+        self.assertEqual(ref["status"], "modeled_unverified")
+        self.assertEqual(ref["messages_sent"], 0)
+        self.assertIs(ref["power_behavior_verified"], False)
+        self.assertEqual(ref["classification"]["verification"], "unverified")
+        self.assertEqual(ref["target_firmware"], "fw.p300.psp08")
+        self.assertEqual({f["entry_type"] for f in ref["firmware_entries"]}, {"0x08", "0x12"})
+        for entry in ref["firmware_entries"]:
+            self.assertEqual(entry["executing_slot"], "unknown")
+            self.assertIn("dis.second_smu_slot", entry["disagreements"])
+            self.assertIn(entry["evidence"]["strongest"], server.GRADES)
+        self.assertEqual({i["id"] for i in ref["interfaces"]}, {"if.driver_mailbox", "if.smu_q0"})
+        self.assertEqual(len(ref["kernel_mapped_messages"]), 11)
+        smu_ref = run["source_reference"]["smu_model"]
+        self.assertEqual(smu_ref["sha256"], hashlib.sha256(smu.DEFAULT_MODEL_PATH.read_bytes()).hexdigest())
+        self.assertIs(smu_ref["power_behavior_verified"], False)
+        self.assertTrue(any("CAP-020" in line for line in run["limitations"]))
+
+    def test_smu_citation_follows_the_stage(self):
+        # Scenarios that never reach the boot stages carry no SMU citation.
+        for scenario in ("power_good_timeout", "flash_identity_conflict"):
+            run = server.simulate({"scenario": scenario})
+            self.assertFalse([e for e in run["events"] if "smu_model" in e], scenario)
 
     def test_replay_uses_stable_semantic_focus(self):
         request = {"actions": ["navigate_right", "confirm", "navigate_right", "back", "navigate_left"]}
@@ -277,6 +309,32 @@ class HttpTests(unittest.TestCase):
         result = json.loads(body)
         self.assertTrue(result["passed"])
         self.assertEqual(result["test_count"], 7)
+
+    def test_http_smu_model_is_read_only_and_bounded(self):
+        status, _, body = self.get("/v1/smu")
+        doc = json.loads(body)
+        self.assertEqual(status, 200)
+        self.assertEqual((doc["mode"], doc["messages_sent"], doc["physical_device_accessed"]), ("MODEL_ONLY", 0, False))
+        self.assertEqual(doc["summary"]["hardware_access"], "none")
+        self.assertIs(doc["summary"]["power_behavior_verified"], False)
+        self.assertTrue(doc["power_states"] and doc["clock_domains"] and doc["disagreements"])
+        for state in doc["power_states"]:
+            self.assertIn(state["evidence"]["strongest"], server.GRADES)
+        _, _, body = self.get("/v1/smu/messages?interface=if.smu_q0")
+        rows = json.loads(body)["messages"]
+        self.assertTrue(rows and all(r["interface"] == "if.smu_q0" for r in rows))
+        _, _, body = self.get("/v1/smu/messages/if.smu_q3/0x98")
+        message = json.loads(body)["message"]
+        self.assertEqual(message["simulator_response"], "unmodeled")
+        self.assertIn("arbitrary_smn_write", message["hazards"])
+        _, _, body = self.get("/v1/smu/disagreements")
+        self.assertTrue(all(len(d["positions"]) >= 2 for d in json.loads(body)["disagreements"]))
+        for path, code in (("/v1/smu/messages/if.smu_q9/0x01", 404), ("/v1/smu/messages/if.smu_q0/0xFF", 404),
+                           ("/v1/smu/messages?interface=if.nowhere", 404), ("/v1/smu/registers", 404),
+                           ("/v1/smu?send=1", 400), ("/v1/smu/messages?interface=a&interface=b", 400)):
+            with self.subTest(path=path), self.assertRaises(HTTPError) as err:
+                self.get(path)
+            self.assertEqual(err.exception.code, code)
 
     def test_http_simulation_and_scene_replay(self):
         with self.post("/v1/simulations", {"scenario": "fan_tach_loss"}) as response:
