@@ -1,0 +1,667 @@
+{
+ "schema_version": "0.1",
+ "matrix_kind": "bc250_gfx1013_feasibility",
+ "issue": "VIRT-006",
+ "as_of": "2026-11-22",
+ "target": {
+  "llvm_processor": "gfx1013",
+  "gc_version": "10.1.3 (community report; see contract)",
+  "contract": "research/virt/robin-device-contract.json",
+  "contract_fields": [
+   "gpu.gc_version",
+   "gpu.cu_count",
+   "gpu.driver_firmware_names",
+   "silicon.die_identity"
+  ]
+ },
+ "sources": {
+  "llvm": {
+   "url": "https://github.com/llvm/llvm-project",
+   "revision": "392dfff97d29b59d77e5cac6d4b6ef2585fe7117",
+   "tag": "llvmorg-23.1.5",
+   "files": [
+    {
+     "path": "llvm/lib/Target/AMDGPU/GCNProcessors.td",
+     "sha256": "d14f5fec6dd04f2c64c38d8102bd77c9711e9674f438ab0d02bafbceb367658f",
+     "bytes": 9572
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "sha256": "5c2f700f361b718419d65b82ef970fe3f0c95cf048b57ad7193a95ef9272a9af",
+     "bytes": 100655
+    },
+    {
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "sha256": "55e204d65b549bfebacca93bb0a58f4c68296200b47eb48e8c3534fb84eab7b8",
+     "bytes": 1444171
+    },
+    {
+     "path": "llvm/docs/AMDGPU/AMDGPUAsmGFX1013.rst",
+     "sha256": "991248389ca31144f8fb9f46612ed2f939ee14a7e1707f2f9befef68bbd316a7",
+     "bytes": 2993
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/MIMGInstructions.td",
+     "sha256": "0d351d960c78ed7cda39d89742d991008667d9bbb8dab640fcbda0ce8e65fa08",
+     "bytes": 106267
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/SOPInstructions.td",
+     "sha256": "93ff26dd68ab3bcb2a64faf8acd2bc4b260a39d5fd67b1351f8615a834c45efd",
+     "bytes": 142072
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/VOP1Instructions.td",
+     "sha256": "e79f77cf6715a242b0afed3d85d90f652bf38d641eb7b5ce82d484be6e8bc3c8",
+     "bytes": 80615
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/VOP2Instructions.td",
+     "sha256": "d2e7945b65562195f34490a10b69a99d65983a3c935c342320016e45f2daa8dc",
+     "bytes": 127595
+    },
+    {
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "sha256": "5058be6607ed0fcca4b80217840a886af3af64b3bbb24374dc24570c520005e0",
+     "bytes": 201635
+    },
+    {
+     "path": "llvm/include/llvm/IR/IntrinsicsAMDGPU.td",
+     "sha256": "f2ba866a3fb5b0848525eac91b9eb6b8c7e9876f9bd69914525a41f648e77b92",
+     "bytes": 212245
+    }
+   ]
+  },
+  "gem5": {
+   "url": "https://github.com/gem5/gem5",
+   "revision": "fed0e07e930fecf1e73dce94dd44e69a5bf70c46",
+   "tag": "v26.0.0.0",
+   "files": [
+    {
+     "path": "configs/example/gpufs/runfs.py",
+     "sha256": "08817b7ec3845536bacadc27df165677d2fc7723883fd73d99da8c92475e523a",
+     "bytes": 10849
+    },
+    {
+     "path": "configs/example/gpufs/amd/AmdGPUOptions.py",
+     "sha256": "ea829abf15707fdf9bbe4a620f66abaab5e43a33384ae6e27af76174d0ed3eb1",
+     "bytes": 9373
+    },
+    {
+     "path": "configs/example/gpufs/system/amdgpu.py",
+     "sha256": "0276b6079d7cc3228d2149ccdb01e41fd2fe7b1a0190c6678314695127a9cea3",
+     "bytes": 9787
+    },
+    {
+     "path": "src/gpu-compute/GPU.py",
+     "sha256": "bcdd5a76c8f81724adad3d1dc8a9afce01ff4220609c46a778bd55ab9665dec1",
+     "bytes": 15870
+    },
+    {
+     "path": "src/arch/amdgpu/vega/gpu_decoder.cc",
+     "sha256": "e7f77eaf29fbe23f469887ee37bd35cdbd773c848c6eb10238dc57403e25afe1",
+     "bytes": 423522
+    }
+   ]
+  },
+  "virt-002": {
+   "url": "https://github.com/zachshallbetter/bc250-platform/blob/29fd027cb35d99f0855b6920211de808e2d0c9c8/research/virt/robin-device-contract.json",
+   "revision": "29fd027cb35d99f0855b6920211de808e2d0c9c8",
+   "tag": "VIRT-002",
+   "files": [
+    {
+     "path": "research/virt/robin-device-contract.json",
+     "sha256": "b97ec7d2932292b94bcdabb75ce2c0d98204bdb653d4f6ef8c1c256db55e4b9e",
+     "bytes": 49753
+    }
+   ]
+  }
+ },
+ "decode": {
+  "fixtures": "research/virt/gfx1013/decode-fixtures.json",
+  "golden": "research/virt/gfx1013/decode-golden.json",
+  "tool": "llvm-mc",
+  "tool_version": "Homebrew LLVM version 23.1.5",
+  "tool_matches_llvm_source": true,
+  "command_template": "llvm-mc --disassemble -triple=amdgcn -mcpu={cpu} {stream}.txt"
+ },
+ "rows": [
+  {
+   "id": "target.processor",
+   "area": "target_definition",
+   "question": "Does LLVM define a gfx1013 processor?",
+   "llvm": "defined",
+   "gem5": "not_defined",
+   "finding": "LLVM defines ProcessorModel gfx1013 on GFX10SpeedModel with FeatureISAVersion10_1_3. gem5's GfxVersion enum lists only gfx900, gfx902, gfx908, gfx90a, gfx942 and gfx950.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/GCNProcessors.td",
+     "lines": "229-231"
+    },
+    {
+     "source": "gem5",
+     "path": "src/gpu-compute/GPU.py",
+     "lines": "47-48"
+    }
+   ],
+   "gap": "gem5 has no gfx10 ISA version to select.",
+   "contract_field": "gpu.gc_version",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "target.usage_table",
+   "area": "target_definition",
+   "question": "How does LLVM's documentation describe gfx1013?",
+   "llvm": "defined",
+   "gem5": "not_applicable",
+   "finding": "AMDGPUUsage lists gfx1013 (amdgpu10.13) as an APU with target features cumode, wavefrontsize64 and xnack, absolute flat scratch, rocm-amdhsa/pal runtimes, and no product names ('TBA').",
+   "grade": "documented",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "lines": "532-537"
+    }
+   ],
+   "gap": null,
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "features.isa_10_1_3",
+   "area": "feature_set",
+   "question": "How does gfx1013 differ from gfx1010 in LLVM?",
+   "llvm": "defined",
+   "gem5": "not_applicable",
+   "finding": "FeatureISAVersion10_1_3 is the gfx101x common set plus FeatureGFX10_AEncoding only; gfx1010 (10_1_0) adds nothing; gfx1011/gfx1012 add dot-product instructions that gfx1013 lacks.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1917-1968"
+    }
+   ],
+   "gap": null,
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "features.gfx10_a_encoding",
+   "area": "instruction_class",
+   "question": "Which instructions does FeatureGFX10_AEncoding enable?",
+   "llvm": "defined",
+   "gem5": "not_defined",
+   "finding": "The feature is described as 'Has BVH ray tracing instructions'. It gates image_msaa_load, image_bvh_intersect_ray and image_bvh64_intersect_ray (with a16 forms); the generated gfx1013 syntax page lists exactly these three.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "748-751"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/MIMGInstructions.td",
+     "lines": "1912-1922"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPU/AMDGPUAsmGFX1013.rst",
+     "lines": "36-45"
+    }
+   ],
+   "gap": "A gfx1013 functional model needs BVH traversal semantics; neither LLVM (encoding and intrinsic only) nor gem5 provides them.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "features.generic_target",
+   "area": "instruction_class",
+   "question": "Can gfx10-1-generic code use the gfx1013 additions?",
+   "llvm": "defined",
+   "gem5": "not_applicable",
+   "finding": "gfx10-1-generic covers gfx1010-gfx1013 and excludes the dot-product instructions and the BVH ray-tracing instructions, so generic code never emits them.",
+   "grade": "documented",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "lines": "769-786"
+    }
+   ],
+   "gap": null,
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "decode.bvh_gate",
+   "area": "encoding",
+   "question": "Does the BVH encoding decode only for gfx1013?",
+   "llvm": "defined",
+   "gem5": "not_defined",
+   "finding": "With llvm-mc 23.1.5 the bvh stream decodes as image_bvh_intersect_ray on gfx1013; gfx1010 reports invalid encodings for the same bytes; gfx900 reports an invalid encoding and decodes the trailing word as an unrelated VOP2 instruction.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "decode",
+     "path": "research/virt/gfx1013/decode-golden.json",
+     "stream": "bvh"
+    }
+   ],
+   "gap": null,
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "decode.gfx9_vs_gfx10",
+   "area": "encoding",
+   "question": "Can a gfx9 decoder read gfx10 code?",
+   "llvm": "defined",
+   "gem5": "not_defined",
+   "finding": "The same bytes decode differently for gfx900: s_mov_b32 becomes s_cmov_b64 (gfx10 SOP1 opcode 0x03 is s_mov_b32; gfx9 uses 0x00) and global_load_dword is invalid (gfx10 opcode 0x0c, gfx9 0x14). A gfx9 decoder such as gem5's Vega decoder therefore cannot be pointed at gfx10 code.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "decode",
+     "path": "research/virt/gfx1013/decode-golden.json",
+     "stream": "scalar_vector"
+    },
+    {
+     "source": "decode",
+     "path": "research/virt/gfx1013/decode-golden.json",
+     "stream": "memory"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/SOPInstructions.td",
+     "lines": "2437"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/SOPInstructions.td",
+     "lines": "3413"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "lines": "2837"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "lines": "3121"
+    }
+   ],
+   "gap": "A new gfx10 decoder is required; gfx9 decode tables are not reusable as-is.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "decode.unsupported",
+   "area": "encoding",
+   "question": "Are unassigned encodings reported explicitly?",
+   "llvm": "defined",
+   "gem5": "partial",
+   "finding": "llvm-mc reports 'invalid instruction encoding' with line and column for SOPP opcode 0x7f and 0xffffffff on all three targets and still decodes the following s_endpgm. gem5's Vega decoder calls fatal() on an invalid opcode.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "decode",
+     "path": "research/virt/gfx1013/decode-golden.json",
+     "stream": "unsupported"
+    },
+    {
+     "source": "gem5",
+     "path": "src/arch/amdgpu/vega/gpu_decoder.cc",
+     "lines": "14029-14034"
+    }
+   ],
+   "gap": "A gfx1013 model should return an explicit unsupported result per instruction rather than abort.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "encoding.gfx10_forms",
+   "area": "encoding",
+   "question": "Does gem5 implement the GFX10-only encodings?",
+   "llvm": "defined",
+   "gem5": "not_defined",
+   "finding": "FeatureGFX10 implies VOP3 literals and DPP8, and the GFX10 common set adds NSA image addressing. The pinned gem5 Vega decoder source contains no DPP8 or NSA handling (text search).",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1544-1570"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1907-1915"
+    },
+    {
+     "source": "gem5",
+     "path": "src/arch/amdgpu/vega/gpu_decoder.cc"
+    }
+   ],
+   "gap": "A text search shows absence in one file only; other gem5 files were not searched.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "wave.size",
+   "area": "wave_size",
+   "question": "What wavefront size does gfx1013 use, and what does gem5 model?",
+   "llvm": "defined",
+   "gem5": "partial",
+   "finding": "For GFX10, LLVM's wavefrontsize64 feature switches from the native wave32 to wave64. gem5's GPU parameters and gpufs options default wf_size to 64.",
+   "grade": "documented",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "lines": "939-942"
+    },
+    {
+     "source": "gem5",
+     "path": "src/gpu-compute/GPU.py",
+     "lines": "83"
+    },
+    {
+     "source": "gem5",
+     "path": "configs/example/gpufs/amd/AmdGPUOptions.py",
+     "lines": "84"
+    }
+   ],
+   "gap": "Whether gem5 runs correctly with wf_size 32 was not checked; wave32 EXEC/VCC handling would need review.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "scalar.unit",
+   "area": "scalar_unit",
+   "question": "What scalar-unit features does gfx101x add?",
+   "llvm": "defined",
+   "gem5": "unknown",
+   "finding": "The gfx101x common set adds scalar stores, scalar atomics, scalar flat-scratch instructions and s_getwaveid; GFX10 also adds s_memrealtime/s_memtime support via SMemRealTime and SMemTimeInst.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1917-1924"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1544-1570"
+    }
+   ],
+   "gap": "gem5 Vega SMEM semantics were not compared instruction by instruction.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "vector.unit",
+   "area": "vector_unit",
+   "question": "Which vector-unit capabilities does LLVM define for GFX10?",
+   "llvm": "defined",
+   "gem5": "unknown",
+   "finding": "FeatureGFX10 implies 16-bit instructions, VOP3P packed math, DPP and DPP8, SDWA, permlane16, FMA mix, fast FMA F32 and FP64; gfx101x adds MAD/MAC F32.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1544-1570"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1917-1924"
+    }
+   ],
+   "gap": "Operand and result semantics come from AMD's RDNA ISA guide, which is not pinned here.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "hazards.gfx101x",
+   "area": "missing_piece",
+   "question": "Are gfx101x hardware hazards documented in LLVM?",
+   "llvm": "defined",
+   "gem5": "not_applicable",
+   "finding": "LLVM lists gfx101x hazard and bug features (VcmpxPermlane, VMEMtoScalarWrite, SMEMtoVectorWrite, InstFwdPrefetch, NSA clause and others) that its scheduler works around.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/AMDGPU.td",
+     "lines": "1926-1937"
+    }
+   ],
+   "gap": "Only a cycle-accurate model would need them; no hardware traces exist to calibrate it.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "memory.model",
+   "area": "memory_model",
+   "question": "What memory model does gfx1013 follow, and does gem5 model it?",
+   "llvm": "defined",
+   "gem5": "unknown",
+   "finding": "AMDGPUUsage's GFX10-GFX11 memory model: shader arrays of WGPs, CU or WGP wavefront mode, one LDS per WGP, a vector L0 cache per CU and waitcnt rules for LDS/vector-memory ordering. This differs from the GFX6-GFX9 model gem5's Vega target follows.",
+   "grade": "documented",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "lines": "13436-13470"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/docs/AMDGPUUsage.rst",
+     "lines": "7541"
+    }
+   ],
+   "gap": "gem5's Ruby GPU cache protocols were not read; whether they can express WGP/L0 behavior is a hypothesis to check.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "memory.global_semantics",
+   "area": "instruction_class",
+   "question": "What does the memory fixture require semantically?",
+   "llvm": "defined",
+   "gem5": "partial",
+   "finding": "global_load_dword/global_store_dword are FLAT global pseudos selected for global loads and stores; s_waitcnt vmcnt(0) waits for outstanding vector-memory operations per the GFX10 memory model. gem5 Vega implements FLAT global loads/stores for gfx9 encodings.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "lines": "1105"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "lines": "1127"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/FLATInstructions.td",
+     "lines": "2269"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/SOPInstructions.td",
+     "lines": "1690"
+    },
+    {
+     "source": "gem5",
+     "path": "src/arch/amdgpu/vega/gpu_decoder.cc"
+    }
+   ],
+   "gap": "Reusing gem5's FLAT execute code would need gfx10 operand decoding and the GFX10 offset rules.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "sim.isa_support",
+   "area": "simulator_isa",
+   "question": "Which GPU ISAs does gem5 implement?",
+   "llvm": "not_applicable",
+   "gem5": "not_defined",
+   "finding": "The pinned tree has only src/arch/amdgpu/common and src/arch/amdgpu/vega; no path mentions gfx10, Navi or RDNA. The Vega ISA covers gfx9-family targets.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "gem5",
+     "path": "src/gpu-compute/GPU.py",
+     "lines": "47-48"
+    },
+    {
+     "source": "gem5",
+     "path": "src/arch/amdgpu/vega/gpu_decoder.cc"
+    }
+   ],
+   "gap": "An RDNA1 (gfx10) ISA does not exist in gem5.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "sim.full_system_devices",
+   "area": "simulator_system",
+   "question": "Which full-system GPU devices does gem5 offer?",
+   "llvm": "not_applicable",
+   "gem5": "not_defined",
+   "finding": "gpufs supports Vega10 (gfx900), MI100 (gfx908), MI200 (gfx90a), MI300X (gfx942) and MI355X (gfx950), each with a fixed PCI device ID; the comment says other gfx versions have some support only in syscall-emulation mode.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "gem5",
+     "path": "configs/example/gpufs/runfs.py",
+     "lines": "133-142"
+    },
+    {
+     "source": "gem5",
+     "path": "configs/example/gpufs/system/amdgpu.py",
+     "lines": "192-215"
+    }
+   ],
+   "gap": "No APU or Cyan Skillfish device model; the Robin contract's PCI identity is not representable without new device code.",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "cp.firmware",
+   "area": "command_processor",
+   "question": "What would full-system execution need from the command processor and firmware?",
+   "llvm": "not_applicable",
+   "gem5": "not_defined",
+   "finding": "Linux requests cyan_skillfish2 CE/PFP/ME/MEC/RLC and SDMA firmware for this GPU (VIRT-002 contract). A full-system model would have to run or emulate that firmware; a functional ISA model of compute kernels would not.",
+   "grade": "hypothesis",
+   "citations": [
+    {
+     "source": "virt-002",
+     "path": "research/virt/robin-device-contract.json"
+    }
+   ],
+   "gap": "The firmware is not acquired or analyzed; full-system scope is blocked.",
+   "contract_field": "gpu.driver_firmware_names",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "config.cu_count",
+   "area": "configuration",
+   "question": "What compute-unit configuration would a model use?",
+   "llvm": "not_applicable",
+   "gem5": "unknown",
+   "finding": "The VIRT-002 contract records 24 enabled of 40 compute units from a community report; it is not observed on this project's board.",
+   "grade": "source_claimed",
+   "citations": [
+    {
+     "source": "virt-002",
+     "path": "research/virt/robin-device-contract.json"
+    }
+   ],
+   "gap": "Needs a board observation before any performance model.",
+   "contract_field": "gpu.cu_count",
+   "execution_correctness_claimed": false
+  },
+  {
+   "id": "semantics.reference",
+   "area": "missing_piece",
+   "question": "Where would instruction semantics come from?",
+   "llvm": "partial",
+   "gem5": "partial",
+   "finding": "LLVM gives encodings, operand syntax, selection patterns and intrinsic signatures (for example llvm.amdgcn.image.bvh.intersect.ray) but not full result semantics; gem5 gives executable semantics only for gfx9 instructions.",
+   "grade": "code_found",
+   "citations": [
+    {
+     "source": "llvm",
+     "path": "llvm/include/llvm/IR/IntrinsicsAMDGPU.td",
+     "lines": "2924-2928"
+    },
+    {
+     "source": "llvm",
+     "path": "llvm/lib/Target/AMDGPU/VOP2Instructions.td",
+     "lines": "2384-2385"
+    }
+   ],
+   "gap": "An authoritative gfx10 semantics reference (AMD RDNA1 ISA guide) must be pinned before a functional model can be checked.",
+   "execution_correctness_claimed": false
+  }
+ ],
+ "recommendation": {
+  "decision": "Build a small new gfx10 functional interpreter for a bounded instruction subset, using LLVM's disassembler as the decode oracle; do not adapt gem5's Vega model, and do not start full-system or cycle-accurate work.",
+  "stages": [
+   {
+    "id": "A-decode",
+    "scope": "decode",
+    "status": "done",
+    "complexity": "low",
+    "risks": [
+     "Decode output depends on the LLVM version; the golden is pinned to 23.1.5."
+    ],
+    "entry_criterion": "Original streams decode reproducibly for gfx1013 with explicit invalid-encoding results (this ticket)."
+   },
+   {
+    "id": "B-functional",
+    "scope": "functional",
+    "status": "not_started",
+    "complexity": "medium",
+    "risks": [
+     "No pinned gfx10 semantics reference yet.",
+     "Wave32 EXEC/VCC handling and GFX10 memory ordering must be modeled from documentation only.",
+     "BVH traversal semantics are undocumented in the pinned sources."
+    ],
+    "entry_criterion": "A pinned semantics reference exists and expected register/memory results for the committed fixtures are written down independently of the interpreter."
+   },
+   {
+    "id": "C-gem5-adapt",
+    "scope": "isa_level",
+    "status": "no_go",
+    "complexity": "very_high",
+    "risks": [
+     "Needs a new gfx10 decoder, wave32, GFX10 memory model and a new device; gem5 has no gfx10 ISA."
+    ],
+    "entry_criterion": "Revisit only if upstream gem5 adds a gfx10/RDNA ISA."
+   },
+   {
+    "id": "D-full-system",
+    "scope": "full_system",
+    "status": "blocked",
+    "complexity": "very_high",
+    "risks": [
+     "Command-processor and SDMA firmware not acquired; PSP/SMU dependencies (VIRT-004)."
+    ],
+    "entry_criterion": "Firmware provenance and a lawful execution plan exist (VIRT-004)."
+   },
+   {
+    "id": "E-cycle",
+    "scope": "cycle_accurate",
+    "status": "no_go",
+    "complexity": "very_high",
+    "risks": [
+     "No hardware traces to calibrate timing or hazards."
+    ],
+    "entry_criterion": "Board timing traces from a fingerprinted BC-250."
+   }
+  ],
+  "go_no_go": "Go to stage B only when every committed fixture instruction has an independently written expected result from a pinned semantics reference and the interpreter returns an explicit unsupported result for anything else; otherwise no-go. Any claim that a stage executes gfx1013 correctly needs comparison with results from real hardware, which this project does not have yet."
+ },
+ "limitations": [
+  "Read-only source study at pinned revisions plus disassembly of original fixtures with an installed llvm-mc; nothing was built, executed on a GPU or simulated.",
+  "Disassembly shows how LLVM decodes bytes, not how any device executes them.",
+  "Absence findings for gem5 come from the files and tree listing cited; other files were not exhaustively searched.",
+  "gfx1013 identity for the BC-250 is a community report recorded in the VIRT-002 contract, not a board observation."
+ ]
+}

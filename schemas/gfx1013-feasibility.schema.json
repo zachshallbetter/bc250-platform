@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 gfx1013 ISA feasibility matrix v0.1",
+  "description": "VIRT-006: what pinned LLVM and gem5 sources say about gfx1013 (Cyan Skillfish), graded per row. A row describes source support or a gap. No row may claim that any tool executes gfx1013 code correctly.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "matrix_kind", "issue", "as_of", "target", "sources", "decode", "rows", "recommendation", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "matrix_kind": {"const": "bc250_gfx1013_feasibility"},
+    "issue": {"const": "VIRT-006"},
+    "as_of": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "target": {
+      "type": "object", "additionalProperties": false,
+      "required": ["llvm_processor", "gc_version", "contract", "contract_fields"],
+      "properties": {
+        "llvm_processor": {"const": "gfx1013"},
+        "gc_version": {"type": "string"},
+        "contract": {"type": "string"},
+        "contract_fields": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "sources": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["url", "revision", "tag", "files"],
+        "properties": {
+          "url": {"type": "string"},
+          "revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "tag": {"type": "string"},
+          "files": {
+            "type": "array", "minItems": 1,
+            "items": {
+              "type": "object", "additionalProperties": false, "required": ["path", "sha256", "bytes"],
+              "properties": {"path": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"},
+                             "bytes": {"type": "integer", "minimum": 1}}
+            }
+          }
+        }
+      }
+    },
+    "decode": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fixtures", "golden", "tool", "tool_version", "tool_matches_llvm_source", "command_template"],
+      "properties": {
+        "fixtures": {"type": "string"},
+        "golden": {"type": "string"},
+        "tool": {"const": "llvm-mc"},
+        "tool_version": {"type": "string"},
+        "tool_matches_llvm_source": {"type": "boolean"},
+        "command_template": {"type": "string"}
+      }
+    },
+    "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+    "recommendation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["decision", "stages", "go_no_go"],
+      "properties": {
+        "decision": {"type": "string", "minLength": 1},
+        "stages": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "scope", "status", "complexity", "risks", "entry_criterion"],
+            "properties": {
+              "id": {"type": "string"},
+              "scope": {"enum": ["decode", "functional", "isa_level", "full_system", "cycle_accurate"]},
+              "status": {"enum": ["done", "go", "not_started", "blocked", "no_go"]},
+              "complexity": {"enum": ["low", "medium", "high", "very_high"]},
+              "risks": {"type": "array", "items": {"type": "string"}},
+              "entry_criterion": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "go_no_go": {"type": "string", "minLength": 1}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "support": {"enum": ["defined", "partial", "not_defined", "not_applicable", "unknown"]},
+    "row": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "area", "question", "llvm", "gem5", "finding", "grade", "citations", "gap",
+                   "execution_correctness_claimed"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]*$"},
+        "area": {"enum": ["target_definition", "feature_set", "instruction_class", "encoding", "wave_size",
+                          "scalar_unit", "vector_unit", "memory_model", "simulator_isa", "simulator_system",
+                          "command_processor", "configuration", "missing_piece"]},
+        "question": {"type": "string", "minLength": 1},
+        "llvm": {"$ref": "#/$defs/support"},
+        "gem5": {"$ref": "#/$defs/support"},
+        "finding": {"type": "string", "minLength": 1},
+        "grade": {"enum": ["code_found", "documented", "source_claimed", "hypothesis"]},
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["source", "path"],
+            "properties": {"source": {"type": "string"}, "path": {"type": "string"},
+                           "lines": {"type": "string", "pattern": "^\\d+(-\\d+)?$"},
+                           "stream": {"type": "string"}}
+          }
+        },
+        "gap": {"type": ["string", "null"]},
+        "contract_field": {"type": "string"},
+        "execution_correctness_claimed": {"const": false,
+          "description": "Always false: source definitions and disassembly never show that a device or simulator executes gfx1013 correctly."}
+      },
+      "allOf": [
+        {"if": {"properties": {"grade": {"enum": ["code_found", "documented", "source_claimed"]}}},
+         "then": {"properties": {"citations": {"minItems": 1}}}}
+      ]
+    }
+  }
+}
