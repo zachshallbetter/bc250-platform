@@ -101,7 +101,7 @@ Each set of three runs gave one hash. The two images give the same trace because
    Neither column is the board's value.
 3. **LPC bridge MMIO.** CAP-019 mentions these writes from manual reading (`0xE00A3044`/`0xE00A3048`: 0x2E/0x2F, 0x60/0x64 and a wide range at 0x0A00) but emits no records for them. The emulation records them and agrees on those points. It also shows two accesses the note does not name: the byte at `0xE00A304B` and the base write at `0xE00A3064`.
 4. **Chip ID never read.** The PEIM does not read `0x20/0x21`, and takes no detection branch on this path. The model's chip ID value plays no part in this trace.
-5. **No PEI service, EC window or other port.** This matches CAP-019's count of two port-I/O sites in the module, both in the table walker. The EC window at 0x0A20 is used by `FanTuningPei`, which is not run here.
+5. **No PEI service, EC window or other port.** This matches CAP-019's count of two port-I/O sites in the module, both in the table walker. The EC window at 0x0A20 is used by `FanTuningPei` ([VIRT-012](VIRT-012-FANTUNING-EXEC.md)).
 
 Agreement means the static decoder and the emulator read the same code the same way. It is not hardware validation, and both come from the same image files.
 
@@ -141,5 +141,5 @@ The emulator tests run in-process on synthetic code, so they also run on CI. Tha
 
 ## Next
 
-- `FanTuningPei` waits for a stubbed PEI variable service (`GetVariable` for `Setup`) and a versioned Setup fixture from the CAP-016 profile. It would also need the EC window at 0x0A20 and the ACPI PM timer at 0x408 in the model.
+- `FanTuningPei` now runs with a stubbed PEI variable service, a versioned Setup fixture, the EC window and the ACPI PM timer: see [VIRT-012](VIRT-012-FANTUNING-EXEC.md).
 - Executing the EC's own program stays blocked on an authorized `SIO1_R` image (FW-001).
