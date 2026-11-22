@@ -3,5 +3,4 @@ name = "bc250-core"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
-license.workspace = true
 description = "Offline, renderer-independent BC-250 scene and evidence primitives"
