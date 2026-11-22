@@ -1,4 +1,4 @@
-"""VIRT-011 runner tests on wholly synthetic IA-32 code; no vendor firmware is included.
+"""VIRT-011/VIRT-012 runner tests on wholly synthetic IA-32 code; no vendor firmware is included.
 
 The emulator tests run the worker's engine in this process (synthetic code
 only) so they also run on CI hosts without a sandbox backend. The sandbox tests
@@ -32,15 +32,12 @@ VALIDATOR = Draft202012Validator(SCHEMA)
 SMALL = {"max_instructions": 10_000, "max_guest_bytes": 1 << 20}
 
 
-def in_process(payload, read_default=0, limits=None, sha=None):
+def in_process(payload, read_default=0, limits=None, sha=None, fixture=None, markers=()):
     """Run the worker engine here on synthetic code and build a trace (sandbox: null)."""
-    import hashlib
-    import base64
     lim = {**sx.DEFAULT_LIMITS, **SMALL, **(limits or {})}
-    job = {"job": "execute", "payload_b64": base64.b64encode(payload).decode(),
-           "payload_sha256": sha or hashlib.sha256(payload).hexdigest(),
-           "limits": {k: lim[k] for k in ("max_instructions", "max_guest_bytes")},
-           "model": {"read_default": read_default}}
+    job = sx.job_for(payload, lim, read_default, fixture=fixture, marker_ppis=markers)
+    if sha:
+        job["payload_sha256"] = sha
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         try:
@@ -48,7 +45,7 @@ def in_process(payload, read_default=0, limits=None, sha=None):
         except w.Stop as exc:
             result = {"status": "stopped", "stop": {"reason": "load_error", "detail": str(exc), "eip": None}}
     events = [json.loads(line)["event"] for line in buf.getvalue().splitlines()]
-    return sx.build_trace(events, result, None, lim, read_default, payload)
+    return sx.build_trace(events, result, None, lim, job["model"], payload, fixture=fixture)
 
 
 def has_sandbox():
@@ -122,11 +119,13 @@ class ExecutionTests(unittest.TestCase):
         self.assertIsNone(t["events"][-1]["device"])
 
     def test_missing_pei_service_stops(self):
-        t = self.check(in_process(ex.service_module(2)))
+        t = self.check(in_process(ex.service_module(13)))
         self.assertEqual(self.stop_reason(t), "unsupported_service")
-        self.assertEqual(t["result"]["stop"]["service"], "LocatePpi")
-        self.assertEqual(t["events"], [{"seq": 0, "kind": "pei_service", "name": "LocatePpi", "supported": False}])
-        self.assertEqual(self.stop_reason(in_process(ex.service_module(13))), "unsupported_service")
+        self.assertEqual(t["result"]["stop"]["service"], "AllocatePool")
+        self.assertEqual(t["events"], [{"seq": 0, "kind": "pei_service", "name": "AllocatePool", "supported": False}])
+        self.assertEqual(self.stop_reason(in_process(ex.service_module(0))), "unsupported_service")
+        # LocatePpi is stubbed, but a PPI the model does not provide still stops the run.
+        self.assertEqual(self.stop_reason(in_process(ex.service_module(2))), "unsupported_ppi")
 
     def test_out_of_range_memory_stops(self):
         t = self.check(in_process(ex.unmapped_read_module()))
@@ -186,15 +185,120 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(rows[1]["ops"], [["in", 0x2F, 0xAB], ["out", 0x2F, 0xA3]])
 
 
+class VariableServiceTests(unittest.TestCase):
+    """VIRT-012: NotifyPpi dispatch, LocatePpi and ReadOnlyVariable2 backed by a Setup fixture."""
+
+    def run_variant(self, selector=2, **kw):
+        kw.setdefault("fixture", ex.synthetic_setup(selector))
+        kw.setdefault("markers", [ex.MARKER_GUID])
+        t = in_process(ex.notify_variable_module(**kw.pop("module", {})), **kw)
+        self.assertEqual(list(VALIDATOR.iter_errors(t)), [])
+        return t
+
+    def test_fixture_value_drives_the_trace_deterministically(self):
+        a, b, c = self.run_variant(2), self.run_variant(2), self.run_variant(4)
+        self.assertEqual(a["result"]["status"], "returned")
+        self.assertEqual([p["phase"] for p in a["result"]["phases"]], ["entry", "notify"])
+        self.assertEqual(a["hashes"], b["hashes"])
+        self.assertEqual(sx.ec_writes(a["events"]), [[0x0B, 0x05, 2]])
+        self.assertEqual(sx.ec_writes(c["events"]), [[0x0B, 0x05, 4]])
+        self.assertEqual(a["hashes"]["sio_port_trace_sha256"], c["hashes"]["sio_port_trace_sha256"])
+        names = [e.get("name") for e in a["events"] if e["kind"] == "pei_service"]
+        self.assertEqual(names, ["NotifyPpi", "LocatePpi", "ReadOnlyVariable2.GetVariable"])
+
+    def test_missing_variable_stops_with_the_trace(self):
+        t = self.run_variant(fixture=ex.synthetic_setup(2, name="Other"))
+        self.assertEqual(t["result"]["stop"]["reason"], "missing_variable")
+        self.assertEqual(t["events"][-1]["variable"], "Setup")
+        self.assertEqual(sx.ec_writes(t["events"]), [])
+
+    def test_variable_ppi_without_a_fixture_is_unsupported(self):
+        t = self.run_variant(fixture=None)
+        self.assertEqual(t["result"]["stop"]["reason"], "unsupported_ppi")
+        self.assertEqual(t["result"]["stop"]["guid"], ex.VARIABLE_PPI_GUID)
+
+    def test_notify_on_an_uninstalled_ppi_stays_pending(self):
+        t = self.run_variant(markers=[])
+        self.assertEqual(t["result"]["status"], "returned")
+        self.assertEqual([p["phase"] for p in t["result"]["phases"]], ["entry"])
+        self.assertEqual(t["result"]["pending_notifies"], [{"guid": ex.MARKER_GUID, "ppi": None}])
+        self.assertEqual(sx.ec_writes(t["events"]), [])
+
+    def test_small_buffer_gets_buffer_too_small_and_the_size(self):
+        t = self.run_variant(module={"size": 4})
+        ev = next(e for e in t["events"] if e.get("name") == "ReadOnlyVariable2.GetVariable")
+        self.assertEqual((ev["status"], ev["requested_size"], ev["returned_size"]), (0x80000005, 4, ex.SYN_SIZE))
+
+    def test_ec_window_decodes_only_after_ldn_0b_is_programmed(self):
+        t = in_process(ex.module(b"\x66\xba\x20\x0a" + ex.mov_al(0x0B) + ex.OUT + ex.RET0))
+        self.assertEqual(t["result"]["stop"]["reason"], "unexpected_io")
+        self.assertEqual(t["result"]["stop"]["port"], 0x0A20)
+
+    def test_pm_timer_advances_in_virtual_time(self):
+        read = b"\x66\xba\x08\x04\xed"                  # mov dx, 0x408; in eax, dx
+        t = in_process(ex.module(read + read + ex.RET0))
+        self.assertEqual([e["value"] for e in t["events"]], [w.PM_TIMER_STEP, 2 * w.PM_TIMER_STEP])
+
+
+class SetupFixtureTests(unittest.TestCase):
+    def test_ifr_default_fixture_from_the_reviewed_export(self):
+        f = sx.setup_fixture()
+        data = bytes.fromhex(f["data_hex"])
+        self.assertEqual((f["name"], f["size"], f["changes"]), ("Setup", 467, []))
+        self.assertEqual(f["sha256"], "732220cbb10f508ad928d8cd84f6e70541635fedf26edd29341f2eb9550b69ee")
+        self.assertEqual(data[19], 2)                                  # Fan Setting: Standard Mode
+        self.assertEqual(list(data[21:30]), [60, 70, 80, 80, 85, 70, 80, 90, 90])
+        self.assertEqual((data[261], data[429]), (0, 0))
+
+    def test_variants_name_the_questions_they_change(self):
+        full = sx.setup_fixture("fan-full-speed")["changes"]
+        self.assertEqual(full, [{"offset": 19, "from": 2, "to": 4, "form": "0x2856 Hardware Monitor",
+                                 "question": "Fan Setting"}])
+        imc = sx.setup_fixture("imc-fan-enabled")["changes"][0]
+        self.assertEqual((imc["form"], imc["question"]), ("0x28da IMC Fan Control", "IMC Fan Control"))
+        mode = sx.setup_fixture("mode-table-b-no-question")["changes"][0]
+        self.assertEqual((mode["offset"], mode["form"], mode["question"]), (261, None, None))
+
+    def test_refuses_a_setup_buffer_not_rebuilt_from_ifr_defaults(self):
+        import tempfile
+        export = json.loads(sx.DEFAULT_EXPORT.read_text())
+        export["nvram"]["current"][f"Setup:{sx.SETUP_GUID}"]["provenance"] = "copied_from_image"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "export.json"
+            path.write_text(json.dumps(export))
+            with self.assertRaises(ValueError):
+                sx.setup_fixture(export_path=path)
+
+    def test_predicted_curve_and_block_follow_cap_019(self):
+        presets = [[{"temperature_points": [k] * 5, "duty_points_percent": [k] * 4} for k in (1, 2, 3, 4)],
+                   [{"temperature_points": [k + 10] * 5, "duty_points_percent": [k + 10] * 4} for k in (1, 2, 3, 4)]]
+        ch = {"fan": 2, "presets": presets, "selector_offset": 0, "mode_offset": 30}
+        setup = bytearray(40)
+        setup[0], setup[30] = 2, 1
+        self.assertEqual(sx.predicted_curve(ch, setup)["source"], "table B preset 1")
+        setup[30] = 3
+        self.assertIsNone(sx.predicted_curve(ch, setup))
+        setup[30], setup[0] = 0, 0
+        setup[2:11] = bytes([60, 70, 80, 80, 85, 50, 80, 90, 90])
+        curve = sx.predicted_curve(ch, setup)
+        self.assertEqual(curve["source"], "custom (Setup)")
+        block = sx.predicted_block(2, curve)
+        got = [block[(0x0B, 0x30 + k)] for k in range(0x18)]
+        self.assertEqual(got, [60, 70, 80, 80, 85, 85, 85, 0, 127, 0, 204, 0, 229, 0, 229, 0,
+                               255, 0, 255, 0, 255, 0, 0, 0])
+
+
 class RunnerGateTests(unittest.TestCase):
     def test_refuses_without_a_sandbox_backend(self):
         with mock.patch.object(sx.sys, "platform", "linux"):
             with self.assertRaises(sx.SandboxUnavailable):
                 sx.sandbox_command(sys.executable)
 
-    def test_only_nct6686d_pei_init_is_enabled(self):
+    def test_only_reviewed_modules_are_enabled(self):
         with self.assertRaises(sx.bp.ImageError):
-            sx.extract_module(b"", "FanTuningPei")
+            sx.extract_module(b"", "FanTuningDxe")
+        self.assertEqual(sx.SUPPORTED_MODULES, ("NCT6686DPeiInit", "FanTuningPei"))
+        self.assertEqual(sx.NEEDS_FIXTURE, ("FanTuningPei",))
 
 
 @unittest.skipUnless(has_sandbox(), "platform sandbox backend not available on this host")
@@ -215,6 +319,13 @@ class SandboxTests(unittest.TestCase):
         self.assertEqual(t["result"]["status"], "returned")
         self.assertEqual(t["hashes"], in_process(ex.config_module())["hashes"])
         self.assertEqual(t["emulator"]["name"], "unicorn")
+
+    def test_sandboxed_variable_service_run_matches_in_process(self):
+        fixture = ex.synthetic_setup(4)
+        t = sx.execute(ex.notify_variable_module(), fixture=fixture, marker_ppis=[ex.MARKER_GUID])
+        self.assertEqual(t["result"]["status"], "returned")
+        ref = in_process(ex.notify_variable_module(), fixture=fixture, markers=[ex.MARKER_GUID])
+        self.assertEqual(t["hashes"], ref["hashes"])
 
     def test_unexpected_port_stops_in_the_sandbox(self):
         t = sx.execute(ex.unexpected_port_module())

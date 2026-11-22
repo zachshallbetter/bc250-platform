@@ -110,3 +110,64 @@ def mmio_module(offset, write=False):
     addr = 0xE00A3000 + offset
     code = (b"\xa3" if write else b"\xa1") + struct.pack("<I", addr)
     return module(code + RET0)
+
+
+# ------------------------------------------------------------------ VIRT-012: notify + variable service
+MARKER_GUID = "11111111-2222-4333-8444-555555555555"   # arbitrary test GUID
+VARIABLE_PPI_GUID = "2ab86ef5-ecb5-4134-b556-3854ca1fe1b4"  # EFI_PEI_READ_ONLY_VARIABLE2_PPI (PI spec)
+SETUP_GUID = "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9"
+SELECTOR = 19          # byte the synthetic callback copies to EC page 0x0B index 0x05
+SYN_SIZE = 32
+
+
+def _guid(text):
+    import uuid
+    return uuid.UUID(text).bytes_le
+
+
+def synthetic_setup(selector=2, name="Setup", variant="synthetic"):
+    """A 32-byte synthetic Setup variable in the shape tools/sio_exec.py setup_fixture() returns."""
+    import hashlib
+    data = bytearray(SYN_SIZE)
+    data[SELECTOR] = selector
+    return {"fixture_version": "synthetic-test", "variant": variant, "name": name, "guid": SETUP_GUID,
+            "attributes": 7, "size": SYN_SIZE, "data_hex": data.hex(),
+            "sha256": hashlib.sha256(bytes(data)).hexdigest(), "export_sha256": "0" * 64, "changes": []}
+
+
+def notify_variable_module(size=SYN_SIZE, name="Setup"):
+    """Entry registers a notify on MARKER_GUID. The callback locates ReadOnlyVariable2, reads the
+    variable `name` into .data, programs LDN 0x0B to base 0x0A20 and writes Setup[19] to EC 0B:05."""
+    d = DATA_VA
+    desc, marker, vguid, sguid, vname, ppi_slot, size_slot, buf = (d, d + 0x10, d + 0x20, d + 0x30, d + 0x40,
+                                                                    d + 0x50, d + 0x54, d + 0x60)
+    p32 = lambda v: struct.pack("<I", v)
+    text = bytearray()
+    # entry(FileHandle, PeiServices**): NotifyPpi(PeiServices, &desc)
+    text += b"\x8b\x44\x24\x08" + b"\x68" + p32(desc) + b"\x50" + b"\x8b\x00" + b"\xff\x50\x24"
+    text += b"\x83\xc4\x08\xc3"
+    callback = TEXT_VA + len(text)
+    # callback(PeiServices**, NotifyDescriptor*, Ppi*)
+    text += b"\x8b\x5c\x24\x04"                                   # mov ebx, [esp+4]
+    text += b"\x68" + p32(ppi_slot) + b"\x6a\x00\x6a\x00" + b"\x68" + p32(vguid) + b"\x53"
+    text += b"\x8b\x03\xff\x50\x20\x83\xc4\x14"                   # LocatePpi; add esp, 20
+    text += b"\xc7\x05" + p32(size_slot) + p32(size)              # mov dword [size], size
+    text += b"\xa1" + p32(ppi_slot)                               # mov eax, [ppi]
+    text += b"\x68" + p32(buf) + b"\x68" + p32(size_slot) + b"\x6a\x00"
+    text += b"\x68" + p32(sguid) + b"\x68" + p32(vname) + b"\x50"
+    text += b"\xff\x10\x83\xc4\x18"                               # call [eax] (GetVariable); add esp, 24
+    text += b"\x0f\xb6\x0d" + p32(buf + SELECTOR)                 # movzx ecx, byte [buf+19]
+    text += MOV_DX_2E + mov_al(0x87) + OUT + OUT
+    text += sio_write(0x07, 0x0B) + sio_write(0x60, 0x0A) + sio_write(0x61, 0x20) + sio_write(0x30, 0x01)
+    text += mov_al(0xAA) + OUT
+    text += b"\x66\xba\x20\x0a" + mov_al(0x0B) + OUT + INC_DX + mov_al(0x05) + OUT + INC_DX
+    text += b"\x88\xc8" + OUT                                     # mov al, cl; out
+    text += b"\x66\xba\x20\x0a" + mov_al(0xFF) + OUT + RET0
+    data = bytearray(0x60 + SYN_SIZE)
+    data[0:12] = struct.pack("<III", 0x80000020, marker, callback)
+    data[0x10:0x20] = _guid(MARKER_GUID)
+    data[0x20:0x30] = _guid(VARIABLE_PPI_GUID)
+    data[0x30:0x40] = _guid(SETUP_GUID)
+    encoded = (name + "\0").encode("utf-16-le")
+    data[0x40:0x40 + len(encoded)] = encoded
+    return module(text, bytes(data))

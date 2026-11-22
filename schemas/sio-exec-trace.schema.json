@@ -16,7 +16,7 @@
     "worker": {"$ref": "#/$defs/tool"},
     "environment": {
       "type": "object",
-      "required": ["pei_services", "sio_model", "ecam_model", "cpu_environment"],
+      "required": ["pei_services", "sio_model", "ec_model", "pm_timer_model", "ecam_model", "cpu_environment"],
       "additionalProperties": {"type": "string"}
     },
     "supported_services": {"type": "array", "items": {"type": "string"}},
@@ -49,14 +49,15 @@
     },
     "model": {
       "type": "object",
-      "required": ["sio", "read_default", "chip_id", "ecam_registers"],
+      "required": ["sio", "read_default", "ec_read_default", "pm_timer", "chip_id", "ecam_registers"],
       "additionalProperties": false,
       "properties": {"sio": {"type": "string"}, "read_default": {"$ref": "#/$defs/byte"},
+                     "ec_read_default": {"$ref": "#/$defs/byte"}, "pm_timer": {"type": "string"},
                      "chip_id": {"type": "string"}, "ecam_registers": {"type": "array", "items": {"type": "string"}}}
     },
     "input": {
       "type": "object",
-      "required": ["module", "payload_format", "payload_sha256", "payload_size", "source"],
+      "required": ["module", "payload_format", "payload_sha256", "payload_size", "source", "setup_fixture"],
       "additionalProperties": false,
       "properties": {
         "module": {"type": "object", "required": ["name"]},
@@ -68,6 +69,23 @@
           "required": ["file_name", "sha256", "size"],
           "properties": {"file_name": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"},
                          "size": {"type": "integer"}}
+        },
+        "setup_fixture": {
+          "description": "Setup variable the PEI ReadOnlyVariable2 stub answers from, or null when the run has none.",
+          "type": ["object", "null"],
+          "required": ["fixture_version", "variant", "name", "guid", "attributes", "size", "sha256", "export_sha256",
+                       "changes"],
+          "additionalProperties": false,
+          "properties": {
+            "fixture_version": {"type": "string"}, "variant": {"type": "string"}, "name": {"type": "string"},
+            "guid": {"type": "string"}, "attributes": {"type": "integer"}, "size": {"type": "integer", "minimum": 1},
+            "sha256": {"$ref": "#/$defs/sha256"}, "export_sha256": {"$ref": "#/$defs/sha256"},
+            "changes": {"type": "array", "items": {
+              "type": "object", "required": ["offset", "from", "to", "form", "question"],
+              "properties": {"offset": {"type": "integer"}, "from": {"$ref": "#/$defs/byte"},
+                             "to": {"$ref": "#/$defs/byte"}, "form": {"type": ["string", "null"]},
+                             "question": {"type": ["string", "null"]}}}}
+          }
         }
       }
     },
@@ -83,13 +101,19 @@
             "reason": {"enum": ["unexpected_io", "unexpected_mmio", "unsupported_service", "unsupported_instruction",
                                 "unmapped_memory", "protected_memory", "write_to_code", "instruction_limit",
                                 "emulator_error", "load_error", "wall_clock_limit", "cpu_limit",
-                                "host_memory_limit", "worker_failure"]},
+                                "host_memory_limit", "worker_failure", "unsupported_ppi", "missing_variable",
+                                "bad_notify_list", "unwritable_service_output"]},
             "detail": {"type": "string"},
             "eip": {"type": ["integer", "null"]}
           }
         },
         "return_status": {"type": ["integer", "null"]},
-        "instructions": {"type": "integer", "minimum": 0}
+        "instructions": {"type": "integer", "minimum": 0},
+        "phases": {"type": "array", "items": {
+          "type": "object", "required": ["phase", "returned", "return_status"],
+          "properties": {"phase": {"enum": ["entry", "notify"]}, "returned": {"type": "boolean"},
+                         "return_status": {"type": ["integer", "null"]}, "guid": {"type": "string"}}}},
+        "pending_notifies": {"type": "array", "items": {"type": "object", "required": ["guid"]}}
       },
       "if": {"properties": {"status": {"const": "returned"}}},
       "then": {"properties": {"stop": {"type": "null"}}, "required": ["return_status", "instructions"]},
@@ -98,10 +122,11 @@
     "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
     "hashes": {
       "type": "object",
-      "required": ["canonicalization", "trace_sha256", "sio_port_trace_sha256"],
+      "required": ["canonicalization", "trace_sha256", "sio_port_trace_sha256", "ec_write_trace_sha256"],
       "additionalProperties": false,
       "properties": {"canonicalization": {"type": "string"}, "trace_sha256": {"$ref": "#/$defs/sha256"},
-                     "sio_port_trace_sha256": {"$ref": "#/$defs/sha256"}}
+                     "sio_port_trace_sha256": {"$ref": "#/$defs/sha256"},
+                     "ec_write_trace_sha256": {"$ref": "#/$defs/sha256"}}
     },
     "repeat": {
       "type": "object",
@@ -127,14 +152,14 @@
       "required": ["seq", "kind"],
       "properties": {
         "seq": {"type": "integer", "minimum": 0},
-        "kind": {"enum": ["io", "mmio", "pei_service", "memory_fault"]}
+        "kind": {"enum": ["io", "mmio", "pei_service", "memory_fault", "notify_dispatch"]}
       },
       "allOf": [
         {"if": {"properties": {"kind": {"const": "io"}}},
          "then": {"required": ["dir", "port", "size", "value", "eip", "device"],
                   "properties": {"dir": {"enum": ["in", "out"]}, "port": {"type": "integer", "minimum": 0, "maximum": 65535},
                                  "size": {"enum": [1, 2, 4]}, "value": {"type": ["integer", "null"]},
-                                 "device": {"enum": ["sio_config", null]}}}},
+                                 "device": {"enum": ["sio_config", "ec_window", "acpi_pm_timer", null]}}}},
         {"if": {"properties": {"kind": {"const": "mmio"}}},
          "then": {"required": ["dir", "address", "size", "value", "eip", "device"],
                   "properties": {"dir": {"enum": ["read", "write"]}, "address": {"type": "integer"},
@@ -145,7 +170,10 @@
                   "properties": {"name": {"type": "string"}, "supported": {"type": "boolean"}}}},
         {"if": {"properties": {"kind": {"const": "memory_fault"}}},
          "then": {"required": ["access", "address", "size", "eip"],
-                  "properties": {"access": {"enum": ["read", "write", "fetch"]}}}}
+                  "properties": {"access": {"enum": ["read", "write", "fetch"]}}}},
+        {"if": {"properties": {"kind": {"const": "notify_dispatch"}}},
+         "then": {"required": ["guid", "marker"],
+                  "properties": {"guid": {"type": "string"}, "marker": {"type": "boolean"}}}}
       ]
     }
   }
