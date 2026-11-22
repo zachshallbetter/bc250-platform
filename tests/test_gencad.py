@@ -34,7 +34,7 @@ class GenCADTests(unittest.TestCase):
             path.write_text("$COMPONENTS\nCOMPONENT J4004\nSHAPE SPI 0 0\nLAYER TOP\n$ENDCOMPONENTS\n$SHAPES\nSHAPE SPI\nPIN 1 P1 0 0 TOP\n$ENDSHAPES\n$SIGNALS\n$ENDSIGNALS\n$END")
             result = module.analyze(path)
             self.assertEqual(result["highlights"][0]["pads_in_shape"], 1)
-            self.assertEqual(len(result["sha256"]), 64)
+            self.assertEqual(len(result["source"]["sha256"]), 64)
 
 
 if __name__ == "__main__":
