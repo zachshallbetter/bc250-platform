@@ -332,6 +332,33 @@
       "inspection": "documented_interface",
       "license_status": "See upstream docs and source terms.",
       "scope": "Manufacturer-contributed driver covers ISL69247; exact vendor C51 manual/profile not found."
+    },
+    "core-unlock-pei": {
+      "url": "https://github.com/coderredlab/bc250-8core-unlock/blob/6ac2510ef770a1beccf21ef6994b7897fe17c929/README.md",
+      "revision": "6ac2510ef770a1beccf21ef6994b7897fe17c929",
+      "inspection": "source_inspected",
+      "license_status": "MIT for original tools and code. LICENSE explicitly excludes the derivative ROM.",
+      "scope": "Author reports modified-P3.00 PEI ordering failure and successful 8C/16T boot on one board. README digest and ROM tree blob ID verified independently.",
+      "sha256": "d85ef2f447ffe569e332d89428ea1e152989343f798522dd03c15b9955f752b2",
+      "bytes": 7989
+    },
+    "core-unlock-alt": {
+      "url": "https://github.com/RescueMei/BC250-DXE-SMU-Core-Unlock/blob/0a070e34d8464bfbb5ff866d2c80e0572071b515/README.md",
+      "revision": "0a070e34d8464bfbb5ff866d2c80e0572071b515",
+      "inspection": "source_inspected",
+      "license_status": "Code and patch redistribution terms unverified.",
+      "scope": "Project README marks this first firmware lineage superseded. Do not conflate its DXE approach with the PEI implementation.",
+      "sha256": "3e65642cf8c95201610c9b6fe428fc2f43cf6b942d8d82f57d793362062c1fc7",
+      "bytes": 5533
+    },
+    "core-unlock-volatile": {
+      "url": "https://github.com/rw-r-r-0644/bc250-core-unlock/blob/569785a36bd19008f8d83eb91c0b3ee80596c430/README.md",
+      "revision": "569785a36bd19008f8d83eb91c0b3ee80596c430",
+      "inspection": "source_inspected",
+      "license_status": "MIT for project code.",
+      "scope": "Earlier volatile implementation cited by community work. It changes hardware state and was neither executed nor adopted.",
+      "sha256": "e68cceae9956c73fcbaa6d7376c26db58a442d2adfb7e331339bc58ac0472517",
+      "bytes": 5645
     }
   },
   "subsystems": {
@@ -355,7 +382,8 @@
         "variants",
         "bios-profile",
         "bios-release",
-        "bios-checksums"
+        "bios-checksums",
+        "core-unlock-pei"
       ]
     },
     "psp": {
@@ -400,7 +428,8 @@
       "sources": [
         "bios-profile",
         "smu-re",
-        "linux-smu"
+        "linux-smu",
+        "core-unlock-pei"
       ]
     },
     "agesa-apcb": {
@@ -2139,6 +2168,42 @@
       "offset": 10239232,
       "subprogram": 0,
       "matches_modified_image": true
+    },
+    {
+      "artifact_id": "community-p3-8core-pei",
+      "subsystem": "bios",
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "artifact_type": "whole_host_image",
+      "firmware_name": "BC250-P3.00-8Core.rom",
+      "firmware_version": "P3.00 derivative",
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": "1b7bcaa65e247363ad19e6a1dd3e296ae54b254fdeeeb32c8fb8ac505c86ac17",
+      "git_blob_sha1": "19712acf0b7d9af93c0e75db44a2a43f2a0cb336",
+      "source_url": "https://github.com/coderredlab/bc250-8core-unlock/blob/6ac2510ef770a1beccf21ef6994b7897fe17c929/README.md",
+      "source_revision": "6ac2510ef770a1beccf21ef6994b7897fe17c929",
+      "license_status": "Derivative vendor firmware. Upstream MIT grant explicitly excludes the ROM.",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "main L0; PR #91 L2 for setup storage only",
+      "known_limitations": [
+        "Full-image digest is author-reported. The author's base SHA-256 prefix 2854b3863b447e71 differs from both local P3.00 images. No confirmed parent digest.",
+        "One author-reported board boot. The image was not acquired or executed here."
+      ],
+      "unresolved_questions": [
+        "Exact lawful base image and module-level lineage. Board-specific applicability, failure behavior and long-run correctness are unverified."
+      ],
+      "bytes": 16777216,
+      "sources": [
+        "core-unlock-pei",
+        "core-unlock-alt",
+        "core-unlock-volatile"
+      ]
     }
   ],
   "dependency_edges": [
@@ -2472,6 +2537,38 @@
         "linux-firmware"
       ],
       "unresolved_dependency": "Runtime MAC-version/driver log and installed package version"
+    },
+    {
+      "id": "ccx-policy",
+      "source_node": "OPN/factory policy",
+      "target_node": "AmdCcxVhAriPei downcore consumer",
+      "relationship": "Author reports the existing CCX consumer can reapply downcore policy.",
+      "verification": "community_report",
+      "board_scope": "Author's modified board only",
+      "firmware_scope": "Community P3.00 derivative, author base identity unresolved",
+      "limitations": "README and stock-profile module names corroborate the investigation anchor. No derivative binary or board execution verified.",
+      "sources": [
+        "core-unlock-pei",
+        "bios-profile",
+        "core-unlock-volatile"
+      ],
+      "unresolved_dependency": "Verified offline consumer match across legally obtained base images"
+    },
+    {
+      "id": "pei-reset-enumeration",
+      "source_node": "Community PEIM and SMU service",
+      "target_node": "Warm-reset boundary and Linux CPU enumeration",
+      "relationship": "Author reports initialization-order sensitivity and a second boot pass before the expanded topology enumerates.",
+      "verification": "community_report",
+      "board_scope": "Author's modified board only",
+      "firmware_scope": "Community P3.00 derivative, author base identity unresolved",
+      "limitations": "README and stock-profile module names corroborate the investigation anchor. No derivative binary or board execution verified.",
+      "sources": [
+        "core-unlock-pei",
+        "bios-profile",
+        "core-unlock-volatile"
+      ],
+      "unresolved_dependency": "Reproduced stage ordering and independent correctness evidence on the exact configuration"
     }
   ],
   "local_observations": {
@@ -2628,6 +2725,11 @@
         "name": "UsbPei",
         "guid": "39e8ca1a-7a69-4a73-834a-d06381933286",
         "payload_sha256": "9ab79c5d64cc5478ebb1ab616d7af3cda4212f807ce744716ebca607d3720311"
+      },
+      {
+        "name": "AmdCcxVhAriPei",
+        "guid": "d3a6cf7c-2a13-4dcd-961f-b88c85aceb34",
+        "payload_sha256": "973624f3cf5cae03f3ef42b9d8934f65b0586ec2bc9f4a3a387b84f7cea68942"
       }
     ],
     "p3_changed_module_names": [
@@ -2845,6 +2947,20 @@
         "vcn"
       ],
       "completion": "Resolve rights and compatibility of 2.0.3 firmware and verify codec output against independent reference frames."
+    },
+    {
+      "id": "ccx-lineage",
+      "priority": "P1",
+      "access": "offline",
+      "tickets": [
+        38,
+        50
+      ],
+      "subsystems": [
+        "bios",
+        "smu"
+      ],
+      "completion": "Identify the exact community base digest and map the reported PEI ordering and failure stages without executing the modified image. Canonical owners FW-005 and FW-011 retain hardware and provenance scope."
     }
   ]
 }
