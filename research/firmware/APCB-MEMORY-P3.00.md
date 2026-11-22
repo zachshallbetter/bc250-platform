@@ -1,6 +1,6 @@
 # BC-250 BIOS P3.00: APCB decode and GDDR6 memory-configuration model
 
-**Status:** decoded offline from the two P3.00 image files in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/apcb_decode.py`](../../tools/apcb_decode.py) (decoder 0.1). Ticket: [CAP-022](https://github.com/zachshallbetter/bc250-platform/issues/117). Nothing was executed, emulated or written to any image or board, and no memory training was run or observed. The model is [`memory-config.json`](memory-config.json) ([schema](../../schemas/memory-config.schema.json)).
+**Status:** decoded offline from the two P3.00 image files in [BIOS-P3.00.md](BIOS-P3.00.md#sources) with [`tools/apcb_decode.py`](../../tools/apcb_decode.py) (decoder 0.2). Setup-question links come from a static trace of host code with [`tools/apcb_consumers.py`](../../tools/apcb_consumers.py) (tracer 0.1). Ticket: [CAP-022](https://github.com/zachshallbetter/bc250-platform/issues/117). Nothing was executed, emulated or written to any image or board, and no memory training was run or observed. The model is [`memory-config.json`](memory-config.json) ([schema](../../schemas/memory-config.schema.json)).
 
 ## Method
 
@@ -10,6 +10,7 @@
   - the parameter-list format `ParameterAttributes` (line 1726): u32 words of time point, 13-bit token and size − 1, ending in token `0x1FFF` and followed by the packed values;
   - the checksum rule, under which all bytes sum to zero (`src/apcb.rs` line 1149).
 - **Names.** Group, entry and token names come from the same crate and are stored as `source_name`. Its token names (`src/naples.rs`) were written for Naples-era platforms.
+- **Fixed-layout entries.** Five struct entries are checked against the struct of the same name in `src/ondisk.rs`, and decoded only when the payload fits it exactly. Otherwise the reason is recorded.
 - **Unrecognized entries.** An entry id the source does not name is decoded as a parameter list only when that reading is exact (`format_basis: structure_only`): the terminator is present, every value fits inside the entry, and at most 3 bytes are left over. Anything else is recorded as UNKNOWN with a reason.
 
 Reproduce (writes into the git-ignored `firmware-dumps/`, since the output contains configuration values copied from the image):
@@ -19,10 +20,14 @@ python3 tools/apcb_decode.py firmware-dumps/roms/BC250_3.00.ROM --output firmwar
 ```
 
 ```bash
+python3 tools/apcb_consumers.py firmware-dumps/roms/BC250_3.00.ROM --output firmware-dumps/apcb/stock-p3.00-consumers.json
+```
+
+```bash
 BC250_FIRMWARE_DUMPS=firmware-dumps python3 -m unittest tests.test_apcb_memory
 ```
 
-The second command also runs `test_model_matches_private_decode`, which re-decodes both ROMs and checks every published value, offset and hash in the model against them. Without the variable that test is skipped, which is how CI runs it.
+The last command also runs `test_model_matches_private_decode`. It re-decodes and re-traces both ROMs and checks every published value, offset, hash and setup link in the model against them. Without the variable that test is skipped, which is how CI runs it.
 
 ## Layout
 
@@ -30,17 +35,27 @@ The header is version `0x20`, `0x20` bytes long, APCB size `0xB64` (2,916 bytes)
 
 | Group | Entry | APCB offset | Bytes | Format | Parameters | Published |
 |---|---|---|---|---|---|---|
-| `UNKN` `0x0b07` | `0xffff` (no name) | `0x030` | 108 | UNKNOWN (context type 3) | 0 | header and hash only |
+| `UNKN` `0x0b07` | `0xffff` (no name) | `0x030` | 108 | UNKNOWN: group id and context type 3 are not defined by the source | 0 | header and hash only |
 | `PSPG` `0x1701` | `0x02` Parameters | `0x0ac` | 40 | parameters | 2 | values |
-| `PSPG` `0x1701` | `0x60` BoardIdGettingMethod | `0x0d4` | 32 | UNKNOWN (struct not decoded) | 0 | header and hash only |
+| `PSPG` `0x1701` | `0x60` BoardIdGettingMethod | `0x0d4` | 32 | UNKNOWN: access method 1 (SMBus in the source), but the 16-byte payload does not fit the source's 13-byte SMBus layout | 0 | header and hash only |
 | `DFG` `0x1703` | `0x05` DefaultParameters, `0x06` Parameters | `0x104`, `0x140` | 60 each | parameters | 7 each | values |
 | `MEMG` `0x1704` | `0x07` DefaultParameters, `0x08` Parameters | `0x18c`, `0x238` | 172 each | parameters | 26 each | values |
-| `MEMG` `0x1704` | `0x31` DimmInfoSmbus, `0x50` ConsoleOutControl, `0x52` ErrorOutControl, `0x53` ExtVoltageControl | `0x2e4`–`0x3b4` | 48, 36, 124, 48 | UNKNOWN (structs not decoded) | 0 | header and hash only |
+| `MEMG` `0x1704` | `0x31` DimmInfoSmbus | `0x2e4` | 48 | struct, 4 × `DimmInfoSmbusElement` (line 2105) | — | fields |
+| `MEMG` `0x1704` | `0x50` ConsoleOutControl | `0x314` | 36 | struct, `NaplesConsoleOutControl` (lines 2410–2466, chosen by the source's byte-4 rule) | — | fields |
+| `MEMG` `0x1704` | `0x52` ErrorOutControl | `0x338` | 124 | UNKNOWN: 108-byte payload; the source defines 112- and 116-byte layouts only (lines 4740–4741) | 0 | header and hash only |
+| `MEMG` `0x1704` | `0x53` ExtVoltageControl | `0x3b4` | 48 | struct, `ExtVoltageControl` (line 2553) | — | fields |
 | `FCHG` `0x1706` | `0x0b` DefaultParameters, `0x0c` Parameters | `0x3f4`, `0x414` | 32 each | parameters | 2 each | values |
 | `CBSG` `0x1707` | `0x0d` DefaultParameters | `0x444` | 56 | parameters | 5 | values |
-| `CBSG` `0x1707` | `0x0f` (no name) | `0x47c` | 1,768 | parameters (structure only) | 233 | token, size, offset; **values withheld** |
+| `CBSG` `0x1707` | `0x0f` (parameter type `0xF` in the host library) | `0x47c` | 1,768 | parameters (structure only) | 233 | token, size, offset, setup link; **values withheld** |
 
 In the DF, MEM and FCH groups the Default and current lists hold identical values. All 310 parameters use time point 1.
+
+Decoded struct fields:
+- **ExtVoltageControl:** enabled 1, input port `0x84`, output port `0x80`, both 4 bytes wide and of type 6 (FCH in the source).
+- **ConsoleOutControl:** ABL console port `0x80`, with memory-flow and set-register logging on, console logging off and breakpoints off.
+- **DimmInfoSmbus:** four elements, all marked slot-present, on channels 0–1 and DIMMs 0–1 at SMBus addresses `0xA0`/`0xA4`/`0xA2`/`0xA6`. This reads as a socketed-memory template on a board whose GDDR6 is soldered. Whether the ABL uses it is unknown.
+
+The ErrorOutControl payload contains a recognizable beep-code table (error types `0x3fff`…`0xffff`, peak map `0x5555`), but no source layout fits its size, so no fields are asserted.
 
 CBS entry `0x0f` holds 233 parameters (193 four-byte, 36 one-byte, 4 two-byte; tokens up to `0x160`), which make up most of the APCB. Its values stay in the private decode so that the public model does not reproduce the block.
 
@@ -81,21 +96,38 @@ The DF list holds `DfGmiEncrypt` 3, `DfXgmiEncrypt` `0x80`, `DfSaveRestoreMemEnc
 - **Naples names do not carry over.** Oxide names `0x070b`, `0x0712` and `0x0717` MemEnableBankSwizzle, MemForceTraining and MemEccRedirection, which are switches, but they hold a clock and a size. The model keeps every name as a source name, marks these three `name_fit: conflicts`, and asserts no meaning from any name.
 - **No saved training output.** BIOS type `0x63` is erased in both images. Coreboot (`962344e`, `Documentation/soc/amd/psp_integration.md` lines 356–359) describes it as the APOB NV copy that host firmware writes and the ABLs replay on S3 and some S5 boots. PR #96 labels it the APCB backup; coreboot puts the APCB backup at type `0x68`, which these images do not have (disagreement `bios-0x63-role`).
 - **Runtime override is a different block.** The community UMA tools write an extended-CMOS request block (ports `0x72`/`0x73`, `0x90`–`0xAB`), not the flash APCB (elektricM `vram.md` lines 51–52; `skillfish-memcfg` lines 53–72). That block names the GDDR6 timings `tCL`, `tRAS`, `tRCDRD`, `tRCDWR`, `tRCAb`, `tRCPb`, `tRPAb`, `tRPPb`, `tRRDS`, `tRRDL`, `tRTP`, `tFAW`, `tREF`, `RFCPb` and `tRFC`. MTSistemi's own cards say the tool works on the flash APCB; its source says otherwise (disagreement `memcfg-target`).
-- **Timings: UNKNOWN.** No published APCB parameter is identified as a GDDR6 timing, and CBS entry `0x0f` is not mapped to names. Every timing field in the model is UNKNOWN with the community field name as its only claim.
+- **Timings are setup questions, left on Auto.** CBS type `0xD` carries the GDDR6 timing questions, under the same names the community block uses:
+  - Tcl, Tras, Trcdrd, Trcdwr, TrpAb, TrpPb, TrcAb, TrcPb, TrrdL, TrrdS, Trtp and TFaw are tokens `0x08`–`0x13`, written only when not Auto.
+  - Tref, TrfcPb and Trfc are tokens `0x15`, `0x17` and `0x19`. They are always written, but their *Control* questions (tokens `0x14`, `0x16`, `0x18`) are written only when not Auto.
 
-## Consumers
+  In the image every timing and control question equals its Auto value, so firmware chooses the timings. The timing *values* stay UNKNOWN.
 
-| Parameter | Consumer status | Basis |
+## Writers and setup links
+
+The APCB library driver AmdApcbObrDxe installs a protocol (GUID `7189e04e-6284-4953-a543-a31f89a1a7bf`, BootServices `+0x80`). Only CbsSetupDxe locates it (`+0x140`). CbsSetupDxe calls interface member `+0x10` twice, with r9b = 0 and r9b = 1. The member computes entry type `0x0D + 2 × flag` for group `0x1707`, so flag 0 writes CBS type `0xD` and flag 1 writes type `0xF`. Before each call CbsSetupDxe runs two builders:
+- an **attribute builder**, which emits one attribute word per setting. A word is either always emitted or gated by a compare of the AmdSetup byte against its Auto value.
+- a **value builder**, which copies the same AmdSetup fields in the same order.
+
+| Writer | Tokens | Always | Only when not Auto | Image check |
+|---|---|---|---|---|
+| CBS type `0xD` (flag 0) | 30 | 5: the image's CBS `0x0d` list, same tokens and sizes | 25, none present in the image | 5 of 5 values equal AmdSetup at their offsets |
+| CBS type `0xF` (flag 1) | 338 | 233: the image's CBS `0x0f` list, same order and sizes | 105, none present in the image | 233 of 233 values equal AmdSetup at their offsets |
+
+Every token resolves to a CBS setup question in the AmdSetup varstore. Every gated word is gated on the same offset its value is copied from. Of the 130 gated settings, 127 store their Auto value in the image; the Auto value of the other 3 (type `0xF` tokens `0x23`, `0x24`, `0x65`) is a register the tracer does not resolve.
+
+The library's parameter-type switch maps types 1–2 to PSP, 3–4 to CCX, 5–6 to DF (first token `0x301`, last defined `0x309`), 7–8 to MEM (`0x701`–`0x71c`), 9–A to GNB, B–C to FCH (`0x1c01`–`0x1c03`), and `0xD` and `0xF` to CBS (last tokens `0x1f` and `0x162`). It rejects type `0xE`. Every token in the image falls inside its type's range.
+
+| Parameters | Consumer status | Basis |
 |---|---|---|
-| `0x070b`, `0x0717` (1750) | `source_claimed`: setup question *Memory Clock Speed* (AmdSetup offset 790) | MTSistemi card. CAP-018 found no code path from that question to the APCB |
-| `0x0712` (8192) | `hypothesis`: *UMA Frame buffer Size* (AmdSetup offset 607) | Value match only |
-| Other MEM and DF parameters | UNKNOWN; candidate: PSP ABL entries `0x30`–`0x34` | Coreboot lines 201–205: ABLs initialize the memory interface before x86 reset release. No reader was traced |
-| CBS `0x0d`, `0x0f`, FCH, PSP | UNKNOWN | Candidates by module name only: `CbsSetupDxe`, `CbsBaseDxe`, `AmiApcbLibInterface`, `AmdApcbObrDxe`/`Smm` |
+| CBS `0x0d` (5) | `code_found`: NumEncryptedGuests (AmdSetup 9), SEV-ES ASID Space Limit (13), Tref (804), TrfcPb (807), Trfc (810) | Written always by the type-`0xD` builder; values equal AmdSetup |
+| CBS `0x0f` (233, values withheld) | `code_found`: one CBS question per token (`cbs_parameter_lists`) | Written always by the type-`0xF` builder; values equal AmdSetup |
+| MEM `0x070b`, `0x0717` (1750) | `inferred`: *Memory Clock Speed* (AmdSetup 790) | Code-found: that question writes CBS `0xD` token `0x07` when not Auto, and the image stores Auto (255). That the ABL lets it override these MEM tokens is inferred |
+| MEM `0x0712` (8192) | `inferred`: *UMA Frame buffer Size* (AmdSetup 607) | Code-found: it writes CBS `0xD` token `0x06` when not Auto, and the image stores Auto (`0xFFFFFFFF`). The link to `0x0712` is by value only |
+| Other MEM (46), DF (14), FCH (4), PSP (2) | UNKNOWN, with a recorded reason | No host writer: CbsSetupDxe, the only protocol caller, writes CBS types only. No host reader: no module holds these lists' attribute words or locates the protocol for them. The documented reader, the PSP ABLs, was not examined |
 
-Negative results:
-- Neither the MEM `0x07` nor the CBS `0x0f` attribute list appears verbatim in any decompressed module.
-- No module contains a table of the CBS or MEM attribute words.
-- So no host-side producer or consumer table was found by these searches. The ABLs are compressed PSP binaries and were not examined.
+Earlier negative results still hold: neither the MEM `0x07` nor the CBS `0x0f` attribute list appears verbatim in any module, and no module holds a table of their attribute words. The CBS lists are assembled by code, not copied from a table.
+
+CAP-018 left the *Memory Clock Speed* APCB update path "not traced". This trace supplies that path (CBS `0xD` token `0x07`), so the two agree.
 
 ## Memory-configuration model
 
@@ -103,20 +135,23 @@ Negative results:
 - `images`: both P3.00 images with their APCB hash and checksum;
 - `apcb_layout`: every group and entry, with its hash, format and status;
 - `parameters`: the 77 published parameters, each with a decoded claim, its source name, a `name_fit` judgement and a consumer record;
-- `cbs_parameter_lists`: CBS `0x0f`'s token, size and offset for each parameter, with values withheld;
+- `cbs_parameter_lists`: CBS `0x0f`'s token, size, offset and setup question for each parameter, with values withheld;
+- `apcb_writers`: the two CbsSetupDxe writers, with token counts and image checks;
+- `setup_only_tokens`: the 130 tokens written only when a setting is not Auto, each with its question, Auto value and whether the image stores Auto;
 - `memory`: 33 topology, configuration and training fields;
 - `disagreements`: the four conflicts above.
 
-Grades follow [SMU-MODEL.md](SMU-MODEL.md), with `decoded` added for values this project read from the image:
+Grades follow [SMU-MODEL.md](SMU-MODEL.md), with `decoded` added for values read from the image and `code_found` for writer paths found in host code:
 
 | Grade | Meaning | Allowed source kind |
 |---|---|---|
 | `decoded` | Read from the image by `tools/apcb_decode.py` at the cited offset: bytes and layout, not meaning | `project_tool` |
+| `code_found` | Found in firmware code by `tools/apcb_consumers.py` at the cited module offset: which setting writes which token, not what the APCB reader does with it | `project_tool` |
 | `documented` | Stated in pinned public code or documentation, or in this project's pinned record | `public_code`, `public_documentation`, `project_record` |
 | `source_claimed` | Reported by an external author, including one-board observations | `community_*`, `project_record` (PR #96) |
 | `hypothesis` | Inferred by this model | `this-model` only |
 
-The current model has 88 `decoded`, 145 `documented`, 29 `source_claimed` and 40 `hypothesis` claims. Fields known only by hypothesis are labelled so in their claims: total capacity 16 GiB and bus width 256 bit (from eight x32, 16 Gbit devices in the CAD). Data rate, channel organization, all 15 timings and the training outcome are UNKNOWN. `training_outcome_observed` is fixed `false` by the schema.
+Consumer records use `code_found`, `inferred` (linked by value, name or an indirect path) or UNKNOWN; an UNKNOWN consumer must state its reason. The current model has 94 `decoded`, 20 `code_found`, 141 `documented`, 29 `source_claimed` and 39 `hypothesis` claims. Fields known only by hypothesis are labelled so in their claims: total capacity 16 GiB and bus width 256 bit (from eight x32, 16 Gbit devices in the CAD). Data rate, channel organization, all 15 timings and the training outcome are UNKNOWN. `training_outcome_observed` is fixed `false` by the schema.
 
 ## How the synthetic memory_training event would cite this model (not implemented)
 
@@ -132,8 +167,9 @@ This PR changes no workbench behavior and does not edit `server.py`.
 
 ## Not done
 
-- APCB struct entries (BoardIdGettingMethod, DimmInfoSmbus, ConsoleOutControl, ErrorOutControl, ExtVoltageControl) and the `UNKN` group: hashed, not decoded.
-- No reader of any APCB parameter was traced. The ABLs (PSP `0x30`–`0x34`) are compressed and signed and were not decompressed or examined.
+- ErrorOutControl, BoardIdGettingMethod and the `UNKN` group are not decoded; the reasons are recorded above.
+- No reader of any APCB parameter was traced. The ABLs (PSP `0x30`–`0x34`) are compressed and signed and were not decompressed or examined. Every reader-side link therefore stays inferred or UNKNOWN.
+- The 66 MEM, DF, FCH and PSP parameters have no host writer or reader in the image. Only the ABLs could close them.
 - No second parser was run: Oxide's crate was not built. The cross-checks are its pinned source, coreboot's pinned documentation, PR #96's independent group walk, and value matches with the community sources.
 - P2.00 and P5.00 are not available (as in CAP-017).
 

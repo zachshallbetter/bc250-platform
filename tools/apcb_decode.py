@@ -27,7 +27,7 @@ import struct
 import sys
 from pathlib import Path
 
-DECODER = {"tool": "tools/apcb_decode.py", "version": "0.1"}
+DECODER = {"tool": "tools/apcb_decode.py", "version": "0.2"}
 APCB_FORMAT_SOURCE = "oxidecomputer/amd-apcb src/ondisk.rs @ 1ec66d607de2437813cdd9ffa91719a4b163b3cf"
 APCB_SIGNATURE = b"APCB"
 V2_HEADER_SIZE = 0x20
@@ -167,7 +167,9 @@ def decode_apcb(data, base_offset=0):
             group.update(status="UNKNOWN", reason=f"group size {gsize:#x} does not fit")
             out["groups"].append(group)
             break
-        group["status"], group["reason"] = "decoded", None
+        group["status"] = "decoded"
+        group["reason"] = None if gid in GROUP_NAMES else \
+            f"group id {gid:#06x} is not defined by the source; its header and entry headers are read only"
         e = pos + ghs
         while e < pos + gsize:
             entry = _decode_entry(body, e, pos + gsize, gid, base_offset)
@@ -219,10 +221,73 @@ def _decode_entry(body, e, group_end, gid, base_offset):
             entry.update(format="UNKNOWN", status="UNKNOWN",
                          reason=f"entry id {eid:#x} is not named by the source and is not an exact "
                                 "parameter list")
+    elif ctype == 0 and (gid, eid) in STRUCT_DECODERS:
+        layout, fields, reason = STRUCT_DECODERS[(gid, eid)](payload)
+        if fields is None:
+            entry.update(format="UNKNOWN", status="UNKNOWN", reason=reason)
+        else:
+            entry.update(format="struct", layout=layout, fields=fields, status="decoded", reason=None)
+    elif ctype > 2:
+        entry.update(format="UNKNOWN", status="UNKNOWN",
+                     reason=f"context type {ctype} is not defined by the source (ContextType 0-2, line 1240)")
     else:
         entry.update(format="UNKNOWN", status="UNKNOWN",
                      reason=f"context type {ctype} / entry id {eid:#x} has no decoder here")
     return entry
+
+
+# Fixed-layout entries, each against the struct of the same name in the format source
+# (src/ondisk.rs line given). Each returns (layout, fields, reason); fields None means UNKNOWN.
+def _dimm_info_smbus(p):
+    if not p or len(p) % 8:
+        return None, None, f"{len(p)} bytes is not a whole number of 8-byte DimmInfoSmbusElement (line 2105)"
+    names = ("dimm_slot_present", "socket_id", "channel_id", "dimm_id", "dimm_smbus_address",
+             "i2c_mux_address", "mux_control_address", "mux_channel")
+    return "DimmInfoSmbusElement[] (src/ondisk.rs line 2105)", \
+        [dict(zip(names, p[i:i + 8])) for i in range(0, len(p), 8)], None
+
+
+def _console_out_control(p):
+    if len(p) != 20:
+        return None, None, f"{len(p)} bytes; ConsoleOutControl is 20 (line 2351)"
+    if p[4] <= 1:   # the source's own heuristic (lines 2376-2384): a bool here means the newer layout
+        return None, None, "newer ConsoleOutControl layout (byte 4 <= 1) is not decoded here"
+    port, = struct.unpack_from("<I", p, 4)
+    names = ("enable_mem_flow_logging", "enable_mem_setreg_logging", "enable_mem_getreg_logging",
+             "enable_mem_status_logging", "enable_mem_pmu_logging", "enable_mem_pmu_sram_read_logging",
+             "enable_mem_pmu_sram_write_logging", "enable_mem_test_verbose_logging")
+    fields = {"enable_console_logging": p[0], "abl_console_port": port, **dict(zip(names, p[8:16])),
+              "enable_breakpoint": p[16], "break_on_all_dies": p[17]}
+    return "NaplesConsoleOutControl (src/ondisk.rs lines 2410-2466; chosen by the source's byte-4 rule)", fields, None
+
+
+def _ext_voltage_control(p):
+    if len(p) != 32:
+        return None, None, f"{len(p)} bytes; ExtVoltageControl is 32 (line 2553)"
+    ip, op, isz, osz, ityp, otyp = struct.unpack_from("<6I", p, 4)
+    return "ExtVoltageControl (src/ondisk.rs line 2553)", {
+        "enabled": p[0], "input_port": ip, "output_port": op, "input_port_size": isz, "output_port_size": osz,
+        "input_port_type": ityp, "output_port_type": otyp, "clear_acknowledgement": p[28]}, None
+
+
+def _error_out_control(p):
+    return None, None, (f"{len(p)} bytes; the source defines ErrorOutControl112 and ErrorOutControl116 only "
+                        "(lines 4740-4741), so no layout is asserted")
+
+
+def _board_id_getting_method(p):
+    method = struct.unpack_from("<H", p, 0)[0] if len(p) >= 2 else None
+    return None, None, (f"access_method {method}; the source's layouts for it (lines 8280-8440) do not "
+                        f"account for this {len(p)}-byte payload, so only the method word is read")
+
+
+STRUCT_DECODERS = {
+    (0x1704, 0x31): _dimm_info_smbus,
+    (0x1704, 0x50): _console_out_control,
+    (0x1704, 0x52): _error_out_control,
+    (0x1704, 0x53): _ext_voltage_control,
+    (0x1701, 0x60): _board_id_getting_method,
+}
 
 
 def _bios_profile():
