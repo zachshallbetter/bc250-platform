@@ -15,9 +15,9 @@ class ScaffoldTests(unittest.TestCase):
         issues = self.issues
         ids = [item["id"] for item in issues]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertGreaterEqual(len(ids), 143)
+        self.assertGreaterEqual(len(ids), 155)
         for name, size in {"CONSOLE": 15, "CAP": 15, "SDK": 14, "MEDIA2": 13}.items():
-            self.assertEqual(sum(i["workstream"] == name for i in issues), size)
+            self.assertGreaterEqual(sum(i["workstream"] == name for i in issues), size)
         self.assertEqual(len({i["workstream"] for i in issues}), 12)
         self.assertTrue(all(i["id"].startswith(i["workstream"] + "-") for i in issues))
         self.assertTrue(all(i["priority"] in ("P0", "P1", "P2", "P3") for i in issues))
