@@ -2,7 +2,7 @@
 
 ![Digital twin architecture](assets/digital-twin.svg)
 
-> **Status: early importer plus simulation-only experiment runner.** This is not a functioning BC-250 machine emulator and must not be used to certify electrical safety, firmware recovery, silicon capability or GPU driver correctness.
+> **Status: validated source-level netlist plus input-driven L0 synthetic state machine and Rust headless counterpart.** This is not a functioning BC-250 machine emulator and must not be used to certify electrical safety, firmware recovery, silicon capability or GPU driver correctness.
 
 ## Why simulate?
 
@@ -13,7 +13,7 @@ Most engineering work should not require manipulating the actual board. A digita
 | Layer | Starting fidelity | What it can demonstrate | What it cannot demonstrate |
 |:--|:--|:--|:--|
 | Data/reference model | Complete uploaded GenCAD source graph, internally validated | Source-level geometry and 1,446 nets / 9,617 node memberships | Voltage, function, power sequencing and actual PCB match unverified |
-| Control states | Synthetic deterministic finite-state machines | Software correctness under designed failures | Actual voltage/timing/power sequence |
+| Control states | Executable synthetic power/fan state machine with fault overrides | Missing faults and virtual timeouts produce failed assertions | Actual voltage/timing/power sequence |
 | Platform interface | Synthetic ACPI/SMU/PCI fixtures, eventual QEMU | OS/client contract and timeout handling | Real PSP, SMU or AMDGPU semantics |
 | GPU/VCN model | Future selected trace/command models | Limited algorithmic behavior | Hardware decode or shader execution correctness |
 | Hardware-calibrated twin | Future trace comparison | Fit to measured behavior | Unobserved behavior and universality |
@@ -46,7 +46,7 @@ These are design targets, **not** implemented components. A power-good failure o
 2. Parse `$HEADER`, `$BOARD`, `$SHAPES`, `$COMPONENTS` and `$DEVICES` with structured errors and fixture coverage. Do not infer missing pins or nets.
 3. Use the complete privately archived GenCAD to parse `$SIGNALS`/`NODE` records with orphan/duplicate validation; never infer power supply safety from a net name.
 4. Produce a reviewable board topology view with selected connectors and evidence status.
-5. Specify a deterministic power/reset/fan/flash state machine using *original synthetic fixtures*; label physical timings as unknown.
+5. Extend the implemented deterministic synthetic **power/fan** state machine to reset/flash when independently evidenced; label every physical time and voltage unknown.
 6. Build a comparison API that grades trace matches and discrepancies, even before real hardware is available.
 
 ### Existing code
@@ -103,3 +103,20 @@ This plan deliberately does **not** introduce SIM issues or GitHub project board
 ## Full netlist importer progress
 
 The expanded read-only analyzer now parses 1,446 signals and 9,617 nodes from the complete user-uploaded GenCAD and checks each membership against declared component/shape pins. No structural errors were found. It supports targeted `--component` and `--net` inspection and synthetic integrity tests. Do not infer power sequencing, safe GPIO operation, firmware behavior, or connector voltage from net labels. See [connectivity findings](../research/board/CONNECTIVITY-REPORT.md).
+
+
+## State-driven simulator v0.2
+
+The [Python reference runner](../tools/sim_experiment.py) now computes virtual state transitions, supports optional bounded synthetic `simulation_inputs.fault` and `simulation_inputs.fault_tick`, calculates actual observations independently of expected criteria, and records missing assertions on failure. Existing nominal boot/fan tach/power-good fixtures remain. An injected `none` fault for a fan-loss expectation **fails** rather than replaying an expected successful shutdown. `timeout_seconds` is treated as a virtual tick budget, **not real time**, hardware interrupt latency, or a watchdog bound.
+
+The [Rust workspace](../Cargo.toml) includes `bc250-core` (headless typed source classifications and input/scene states), `bc250-sim` (matching synthetic transitions) and `bc250ctl` (offline CLI). Cross-language comparison tests exist, but Rust build/parity success is **pending toolchain/CI verification**, not an achieved capability. [Evidence axes](EVIDENCE-CONTRACT.md) prevent synthetic runs from being labeled physically supported.
+
+```bash
+python tools/sim_experiment.py experiments/examples/nominal-boot.json
+python tools/sim_experiment.py experiments/examples/fan-tach-loss.json
+python tools/sim_experiment.py experiments/examples/power-good-timeout.json
+cargo test --workspace --all-targets
+cargo run -p bc250ctl -- simulate fan_tach_loss
+```
+
+This is a small **original synthetic model**, not a silicon-accurate virtual BC-250, a QEMU virtual PCI device, a firmware emulator, an immutable artifact registry or a physical recovery test.
