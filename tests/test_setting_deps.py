@@ -194,7 +194,7 @@ def claims(prompt="Level"):
                                                 "citations": [{"source_id": "synthetic"}]}],
                            "offset_comparisons": [{"source_id": "synthetic", "varstore": "Setup", "offset": 2,
                                                    "width": 2, "grade": "source_claimed"}],
-                           "unknowns": []}]}
+                           "registry_edges": [], "unknowns": []}]}
 
 
 class DecoderTests(unittest.TestCase):
