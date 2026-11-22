@@ -1,0 +1,323 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 setup setting dependency records v0.1",
+  "description": "Output of tools/setting_deps.py: for each selected HII setup question, its stored location, the firmware instructions that read it, the claimed platform effect and the evidence grade of each link. Records are derived by static analysis of an image file. A code read shows only that firmware consumes the stored value; the hardware effect needs documentation or a measurement. $defs/claims_document describes the curated claims file the tool merges.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "record_kind", "tool", "profile_extractor", "source", "evidence", "method", "sources", "ids_nv_builders", "module_scan", "records", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "record_kind": {"const": "bc250_setting_dependencies"},
+    "tool": {
+      "type": "object", "additionalProperties": false, "required": ["tool", "version"],
+      "properties": {"tool": {"const": "tools/setting_deps.py"}, "version": {"type": "string"}}
+    },
+    "profile_extractor": {
+      "type": "object", "additionalProperties": false, "required": ["tool", "version"],
+      "properties": {"tool": {"const": "tools/bios_profile.py"}, "version": {"type": "string"}}
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["file_name", "size", "sha256"],
+      "properties": {
+        "file_name": {"type": "string"},
+        "size": {"type": "integer", "minimum": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "evidence": {
+      "description": "Canonical classification axes (docs/EVIDENCE-CONTRACT.md). Static image analysis is derived, unverified and never establishes availability on a board.",
+      "type": "object", "additionalProperties": false,
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {
+        "origin": {"const": "derived_analysis"},
+        "verification": {"const": "unverified"},
+        "availability": {"const": "not_assessed"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "method": {
+      "type": "object", "additionalProperties": false, "required": ["decoder", "dataflow", "cross_check"],
+      "properties": {
+        "decoder": {"type": "string", "minLength": 1},
+        "dataflow": {"type": "string", "minLength": 1},
+        "cross_check": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object", "additionalProperties": false, "required": ["tool", "version", "scope"],
+              "properties": {"tool": {"type": "string"}, "version": {"type": "string"}, "scope": {"type": "string"}}
+            }
+          ]
+        }
+      }
+    },
+    "sources": {"type": "array", "items": {"$ref": "#/$defs/source_reference"}},
+    "ids_nv_builders": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["module", "function_va", "varstore", "entries", "entries_matching_ifr_question", "entries_with_consistent_size_code"],
+        "properties": {
+          "module": {"type": ["string", "null"]},
+          "function_va": {"type": ["integer", "null"], "minimum": 0},
+          "varstore": {"type": "string"},
+          "entries": {"type": "integer", "minimum": 0},
+          "entries_matching_ifr_question": {"type": "integer", "minimum": 0},
+          "entries_with_consistent_size_code": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "module_scan": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["module", "module_guid", "payload_kind", "arch", "payload_sha256", "varstores", "ids_nv_builders", "notes"],
+        "properties": {
+          "module": {"type": ["string", "null"]},
+          "module_guid": {"$ref": "#/$defs/guid"},
+          "payload_kind": {"enum": ["te", "pe32"]},
+          "arch": {"type": "string"},
+          "payload_sha256": {"$ref": "#/$defs/sha256"},
+          "varstores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object", "additionalProperties": false,
+              "required": ["guid_references", "getvariable_sites", "unclassified_references", "accesses", "writes", "escapes", "traced"],
+              "properties": {
+                "guid_references": {"type": "integer", "minimum": 1},
+                "getvariable_sites": {
+                  "type": "array",
+                  "items": {
+                    "type": "object", "additionalProperties": false,
+                    "required": ["function_va", "guid_push_va", "buffer_frame_offset", "declared_size"],
+                    "properties": {
+                      "function_va": {"type": ["integer", "null"]},
+                      "guid_push_va": {"type": ["integer", "null"]},
+                      "buffer_frame_offset": {"type": "integer"},
+                      "declared_size": {"type": ["integer", "null"], "minimum": 0}
+                    }
+                  }
+                },
+                "unclassified_references": {"type": "integer", "minimum": 0},
+                "accesses": {"type": "integer", "minimum": 0},
+                "writes": {"type": "integer", "minimum": 0},
+                "escapes": {"type": "integer", "minimum": 0},
+                "traced": {"type": "boolean"},
+                "not_traced_reason": {"type": "string"}
+              }
+            }
+          },
+          "ids_nv_builders": {"type": "integer", "minimum": 0},
+          "notes": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "records": {"type": "array", "items": {"$ref": "#/$defs/record"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "guid": {"type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"},
+    "grade": {
+      "description": "Link grade. code_found: the instruction or data is in the analyzed image. documented: a pinned public specification or source states it. source_claimed: an external author reports it (legacy SOURCE_CLAIMED; origin=external_source, unverified). measured: observed on a fingerprinted board by this project. hypothesis: inferred, untested.",
+      "enum": ["code_found", "documented", "source_claimed", "measured", "hypothesis"]
+    },
+    "source_reference": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "kind", "locator", "revision", "retrieved"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"},
+        "kind": {"enum": ["repository", "firmware_image", "document"]},
+        "locator": {"type": "string", "minLength": 1},
+        "revision": {"type": "string", "description": "Git commit (40 hex) or image SHA-256 (64 hex).", "pattern": "^([0-9a-f]{40}|[0-9a-f]{64})$"},
+        "retrieved": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "note": {"type": "string"}
+      }
+    },
+    "citation": {
+      "type": "object", "additionalProperties": false, "required": ["source_id"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "path": {"type": "string"},
+        "lines": {"type": "string", "pattern": "^\\d+(-\\d+)?$"}
+      }
+    },
+    "claimed_effect": {
+      "type": "object", "additionalProperties": false, "required": ["claim", "grade", "citations"],
+      "properties": {
+        "claim": {"type": "string", "minLength": 1},
+        "grade": {"$ref": "#/$defs/grade"},
+        "citations": {"type": "array", "items": {"$ref": "#/$defs/citation"}},
+        "note": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"grade": {"enum": ["documented", "source_claimed"]}}}, "then": {"properties": {"citations": {"minItems": 1}}}}
+      ]
+    },
+    "offset_comparison": {
+      "type": "object", "additionalProperties": false, "required": ["source_id", "varstore", "offset", "grade"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "path": {"type": "string"},
+        "lines": {"type": "string", "pattern": "^\\d+(-\\d+)?$"},
+        "varstore": {"type": "string"},
+        "offset": {"type": "integer", "minimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "reported_value": {"type": "integer", "minimum": 0},
+        "grade": {"const": "source_claimed"},
+        "note": {"type": "string"},
+        "decoded_offset": {"type": "integer", "minimum": 0},
+        "decoded_width": {"type": "integer", "minimum": 1},
+        "agrees": {"type": "boolean"},
+        "reported_value_equals_image_value": {"type": "boolean", "description": "The source's reported value equals the value stored in this image's NVRAM. Equal Auto defaults do not show the board runs this image."}
+      }
+    },
+    "consumer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["module", "module_guid", "payload_kind", "arch", "payload_sha256", "function_va", "instruction", "access", "variable_offset", "width", "call_path", "role", "grade"],
+      "properties": {
+        "module": {"type": ["string", "null"]},
+        "module_guid": {"$ref": "#/$defs/guid"},
+        "payload_kind": {"enum": ["te", "pe32"]},
+        "arch": {"type": "string"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "function_va": {"type": ["integer", "null"], "minimum": 0},
+        "instruction": {
+          "description": "Image location of the instruction: offset in the module's PE32/TE payload (identified by payload_sha256) and its virtual address under the module's own image base.",
+          "type": "object", "additionalProperties": false, "required": ["payload_offset", "virtual_address", "length"],
+          "properties": {
+            "payload_offset": {"type": "integer", "minimum": 0},
+            "virtual_address": {"type": ["integer", "null"], "minimum": 0},
+            "length": {"type": "integer", "minimum": 1, "maximum": 15},
+            "objdump_agrees": {"type": "boolean"}
+          }
+        },
+        "access": {"enum": ["load", "compare", "modify", "write", "other", "ids_nv_lookup", "pcd_get"]},
+        "variable_offset": {"type": "integer", "minimum": 0},
+        "width": {"type": "integer", "minimum": 1},
+        "call_path": {"type": "array", "items": {"type": "string"}},
+        "role": {"enum": ["direct_read", "direct_modify", "direct_write", "direct_other", "ids_nv_table_builder", "ids_nv_consumer", "pcd_consumer"]},
+        "grade": {"enum": ["code_found", "hypothesis"]},
+        "ids_nv_id": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "ids_nv_reader_va": {"type": ["integer", "null"]},
+        "pcd_token": {"type": "integer", "minimum": 0},
+        "pcd_call": {"$ref": "#/$defs/pcd_call"},
+        "assumption": {"type": "string"},
+        "context": {
+          "description": "What the next instructions do with the loaded value.",
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "compared_with": {"type": ["integer", "string"]},
+            "stored_to": {
+              "type": "object", "additionalProperties": false, "required": ["base_register", "displacement"],
+              "properties": {"base_register": {"type": ["string", "null"]}, "displacement": {"type": "integer"}}
+            },
+            "passed_to": {
+              "type": "object", "additionalProperties": false, "required": ["call_va", "target_va", "arguments"],
+              "properties": {
+                "call_va": {"type": ["integer", "null"]},
+                "target_va": {"type": ["integer", "null"]},
+                "arguments": {"type": "array", "items": {"type": ["integer", "string"]}},
+                "pcd_ppi": {"$ref": "#/$defs/pcd_call"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "pcd_call": {
+      "type": "object", "additionalProperties": false, "required": ["member_offset", "member"],
+      "properties": {
+        "ppi_guid": {"$ref": "#/$defs/guid"},
+        "protocol_guid": {"$ref": "#/$defs/guid"},
+        "member_offset": {"type": "integer", "minimum": 0},
+        "member": {"type": ["string", "null"]}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["question", "other_menu_locations", "storage", "ids_nv_ids", "consumers", "claimed_effects", "offset_comparisons", "effect_grade", "workbench", "unknowns"],
+      "properties": {
+        "question": {
+          "type": "object", "additionalProperties": false,
+          "required": ["formset_guid", "formset_title", "menu_module", "form_id", "form_title", "question_id", "prompt", "kind", "options"],
+          "properties": {
+            "formset_guid": {"$ref": "#/$defs/guid"},
+            "formset_title": {"type": ["string", "null"]},
+            "menu_module": {"type": "string"},
+            "form_id": {"type": "integer"},
+            "form_title": {"type": ["string", "null"]},
+            "question_id": {"type": "integer"},
+            "prompt": {"type": "string"},
+            "kind": {"type": "string"},
+            "options": {
+              "type": "array",
+              "items": {"type": "object", "additionalProperties": false, "required": ["value", "text"],
+                        "properties": {"value": {"type": "integer"}, "text": {"type": "string"}}}
+            }
+          }
+        },
+        "other_menu_locations": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["form_id", "question_id"],
+                    "properties": {"form_id": {"type": "integer"}, "question_id": {"type": "integer"}}}
+        },
+        "storage": {
+          "type": "object", "additionalProperties": false,
+          "required": ["varstore_name", "varstore_guid", "varstore_size", "offset", "width", "stored_value", "grade", "method"],
+          "properties": {
+            "varstore_name": {"type": "string"},
+            "varstore_guid": {"$ref": "#/$defs/guid"},
+            "varstore_size": {"type": "integer", "minimum": 1},
+            "offset": {"type": "integer", "minimum": 0},
+            "width": {"type": "integer", "minimum": 1, "maximum": 8},
+            "stored_value": {"type": ["integer", "null"], "minimum": 0},
+            "grade": {"const": "code_found"},
+            "method": {"type": "string"}
+          }
+        },
+        "ids_nv_ids": {"type": "array", "items": {"type": "integer", "minimum": 0, "maximum": 65535}},
+        "consumers": {"type": "array", "items": {"$ref": "#/$defs/consumer"}},
+        "claimed_effects": {"type": "array", "items": {"$ref": "#/$defs/claimed_effect"}},
+        "offset_comparisons": {"type": "array", "items": {"$ref": "#/$defs/offset_comparison"}},
+        "effect_grade": {"$ref": "#/$defs/grade"},
+        "workbench": {
+          "type": "object", "additionalProperties": false, "required": ["may_change_simulated_state", "reason"],
+          "properties": {"may_change_simulated_state": {"type": "boolean"}, "reason": {"type": "string"}}
+        },
+        "unknowns": {"type": "array", "items": {"type": "string"}}
+      },
+      "allOf": [
+        {
+          "description": "No simulated hardware state may change from an unmeasured link.",
+          "if": {"not": {"properties": {"effect_grade": {"const": "measured"}}}},
+          "then": {"properties": {"workbench": {"properties": {"may_change_simulated_state": {"const": false}}}}}
+        }
+      ]
+    },
+    "claims_document": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema_version", "claims_kind", "sources", "questions"],
+      "properties": {
+        "schema_version": {"const": "0.1"},
+        "claims_kind": {"const": "bc250_setting_claims"},
+        "sources": {"type": "array", "items": {"$ref": "#/$defs/source_reference"}},
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["varstore", "offset", "prompt", "claimed_effects", "offset_comparisons", "unknowns"],
+            "properties": {
+              "varstore": {"enum": ["AmdSetup", "Setup"]},
+              "offset": {"type": "integer", "minimum": 0},
+              "prompt": {"type": "string"},
+              "claimed_effects": {"type": "array", "items": {"$ref": "#/$defs/claimed_effect"}},
+              "offset_comparisons": {"type": "array", "items": {"$ref": "#/$defs/offset_comparison"}},
+              "unknowns": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    }
+  }
+}

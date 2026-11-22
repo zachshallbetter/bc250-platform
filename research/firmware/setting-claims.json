@@ -1,0 +1,197 @@
+{
+ "schema_version": "0.1",
+ "claims_kind": "bc250_setting_claims",
+ "sources": [
+  {
+   "id": "bc250-p300-stock",
+   "kind": "firmware_image",
+   "locator": "firmware-dumps/roms/BC250_3.00.ROM (private, git-ignored)",
+   "revision": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+   "retrieved": "2026-11-21",
+   "note": "Stock P3.00 image analyzed by tools/setting_deps.py; see research/firmware/BIOS-P3.00.md."
+  },
+  {
+   "id": "mtsistemi-bios-compare",
+   "kind": "repository",
+   "locator": "https://github.com/MTSistemi/bc250-bios-compare",
+   "revision": "82d9a62cca5f7e26ff9cc50aa83f88bbc350cd91",
+   "retrieved": "2026-11-21",
+   "note": "Reports AmdSetup offsets and the Auto values read from the efivarfs AmdSetup variable of a running development board."
+  },
+  {
+   "id": "lorek123-bc250-notes",
+   "kind": "repository",
+   "locator": "https://github.com/lorek123/bc250-notes",
+   "revision": "84ebdf732e7215a1d7a7c847aa12a8a7842618cc",
+   "retrieved": "2026-11-21",
+   "note": "Board notes on a modded P3.00 (chipset-menu) image; reports IVRS and the IOMMU PCI function after enabling SVM Mode and IOMMU together."
+  },
+  {
+   "id": "edk2-stable202405",
+   "kind": "repository",
+   "locator": "https://github.com/tianocore/edk2 (MdePkg/Include/Ppi/Pcd.h, MdePkg/Include/Protocol/Pcd.h)",
+   "revision": "3e722403cd16388a0e4044e705a2b34c841d76ca",
+   "retrieved": "2026-11-21",
+   "note": "PCD_PPI and PCD_PROTOCOL GUIDs and member order used to name the PCD calls."
+  }
+ ],
+ "questions": [
+  {
+   "varstore": "AmdSetup",
+   "offset": 612,
+   "prompt": "IOMMU",
+   "claimed_effects": [
+    {
+     "claim": "Dynamic PCD token 0xD3, which PEI sets from this question when it is not Auto (15), is the AGESA IOMMU enable; while it is FALSE, AmdNbioIOMMUARIDxe skips the IOMMU initialization that publishes the IVRS ACPI table.",
+     "grade": "hypothesis",
+     "citations": [{"source_id": "bc250-p300-stock"}],
+     "note": "Code shows AmdNbioIOMMUARIDxe, the only module containing the IVRS signature, calls PCD_PROTOCOL GetBool(0xD3) and skips a registration when it returns FALSE. The PCD's name, its build default (used when this question is Auto) and what the skipped registration does are not decoded."
+    },
+    {
+     "claim": "With SVM Mode and IOMMU enabled under Advanced > CPU Configuration on a modded P3.00, the board publishes a 208-byte revision-2 IVRS table and an IOMMU PCI function at 00:00.2 (1022:13e1); with IOMMU disabled neither appears.",
+     "grade": "source_claimed",
+     "citations": [
+      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "23-26"},
+      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "83-90"},
+      {"source_id": "lorek123-bc250-notes", "path": "README.md", "lines": "21-22"}
+     ],
+     "note": "The toggles reported are the Setup-varstore questions under CPU Configuration (Setup offsets 176 and 210), not this AMD CBS question; the report does not separate the two toggles."
+    }
+   ],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 612, "reported_value": 15, "grade": "source_claimed", "note": "Written as 0x264; width not stated. 0xF read from the running board's variable."}
+   ],
+   "unknowns": [
+    "Build default of PCD token 0xD3 when this question is Auto.",
+    "Which question wins when this question and Setup IOMMU (offset 210) disagree.",
+    "Whether IVRS creation depends on PCD token 0x104, which the same DXE code also checks."
+   ]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 613,
+   "prompt": "IOMMU Page Table Format",
+   "claimed_effects": [],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-259", "varstore": "AmdSetup", "offset": 613, "grade": "source_claimed", "note": "Written as 0x265."}
+   ],
+   "unknowns": ["Consumer of PCD token 0x70 not found by this method."]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 606,
+   "prompt": "UMA Mode",
+   "claimed_effects": [
+    {"claim": "Selects how the integrated GPU's UMA frame buffer size is chosen (Auto, specified size, or UMA_AUTO).", "grade": "hypothesis", "citations": [], "note": "Inferred from the option text only."}
+   ],
+   "offset_comparisons": [],
+   "unknowns": [
+    "Only the CBS IDS NV table builders read this offset (IDS NV id 0x113D); no lookup of that id was found in IA32 code.",
+    "x64 consumers (for example CbsBaseDxe, which references AmdSetup) are not traced."
+   ]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 607,
+   "prompt": "UMA Frame buffer Size",
+   "claimed_effects": [
+    {"claim": "Sets the size in MiB of the memory carved out for the integrated GPU's frame buffer; Auto (0xFFFFFFFF) lets firmware choose.", "grade": "hypothesis", "citations": [], "note": "Inferred from the option text."},
+    {"claim": "Auto is 0xFFFFFFFF and the other values are megabytes from 256M up to 12G.", "grade": "source_claimed", "citations": [{"source_id": "mtsistemi-bios-compare", "path": "cards/en.json", "lines": "8"}], "note": "This image's options run from 256M to 5G."}
+   ],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 607, "width": 4, "reported_value": 4294967295, "grade": "source_claimed", "note": "Written as 0x25F (4 bytes); 0xFFFFFFFF read from the running board's variable."}
+   ],
+   "unknowns": [
+    "Only the CBS IDS NV table builders read this offset (IDS NV id 0x113E); no lookup of that id was found in IA32 code.",
+    "How the value reaches the memory map (APCB, PCD or IDS lookup in x64 code) is not traced."
+   ]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 790,
+   "prompt": "Memory Clock Speed",
+   "claimed_effects": [
+    {"claim": "Memory timings are applied only at boot; the effective value is the one in the APCB block at flash offset 0xAB1000, and the stock value corresponds to 1750 MHz.", "grade": "source_claimed", "citations": [{"source_id": "mtsistemi-bios-compare", "path": "cards/en.json", "lines": "11"}]}
+   ],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 790, "reported_value": 255, "grade": "source_claimed", "note": "Written as 0x316; width not stated. 0xFF (Auto) read from the running board's variable."}
+   ],
+   "unknowns": [
+    "Option labels (125MHz to 750MHz) do not read as GDDR6 data rates; their encoding is not decoded.",
+    "Only the CBS IDS NV table builders read this offset (IDS NV id 0x11ED); the APCB update path is not traced."
+   ]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 4,
+   "prompt": "Core Performance Boost",
+   "claimed_effects": [],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 4, "reported_value": 1, "grade": "source_claimed", "note": "Written as CPB 0x004."}
+   ],
+   "unknowns": ["Meaning of PCD token 0xDC inside AmdCcxVhAriDxe is not decoded."]
+  },
+  {
+   "varstore": "AmdSetup",
+   "offset": 7,
+   "prompt": "Downcore control",
+   "claimed_effects": [],
+   "offset_comparisons": [
+    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 7, "reported_value": 0, "grade": "source_claimed", "note": "Written as Downcore 0x007."}
+   ],
+   "unknowns": ["Consumer of PCD token 0x93 not found by this method."]
+  },
+  {
+   "varstore": "Setup",
+   "offset": 176,
+   "prompt": "SVM Mode",
+   "claimed_effects": [
+    {
+     "claim": "Enabling SVM Mode together with IOMMU under Advanced > CPU Configuration makes KVM virtualization available and, with IOMMU, publishes IVRS and the IOMMU at PCI 00:00.2.",
+     "grade": "source_claimed",
+     "citations": [
+      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "23-26"},
+      {"source_id": "lorek123-bc250-notes", "path": "README.md", "lines": "21-22"}
+     ],
+     "note": "Reported on a modded P3.00; SVM and IOMMU were only ever toggled together."
+    }
+   ],
+   "offset_comparisons": [],
+   "unknowns": [
+    "CpuPei and CpuSetAgesaPcd copy this byte into field +5 of a module-local CPU setup structure; the code that consumes that field is not traced.",
+    "Whether IVRS creation depends on this question at all."
+   ]
+  },
+  {
+   "varstore": "Setup",
+   "offset": 210,
+   "prompt": "IOMMU",
+   "claimed_effects": [
+    {
+     "claim": "Enabling IOMMU (with SVM Mode) under Advanced > CPU Configuration publishes a 208-byte IVRS table and an IOMMU PCI function at 00:00.2 (1022:13e1); with it disabled AGESA never initializes the IOMMU.",
+     "grade": "source_claimed",
+     "citations": [
+      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "39-40"},
+      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "83-90"}
+     ],
+     "note": "Reported on a modded P3.00 (README.md line 71); stock P3.00 is reported untested."
+    }
+   ],
+   "offset_comparisons": [],
+   "unknowns": [
+    "AmdSocBl5AriPei copies this byte into field +0x21 of a module-local setup structure; the code that consumes that field is not traced.",
+    "Relation to AmdSetup IOMMU (offset 612) and PCD token 0xD3 is not established."
+   ]
+  },
+  {
+   "varstore": "Setup",
+   "offset": 215,
+   "prompt": "Memory Clock",
+   "claimed_effects": [
+    {"claim": "PeiRamBootPei reads it to decide whether a saved memory-training result can be reused.", "grade": "hypothesis", "citations": [], "note": "Inferred from the module name; only a copy into field +4 of a local structure is code-found."}
+   ],
+   "offset_comparisons": [],
+   "unknowns": ["No consumer that programs memory clocks was found for this Setup question."]
+  }
+ ]
+}
