@@ -32,7 +32,7 @@ Never advance to unattended destabilizing tests without demonstrated independent
 
 **Cross-track dependencies:** CAP underpins SDK capability reporting and firmware risk decisions; SDK correctness and instrumentation underpin GPU/COMP/MEDIA2; MEDIA2 complements but does not replace VCN. Existing M0–M2 recovery/safety gates precede destabilizing experiments. The CONSOLE track may consume verified SDK capabilities but must not block routine platform releases.
 
-The 42 tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](../../issues). The exact roadmap is contingent on the received board and independent hardware measurements.
+The canonical engineering tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](../../issues). The exact roadmap is contingent on the received board and independent hardware measurements.
 
 
 ## Review refinement (2026-11-21)
@@ -41,3 +41,19 @@ The [review](REVIEW-2026-11-21.md) replaces informal ordering assumptions with a
 
 ## First offline vertical slice
 A minimal deterministic simulation runner, strict experiment and evidence JSON schemas, three synthetic power/fan/boot fixtures and unit tests have been added. This is **partial implementation** of LAB-003/005/007 and the digital-twin feasibility track, not proof that any ticket's complete production acceptance criteria are met. Next gates: explicit state transitions computed from model input, hardened persistence and signatures, independent controller authentication, verified source identity, then supervised real hardware integration.
+
+
+## Parallel instrumented UI-to-console track (Rust-first)
+
+**One platform, multiple presentation modes.** UI architecture: [specification](UI-PLATFORM.md) · [ADR](decisions/ADR-001-RUST-UI-PLATFORM.md) · [filed tickets](UI-TICKETS.md).
+
+| Stage | Work | Exit evidence |
+|---|---|---|
+| UI0 · Foundation | PLAT-010, UX-010, UX-011 | Clean headless Rust build, renderer comparison, versioned instrumentable scene/action contract |
+| UI1 · Embedded scene | UX-012, UX-017 | Same original scene inside workbench and standalone preview, deterministic controller/keyboard focus |
+| UI2 · Engineering workbench | UX-013, UX-014, UX-015, UX-016 | Source-graded hardware explorer, safe synthetic experiment client, event timeline and run diff |
+| UI3 · Test rigor | UX-018 | Event replay and accessibility/golden tests without target device |
+| UI4 · Product presentation | UX-019 + existing CONSOLE-008 | Controller-first fullscreen mode shares product components and preserves LAB boundaries |
+| UI5 · Game/media host | UX-020 + existing UX-001/MEDIA2 | Instrumented tested backend integration with measured media/game performance and safe fallback |
+
+Work through the synthetic host-only slices immediately; hardware-facing performance, TV/audio, firmware and resource claims stay blocked behind M0–M2 safety and independent recovery gates. This UI track adds **12 planned tasks** to the existing workstreams; **no GitHub Projects** have been created.
