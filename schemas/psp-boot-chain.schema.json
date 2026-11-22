@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 PSP boot-chain model v0.1",
+  "description": "Source-qualified stage and dependency graph for the BC-250 PSP boot chain, built from offline image metadata and public sources. Every edge carries a source and an evidence grade. It never records an order observed on a board, and it contains no firmware bytes, keys or key ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "model_kind", "issue", "as_of", "ordering_observed_on_board", "board_physically_validated", "image_scope", "grades", "sources", "entries", "stages", "edges", "unassigned_entries", "discrepancies", "limitations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "0.1"},
+    "model_kind": {"const": "bc250_psp_boot_chain"},
+    "issue": {"const": "CAP-021"},
+    "as_of": {"type": "string", "format": "date"},
+    "ordering_observed_on_board": {"const": false},
+    "board_physically_validated": {"const": false},
+    "image_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["images", "efs_offset", "psp_directory_offset", "bios_directory_offset", "level2_directories", "note"],
+      "properties": {
+        "images": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "sha256"],
+            "properties": {"label": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}}
+          }
+        },
+        "efs_offset": {"$ref": "#/$defs/hex"},
+        "psp_directory_offset": {"$ref": "#/$defs/hex"},
+        "bios_directory_offset": {"$ref": "#/$defs/hex"},
+        "level2_directories": {"type": "boolean"},
+        "note": {"type": "string"}
+      }
+    },
+    "grades": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code_found", "documented", "source_claimed", "hypothesis"],
+      "properties": {
+        "code_found": {"type": "string"},
+        "documented": {"type": "string"},
+        "source_claimed": {"type": "string"},
+        "hypothesis": {"type": "string"}
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/source"}
+    },
+    "entries": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entry"}},
+    "stages": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/stage"}},
+    "edges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/edge"}},
+    "unassigned_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entry", "reason"],
+        "properties": {"entry": {"$ref": "#/$defs/entry_id"}, "reason": {"type": "string", "minLength": 1}}
+      }
+    },
+    "discrepancies": {"type": "array", "items": {"$ref": "#/$defs/discrepancy"}},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$"},
+    "entry_id": {"type": "string", "pattern": "^(psp|bhd)-0x[0-9a-f]{2}$"},
+    "hex": {"type": "string", "pattern": "^0x[0-9a-f]+$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "grade": {"enum": ["code_found", "documented", "source_claimed", "hypothesis"]},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "url", "revision", "inspection", "scope"],
+      "properties": {
+        "kind": {"enum": ["public_documentation", "public_code", "project_reproduced", "project_unmerged", "community_claim"]},
+        "url": {"type": "string", "pattern": "^https://"},
+        "revision": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "inspection": {"enum": ["fetched_and_read", "cited_via_pr96_registry", "standard_reference_not_fetched"]},
+        "scope": {"type": "string", "minLength": 1}
+      }
+    },
+    "citation": {
+      "description": "A pointer into a source: line range, single line or record id within it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": {"$ref": "#/$defs/id"},
+        "lines": {"type": "string", "pattern": "^[0-9]+(-[0-9]+)?(, [0-9]+(-[0-9]+)?)*$"},
+        "line": {"type": "integer", "minimum": 1},
+        "id": {"type": "string", "minLength": 1}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "directory", "type", "flash_offset", "size", "names", "role_claim", "header", "content_status", "related", "unknowns"],
+      "properties": {
+        "id": {"$ref": "#/$defs/entry_id"},
+        "directory": {"enum": ["$PSP", "$BHD"]},
+        "type": {"type": "string", "pattern": "^0x[0-9a-f]{2}$"},
+        "flash_offset": {"oneOf": [{"$ref": "#/$defs/hex"}, {"type": "null"}]},
+        "size": {"$ref": "#/$defs/hex"},
+        "names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "name"],
+            "properties": {"source": {"$ref": "#/$defs/id"}, "name": {"type": "string"}, "line": {"type": "integer", "minimum": 1}}
+          }
+        },
+        "role_claim": {
+          "description": "What a source says the entry is for. Always a source claim, never a project finding.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "text", "source", "grade"],
+          "properties": {
+            "kind": {"const": "source_claim"},
+            "text": {"type": "string", "minLength": 1},
+            "source": {"$ref": "#/$defs/id"},
+            "grade": {"enum": ["documented", "source_claimed"]},
+            "lines": {"type": "string"}
+          }
+        },
+        "header": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "signed_flag", "encrypted_flag", "compressed_flag", "version", "psptool_signature", "source"],
+          "properties": {
+            "status": {"enum": ["parsed", "not_expected", "UNKNOWN"]},
+            "signed_flag": {"type": ["boolean", "null"]},
+            "encrypted_flag": {"type": ["boolean", "null"]},
+            "compressed_flag": {"type": ["boolean", "null"]},
+            "version": {"type": ["string", "null"]},
+            "psptool_signature": {"enum": ["verified_against_in_image_key", "no_key", "not_listed", "not_applicable"]},
+            "source": {"$ref": "#/$defs/id"}
+          },
+          "allOf": [
+            {
+              "if": {"properties": {"status": {"const": "UNKNOWN"}}},
+              "then": {"properties": {"signed_flag": {"const": null}, "encrypted_flag": {"const": null}, "compressed_flag": {"const": null}, "version": {"const": null}}}
+            }
+          ]
+        },
+        "content_status": {
+          "description": "UNKNOWN for every signed, encrypted or otherwise undecoded payload.",
+          "enum": ["UNKNOWN", "structure_inventoried", "erased", "no_flash_location"]
+        },
+        "related": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"pr96_artifact": {"type": "string"}, "pr96_edge": {"type": "string"}}
+        },
+        "unknowns": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"header": {"properties": {"signed_flag": {"const": true}}}}},
+          "then": {"properties": {"content_status": {"const": "UNKNOWN"}}}
+        },
+        {
+          "if": {"properties": {"header": {"properties": {"status": {"const": "UNKNOWN"}}}}},
+          "then": {"properties": {"content_status": {"const": "UNKNOWN"}, "unknowns": {"minItems": 1}}}
+        }
+      ]
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "processor", "location", "entries", "structures", "host_modules", "summary", "predecessors", "successors", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"type": "string", "minLength": 1},
+        "processor": {"enum": ["psp", "smu", "x86"]},
+        "location": {"enum": ["on_die", "flash", "dram"]},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entry", "grade", "source", "use"],
+            "properties": {
+              "entry": {"$ref": "#/$defs/entry_id"},
+              "grade": {"$ref": "#/$defs/grade"},
+              "source": {"$ref": "#/$defs/id"},
+              "use": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "structures": {"type": "array", "items": {"type": "string"}},
+        "host_modules": {"type": "array", "items": {"type": "string"}},
+        "summary": {"type": "string", "minLength": 1},
+        "predecessors": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "successors": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "status": {"const": "modeled_unverified"}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "to", "relation", "grade", "sources", "claim"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "relation": {"enum": ["loads", "precedes", "produces", "consumes", "serves"]},
+        "grade": {"$ref": "#/$defs/grade"},
+        "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/citation"}},
+        "claim": {"type": "string", "minLength": 1}
+      }
+    },
+    "discrepancy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "entries", "claims", "impact"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "status": {"const": "UNKNOWN"},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/entry_id"}},
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "claim"],
+            "properties": {
+              "source": {"$ref": "#/$defs/id"},
+              "claim": {"type": "string", "minLength": 1},
+              "lines": {"type": "string"},
+              "line": {"type": "integer", "minimum": 1},
+              "id": {"type": "string"}
+            }
+          }
+        },
+        "impact": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

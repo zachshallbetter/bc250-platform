@@ -1,0 +1,1633 @@
+{
+  "$schema": "../../schemas/psp-boot-chain.schema.json",
+  "schema_version": "0.1",
+  "model_kind": "bc250_psp_boot_chain",
+  "issue": "CAP-021",
+  "as_of": "2026-11-21",
+  "ordering_observed_on_board": false,
+  "board_physically_validated": false,
+  "image_scope": {
+    "images": [
+      {
+        "label": "stock-p3.00",
+        "sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c"
+      },
+      {
+        "label": "chipset-menu-p3.00",
+        "sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5"
+      }
+    ],
+    "efs_offset": "0x820000",
+    "psp_directory_offset": "0x8e0000",
+    "bios_directory_offset": "0xab0000",
+    "level2_directories": false,
+    "note": "Every directory entry is identical in the two images (CAP-017). Offsets and sizes are metadata; no entry bytes, keys or key ids are stored here."
+  },
+  "grades": {
+    "code_found": "This project or a linked project pass found code in the image that performs the step (static analysis only).",
+    "documented": "A pinned public document states the role or order, usually for AMD families in general.",
+    "source_claimed": "A tool's type table or a community report claims it; no written role description or code.",
+    "hypothesis": "Inferred by this model from names or structure; no source states it."
+  },
+  "sources": {
+    "coreboot-psp-doc": {
+      "kind": "public_documentation",
+      "url": "https://github.com/coreboot/coreboot/blob/962344e61a08b9eae8f485e5445fa6c4a3796576/Documentation/soc/amd/psp_integration.md",
+      "revision": "962344e61a08b9eae8f485e5445fa6c4a3796576",
+      "sha256": "914fbdd57514b352680d3b97dc44912e7cf9889c4140ebeed789bf6edd9bb52e",
+      "bytes": 22260,
+      "inspection": "fetched_and_read",
+      "scope": "AMD PSP integration guide written for coreboot across AMD families. Describes entry roles and some ordering; not BC-250 or Robin specific. Line numbers refer to this revision."
+    },
+    "coreboot-psp-types": {
+      "kind": "public_code",
+      "url": "https://github.com/coreboot/coreboot/blob/962344e61a08b9eae8f485e5445fa6c4a3796576/src/vendorcode/amd/psp/psp_directory.h",
+      "revision": "962344e61a08b9eae8f485e5445fa6c4a3796576",
+      "sha256": "2053a74598bee0f403edf57bff8085aa18e3fa06858877e7b2d9d85a72ca860c",
+      "bytes": 4910,
+      "inspection": "fetched_and_read",
+      "scope": "Numeric PSP directory type names (enum amd_fw_type). Names only, no behavior. Same file and hash as PR #96 registry source amd-psp-types."
+    },
+    "psptool-file": {
+      "kind": "public_code",
+      "url": "https://github.com/PSPReverse/PSPTool/blob/bf7f6bde711f51d1c2d4716bb6de10ad83bc865f/psptool/file.py",
+      "revision": "bf7f6bde711f51d1c2d4716bb6de10ad83bc865f",
+      "sha256": "fd23624b75c4cc2c9084adce63822ba8de36e81985abd620ab36b47519758f0f",
+      "bytes": 16652,
+      "inspection": "fetched_and_read",
+      "scope": "PSPTool's PSP and BIOS directory type labels. Names only, no behavior. Same commit as the PSPTool runs in PR #96 and CAP-017."
+    },
+    "bios-p3-findings": {
+      "kind": "project_reproduced",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/c96f7ab0b2cea4565cd751c83dc3416abd3a885a/research/firmware/BIOS-P3.00.md",
+      "revision": "c96f7ab0b2cea4565cd751c83dc3416abd3a885a",
+      "inspection": "fetched_and_read",
+      "scope": "Offline P3.00 image facts on main: EFS, directory offsets and entry types, volume layout, UEFI module names."
+    },
+    "cap017-directory": {
+      "kind": "project_unmerged",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/8d4cd77b3cdac57d60dc7b3887b846662c1bc633/research/firmware/PSP-DIRECTORY-P3.00.md",
+      "revision": "8d4cd77b3cdac57d60dc7b3887b846662c1bc633",
+      "inspection": "fetched_and_read",
+      "scope": "CAP-017 (PR #97, unmerged): per-entry offsets, sizes, header flags and versions from extractor 0.2, plus a pinned PSPTool run. Signed/encrypted/compressed are header flags; PSPTool 'verified' is against keys found inside the image, not a factory trust anchor."
+    },
+    "pr96-registry": {
+      "kind": "project_unmerged",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/8e0513e0a13abe39518016a9d373dd7f6fcabf7d/research/firmware/registry.json",
+      "revision": "8e0513e0a13abe39518016a9d373dd7f6fcabf7d",
+      "inspection": "fetched_and_read",
+      "scope": "PR #96 (draft, unmerged) artifact and dependency-edge ids. Cited by id; not edited."
+    },
+    "pr96-consumer-trace": {
+      "kind": "project_unmerged",
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/8e0513e0a13abe39518016a9d373dd7f6fcabf7d/research/firmware/p3-consumer-evidence.json",
+      "revision": "8e0513e0a13abe39518016a9d373dd7f6fcabf7d",
+      "inspection": "fetched_and_read",
+      "scope": "PR #96 static disassembly traces of host UEFI modules (trace ids apcb-dxe, apcb-smm, apcb-ami). Reported by PR #96; not re-run in this pass."
+    },
+    "core-unlock-pei": {
+      "kind": "community_claim",
+      "url": "https://github.com/coderredlab/bc250-8core-unlock/blob/6ac2510ef770a1beccf21ef6994b7897fe17c929/README.md",
+      "revision": "6ac2510ef770a1beccf21ef6994b7897fe17c929",
+      "inspection": "cited_via_pr96_registry",
+      "scope": "Author report, summarized in PR #96 edge pei-reset-enumeration, that a PEI module depends on a ready PEI SMU service. Author's modified board and derivative image only; not read directly in this pass."
+    },
+    "uefi-pi-spec": {
+      "kind": "public_documentation",
+      "url": "https://uefi.org/specifications",
+      "revision": "UEFI Platform Initialization Specification 1.8",
+      "inspection": "standard_reference_not_fetched",
+      "scope": "Generic SEC, PEI and DXE phase order of PI firmware. Not BC-250 specific and not re-read in this pass."
+    }
+  },
+  "entries": [
+    {
+      "id": "psp-0x01",
+      "directory": "$PSP",
+      "type": "0x01",
+      "flash_offset": "0x8e0400",
+      "size": "0xa800",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "PSP_FW_BOOT_LOADER",
+          "line": 69
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_BOOTLOADER"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Second stage boot loader firmware to be loaded by on-chip bootcode.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "144-145"
+      },
+      "header": {
+        "status": "UNKNOWN",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "not_listed",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {
+        "pr96_artifact": "psp-bootloader"
+      },
+      "unknowns": [
+        "Header does not fit the PSP header layout (declared header size 0xd1fea445); PSPTool omits the entry. Encryption, a different header format or corruption are all open (discrepancy bootloader-header)."
+      ]
+    },
+    {
+      "id": "psp-0x02",
+      "directory": "$PSP",
+      "type": "0x02",
+      "flash_offset": "0x8eac00",
+      "size": "0x14350",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "PSP_FW_TRUSTED_OS",
+          "line": 70
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_SECURED_OS"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "PSP Secure/Trusted OS: overwrites the off-chip boot loader in SRAM during initial boot, sets up CPU/BIOS-PSP interface registers, then idles waiting for commands.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "147-156"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.1C.0.2",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {
+        "pr96_artifact": "psp-trusted-os"
+      },
+      "unknowns": []
+    },
+    {
+      "id": "psp-0x08",
+      "directory": "$PSP",
+      "type": "0x08",
+      "flash_offset": "0x8ff000",
+      "size": "0x40200",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "SMU_OFFCHIP_FW",
+          "line": 76
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_SMU_FIRMWARE"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "SMU off-chip firmware; power management firmware responsible for system power and clock management (the description is written under type 0x12 and applies to the pair by layout).",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "162-165"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.58.6.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {
+        "pr96_artifact": "smu-offchip-1"
+      },
+      "unknowns": [
+        "Which of 0x08 and 0x12 the SMU runs, and who loads it, is not established (discrepancy smu-pair)."
+      ]
+    },
+    {
+      "id": "psp-0x09",
+      "directory": "$PSP",
+      "type": "0x09",
+      "flash_offset": "0x93f200",
+      "size": "0x440",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "SEC_DBG_PUBLIC_KEY",
+          "line": 77
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_SECURED_DEBUG"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Secure Debug unlock public key token.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "167-169"
+      },
+      "header": {
+        "status": "not_expected",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "no_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": []
+    },
+    {
+      "id": "psp-0x12",
+      "directory": "$PSP",
+      "type": "0x12",
+      "flash_offset": "0x93f700",
+      "size": "0x40200",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "SMU_OFF_CHIP_FW_2",
+          "line": 83
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_SMU_FIRMWARE2"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "SMU off-chip firmware section 2; power management firmware.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "164-165"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.58.6.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {
+        "pr96_artifact": "smu-offchip-2"
+      },
+      "unknowns": [
+        "Only 343 bytes are nonzero; same header version as 0x08 with different bytes (discrepancy smu-pair)."
+      ]
+    },
+    {
+      "id": "psp-0x13",
+      "directory": "$PSP",
+      "type": "0x13",
+      "flash_offset": "0x97f900",
+      "size": "0x2000",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "DEBUG_UNLOCK",
+          "line": 84
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_DEBUG_UNLOCK"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Secure Debug unlock firmware image.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "177-178"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "29.1C.0.1",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": []
+    },
+    {
+      "id": "psp-0x20",
+      "directory": "$PSP",
+      "type": "0x20",
+      "flash_offset": "0x981900",
+      "size": "0x650",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "HARDWARE_IP_CONFIG",
+          "line": 91
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_HW_IPCFG"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Hardware IP configuration (name only; no role description in the pinned guide).",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.0.0.1",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Consumer and boot phase unknown."
+      ]
+    },
+    {
+      "id": "psp-0x24",
+      "directory": "$PSP",
+      "type": "0x24",
+      "flash_offset": "0x982000",
+      "size": "0x2e50",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "SEC_GASKET",
+          "line": 95
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_SEC_GASKET"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Security policy binary restricting untrusted access to security-sensitive regions.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "188-190"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "B.51.0.16",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "The guide's role (security policy) and both type tables' name (SEC_GASKET) disagree (discrepancy type-0x24-name)."
+      ]
+    },
+    {
+      "id": "psp-0x28",
+      "directory": "$PSP",
+      "type": "0x28",
+      "flash_offset": "0x984f00",
+      "size": "0x1a770",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "DRIVER_ENTRIES",
+          "line": 99
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_DRIVER_ENTRIES"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "System driver executing on top of SecureOS.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "198-199"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.1C.0.2",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": []
+    },
+    {
+      "id": "psp-0x30",
+      "directory": "$PSP",
+      "type": "0x30",
+      "flash_offset": "0x99f700",
+      "size": "0x440",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "ABL0",
+          "line": 107
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_ABL0"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA Boot Loader executed by the PSP; initializes APU silicon including the memory interface on S5, S4 and S3 before the main cores are released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "201-205"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": true,
+        "version": "21.11.26.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Order among ABL0-ABL4 and the split of work between them are not documented in the pinned sources."
+      ]
+    },
+    {
+      "id": "psp-0x31",
+      "directory": "$PSP",
+      "type": "0x31",
+      "flash_offset": "0x99fc00",
+      "size": "0xbed0",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "ABL1",
+          "line": 108
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_ABL1"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA Boot Loader executed by the PSP; initializes APU silicon including the memory interface on S5, S4 and S3 before the main cores are released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "201-205"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": true,
+        "version": "21.11.26.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Order among ABL0-ABL4 and the split of work between them are not documented in the pinned sources."
+      ]
+    },
+    {
+      "id": "psp-0x32",
+      "directory": "$PSP",
+      "type": "0x32",
+      "flash_offset": "0x9abb00",
+      "size": "0x3f70",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "ABL2",
+          "line": 109
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_ABL2"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA Boot Loader executed by the PSP; initializes APU silicon including the memory interface on S5, S4 and S3 before the main cores are released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "201-205"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": true,
+        "version": "21.11.26.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Order among ABL0-ABL4 and the split of work between them are not documented in the pinned sources."
+      ]
+    },
+    {
+      "id": "psp-0x33",
+      "directory": "$PSP",
+      "type": "0x33",
+      "flash_offset": "0x9afb00",
+      "size": "0xa160",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "ABL3",
+          "line": 110
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_ABL3"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA Boot Loader executed by the PSP; initializes APU silicon including the memory interface on S5, S4 and S3 before the main cores are released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "201-205"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": true,
+        "version": "21.11.26.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Order among ABL0-ABL4 and the split of work between them are not documented in the pinned sources."
+      ]
+    },
+    {
+      "id": "psp-0x34",
+      "directory": "$PSP",
+      "type": "0x34",
+      "flash_offset": "0x9b9d00",
+      "size": "0x9fe0",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "ABL4",
+          "line": 111
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_ABL4"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA Boot Loader executed by the PSP; initializes APU silicon including the memory interface on S5, S4 and S3 before the main cores are released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "201-205"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": true,
+        "version": "21.11.26.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Order among ABL0-ABL4 and the split of work between them are not documented in the pinned sources."
+      ]
+    },
+    {
+      "id": "psp-0x44",
+      "directory": "$PSP",
+      "type": "0x44",
+      "flash_offset": "0x9c3d00",
+      "size": "0x6610",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "FW_XHCI",
+          "line": 126
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_USB_PHY"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "xHCI firmware (PSPTool) or USB PHY firmware (coreboot type table); names only.",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "0.0.0.1",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {
+        "pr96_artifact": "fch-xhci-slot"
+      },
+      "unknowns": [
+        "Slot holds three signed files (0x210 + 0x3200 + 0x3200 bytes) per CAP-017; PSPTool lists only the first. Runtime reader and boot phase unknown (discrepancy type-0x44-slot)."
+      ]
+    },
+    {
+      "id": "psp-0x45",
+      "directory": "$PSP",
+      "type": "0x45",
+      "flash_offset": "0x9ca400",
+      "size": "0x6e0",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "TOS_SECURITY_POLICY",
+          "line": 127
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_TOS_SEC_POLICY"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Trusted OS security policy (name only).",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "B.51.1.16",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": []
+    },
+    {
+      "id": "psp-0x4f",
+      "directory": "$PSP",
+      "type": "0x4f",
+      "flash_offset": "0x9cab00",
+      "size": "0x10200",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "UMC_FW",
+          "line": 137
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "UMC (memory controller) firmware (name only; absent from the pinned coreboot type table).",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "81.2.12.0",
+        "psptool_signature": "verified_against_in_image_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Header magic is zero where other headers carry $PS1, though the remaining fields parse. Consumer unknown."
+      ]
+    },
+    {
+      "id": "psp-0x50",
+      "directory": "$PSP",
+      "type": "0x50",
+      "flash_offset": "0x9dad00",
+      "size": "0xdd0",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "BL_PUBLIC_KEY",
+          "line": 138
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_KEYDB_BL"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Boot loader key database / public key (names only).",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "30.1C.0.1",
+        "psptool_signature": "no_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": [
+        "Whether the on-chip bootcode uses this entry to verify type 0x01 is not established (discrepancy bootloader-key)."
+      ]
+    },
+    {
+      "id": "psp-0x51",
+      "directory": "$PSP",
+      "type": "0x51",
+      "flash_offset": "0x9dbb00",
+      "size": "0x740",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "TOS_PUBLIC_KEY",
+          "line": 139
+        },
+        {
+          "source": "coreboot-psp-types",
+          "name": "AMD_FW_PSP_KEYDB_TOS"
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "Trusted OS key database / public key (names only).",
+        "source": "psptool-file",
+        "grade": "source_claimed"
+      },
+      "header": {
+        "status": "parsed",
+        "signed_flag": true,
+        "encrypted_flag": false,
+        "compressed_flag": false,
+        "version": "30.1C.0.1",
+        "psptool_signature": "no_key",
+        "source": "cap017-directory"
+      },
+      "content_status": "UNKNOWN",
+      "related": {},
+      "unknowns": []
+    },
+    {
+      "id": "bhd-0x60",
+      "directory": "$BHD",
+      "type": "0x60",
+      "flash_offset": "0xab1000",
+      "size": "0x2000",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "APCB",
+          "line": 217
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA PSP Customization Block (APCB) data.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "342-343"
+      },
+      "header": {
+        "status": "not_expected",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "not_applicable",
+        "source": "cap017-directory"
+      },
+      "content_status": "structure_inventoried",
+      "related": {
+        "pr96_artifact": "apcb-primary",
+        "pr96_edge": "apcb-boot"
+      },
+      "unknowns": [
+        "PR #96 walked six groups to the declared end; token meanings, the PSP-side reader and the records selected for training are unknown."
+      ]
+    },
+    {
+      "id": "bhd-0x61",
+      "directory": "$BHD",
+      "type": "0x61",
+      "flash_offset": null,
+      "size": "0x0",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "APOB",
+          "line": 218
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "AGESA PSP Output Block (APOB) data location.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "349-350"
+      },
+      "header": {
+        "status": "not_expected",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "not_applicable",
+        "source": "cap017-directory"
+      },
+      "content_status": "no_flash_location",
+      "related": {},
+      "unknowns": [
+        "Destination-only entry; APOB contents exist only at run time and have never been observed by this project."
+      ]
+    },
+    {
+      "id": "bhd-0x62",
+      "directory": "$BHD",
+      "type": "0x62",
+      "flash_offset": "0xe02000",
+      "size": "0x1fe000",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "BIOS",
+          "line": 219
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "BIOS reset image: source in flash, destination in DRAM; the PSP places it where the x86 begins execution when released from reset.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "352-354, 383-384"
+      },
+      "header": {
+        "status": "not_expected",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "not_applicable",
+        "source": "cap017-directory"
+      },
+      "content_status": "structure_inventoried",
+      "related": {
+        "pr96_artifact": "bios-reset"
+      },
+      "unknowns": [
+        "CAP-017 records DRAM destination 0x9e02000. Whether the PSP decompresses or copies this range on BC-250 is unknown. The range 0xe02000-0x1000000 lies inside the PEI/recovery volume (0xe00000, 2 MiB) whose modules the BIOS profiler inventories."
+      ]
+    },
+    {
+      "id": "bhd-0x63",
+      "directory": "$BHD",
+      "type": "0x63",
+      "flash_offset": "0xab3000",
+      "size": "0x2000",
+      "names": [
+        {
+          "source": "psptool-file",
+          "name": "APOB_NV_COPY",
+          "line": 220
+        }
+      ],
+      "role_claim": {
+        "kind": "source_claim",
+        "text": "APOB NV copy, written by host firmware and replayed by PSP ABLs during S3 resume and certain S5 boots.",
+        "source": "coreboot-psp-doc",
+        "grade": "documented",
+        "lines": "356-359"
+      },
+      "header": {
+        "status": "not_expected",
+        "signed_flag": null,
+        "encrypted_flag": null,
+        "compressed_flag": null,
+        "version": null,
+        "psptool_signature": "not_applicable",
+        "source": "cap017-directory"
+      },
+      "content_status": "erased",
+      "related": {
+        "pr96_artifact": "apcb-backup"
+      },
+      "unknowns": [
+        "All 8,192 bytes are 0xFF in both images. PR #96 labels this slot an APCB backup (discrepancy type-0x63-name)."
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "onchip-bootrom",
+      "label": "PSP on-chip boot ROM",
+      "processor": "psp",
+      "location": "on_die",
+      "entries": [],
+      "structures": [
+        "EFS at 0x820000",
+        "$PSP directory at 0x8e0000"
+      ],
+      "host_modules": [],
+      "summary": "Locates the EFS by signature and the PSP directory, then loads the off-chip boot loader. Its code is on-die and not in the image.",
+      "predecessors": [],
+      "successors": [
+        "psp-bootloader"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "psp-bootloader",
+      "label": "PSP off-chip boot loader",
+      "processor": "psp",
+      "location": "flash",
+      "entries": [
+        {
+          "entry": "psp-0x01",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "Image loaded and run (header UNKNOWN)."
+        },
+        {
+          "entry": "psp-0x50",
+          "grade": "hypothesis",
+          "source": "psptool-file",
+          "use": "Candidate key database for verifying later PSP stages; inferred from the name only."
+        }
+      ],
+      "structures": [
+        "$BHD directory at 0xab0000"
+      ],
+      "host_modules": [],
+      "summary": "Second-stage loader. Which later stages it dispatches, and in what order, is not stated by the pinned sources.",
+      "predecessors": [
+        "onchip-bootrom"
+      ],
+      "successors": [
+        "abl-silicon-init",
+        "psp-secure-os",
+        "smu-firmware-load"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "psp-secure-os",
+      "label": "PSP secure OS",
+      "processor": "psp",
+      "location": "flash",
+      "entries": [
+        {
+          "entry": "psp-0x02",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "Secure OS image."
+        },
+        {
+          "entry": "psp-0x28",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "System driver running on the secure OS."
+        },
+        {
+          "entry": "psp-0x45",
+          "grade": "hypothesis",
+          "source": "psptool-file",
+          "use": "Policy for the trusted OS, inferred from the name."
+        },
+        {
+          "entry": "psp-0x51",
+          "grade": "hypothesis",
+          "source": "psptool-file",
+          "use": "Key store for the trusted OS, inferred from the name."
+        },
+        {
+          "entry": "psp-0x24",
+          "grade": "hypothesis",
+          "source": "coreboot-psp-doc",
+          "use": "Security policy per the guide; name conflict unresolved."
+        }
+      ],
+      "structures": [],
+      "host_modules": [],
+      "summary": "Replaces the boot loader in PSP SRAM and sets up the CPU/BIOS-PSP interface.",
+      "predecessors": [
+        "psp-bootloader"
+      ],
+      "successors": [
+        "host-agesa-pei"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "smu-firmware-load",
+      "label": "SMU firmware load",
+      "processor": "smu",
+      "location": "flash",
+      "entries": [
+        {
+          "entry": "psp-0x08",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "SMU off-chip firmware."
+        },
+        {
+          "entry": "psp-0x12",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "SMU off-chip firmware section 2."
+        }
+      ],
+      "structures": [],
+      "host_modules": [],
+      "summary": "SMU power-management firmware becomes available. Loader, timing and the selected entry are UNKNOWN; SMU behavior belongs to CAP-020.",
+      "predecessors": [
+        "psp-bootloader"
+      ],
+      "successors": [
+        "host-agesa-pei"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "abl-silicon-init",
+      "label": "AGESA boot loaders (ABL) silicon and memory init",
+      "processor": "psp",
+      "location": "flash",
+      "entries": [
+        {
+          "entry": "psp-0x30",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "ABL0 image."
+        },
+        {
+          "entry": "psp-0x31",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "ABL1 image."
+        },
+        {
+          "entry": "psp-0x32",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "ABL2 image."
+        },
+        {
+          "entry": "psp-0x33",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "ABL3 image."
+        },
+        {
+          "entry": "psp-0x34",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "ABL4 image."
+        },
+        {
+          "entry": "psp-0x4f",
+          "grade": "hypothesis",
+          "source": "psptool-file",
+          "use": "Memory-controller firmware used during memory init, inferred from the name."
+        },
+        {
+          "entry": "bhd-0x60",
+          "grade": "hypothesis",
+          "source": "coreboot-psp-doc",
+          "use": "APCB read as configuration, inferred from 'AGESA PSP Customization Block'; no source states the ABL reader."
+        },
+        {
+          "entry": "bhd-0x63",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "APOB NV copy replayed on S3 and some S5 boots; erased in both images."
+        }
+      ],
+      "structures": [],
+      "host_modules": [],
+      "summary": "PSP-executed AGESA stages that initialize APU silicon and memory before the x86 cores leave reset.",
+      "predecessors": [
+        "psp-bootloader"
+      ],
+      "successors": [
+        "apob-handoff",
+        "x86-reset-release"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "apob-handoff",
+      "label": "APOB handoff to host AGESA",
+      "processor": "psp",
+      "location": "dram",
+      "entries": [
+        {
+          "entry": "bhd-0x61",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "APOB destination; no flash location."
+        }
+      ],
+      "structures": [],
+      "host_modules": [],
+      "summary": "Output block left for host firmware. That the ABLs write it is inferred from its name.",
+      "predecessors": [
+        "abl-silicon-init"
+      ],
+      "successors": [
+        "host-agesa-pei"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "x86-reset-release",
+      "label": "BIOS reset image placed and x86 released",
+      "processor": "x86",
+      "location": "dram",
+      "entries": [
+        {
+          "entry": "bhd-0x62",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "use": "Reset image placed at the x86 start address."
+        }
+      ],
+      "structures": [
+        "PEI/recovery volume at 0xe00000"
+      ],
+      "host_modules": [],
+      "summary": "The x86 cores begin executing the reset image (SEC and PEI core on this image).",
+      "predecessors": [
+        "abl-silicon-init"
+      ],
+      "successors": [
+        "host-agesa-pei"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "host-agesa-pei",
+      "label": "Host PEI: AGESA and PSP/SMU PEIMs",
+      "processor": "x86",
+      "location": "flash",
+      "entries": [],
+      "structures": [],
+      "host_modules": [
+        "AmiAgesaPei",
+        "AmdPspPeiV2",
+        "AmdMemAm4Pei",
+        "AmdNbioSmuV10Pei",
+        "CbsBasePei"
+      ],
+      "summary": "Host PEI modules named for AGESA, PSP, memory and SMU. Their APOB and SMU dependencies are untraced.",
+      "predecessors": [
+        "apob-handoff",
+        "psp-secure-os",
+        "smu-firmware-load",
+        "x86-reset-release"
+      ],
+      "successors": [
+        "host-agesa-dxe"
+      ],
+      "status": "modeled_unverified"
+    },
+    {
+      "id": "host-agesa-dxe",
+      "label": "Host DXE: AGESA, APCB readers and BIOS",
+      "processor": "x86",
+      "location": "flash",
+      "entries": [
+        {
+          "entry": "bhd-0x60",
+          "grade": "code_found",
+          "source": "pr96-consumer-trace",
+          "use": "AmdApcbObrDxe, AmdApcbObrSmm and AmiApcbLibInterface request BHD type 0x60 and check the APCB signature (PR #96 traces apcb-dxe, apcb-smm, apcb-ami)."
+        }
+      ],
+      "structures": [
+        "DXE volume at 0xae0000"
+      ],
+      "host_modules": [
+        "AmiAgesaDxe",
+        "AmdPspDxeV2",
+        "AmdPspSmmV2",
+        "AmdPspP2CmboxV2",
+        "AmdNbioSmuV10Dxe",
+        "AmdApcbObrDxe",
+        "AmdApcbObrSmm",
+        "AmiApcbLibInterface"
+      ],
+      "summary": "DXE and SMM modules, including code that reads the APCB. Code presence does not show it runs on a board.",
+      "predecessors": [
+        "host-agesa-pei"
+      ],
+      "successors": [],
+      "status": "modeled_unverified"
+    }
+  ],
+  "edges": [
+    {
+      "id": "rom-to-bootloader",
+      "from": "onchip-bootrom",
+      "to": "psp-bootloader",
+      "relation": "loads",
+      "grade": "documented",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "24-32, 144-145"
+        }
+      ],
+      "claim": "On-chip bootcode locates the EFS (0xff820000 is a listed probe address; the image's EFS is at flash 0x820000) and loads the type 0x01 boot loader."
+    },
+    {
+      "id": "bootloader-to-secure-os",
+      "from": "psp-bootloader",
+      "to": "psp-secure-os",
+      "relation": "precedes",
+      "grade": "documented",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "147-149"
+        }
+      ],
+      "claim": "The secure OS overwrites the off-chip boot loader in SRAM during initial boot."
+    },
+    {
+      "id": "bootloader-to-smu-load",
+      "from": "psp-bootloader",
+      "to": "smu-firmware-load",
+      "relation": "precedes",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "162-165"
+        },
+        {
+          "source": "pr96-registry",
+          "id": "psp-smu"
+        }
+      ],
+      "claim": "SMU firmware sits in the PSP directory, so a PSP stage after the on-chip ROM is assumed to load it. No pinned source names the loader or its timing."
+    },
+    {
+      "id": "bootloader-to-abl",
+      "from": "psp-bootloader",
+      "to": "abl-silicon-init",
+      "relation": "precedes",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "201-205"
+        }
+      ],
+      "claim": "The guide says the PSP executes the ABLs before releasing the x86 cores; that the off-chip boot loader dispatches them is inferred."
+    },
+    {
+      "id": "abl-to-apob",
+      "from": "abl-silicon-init",
+      "to": "apob-handoff",
+      "relation": "produces",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "349-350, 356-359"
+        }
+      ],
+      "claim": "The ABLs are assumed to write the APOB, from its name 'AGESA PSP Output Block' and the documented ABL replay of the NV copy."
+    },
+    {
+      "id": "abl-to-reset-release",
+      "from": "abl-silicon-init",
+      "to": "x86-reset-release",
+      "relation": "precedes",
+      "grade": "documented",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "201-205, 383-384"
+        }
+      ],
+      "claim": "ABLs run prior to releasing the main cores from reset; the PSP places the reset image where the x86 begins execution."
+    },
+    {
+      "id": "reset-to-pei",
+      "from": "x86-reset-release",
+      "to": "host-agesa-pei",
+      "relation": "precedes",
+      "grade": "documented",
+      "sources": [
+        {
+          "source": "uefi-pi-spec"
+        },
+        {
+          "source": "cap017-directory"
+        },
+        {
+          "source": "bios-p3-findings"
+        }
+      ],
+      "claim": "PI firmware runs SEC then PEI. The reset image range (0xe02000, 0x1fe000 bytes) lies inside the PEI/recovery volume that holds the SEC/PEI core."
+    },
+    {
+      "id": "apob-to-pei",
+      "from": "apob-handoff",
+      "to": "host-agesa-pei",
+      "relation": "consumes",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "349-350"
+        },
+        {
+          "source": "bios-p3-findings"
+        }
+      ],
+      "claim": "Host AGESA PEI modules are assumed to read the APOB. Only module names support this; no read site is traced."
+    },
+    {
+      "id": "secure-os-to-host-psp",
+      "from": "psp-secure-os",
+      "to": "host-agesa-pei",
+      "relation": "serves",
+      "grade": "hypothesis",
+      "sources": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "153"
+        },
+        {
+          "source": "bios-p3-findings"
+        }
+      ],
+      "claim": "The secure OS sets up the CPU/BIOS-PSP interface (documented); AmdPspPeiV2 and the DXE/SMM PSP modules using it is inferred from names."
+    },
+    {
+      "id": "smu-to-pei",
+      "from": "smu-firmware-load",
+      "to": "host-agesa-pei",
+      "relation": "serves",
+      "grade": "source_claimed",
+      "sources": [
+        {
+          "source": "core-unlock-pei"
+        },
+        {
+          "source": "pr96-registry",
+          "id": "pei-reset-enumeration"
+        }
+      ],
+      "claim": "A community author reports that a PEI module needs a ready PEI SMU service; reported on the author's modified board and image only."
+    },
+    {
+      "id": "pei-to-dxe",
+      "from": "host-agesa-pei",
+      "to": "host-agesa-dxe",
+      "relation": "precedes",
+      "grade": "documented",
+      "sources": [
+        {
+          "source": "uefi-pi-spec"
+        },
+        {
+          "source": "bios-p3-findings"
+        }
+      ],
+      "claim": "PI firmware hands off from PEI to DXE; the image has separate PEI and DXE volumes."
+    }
+  ],
+  "unassigned_entries": [
+    {
+      "entry": "psp-0x09",
+      "reason": "Secure-debug key; no boot-path role in the pinned sources."
+    },
+    {
+      "entry": "psp-0x13",
+      "reason": "Secure-debug unlock image; not part of a normal boot per the guide's description."
+    },
+    {
+      "entry": "psp-0x20",
+      "reason": "Name only; consumer and phase unknown."
+    },
+    {
+      "entry": "psp-0x44",
+      "reason": "Reader, phase and role unknown (discrepancy type-0x44-slot)."
+    }
+  ],
+  "discrepancies": [
+    {
+      "id": "bootloader-header",
+      "status": "UNKNOWN",
+      "entries": [
+        "psp-0x01"
+      ],
+      "claims": [
+        {
+          "source": "cap017-directory",
+          "claim": "Extractor 0.2 keeps the entry and its hash; header size 0xd1fea445 runs past the image, no $PS1 magic at 0x10, signed field 0xad8b47bd out of range."
+        },
+        {
+          "source": "cap017-directory",
+          "claim": "This project's PSPTool run drops the entry: 'Header size 0xd1fea445 overflows the parent buffer'."
+        },
+        {
+          "source": "pr96-registry",
+          "id": "local_observations.independent_psp_parser",
+          "claim": "PR #96's PSPTool run counts 18 PSP entries and omits type 0x01."
+        }
+      ],
+      "impact": "The boot loader's version, signing and format are UNKNOWN; the graph keeps the stage but marks its image undecoded."
+    },
+    {
+      "id": "bootloader-key",
+      "status": "UNKNOWN",
+      "entries": [
+        "psp-0x01",
+        "psp-0x50"
+      ],
+      "claims": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "140-142",
+          "claim": "Type 0x00 is the AMD public key the on-chip bootcode uses to verify the boot loader."
+        },
+        {
+          "source": "bios-p3-findings",
+          "claim": "The P3.00 $PSP directory has no type 0x00 entry."
+        }
+      ],
+      "impact": "Which key, if any, verifies type 0x01 on this image is UNKNOWN. Type 0x50 is only a name-based candidate."
+    },
+    {
+      "id": "boot-order-siblings",
+      "status": "UNKNOWN",
+      "entries": [],
+      "claims": [
+        {
+          "source": "coreboot-psp-doc",
+          "claim": "Orders the secure OS after the boot loader and the ABLs before x86 release, but does not order secure OS, SMU load and ABLs relative to each other."
+        }
+      ],
+      "impact": "psp-secure-os, smu-firmware-load and abl-silicon-init share a predecessor and have no edges among themselves. Any simulator ordering among them is arbitrary."
+    },
+    {
+      "id": "smu-pair",
+      "status": "UNKNOWN",
+      "entries": [
+        "psp-0x08",
+        "psp-0x12"
+      ],
+      "claims": [
+        {
+          "source": "cap017-directory",
+          "claim": "Both headers read 0.58.6.0 with the same signing key id; bytes differ; 0x12 has 343 nonzero bytes. Entry 0x08's post-header bytes match the community smu_fw_robin_1 file by git blob hash."
+        }
+      ],
+      "impact": "The entry the SMU actually runs is UNKNOWN."
+    },
+    {
+      "id": "type-0x24-name",
+      "status": "UNKNOWN",
+      "entries": [
+        "psp-0x24"
+      ],
+      "claims": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "188-190",
+          "claim": "Type 0x24: security policy binary."
+        },
+        {
+          "source": "coreboot-psp-types",
+          "claim": "AMD_FW_PSP_SEC_GASKET = 0x24."
+        },
+        {
+          "source": "psptool-file",
+          "line": 95,
+          "claim": "0x24: SEC_GASKET."
+        }
+      ],
+      "impact": "Role of type 0x24 is UNKNOWN; its secure-OS attachment is a hypothesis."
+    },
+    {
+      "id": "type-0x44-slot",
+      "status": "UNKNOWN",
+      "entries": [
+        "psp-0x44"
+      ],
+      "claims": [
+        {
+          "source": "pr96-registry",
+          "id": "fch-xhci-slot",
+          "claim": "PSPTool sees a 528-byte packed wrapper with a 16-byte signed payload in a 26,128-byte slot."
+        },
+        {
+          "source": "cap017-directory",
+          "claim": "The slot holds three signed files of 0x210, 0x3200 and 0x3200 bytes that fill it exactly."
+        },
+        {
+          "source": "coreboot-psp-types",
+          "claim": "AMD_FW_PSP_USB_PHY = 0x44, while PSPTool names it FW_XHCI."
+        }
+      ],
+      "impact": "Size difference explained by CAP-017 (unmerged); the reader, phase and USB PHY vs xHCI role are UNKNOWN. Left out of the stage graph."
+    },
+    {
+      "id": "type-0x63-name",
+      "status": "UNKNOWN",
+      "entries": [
+        "bhd-0x63"
+      ],
+      "claims": [
+        {
+          "source": "coreboot-psp-doc",
+          "lines": "345-346, 356-359",
+          "claim": "0x63 is the APOB NV copy; the APCB backup is type 0x68."
+        },
+        {
+          "source": "psptool-file",
+          "line": 220,
+          "claim": "0x63: APOB_NV_COPY."
+        },
+        {
+          "source": "pr96-registry",
+          "id": "apcb-backup",
+          "claim": "PR #96 names the 0x63 range 'APCB backup slot'."
+        }
+      ],
+      "impact": "This model follows the guide and PSPTool (APOB NV copy). PR #96's label should be reviewed by its owner."
+    }
+  ],
+  "limitations": [
+    "No stage, edge or order here has been observed on a BC-250. Board observation belongs to PLAT-001/FW-001.",
+    "Roles are source claims about AMD families in general; nothing confirms them for the Robin APU.",
+    "No entry was decoded, decrypted, decompressed, executed or signature-checked by this model. Header flags and PSPTool results come from CAP-017.",
+    "CAP-017 (PR #97) and PR #96 are unmerged; their facts are pinned to the commits listed in sources."
+  ]
+}
