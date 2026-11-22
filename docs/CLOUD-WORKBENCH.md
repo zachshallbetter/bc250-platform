@@ -48,7 +48,19 @@ The Python-only Docker build runs the eight API/HTTP tests before publishing its
 
 ## Safety, rights and fidelity
 
-This is an original synthetic model, **not a BC-250 emulator**. Responses declare `MODEL_ONLY`, L0, unverified origin, physical-device access false and zero authorized hardware operations. They simulate power-good, fan-tach loss, memory-training failure, watchdog timeout and flash-variant conflicts on fictional virtual ticks. The actual BC-250 has not been commissioned or measured by this service. GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
+This is an original synthetic model, **not a BC-250 emulator**. Responses declare `MODEL_ONLY`, L0, unverified origin, physical-device access false and zero authorized hardware operations. They simulate power-good, fan-tach loss, memory-training failure, watchdog timeout and flash-variant conflicts on fictional virtual ticks. The actual BC-250 has not been commissioned or measured by this service.
+
+Firmware boot progress follows the source-qualified [PSP boot-chain model](../research/firmware/PSP-BOOT-CHAIN.md) (CAP-021). The service bundles a copy at `apps/bc250-cloud/python/data/psp-boot-chain.json`, and a repository test keeps that copy identical to the research file. Each `boot_stage_modeled` event carries a `boot_chain` object with:
+
+- the stage id and its graded directory entries, artifacts and hardware-facing interfaces;
+- its incoming edges, each with grade and sources;
+- the weakest incoming grade;
+- any unknown edges or UNKNOWN entries;
+- `authentic_gate_satisfied: false`.
+
+The graph leaves the secure OS, SMU load and ABL stages unordered, so those events say `order_among_siblings: arbitrary`. The memory-training-failure scenario injects its fault at the ABL stage (`status: synthetic_fault_injected`). The Super I/O program is outside this graph and is reported as `sio_program_not_modeled`. Responses record the model's SHA-256 under `source_reference.boot_chain_model`. The server refuses to start if the model claims board observation, carries a satisfied authentic-boot gate, or has an edge without a grade or source. Ticks remain fictional.
+
+GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
 
 The first browser workbench includes an experiment studio, trace timeline, hardware source inspector, and instrumented mock console-scene preview. The workbench does not run PC games, decode media, interrogate PCI/GPU hardware or execute any BIOS code. A user must not treat it as evidence of actual voltage/current, firmware compatibility, thermal safety or a working recovery system.
 

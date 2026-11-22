@@ -174,10 +174,12 @@ class AuthenticGateTests(unittest.TestCase):
 
     def test_simulator_firmware_ready_cannot_satisfy_any_stage(self):
         run = SERVER.simulate({"scenario": "nominal_boot"})
-        ready = [e for e in run["events"] if e["event"].endswith("ready")]
-        self.assertTrue(any(e["event"] == "firmware_fixture_ready" for e in ready))
+        modeled = [e for e in run["events"] if e["event"] == "boot_stage_modeled"]
+        self.assertEqual(len(modeled), len(MODEL["stages"]))
+        legacy = {"tick": 2, "component": "BIOS_A1", "event": "firmware_ready",
+                  "detail": "Synthetic readiness event."}
         for stage_index in range(len(MODEL["stages"])):
-            for event in ready:
+            for event in modeled + [legacy]:
                 for observation in (event, {**self.physical_observation(), "origin": "synthetic_simulation"},
                                     {**self.physical_observation(), "evidence_kind": event["event"]}):
                     doc = copy.deepcopy(MODEL)
@@ -185,6 +187,16 @@ class AuthenticGateTests(unittest.TestCase):
                     gate["satisfied"] = True
                     gate["observations"] = [observation]
                     self.assertTrue(errors(doc), (doc["stages"][stage_index]["id"], observation))
+
+    def test_simulator_events_never_claim_a_satisfied_gate(self):
+        for scenario in SERVER.SCENARIOS:
+            for event in SERVER.simulate({"scenario": scenario})["events"]:
+                if "boot_chain" in event:
+                    self.assertFalse(event["boot_chain"]["authentic_gate_satisfied"], (scenario, event))
+
+    def test_workbench_copy_matches_research_model(self):
+        copy_path = ROOT / "apps/bc250-cloud/python/data/psp-boot-chain.json"
+        self.assertEqual(copy_path.read_bytes(), MODEL_TEXT.encode("utf-8"))
 
     def test_parsed_metadata_cannot_satisfy_a_gate(self):
         doc = synthetic_chain()

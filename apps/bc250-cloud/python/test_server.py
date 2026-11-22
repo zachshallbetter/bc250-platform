@@ -1,7 +1,9 @@
 """Cloud-only Python API regressions (no Rust toolchain or hardware required)."""
+import hashlib
 from http.server import ThreadingHTTPServer
 import json
 from pathlib import Path
+import tempfile
 from threading import Thread
 import unittest
 from urllib.error import HTTPError
@@ -59,6 +61,70 @@ class ModelTests(unittest.TestCase):
         c = server.simulate({"scenario": "flash_identity_conflict", "variant_profile": "community"})
         self.assertEqual(c["final_state"]["system"], "review_required")
         self.assertEqual(c["selected_flash_claims"]["SIO1_R"], "Macronix MX25L4006E (source claim)")
+
+    def test_boot_events_cite_the_boot_chain_graph(self):
+        run = server.simulate({"scenario": "nominal_boot"})
+        names = [e["event"] for e in run["events"]]
+        for fictional in ("firmware_fixture_ready", "sio_fixture_ready", "training_fixture_completed", "apu_ready"):
+            self.assertNotIn(fictional, names)
+        stages = [e for e in run["events"] if e["event"] == "boot_stage_modeled"]
+        doc = server.BOOT_CHAIN["doc"]
+        self.assertEqual({e["boot_chain"]["stage"] for e in stages}, {s["id"] for s in doc["stages"]})
+        position = {e["boot_chain"]["stage"]: i for i, e in enumerate(stages)}
+        for edge in doc["edges"]:
+            self.assertLess(position[edge["from"]], position[edge["to"]], edge["id"])
+        for event in stages:
+            cite = event["boot_chain"]
+            self.assertEqual(cite["status"], "modeled_unverified")
+            self.assertFalse(cite["authentic_gate_satisfied"])
+            self.assertTrue(cite["authentic_gate_requires"])
+            self.assertTrue(cite["interfaces"])
+            for item in cite["entries"] + cite["interfaces"] + cite["incoming_edges"]:
+                self.assertIn(item["grade"], server.GRADES)
+            for edge in cite["incoming_edges"]:
+                self.assertTrue(edge["sources"])
+        by_stage = {e["boot_chain"]["stage"]: e["boot_chain"] for e in stages}
+        self.assertIn("psp-0x01", by_stage["psp-bootloader"]["unknown_entries"])
+        self.assertIsNone(by_stage["onchip-bootrom"]["weakest_incoming_grade"])
+        self.assertEqual(by_stage["smu-firmware-load"]["weakest_incoming_grade"], "hypothesis")
+        for sibling in ("psp-secure-os", "smu-firmware-load", "abl-silicon-init"):
+            self.assertEqual(by_stage[sibling]["order_among_siblings"], "arbitrary")
+        self.assertNotIn("order_among_siblings", by_stage["psp-bootloader"])
+        ref = run["source_reference"]["boot_chain_model"]
+        self.assertEqual(ref["sha256"], hashlib.sha256(server.BOOT_CHAIN_PATH.read_bytes()).hexdigest())
+        self.assertFalse(ref["ordering_observed_on_board"])
+
+    def test_memory_failure_is_injected_at_the_abl_stage(self):
+        run = server.simulate({"scenario": "memory_training_failure"})
+        failed = [e for e in run["events"] if e["event"] == "training_failed"]
+        self.assertEqual(len(failed), 1)
+        self.assertEqual(failed[0]["boot_chain"]["stage"], "abl-silicon-init")
+        self.assertEqual(failed[0]["boot_chain"]["status"], "synthetic_fault_injected")
+        self.assertFalse(failed[0]["boot_chain"]["authentic_gate_satisfied"])
+        stages = {e["boot_chain"]["stage"] for e in run["events"] if e["event"] == "boot_stage_modeled"}
+        self.assertNotIn("host-agesa-pei", stages)
+
+    def test_boot_chain_loader_fails_closed(self):
+        good = json.loads(server.BOOT_CHAIN_PATH.read_text())
+        mutations = (
+            lambda d: d.update(ordering_observed_on_board=True),
+            lambda d: d.update(board_physically_validated=True),
+            lambda d: d["stages"][0]["authentic_gate"].update(satisfied=True),
+            lambda d: d["edges"][0].update(grade="observed"),
+            lambda d: d["edges"][0].update(sources=[]),
+            lambda d: d["edges"].append({"id": "x", "from": "host-agesa-dxe", "to": "onchip-bootrom",
+                                         "grade": "hypothesis", "sources": [{"source": "x"}]}),
+            lambda d: d["stages"].pop(),
+            lambda d: d.update(schema_version="0.2"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "chain.json"
+            for mutate in mutations:
+                doc = json.loads(json.dumps(good))
+                mutate(doc)
+                path.write_text(json.dumps(doc))
+                with self.subTest(), self.assertRaises((ValueError, KeyError)):
+                    server.load_boot_chain(path)
 
     def test_replay_uses_stable_semantic_focus(self):
         request = {"actions": ["navigate_right", "confirm", "navigate_right", "back", "navigate_left"]}
