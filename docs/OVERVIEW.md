@@ -104,7 +104,7 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 
 ## Recommended next deliverable
 
-**Next engineering slice:** verify Cargo compilation and Python/Rust parity in CI, turn the source-level netlist into an explicit typed board graph API, test shared scene behavior in actual UI renderers, and build authenticated evidence persistence. The synthetic power/fan state engine and evidence classification v0.1 are now committed; physical traces remain future work.
+**Next engineering slice:** verify Cargo compilation and Python/Rust parity in CI, verify and consume the now-available versioned JSON source-graph export from Rust, test shared scene behavior in actual UI renderers, and build authenticated evidence persistence. The synthetic power/fan state engine and evidence classification v0.1 are now committed; physical traces remain future work.
 
 Avoid a cycle-accurate GPU emulator until a small, falsifiable target and good hardware traces justify its cost.
 
