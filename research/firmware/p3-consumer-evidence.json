@@ -1,0 +1,642 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-21",
+  "risk_level": "L0",
+  "board_execution_verified": false,
+  "input_images": [
+    {
+      "name": "BC250_3.00.ROM",
+      "sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "bytes": 16777216
+    },
+    {
+      "name": "BC250_3.00_CHIPSETMENU.ROM",
+      "sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+      "bytes": 16777216
+    }
+  ],
+  "extractor_commit": "a62c929829bce56b0b65f848a39c6a2c82d250af",
+  "tools": [
+    "LLVM objdump 23.1.5",
+    "GNU objdump 2.47.20260726"
+  ],
+  "address_basis": "Module-relative virtual addresses; not SPI addresses or raw section offsets.",
+  "sio_search": {
+    "status": "not_found_in_reviewed_local_sources",
+    "nominal_capacity_bytes": 524288,
+    "cad_path": [
+      "UIO1",
+      "ORN3",
+      "SIO1_R / SIO1_R_1"
+    ],
+    "host_payloads_screened": 251,
+    "exact_capacity_payloads": 0,
+    "limitation": "Known local firmware archive and parsed PE32/TE/raw sections only. This does not exclude packed, undocumented or differently sized images."
+  },
+  "modules": {
+    "AmdApcbObrDxe": {
+      "guid": "5b2820bb-9a8a-443d-a84c-73b925c5727a",
+      "section": "pe32",
+      "section_sha256": "e0bc6cb786469818ac6af66d7c2d06ffd5d9026ad550b651911e45334746604c",
+      "section_bytes": 19328,
+      "same_in_p3_pair": true
+    },
+    "AmiAgesaDxe": {
+      "guid": "1dfb7bfa-bf8e-4d11-9766-2fb0d0442310",
+      "section": "pe32",
+      "section_sha256": "f1d2a369d102783c39c3283869b61d4499e3731fc6e8ffd321796ad3f6dc6191",
+      "section_bytes": 1824,
+      "same_in_p3_pair": true
+    },
+    "AmiApcbLibInterface": {
+      "guid": "c92c9385-631c-4ad6-abff-2c10e4d4010b",
+      "section": "pe32",
+      "section_sha256": "4d65e6dc2ca83c8d7bed8812275b78e9821fd126cba413f94ba9390e91a56336",
+      "section_bytes": 9408,
+      "same_in_p3_pair": true
+    },
+    "CbsBaseDxe": {
+      "guid": "8de29e5a-baba-4696-b07d-33e83d5ad811",
+      "section": "pe32",
+      "section_sha256": "d2e9ba4e9da74fdbba1200be4e10620e065e0d7e4f437db28227bb3900f95866",
+      "section_bytes": 31168,
+      "same_in_p3_pair": true
+    },
+    "SioDxeInit": {
+      "guid": "4e82091e-32a1-4689-8a00-cde41ed63cdd",
+      "section": "pe32",
+      "section_sha256": "13ba455c441c1ea269000b5060cf03bd6f65e638743d7b8c98b661211867415c",
+      "section_bytes": 6976,
+      "same_in_p3_pair": true
+    },
+    "FanTuningDxe": {
+      "guid": "fdacdb6c-acbc-4d87-8a59-83f539fc66fd",
+      "section": "pe32",
+      "section_sha256": "da9c3b869d99562cd304b733e36fddc4395b25476b8b164b45125c3cf27d98fb",
+      "section_bytes": 15776,
+      "same_in_p3_pair": true
+    },
+    "AmdApcbObrSmm": {
+      "guid": "97a03375-250d-4c59-93a8-f76796725e18",
+      "section": "pe32",
+      "section_sha256": "3237d2836e5d3166c2fb00133ffee23f17a38d972d051ac66b8223e37e327535",
+      "section_bytes": 28384,
+      "same_in_p3_pair": true
+    },
+    "AmdNbioGfxARIPei": {
+      "guid": "d0ff5e04-1d07-491d-970e-e220a3b79611",
+      "section": "te",
+      "section_sha256": "63413be2ac290e584bbbeeba5eb573a94b66b9624c4e0ecbea145ded655245b8",
+      "section_bytes": 87048,
+      "same_in_p3_pair": true
+    },
+    "CbsBasePei": {
+      "guid": "6cfdbb02-db4b-4c87-be13-b4e79e68ce51",
+      "section": "te",
+      "section_sha256": "6ff112922ad824645f1e3171d18c79327cbbefe8b2af67cd74a108c7334ced77",
+      "section_bytes": 81520,
+      "same_in_p3_pair": true
+    },
+    "PlatformMemoryConfigurationPei": {
+      "guid": "ff30fa10-ee1d-455d-971f-34b97d20679c",
+      "section": "te",
+      "section_sha256": "6a1ab7fe72ad3ee0e8f9238e2ba2d166c97e44812761e6d16a725525e1817085",
+      "section_bytes": 128,
+      "same_in_p3_pair": true
+    },
+    "FanTuningPei": {
+      "guid": "57354f58-c310-4884-ab1c-d770510ba7d6",
+      "section": "te",
+      "section_sha256": "7b4c4ccd8b47c1de849a700e2a0dee27df175f3368f793fc1d62f9f3fc772db3",
+      "section_bytes": 5608,
+      "same_in_p3_pair": true
+    },
+    "NCT6686DPeiInit": {
+      "guid": "9029f23e-e1ee-40d1-9382-36dd61a63eaa",
+      "section": "te",
+      "section_sha256": "f648720f09ab96a1b692c3ae795899fc69a28a84f18a1c9893604cb70f3a5634",
+      "section_bytes": 1568,
+      "same_in_p3_pair": true
+    }
+  },
+  "settings": [
+    {
+      "question_id": 328,
+      "prompt": "UMA Mode",
+      "variable": "AmdSetup",
+      "guid": "3a997502-647a-4c82-998e-52ef9486a247",
+      "offset": 606,
+      "width": 1
+    },
+    {
+      "question_id": 329,
+      "prompt": "UMA Frame buffer Size",
+      "variable": "AmdSetup",
+      "guid": "3a997502-647a-4c82-998e-52ef9486a247",
+      "offset": 607,
+      "width": 4
+    },
+    {
+      "question_id": 331,
+      "prompt": "IOMMU",
+      "variable": "AmdSetup",
+      "guid": "3a997502-647a-4c82-998e-52ef9486a247",
+      "offset": 612,
+      "width": 1
+    },
+    {
+      "question_id": 527,
+      "prompt": "Memory Clock Speed",
+      "variable": "AmdSetup",
+      "guid": "3a997502-647a-4c82-998e-52ef9486a247",
+      "offset": 790,
+      "width": 1
+    },
+    {
+      "question_id": 10100,
+      "prompt": "Fan Setting",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 19,
+      "width": 1
+    },
+    {
+      "question_id": 10019,
+      "prompt": "Temperature 1",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 21,
+      "width": 1
+    },
+    {
+      "question_id": 10020,
+      "prompt": "Temperature 2",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 22,
+      "width": 1
+    },
+    {
+      "question_id": 10021,
+      "prompt": "Temperature 3",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 23,
+      "width": 1
+    },
+    {
+      "question_id": 10022,
+      "prompt": "Temperature 4",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 24,
+      "width": 1
+    },
+    {
+      "question_id": 10023,
+      "prompt": "Critical Temperature",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 25,
+      "width": 1
+    },
+    {
+      "question_id": 10024,
+      "prompt": "Fan Speed for Temperature 1",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 26,
+      "width": 1
+    },
+    {
+      "question_id": 10025,
+      "prompt": "Fan Speed for Temperature 2",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 27,
+      "width": 1
+    },
+    {
+      "question_id": 10026,
+      "prompt": "Fan Speed for Temperature 3",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 28,
+      "width": 1
+    },
+    {
+      "question_id": 10027,
+      "prompt": "Fan Speed for Temperature 4",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 29,
+      "width": 1
+    },
+    {
+      "question_id": 50,
+      "prompt": "SVM Mode",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 176,
+      "width": 1
+    },
+    {
+      "question_id": 54,
+      "prompt": "SVM Mode",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 176,
+      "width": 1
+    },
+    {
+      "question_id": 112,
+      "prompt": "SVM Mode",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 176,
+      "width": 1
+    },
+    {
+      "question_id": 55,
+      "prompt": "IOMMU",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 210,
+      "width": 1
+    },
+    {
+      "question_id": 113,
+      "prompt": "IOMMU",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 210,
+      "width": 1
+    },
+    {
+      "question_id": 126,
+      "prompt": "Memory Clock",
+      "variable": "Setup",
+      "guid": "ec87d643-eba4-4bb5-a1e5-3f3e36b20da9",
+      "offset": 215,
+      "width": 1
+    }
+  ],
+  "apcb": {
+    "directory_type": "0x60",
+    "declared_bytes": 2916,
+    "group_records": [
+      {
+        "tag": "UNKN",
+        "id": "0x0b07",
+        "records": [
+          {
+            "type_id": "0xffff",
+            "offset": 48,
+            "bytes": 108,
+            "selector_field": "0x0201"
+          }
+        ]
+      },
+      {
+        "tag": "PSPG",
+        "id": "0x1701",
+        "records": [
+          {
+            "type_id": "0x0002",
+            "offset": 172,
+            "bytes": 40,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0060",
+            "offset": 212,
+            "bytes": 32,
+            "selector_field": "0x0000"
+          }
+        ]
+      },
+      {
+        "tag": "DFG",
+        "id": "0x1703",
+        "records": [
+          {
+            "type_id": "0x0005",
+            "offset": 260,
+            "bytes": 60,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0006",
+            "offset": 320,
+            "bytes": 60,
+            "selector_field": "0x0000"
+          }
+        ]
+      },
+      {
+        "tag": "MEMG",
+        "id": "0x1704",
+        "records": [
+          {
+            "type_id": "0x0007",
+            "offset": 396,
+            "bytes": 172,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0008",
+            "offset": 568,
+            "bytes": 172,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0031",
+            "offset": 740,
+            "bytes": 48,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0050",
+            "offset": 788,
+            "bytes": 36,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0052",
+            "offset": 824,
+            "bytes": 124,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x0053",
+            "offset": 948,
+            "bytes": 48,
+            "selector_field": "0x0000"
+          }
+        ]
+      },
+      {
+        "tag": "FCHG",
+        "id": "0x1706",
+        "records": [
+          {
+            "type_id": "0x000b",
+            "offset": 1012,
+            "bytes": 32,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x000c",
+            "offset": 1044,
+            "bytes": 32,
+            "selector_field": "0x0000"
+          }
+        ]
+      },
+      {
+        "tag": "CBSG",
+        "id": "0x1707",
+        "records": [
+          {
+            "type_id": "0x000d",
+            "offset": 1092,
+            "bytes": 56,
+            "selector_field": "0x0000"
+          },
+          {
+            "type_id": "0x000f",
+            "offset": 1148,
+            "bytes": 1768,
+            "selector_field": "0x0000"
+          }
+        ]
+      }
+    ],
+    "limitation": "Header IDs, bytes and selector fields only; payload semantics and runtime selected records unverified."
+  },
+  "traces": [
+    {
+      "id": "sio-pei",
+      "module": "NCT6686DPeiInit",
+      "kind": "host_initialization",
+      "rvas": [
+        "0x220",
+        "0x24b",
+        "0x267"
+      ],
+      "questions": [],
+      "finding": "Two bounded loops process 3 eight-byte records and 45 four-byte records. The second loop performs direct host I/O and optionally reads before applying a mask."
+    },
+    {
+      "id": "sio-dxe",
+      "module": "SioDxeInit",
+      "kind": "host_initialization",
+      "rvas": [
+        "0xdc8",
+        "0xde2",
+        "0xdfc",
+        "0xe02"
+      ],
+      "questions": [],
+      "finding": "Host index/data I/O helper. Does not identify or execute the external EC program."
+    },
+    {
+      "id": "fan-pei",
+      "module": "FanTuningPei",
+      "kind": "field_consumption",
+      "rvas": [
+        "0x2b4",
+        "0x2d8",
+        "0x2ef",
+        "0x35b",
+        "0x37d",
+        "0x3c9",
+        "0x3f2"
+      ],
+      "questions": [
+        10100,
+        10019,
+        10020,
+        10021,
+        10022,
+        10023,
+        10024,
+        10025,
+        10026,
+        10027
+      ],
+      "finding": "Locate read-only-variable PPI, read Setup, then use five table records and fields offset 0x13 and 0x105. One branch passes five temperature bytes and four speed bytes from Setup."
+    },
+    {
+      "id": "fan-dxe",
+      "module": "FanTuningDxe",
+      "kind": "variable_read",
+      "rvas": [
+        "0x336",
+        "0x3cf",
+        "0x3d9",
+        "0x4a0"
+      ],
+      "questions": [],
+      "finding": "Runtime-services GetVariable reads Setup. Later loop reads bytes from the returned buffer via a table index."
+    },
+    {
+      "id": "cbs-pei",
+      "module": "CbsBasePei",
+      "kind": "variable_read",
+      "rvas": [
+        "0x28d",
+        "0x2d2",
+        "0x318",
+        "0x495"
+      ],
+      "questions": [],
+      "finding": "The read-only-variable PPI gets AmdSetup, enforces a 0x8b5-byte size before retry, and dispatches with the resulting or default buffer."
+    },
+    {
+      "id": "cbs-dxe",
+      "module": "CbsBaseDxe",
+      "kind": "variable_read",
+      "rvas": [
+        "0xc74",
+        "0xc7b",
+        "0xc89",
+        "0xcda"
+      ],
+      "questions": [],
+      "finding": "Runtime-services GetVariable references the AmdSetup name and its exact vendor GUID."
+    },
+    {
+      "id": "gfx-pei",
+      "module": "AmdNbioGfxARIPei",
+      "kind": "variable_read",
+      "rvas": [
+        "0x19df",
+        "0x19e4",
+        "0x19f2",
+        "0x1a38"
+      ],
+      "questions": [],
+      "finding": "Parallel AmdSetup reader with the same vendor GUID and size check. This call alone does not identify a GPU programming effect."
+    },
+    {
+      "id": "cbs-serialize",
+      "module": "CbsBasePei",
+      "kind": "field_serialization",
+      "rvas": [
+        "0x36de",
+        "0x3728",
+        "0x75db",
+        "0x7610",
+        "0x7674",
+        "0x9857"
+      ],
+      "questions": [
+        328,
+        329,
+        331,
+        527
+      ],
+      "finding": "The dispatch table references the wrapper at 0x36c0, which calls the serializer. It consumes the selected AmdSetup fields in the emitted $INV record buffer, with IDs 0x113d, 0x113e, 0x1140 and 0x11ed respectively. Emitted records alone do not map an active APCB memory token or prove a hardware consumer."
+    },
+    {
+      "id": "agesa-dxe",
+      "module": "AmiAgesaDxe",
+      "kind": "variable_read",
+      "rvas": [
+        "0x34d",
+        "0x3d6",
+        "0x3e9"
+      ],
+      "questions": [],
+      "finding": "Runtime-services GetVariable reads the exact Setup GUID and 0x1d3-byte buffer. The selected Setup SVM/IOMMU/memory clock offsets are not attributed to this reader."
+    },
+    {
+      "id": "apcb-dxe",
+      "module": "AmdApcbObrDxe",
+      "kind": "directory_read",
+      "rvas": [
+        "0x15f5",
+        "0x15fc",
+        "0x192b",
+        "0x1956",
+        "0x195c",
+        "0x19aa",
+        "0x19be"
+      ],
+      "questions": [],
+      "finding": "Requests type 0x60 via the directory helper. Its APCB walker uses header total length, group ID and size, and type ID/selector, and returns a bounded record body."
+    },
+    {
+      "id": "apcb-smm",
+      "module": "AmdApcbObrSmm",
+      "kind": "directory_read",
+      "rvas": [
+        "0x22f8",
+        "0x23bd",
+        "0x23c4"
+      ],
+      "questions": [],
+      "finding": "Independent SMM copy of the type 0x60 directory lookup and APCB signature check."
+    },
+    {
+      "id": "apcb-ami",
+      "module": "AmiApcbLibInterface",
+      "kind": "directory_read",
+      "rvas": [
+        "0xc44",
+        "0xd09",
+        "0xd10"
+      ],
+      "questions": [],
+      "finding": "AMI interface also performs the APCB signature check and passes type 0x60 to its directory lookup."
+    },
+    {
+      "id": "platform-memory-stub",
+      "module": "PlatformMemoryConfigurationPei",
+      "kind": "negative",
+      "rvas": [
+        "0x1e0"
+      ],
+      "questions": [],
+      "finding": "Entry point is xor eax,eax; ret. The inspected TE module is a stub, so this name provides no evidence of a training or settings consumer."
+    }
+  ],
+  "unresolved_setup_question_ids": [
+    50,
+    54,
+    55,
+    112,
+    113,
+    126
+  ],
+  "unresolved_hardware_effects": [
+    "IOMMU/IVRS activation",
+    "SVM enablement",
+    "UMA reservation",
+    "GDDR6 training and memory clock",
+    "Nuvoton EC execution, channel labels and physical fan behavior"
+  ],
+  "emitted_cbs_records": [
+    {
+      "question_id": 328,
+      "load_rva": "0x75db",
+      "record_id": "0x113d"
+    },
+    {
+      "question_id": 329,
+      "load_rva": "0x7610",
+      "record_id": "0x113e"
+    },
+    {
+      "question_id": 331,
+      "load_rva": "0x7674",
+      "record_id": "0x1140"
+    },
+    {
+      "question_id": 527,
+      "load_rva": "0x9857",
+      "record_id": "0x11ed"
+    }
+  ]
+}

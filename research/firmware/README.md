@@ -4,6 +4,8 @@ November 21, 2026 · [Machine-readable registry](registry.json) · [Acquisition 
 
 The P3.00 pair contains inspectable host firmware and board configuration. The separate Nuvoton EC image is the largest unfilled executable acquisition gap. The power stages, memory packages and PCIe mux have different evidence requirements. Main contains source-derived board topology and synthetic behavior. PR #91 adds an interface model for setup menus and storage. Training, boot execution, power control and codec output remain unverified.
 
+The [P3.00 consumer trace](P3-CONSUMER-TRACE.md) adds code references for the APCB directory readers, AMD CBS field serialization and Nuvoton host initialization. It also records the bounded search for the separate EC program.
+
 ## Local evidence and repository boundary
 
 - Audited private `main` at `2173ff900842adef3b9cf6ea34b29f6eccc69bbc`. It contains GenCAD extraction/tests, a Python-first synthetic workbench, a Rust scaffold, source dossiers and the canonical backlog. The ignored full CAD, BIOS dumps and private profiles are external inputs. [Repository tree](https://github.com/zachshallbetter/bc250-platform/tree/2173ff900842adef3b9cf6ea34b29f6eccc69bbc)
