@@ -52,6 +52,11 @@
   "risk_level": "L0",
   "verification": "unverified"
  },
+ "export": null,
+ "extractor": {
+  "tool": "tools/bios_profile.py",
+  "version": "0.1"
+ },
  "label": "synthetic-modified",
  "limitations": [
   "Derived from an image file; not proof the image is installed on any board.",
@@ -64,7 +69,7 @@
  },
  "modification": {
   "added_modules": [],
-  "base_label": "synthetic-stock.rom",
+  "base_label": "synthetic-stock",
   "base_sha256": "53062cc34519b8846041aaf31339944fdfd62749d5ba1496953d521370e0e5a9",
   "changed_modules": [
    "AMITSE",

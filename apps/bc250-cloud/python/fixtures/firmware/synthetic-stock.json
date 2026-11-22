@@ -52,6 +52,11 @@
   "risk_level": "L0",
   "verification": "unverified"
  },
+ "export": null,
+ "extractor": {
+  "tool": "tools/bios_profile.py",
+  "version": "0.1"
+ },
  "label": "synthetic-stock",
  "limitations": [
   "Derived from an image file; not proof the image is installed on any board.",

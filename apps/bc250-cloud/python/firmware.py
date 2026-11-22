@@ -49,6 +49,11 @@ def validate_profile(doc: object, origin: str) -> dict:
     _require(isinstance(doc, dict), f"{origin}: profile must be an object")
     _require(doc.get("profile_kind") == PROFILE_KIND, f"{origin}: not a firmware profile")
     _require(doc.get("schema_version") == PROFILE_SCHEMA, f"{origin}: unsupported schema_version")
+    extractor = doc.get("extractor") or {}
+    _require(extractor.get("tool") == "tools/bios_profile.py" and isinstance(extractor.get("version"), str),
+             f"{origin}: extractor provenance missing")
+    export = doc.get("export")
+    _require(export is None or export.get("kind") == "workbench", f"{origin}: unknown export kind")
     _require(isinstance(doc.get("label"), str) and LABEL_RE.match(doc["label"]) is not None,
              f"{origin}: label must match {LABEL_RE.pattern}")
     evidence = doc.get("evidence", {})
@@ -120,7 +125,10 @@ class FirmwareModel:
         doc = self.doc
         return {
             "label": doc["label"], "source_sha256": doc["source"]["sha256"],
-            "source_size": doc["source"]["size"], "evidence": doc["evidence"],
+            "source_file": doc["source"]["file_name"], "source_size": doc["source"]["size"],
+            "evidence": doc["evidence"], "extractor": doc["extractor"], "export": doc["export"],
+            "configuration_status": "authentic firmware configuration; hardware behavior unverified",
+            "value_source": ("ifr_default_reconstruction" if doc["export"] else "image_nvram"),
             "top_level_tabs": [{"title": t["title"], "formset_guid": t["formset_guid"],
                                 "form_id": t["form_id"]} for t in doc["top_level_tabs"]],
             "formsets": [{"guid": g, "title": m["formset"]["title"], "module": m["module"],

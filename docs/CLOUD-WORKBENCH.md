@@ -54,18 +54,32 @@ The first browser workbench includes an experiment studio, trace timeline, hardw
 
 ## Firmware setup model
 
-`tools/bios_profile.py` turns a BC-250 SPI image into a firmware profile ([schema](../schemas/bios-profile.schema.json)): AMD EFS/PSP/BIOS directory locations, the UEFI module inventory, the HII setup menus (AMD CBS and Setup formsets, AMITSE top-level tabs, questions, options, defaults, varstore offsets, suppress/gray-out conditions) and the NVRAM bytes of the setup variables. With `--base`, it records how a modified image differs from its stock image.
+`tools/bios_profile.py` turns a BC-250 SPI image into a firmware profile ([schema](../schemas/bios-profile.schema.json)): AMD EFS/PSP/BIOS directory locations, the UEFI module inventory, the HII setup menus (AMD CBS and Setup formsets, AMITSE top-level tabs, questions, options, defaults, varstore offsets, suppress/gray-out conditions) and the NVRAM bytes of the setup variables. With `--base`, it records how a modified image differs from its stock image. Every profile names the extractor version that produced it, and the service rejects any other `schema_version`.
 
 ```bash
-python tools/bios_profile.py BC250_3.00.ROM --label stock-p3.00 --output firmware-dumps/profiles/stock-p3.00.json
-python tools/bios_profile.py BC250_3.00_CHIPSETMENU.ROM --label chipset-menu-p3.00 \
-  --base BC250_3.00.ROM --output firmware-dumps/profiles/chipset-menu-p3.00.json
-BC250_FIRMWARE_PROFILE_DIR=firmware-dumps/profiles PORT=8080 python apps/bc250-cloud/python/server.py
+python tools/bios_profile.py firmware-dumps/roms/BC250_3.00.ROM --label stock-p3.00 \
+  --output firmware-dumps/profiles/stock-p3.00.json
+python tools/bios_profile.py firmware-dumps/roms/BC250_3.00_CHIPSETMENU.ROM --label chipset-menu-p3.00 \
+  --base firmware-dumps/roms/BC250_3.00.ROM --base-label stock-p3.00 \
+  --output firmware-dumps/profiles/chipset-menu-p3.00.json
+python tools/bios_profile.py --export-workbench firmware-dumps/profiles/stock-p3.00.json \
+  --output apps/bc250-cloud/python/profiles/stock-p3.00.json
 ```
+
+### Storage policy
+
+| Material | Location | Policy |
+|---|---|---|
+| Original ROMs (`07595ca3…` stock P3.00, `48fbe5d3…` chipset-menu P3.00) | git-ignored `firmware-dumps/roms/` with `SHA256SUMS` | Never committed or deployed |
+| Complete profiles (full NVRAM bytes, variable inventory, default stores) | git-ignored `firmware-dumps/profiles/` | Kept privately as research artifacts |
+| Extractor, schema, synthetic fixture and tests | repository | Committed |
+| Workbench exports (`--export-workbench`) | `apps/bc250-cloud/python/profiles/` | The only real-image data the service loads (`BC250_FIRMWARE_PROFILE_DIR=/app/profiles` in the Dockerfile) |
+
+An export keeps the menus, tabs, module and AMD-directory inventory metadata, default-consistency counts and the stock-to-modified diff. It copies no NVRAM bytes. Each setup variable is rebuilt from IFR defaults (question bytes set to their standard default, everything else zero), and `export.excluded` lists what was dropped. On P3.00 the rebuilt `AmdSetup` equals the image byte-for-byte; `Setup` and `SetupCpuFeatures` differ only in 41 and 3 bytes that no menu question owns. `tests/test_bios_profile.py` refuses a bundled profile that is not such an export.
 
 On the P3.00 images every IFR default matches the stored NVRAM byte (1,133 AmdSetup and 141 Setup questions, no mismatches), which checks the offset and width decoding. The stock-to-chipset-menu diff reproduces the community patch: AMITSE's third tab changes from Security (form 0x2714) to Chipset (0x2713), and Chipset's "GFX Configuration" reference now opens AMD CBS "NBIO Common Options" (form 0x7005). In the stock image the Setup page's Chipset reference sits under `suppress_if true`.
 
-The workbench evaluates conditions and stores changes exactly as the menu definition says. It does **not** model what firmware code (AGESA, SMU, PSP) does with a stored value, whether this board honors it, or whether it is safe. Profiles from real images stay in the git-ignored `firmware-dumps/` and are not part of the deployed image; tests use a wholly synthetic image (`tests/firmware_fixture.py`) and its committed profiles under `apps/bc250-cloud/python/fixtures/firmware/`.
+The panel is labelled **authentic firmware configuration — hardware behavior unverified**. Matching defaults show that values were decoded correctly, not that a setting has its intended physical effect. The workbench evaluates conditions and stores changes exactly as the menu definition says; it does not model what AGESA, SMU or PSP code does with a stored value or whether this board honors it. Tests use a wholly synthetic image (`tests/firmware_fixture.py`) and its profiles under `apps/bc250-cloud/python/fixtures/firmware/`.
 
 ## Next implementation
 

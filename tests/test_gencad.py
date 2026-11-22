@@ -25,7 +25,7 @@ class GenCADTests(unittest.TestCase):
             result = module.analyze(path)
             self.assertFalse(result["complete"])
             self.assertEqual(result["counts"]["signals"], 0)
-            self.assertTrue(any("Missing $SIGNALS" in x for x in result["issues"]))
+            self.assertTrue(any(x.startswith("Missing ") and "$SIGNALS" in x for x in result["issues"]))
             self.assertTrue(any("EOF inside" in x for x in result["issues"]))
 
     def test_hash_and_connector_shape(self):
