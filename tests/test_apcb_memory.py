@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("apcb_decode", ROOT / "tools/apcb_decode.py")
 ad = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ad)
+spec = importlib.util.spec_from_file_location("abl_readers", ROOT / "tools/abl_readers.py")
+ar = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(ar)
 spec = importlib.util.spec_from_file_location("apcb_consumers", ROOT / "tools/apcb_consumers.py")
 ac = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ac)
@@ -182,6 +185,65 @@ class TracerTests(unittest.TestCase):
         self.assertEqual((result["status"], result["writers"]), ("UNKNOWN", []))
 
 
+def thumb_bl(at, target):
+    """Hand-encoded Thumb-2 ``bl target`` placed at offset ``at``."""
+    off = target - (at + 4)
+    s = 1 if off < 0 else 0
+    off &= (1 << 25) - 1
+    i1, i2 = off >> 23 & 1, off >> 22 & 1
+    j1, j2 = (1 - i1) ^ s, (1 - i2) ^ s
+    return struct.pack("<HH", 0xF000 | s << 10 | off >> 12 & 0x3FF, 0xD000 | j1 << 13 | j2 << 11 | off >> 1 & 0x7FF)
+
+
+def synthetic_abl():
+    """Thumb plaintext: a getter whose callee holds the APCB group ids and 0x1fff, and three callers."""
+    code = bytearray(0x400)
+    walker = 0x200
+    for n, value in enumerate(ar.GROUP_IDS + (ar.TERMINATOR,)):
+        code[walker + 4 * n:walker + 4 * n + 4] = ar.movw_r0(value)
+    getter = 0x100
+    code[getter:getter + 4] = ar.movw_r0(0x1FFE)
+    code[getter + 4:getter + 8] = thumb_bl(getter + 4, walker)
+    sites = [(0x10, 0x070B, b"\x02\x21"),      # movw r0,#0x70b; movs r1,#2; bl getter   -> code_found
+             (0x20, 0x0712, b"\x02\x20"),      # movw r0,#0x712; movs r0,#2; bl getter   -> r0 overwritten
+             (0x30, 0x0002, b"\x02\x21")]      # movs r0,#2; movs r1,#2; bl getter        -> small token
+    for at, token, middle in sites:
+        load = ar.movw_r0(token) if token >= 0x100 else ar.movs_r0(token)
+        code[at:at + len(load)] = load
+        code[at + len(load):at + len(load) + 2] = middle
+        code[at + len(load) + 2:at + len(load) + 6] = thumb_bl(at + len(load) + 2, getter)
+    return bytes(code), getter
+
+
+class AblReaderTests(unittest.TestCase):
+    def test_sites_are_graded_by_r0_and_token_size(self):
+        code, getter = synthetic_abl()
+        self.assertTrue(ar.verify_getter(code, getter)["verified"])
+        (site,) = ar.call_sites(code, 0x070B)
+        self.assertEqual((site[0], site[2], site[3]), (0x10, getter, True))
+        (clobbered,) = ar.call_sites(code, 0x0712)
+        self.assertFalse(clobbered[3])
+        self.assertTrue(any(s[2] == getter for s in ar.call_sites(code, 0x0002)))
+
+    def test_bodies_are_opened_in_memory_or_left_closed(self):
+        import zlib
+        plain = b"\x70\x47" * 64
+        packed = zlib.compress(plain)
+        header = bytearray(0x100)
+        struct.pack_into("<I", header, 0x50, len(plain))
+        struct.pack_into("<I", header, 0x54, len(packed))
+        image = bytes(header) + packed
+        entry = {"content_status": "hashed", "offset": 0, "size": len(image),
+                 "header": {"status": "parsed", "encrypted": False, "compressed": True, "size_signed": len(packed)}}
+        body, status, _ = ar.open_body(image, entry)
+        self.assertEqual((body, status), (plain, "decompressed"))
+        entry["header"]["encrypted"] = True
+        self.assertEqual(ar.open_body(image, entry)[:2], (None, "encrypted"))
+        entry["header"]["encrypted"] = False
+        struct.pack_into("<I", header, 0x50, len(plain) + 1)
+        self.assertEqual(ar.open_body(bytes(header) + packed, entry)[1], "UNKNOWN")
+
+
 class ModelTests(unittest.TestCase):
     def test_schema_is_valid_and_model_conforms(self):
         Draft202012Validator.check_schema(SCHEMA)
@@ -199,7 +261,7 @@ class ModelTests(unittest.TestCase):
                 if claim["grade"] == "decoded":
                     self.assertEqual(claim["source"], "apcb-decode")
                 if claim["grade"] == "code_found":
-                    self.assertEqual(claim["source"], "apcb-consumers")
+                    self.assertIn(claim["source"], ("apcb-consumers", "abl-readers"))
 
     def test_no_training_outcome_is_claimed(self):
         fields = {f["id"]: f for f in MODEL["memory"]}
@@ -258,6 +320,23 @@ class ModelTests(unittest.TestCase):
         self.assertEqual(len(MODEL["setup_only_tokens"]),
                          sum(w["tokens_when_not_auto"] for w in writers.values()))
 
+    def test_readers_are_graded_and_explained(self):
+        for p in MODEL["parameters"]:
+            reader = p["reader"]
+            if reader["status"] == "UNKNOWN":
+                self.assertTrue(reader["reason"])
+                self.assertEqual(reader["sites"], [])
+            if reader["status"] == "code_found":
+                self.assertIn("code_found", {s["grade"] for s in reader["sites"]})
+            if p["token"] < 0x100 and p["group"] != "CBSG":
+                self.assertNotEqual(reader["status"], "code_found")
+        self.assertTrue(all(not a["header"]["encrypted"] for a in MODEL["abl_inventory"]))
+        self.assertTrue(all(a["getter"]["verified"] for a in MODEL["abl_inventory"] if a["getter"]))
+        broken = copy.deepcopy(MODEL)
+        next(p for p in broken["parameters"] if p["reader"]["status"] == "UNKNOWN")["reader"].pop("reason")
+        self.assertTrue(errors(broken))
+        self.assertNotIn("plaintext", json.dumps(MODEL["abl_inventory"]).replace("plaintext_size", "").replace("plaintext_sha256", ""))
+
     def test_name_conflicts_are_flagged_not_trusted(self):
         conflicts = {p["token"] for p in MODEL["parameters"] if p["name_fit"] == "conflicts"}
         self.assertEqual(conflicts, {0x070B, 0x0712, 0x0717})
@@ -285,6 +364,14 @@ class ModelTests(unittest.TestCase):
                 self.assertEqual(links[(0x0F, t["token"])], (t["varstore_offset"], t["written"]))
             for t in MODEL["setup_only_tokens"]:
                 self.assertEqual(links[(t["entry_type"], t["token"])], (t["varstore_offset"], t["written"]))
+            tokens = {p["token"]: p["group"] for p in MODEL["parameters"] if p["group"] != "CBSG"}
+            searched = ar.search(data, tokens)
+            got = {(x["type"], s["token"], s["load_offset"], s["grade"]) for x in searched["abls"] for s in x["sites"]}
+            want = {(s["abl_type"], p["token"], s["load_offset"], s["grade"]) for p in MODEL["parameters"]
+                    for s in p["reader"]["sites"]}
+            self.assertEqual(got, want)
+            self.assertEqual([(x["type"], x.get("plaintext_sha256")) for x in searched["abls"]],
+                             [(a["type"], a.get("plaintext_sha256")) for a in MODEL["abl_inventory"]])
 
 
 if __name__ == "__main__":
