@@ -57,3 +57,8 @@ A minimal deterministic simulation runner, strict experiment and evidence JSON s
 | UI5 · Game/media host | UX-020 + existing UX-001/MEDIA2 | Instrumented tested backend integration with measured media/game performance and safe fallback |
 
 Work through the synthetic host-only slices immediately; hardware-facing performance, TV/audio, firmware and resource claims stay blocked behind M0–M2 safety and independent recovery gates. This UI track adds **12 planned tasks** to the existing workstreams; **no GitHub Projects** have been created.
+
+
+## Execution readiness update — 2026-11-21
+
+**Implemented offline subset:** Python GenCAD parser with a complete source-level connectivity graph; input-driven synthetic power/fan transitions; schema v0.2 model evidence; offline source-variant fingerprint advisor; headless Rust core/model/CLI files with test scaffolding; 82 rewritten acceptance sets. **Not completed:** Cargo build proof, renderer comparison/TV scenes, independent permission/immutable evidence services, hardware commissioning, recovery drill, distribution license decision. Review [remediation register](AUDIT-REMEDIATION.md). UI0's source code has started, but its exit criteria are not yet verified; UI1+ remain planned.
