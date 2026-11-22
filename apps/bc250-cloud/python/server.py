@@ -461,8 +461,11 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(404, {"error": "not found", "mode": "simulation"})
 
     def smu_get(self, parts: list, query: str) -> None:
-        params = parse_qs(query, keep_blank_values=True, max_num_fields=4)
-        if set(params) - SMU_QUERY_PARAMS or any(len(v) != 1 for v in params.values()):
+        try:
+            params = parse_qs(query, keep_blank_values=True, max_num_fields=4)
+        except ValueError:
+            params = None
+        if params is None or set(params) - SMU_QUERY_PARAMS or any(len(v) != 1 for v in params.values()):
             self.reply(400, {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
             return
         base = {"mode": "MODEL_ONLY", "physical_device_accessed": False, "messages_sent": 0,

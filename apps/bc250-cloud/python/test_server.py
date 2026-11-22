@@ -331,10 +331,14 @@ class HttpTests(unittest.TestCase):
         self.assertTrue(all(len(d["positions"]) >= 2 for d in json.loads(body)["disagreements"]))
         for path, code in (("/v1/smu/messages/if.smu_q9/0x01", 404), ("/v1/smu/messages/if.smu_q0/0xFF", 404),
                            ("/v1/smu/messages?interface=if.nowhere", 404), ("/v1/smu/registers", 404),
-                           ("/v1/smu?send=1", 400), ("/v1/smu/messages?interface=a&interface=b", 400)):
+                           ("/v1/smu?send=1", 400), ("/v1/smu/messages?interface=a&interface=b", 400),
+                           ("/v1/smu?a&b&c&d&e", 400), ("/v1/smu/messages?" + "&".join(["interface=if.smu_q0"] * 6), 400)):
             with self.subTest(path=path), self.assertRaises(HTTPError) as err:
                 self.get(path)
             self.assertEqual(err.exception.code, code)
+            if code == 400:
+                self.assertEqual(json.loads(err.exception.read()),
+                                 {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
 
     def test_http_simulation_and_scene_replay(self):
         with self.post("/v1/simulations", {"scenario": "fan_tach_loss"}) as response:
