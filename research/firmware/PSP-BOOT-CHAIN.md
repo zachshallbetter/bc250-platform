@@ -42,6 +42,20 @@ Entry roles are always recorded as `role_claim` with `kind: source_claim`. Nothi
 
 Four entries are deliberately left out of every stage, each with a reason: `0x09` and `0x13` (secure debug), `0x20` (name only) and `0x44` (role unknown).
 
+Each stage also records:
+
+- `artifacts`: the exact thing behind the stage. That is a directory entry id, a UEFI module name, the on-die ROM or the run-time APOB buffer, with `in_image` saying whether it is in the flash image.
+- `interfaces`: the hardware-facing interfaces it uses, each graded separately. Examples are SPI reads at the EFS probe addresses, PSP SRAM, the CPU/BIOS-PSP registers, the APU memory interface, the APOB buffer in DRAM and x86 reset release. Only the host APCB read through the BHD lookup is `code_found`. The SMU load path and the host-side PSP and SMU interfaces are `hypothesis`.
+- `authentic_gate`: what would prove the stage ran on real silicon. PSP and SMU stages require an `instruction_level_trace`; x86 stages also accept a `board_boot_log`. Every gate in this file has `satisfied: false`, no observations, and `current_basis: parsed_image_metadata_and_documentation`. The schema accepts an observation only with `origin: physical_observation`, a board revision, the firmware image sha256 and a log sha256. A gate marked satisfied must have at least one observation.
+
+`unknown_edges` lists, outside the ordered graph, the links no source settles:
+
+- secure OS vs ABL, secure OS vs SMU load, and SMU load vs ABL (all `boot-order-siblings`);
+- which SMU entry is loaded (`smu-pair`);
+- which key verifies the boot loader (`bootloader-key`).
+
+Unknown edges never imply an order.
+
 ## Edges
 
 | Edge | Grade | Basis |
@@ -89,11 +103,31 @@ All 19 `$PSP` payloads have `content_status: UNKNOWN`. 17 carry a signed header 
 
 The flash-identity, power-good, fan and watchdog paths are outside this graph and would keep their current events. CAP-020 owns SMU behavior after load.
 
+A simulator event can never satisfy an `authentic_gate`. `tests/test_psp_boot_chain.py` runs the current `simulate({"scenario": "nominal_boot"})` and places each `*_ready` event, including `firmware_fixture_ready`, into every stage's gate. It does the same with relabelled variants of those events. The schema rejects all of them.
+
+## Use by VIRT-004
+
+[VIRT-004](https://github.com/zachshallbetter/bc250-platform/issues/101) should consume this file directly as the PSP portion of its boot-dependency graph: the same stage ids, schema and grades, not a second format. This file does not edit VIRT-004.
+
+| VIRT-004 acceptance item | Covered here | Left to VIRT-004 |
+|---|---|---|
+| Each boot stage linked to an exact artifact/source and hardware-facing interface, with explicit unknown edges | PSP, SMU-load, ABL, APOB and reset-release stages, plus host PEI/DXE at module level: `artifacts`, `interfaces`, `unknown_edges` | Stages beyond this graph: x86 microcode and CPU init detail, VBIOS/GOP, Super I/O (CAP-019), SMU runtime (CAP-020), and the Robin device contract from VIRT-002 |
+| Offline feasibility report: runnable, blocked and unsupported stages, with reasons, hashes, legal constraints and next evidence | Inputs only: per-stage `authentic_gate.required_evidence`, UNKNOWN entries and discrepancies | The runnable/blocked/unsupported classification, the QEMU feasibility analysis, legal and reproduction constraints, and the report itself |
+| Parsed ROM/menu/default distinguished from execution; synthetic `firmware_ready` cannot pass an authentic-boot gate | For the PSP chain: `current_basis` is fixed to parsed metadata and documentation, and the gate test above | The same distinction for BIOS menus and defaults (PR #91) and for any QEMU run |
+| No claim of ROM bootability or PSP/SMU execution without instruction-level proof | `ordering_observed_on_board: false`, every gate unsatisfied, and PSP/SMU gates require `instruction_level_trace` | Keeping that rule in VIRT-004's own report and any emulator output |
+
 ## Reproduce
 
 1. Fetch the three pinned public files at the URLs in `sources` and compare their sha256. Check each cited line range against the claim text.
 2. Compare entry offsets, sizes and header fields with CAP-017's table (`PSP-DIRECTORY-P3.00.md` at `8d4cd77`). Once CAP-017 lands, compare them with `amd_layout` in a profile from `tools/bios_profile.py`, extractor 0.2.
-3. Run `python -m unittest discover -s tests` with `requirements-dev.txt` installed. The CAP-021 tests use only the committed JSON and a synthetic fixture. They check schema validity, acyclicity with a single root, a source and grade on every edge, stage neighbours against edges, coverage of every P3.00 directory entry, UNKNOWN status for undecoded payloads, and the absence of byte or key material.
+3. Run `python -m unittest discover -s tests` with `requirements-dev.txt` installed. The CAP-021 tests use only the committed JSON and a synthetic fixture. They check:
+
+- schema validity, acyclicity with a single root, and a source and grade on every edge;
+- stage neighbours against edges, and per-stage artifacts and interfaces;
+- explicit unknown edges for every unordered pair;
+- coverage of every P3.00 directory entry, and UNKNOWN status for undecoded payloads;
+- that no simulator or parsed-metadata event can satisfy an authentic-boot gate;
+- the absence of byte or key material.
 
 ## Limits and follow-ups
 
