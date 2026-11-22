@@ -3,8 +3,10 @@
 Synthetic and metadata-only: no firmware image, PSP payload or key is read.
 """
 import copy
+import importlib.util
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
@@ -20,6 +22,14 @@ GRADES = {"code_found", "documented", "source_claimed", "hypothesis"}
 P3_PSP_TYPES = {0x01, 0x02, 0x08, 0x09, 0x12, 0x13, 0x20, 0x24, 0x28, 0x30, 0x31, 0x32, 0x33, 0x34,
                 0x44, 0x45, 0x4F, 0x50, 0x51}
 P3_BHD_TYPES = {0x60, 0x61, 0x62, 0x63}
+
+
+SERVER_DIR = ROOT / "apps/bc250-cloud/python"
+if str(SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVER_DIR))  # server.py imports its sibling firmware module
+_spec = importlib.util.spec_from_file_location("bc250_server", SERVER_DIR / "server.py")
+SERVER = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(SERVER)
 
 
 def errors(document):
@@ -80,15 +90,20 @@ def synthetic_chain():
                      "content_status": "UNKNOWN", "related": {}, "unknowns": []}],
         "stages": [
             {"id": "a", "label": "A", "processor": "psp", "location": "on_die", "entries": [],
-             "structures": [], "host_modules": [], "summary": "A.", "predecessors": [], "successors": ["b"],
-             "status": "modeled_unverified"},
+             "artifacts": [{"kind": "on_die_rom", "ref": "ROM", "in_image": False, "source": "fixture-doc"}],
+             "interfaces": [{"name": "SPI read", "grade": "documented", "source": "fixture-doc"}],
+             "structures": [], "summary": "A.", "predecessors": [], "successors": ["b"],
+             "status": "modeled_unverified", "authentic_gate": {"required_evidence": ["instruction_level_trace"], "current_basis": "parsed_image_metadata_and_documentation", "satisfied": False, "observations": []}},
             {"id": "b", "label": "B", "processor": "psp", "location": "flash",
              "entries": [{"entry": "psp-0x01", "grade": "documented", "source": "fixture-doc", "use": "Image."}],
-             "structures": [], "host_modules": [], "summary": "B.", "predecessors": ["a"], "successors": [],
-             "status": "modeled_unverified"},
+             "artifacts": [{"kind": "directory_entry", "ref": "psp-0x01", "in_image": True, "source": "fixture-doc"}],
+             "interfaces": [{"name": "SRAM", "grade": "hypothesis", "source": "fixture-doc"}],
+             "structures": [], "summary": "B.", "predecessors": ["a"], "successors": [],
+             "status": "modeled_unverified", "authentic_gate": {"required_evidence": ["instruction_level_trace"], "current_basis": "parsed_image_metadata_and_documentation", "satisfied": False, "observations": []}},
         ],
         "edges": [{"id": "a-to-b", "from": "a", "to": "b", "relation": "loads", "grade": "documented",
                    "sources": [{"source": "fixture-doc", "lines": "1-2"}], "claim": "A loads B."}],
+        "unknown_edges": [],
         "unassigned_entries": [],
         "discrepancies": [],
         "limitations": ["Synthetic."],
@@ -141,6 +156,55 @@ class SchemaTests(unittest.TestCase):
         self.assertTrue(errors(doc))
 
 
+class AuthenticGateTests(unittest.TestCase):
+    """VIRT-004: synthetic 'firmware_ready' or parsed metadata cannot pass an authentic-boot gate."""
+
+    @staticmethod
+    def physical_observation():
+        return {"origin": "physical_observation", "evidence_kind": "instruction_level_trace",
+                "board_revision": "synthetic-fixture", "firmware_image_sha256": "1" * 64,
+                "log_sha256": "2" * 64, "source": "fixture-doc"}
+
+    def test_no_stage_is_authentically_satisfied(self):
+        for stage in MODEL["stages"]:
+            self.assertFalse(stage["authentic_gate"]["satisfied"], stage["id"])
+            self.assertEqual(stage["authentic_gate"]["observations"], [], stage["id"])
+            if stage["processor"] in ("psp", "smu"):
+                self.assertIn("instruction_level_trace", stage["authentic_gate"]["required_evidence"], stage["id"])
+
+    def test_simulator_firmware_ready_cannot_satisfy_any_stage(self):
+        run = SERVER.simulate({"scenario": "nominal_boot"})
+        ready = [e for e in run["events"] if e["event"].endswith("ready")]
+        self.assertTrue(any(e["event"] == "firmware_fixture_ready" for e in ready))
+        for stage_index in range(len(MODEL["stages"])):
+            for event in ready:
+                for observation in (event, {**self.physical_observation(), "origin": "synthetic_simulation"},
+                                    {**self.physical_observation(), "evidence_kind": event["event"]}):
+                    doc = copy.deepcopy(MODEL)
+                    gate = doc["stages"][stage_index]["authentic_gate"]
+                    gate["satisfied"] = True
+                    gate["observations"] = [observation]
+                    self.assertTrue(errors(doc), (doc["stages"][stage_index]["id"], observation))
+
+    def test_parsed_metadata_cannot_satisfy_a_gate(self):
+        doc = synthetic_chain()
+        gate = doc["stages"][1]["authentic_gate"]
+        gate["satisfied"] = True
+        self.assertTrue(errors(doc))  # no observation at all
+        gate["observations"] = [{**self.physical_observation(), "origin": "parsed_image_metadata"}]
+        self.assertTrue(errors(doc))
+        gate["current_basis"] = "firmware_execution"
+        gate["observations"] = [self.physical_observation()]
+        self.assertTrue(errors(doc))
+
+    def test_gate_accepts_only_a_physical_observation_shape(self):
+        doc = synthetic_chain()
+        gate = doc["stages"][1]["authentic_gate"]
+        gate["satisfied"] = True
+        gate["observations"] = [self.physical_observation()]
+        self.assertEqual(errors(doc), [])
+
+
 class GraphTests(unittest.TestCase):
     stage_ids = [s["id"] for s in MODEL["stages"]]
     edges = MODEL["edges"]
@@ -187,6 +251,34 @@ class GraphTests(unittest.TestCase):
                 if a != b:
                     self.assertNotIn(b, reachable(a, self.edges), f"{a} -> {b}")
         self.assertIn("boot-order-siblings", {d["id"] for d in MODEL["discrepancies"]})
+        declared = {frozenset(u["stages"]) for u in MODEL["unknown_edges"]}
+        for i, a in enumerate(siblings):
+            for b in siblings[i + 1:]:
+                self.assertIn(frozenset((a, b)), declared, f"{a} ? {b}")
+
+    def test_unknown_edges_are_explicit_and_resolve(self):
+        discrepancies = {d["id"] for d in MODEL["discrepancies"]}
+        asserted = {frozenset((e["from"], e["to"])) for e in self.edges}
+        ids = [u["id"] for u in MODEL["unknown_edges"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertFalse(set(ids) & {e["id"] for e in self.edges})
+        for unknown in MODEL["unknown_edges"]:
+            for stage in unknown["stages"]:
+                self.assertIn(stage, self.stage_ids, unknown["id"])
+            self.assertIn(unknown["discrepancy"], discrepancies, unknown["id"])
+            if unknown["discrepancy"] == "boot-order-siblings":
+                self.assertNotIn(frozenset(unknown["stages"]), asserted, unknown["id"])
+
+    def test_every_stage_names_artifact_and_interface(self):
+        for stage in MODEL["stages"]:
+            self.assertTrue(stage["artifacts"], stage["id"])
+            self.assertTrue(stage["interfaces"], stage["id"])
+            artifact_entries = {a["ref"] for a in stage["artifacts"] if a["kind"] == "directory_entry"}
+            self.assertEqual(artifact_entries, {r["entry"] for r in stage["entries"]}, stage["id"])
+            for item in stage["artifacts"] + stage["interfaces"]:
+                self.assertIn(item["source"], MODEL["sources"], stage["id"])
+                if "grade" in item:
+                    self.assertIn(item["grade"], GRADES, stage["id"])
 
 
 class ProvenanceTests(unittest.TestCase):
