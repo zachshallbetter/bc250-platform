@@ -112,6 +112,42 @@ class FirmwareResearchTests(unittest.TestCase):
                 offset = (offset + record["bytes"] + 3) & ~3
             self.assertEqual(offset, group["offset"] + group["bytes"])
 
+    def test_memory_consumer_trace_separates_inv_and_memg_ids(self):
+        observation = self.registry["local_observations"]["p3_memory_consumer_evidence"]
+        self.assertTrue((ROOT / "research/firmware" / observation["report"]).is_file())
+        trace = read_json("research/firmware/" + observation["path"])
+        earlier = read_json("research/firmware/p3-consumer-evidence.json")
+        self.assertEqual(trace["input_images"], earlier["input_images"])
+        self.assertEqual(trace["risk_level"], "L0")
+        self.assertFalse(trace["board_execution_verified"])
+
+        inv_readers = {row["module"] for row in trace["inv_readers"]}
+        self.assertEqual(inv_readers, set(trace["x86_reader_modules"]))
+        self.assertLessEqual(inv_readers, set(trace["host_scan"]["literal_modules"]))
+        pending_ids = {entry["id"] for entry in trace["untraced_inv_records"]}
+        emitted = {entry["record_id"] for entry in earlier["emitted_cbs_records"]}
+        called_ids = {call["record_id"] for reader in trace["inv_readers"] for call in reader["caller_requests"]}
+        self.assertLessEqual(pending_ids, emitted)
+        self.assertFalse(pending_ids & called_ids)
+
+        memg = next(group for group in earlier["apcb"]["group_records"] if group["tag"] == "MEMG")
+        claims = {row["id"]: row for row in trace["memg"]}
+        self.assertEqual(len(claims), len(trace["memg"]))
+        self.assertEqual(set(claims), {row["type_id"] for row in memg["records"]})
+        for record in memg["records"]:
+            claim = claims[record["type_id"]]
+            if claim["status"] == "consumer_unresolved":
+                self.assertNotIn("call_offsets", claim)
+                continue
+            self.assertEqual(claim["selector_field"], record["selector_field"])
+            self.assertIn(claim["stage"], trace["arm_stages"])
+            self.assertTrue(claim["call_offsets"])
+        for stage in trace["arm_stages"].values():
+            self.assertTrue(stage["matches_p3_pair"])
+            self.assertLessEqual(stage["rom_offset"] + stage["packed_bytes"], trace["input_images"][0]["bytes"])
+            for key in ("packed_sha256", "decoded_sha256"):
+                self.assertRegex(stage[key], r"^[0-9a-f]{64}$")
+
     def test_rejects_candidate_promoted_to_acquired_hash(self):
         registry = copy.deepcopy(self.registry)
         candidate = next(row for row in registry["artifacts"] if row["acquisition_status"] == "located_not_acquired")

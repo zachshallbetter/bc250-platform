@@ -439,7 +439,7 @@
       ],
       "category": "embedded_executable_and_board_config",
       "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 backup region is erased (all FF). AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors. Three code paths request BHD type 0x60. DXE implements group/type/selector record lookup, and 15 record headers are bounded in the primary APCB.",
-      "limitations": "APCB consumer routines and CBS field serialization are evidenced. Active PEI consumers of specific MEMG records, AMI Setup field consumers and actual hardware effects remain open.",
+      "limitations": "APCB consumer routines, CBS field serialization and four ARM MEMG lookup paths are evidenced. The selected paths per board, MEMG 0x31/0x50 consumers, exact AMI Setup field consumers and actual effects remain open.",
       "readiness": {
         "current": "L1 format evidence; no AGESA execution",
         "next": "Validate APCB section boundaries and schemas before attributing data to a controller."
@@ -573,8 +573,8 @@
         "U25"
       ],
       "category": "dram_and_controller_training",
-      "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei is present. PlatformMemoryConfigurationPei is an immediate-success stub in these images.",
-      "limitations": "No independent GDDR6 ROM expected. Channel/lane map, modes, controller tables, active clocks, temperature observability and training sequence open.",
+      "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei is present. PlatformMemoryConfigurationPei is an immediate-success stub in these images. ABL2 statically reads fields from MEMG types 0x52 and 0x53 before its phase-2 training routine, and has grouped lookup code for 0x07 and 0x08.",
+      "limitations": "No standalone DRAM ROM expected. MEMG 0x31 and 0x50 readers, AMD CBS-to-ABL handoff, installed channel/lane map, physical clocks and sensor coverage remain unresolved.",
       "readiness": {
         "current": "L0 training event; L1 device claims",
         "next": "Model spec-derived organization and explicit unknown training state. Observe boot and stock UMA/GTT separately."
@@ -2229,11 +2229,11 @@
       "verification": "hypothesis",
       "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
       "firmware_scope": "stock P3.00",
-      "limitations": "CbsBasePei serializes AmdSetup memory clock at 0x316 into $INV. PlatformMemoryConfigurationPei is an immediate-success stub. The endpoint in actual training is untraced.",
+      "limitations": "Two x86 readers consume the $INV record format with other caller IDs. ABL1 has a target-speed routine with a separate configuration read. The memory-clock record-to-ABL path is untraced.",
       "sources": [
         "bios-profile"
       ],
-      "unresolved_dependency": "Identify the downstream record consumer, MEMG selection and physical cold-boot effects."
+      "unresolved_dependency": "Identify an exact 0x11ed reader or handoff to the ABL1 input and compare with physical cold-boot effects."
     },
     {
       "id": "apcb-boot",
@@ -2799,6 +2799,11 @@
       "path": "p3-consumer-evidence.json",
       "report": "P3-CONSUMER-TRACE.md",
       "scope": "Static module cross-reference and local flash inventory. Physical execution unverified."
+    },
+    "p3_memory_consumer_evidence": {
+      "path": "p3-memory-consumer-evidence.json",
+      "report": "P3-MEMORY-CONSUMERS.md",
+      "scope": "Offline x86 format consumers and ARM APCB record readers. Runtime selection unverified."
     }
   },
   "$schema": "../../schemas/firmware-research.schema.json",
@@ -2846,7 +2851,7 @@
         "agesa-apcb",
         "gddr6"
       ],
-      "completion": "Continue from verified APCB directory lookups and CBS serialization. Identify downstream record readers, selected MEMG types and exact AMI Setup SVM/IOMMU/memory-clock consumers."
+      "completion": "Continue from two x86 $INV readers and verified ARM lookup paths. Trace exact UMA/clock $INV IDs, ARM input lineage, unresolved MEMG 0x31/0x50 consumers and AMI Setup SVM/IOMMU/clock fields."
     },
     {
       "id": "package-inventory",

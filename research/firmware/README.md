@@ -4,7 +4,7 @@ November 21, 2026 · [Machine-readable registry](registry.json) · [Acquisition 
 
 The P3.00 pair contains inspectable host firmware and board configuration. The separate Nuvoton EC image is the largest unfilled executable acquisition gap. The power stages, memory packages and PCIe mux have different evidence requirements. Main contains source-derived board topology and synthetic behavior. PR #91 adds an interface model for setup menus and storage. Training, boot execution, power control and codec output remain unverified.
 
-The [P3.00 consumer trace](P3-CONSUMER-TRACE.md) adds code references for the APCB directory readers, AMD CBS field serialization and Nuvoton host initialization. It also records the bounded search for the separate EC program.
+The [P3.00 consumer trace](P3-CONSUMER-TRACE.md) adds code references for the APCB directory readers, AMD CBS field serialization and Nuvoton host initialization. It also records the bounded search for the separate EC program. The [memory consumer trace](P3-MEMORY-CONSUMERS.md) identifies two x86 record readers and four ARM MEMG lookup paths.
 
 ## Local evidence and repository boundary
 
