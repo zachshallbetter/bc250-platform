@@ -93,7 +93,27 @@ See [experiment schema](../schemas/experiment.schema.json), [evidence schema](..
 
 The cloud workbench loads reviewed exports of real BIOS setup menus (see [Cloud workbench](CLOUD-WORKBENCH.md#firmware-setup-model) and [BIOS P3.00 findings](../research/firmware/BIOS-P3.00.md)). They give the twin authentic configuration data: questions, defaults, visibility rules and variable layout. They do not yet drive the synthetic boot model. CAP-018 traces which firmware code reads selected settings ([setting dependencies](../research/firmware/SETTING-DEPENDENCIES.md)); no link is measured, so none changes simulated state.
 
-Boot progress in the cloud workbench's `simulate()` follows the [PSP boot-chain model](../research/firmware/PSP-BOOT-CHAIN.md) (CAP-021). It no longer emits the fictional `firmware_fixture_ready`, `sio_fixture_ready`, `training_fixture_completed` and `apu_ready` events. Each `boot_stage_modeled` event cites a stage, its graded entries, interfaces and incoming edges, and any unknown edges. Order among unordered stages is labelled arbitrary. No event satisfies an authentic-boot gate. The SMU-load stage additionally cites the [SMU model](../research/firmware/SMU-MODEL.md) (CAP-020): its firmware entries, mailbox interfaces and kernel-mapped messages with evidence grades, and `messages_sent: 0`; this vocabulary is `python-control-v0.3`. The [Python reference runner](../tools/sim_experiment.py) and the paused Rust model still use their original events.
+Boot progress in the cloud workbench's `simulate()` follows the [PSP boot-chain model](../research/firmware/PSP-BOOT-CHAIN.md) (CAP-021). It no longer emits the fictional `firmware_fixture_ready`, `sio_fixture_ready`, `training_fixture_completed` and `apu_ready` events. Each `boot_stage_modeled` event cites a stage, its graded entries, interfaces and incoming edges, and any unknown edges. Order among unordered stages is labelled arbitrary. No event satisfies an authentic-boot gate. The SMU-load stage additionally cites the [SMU model](../research/firmware/SMU-MODEL.md) (CAP-020): its firmware entries, mailbox interfaces and kernel-mapped messages with evidence grades, and `messages_sent: 0`; this vocabulary is `python-control-v0.3`. The L0 runner and the paused Rust models keep their own events (see the next section).
+
+## Runner and Rust model status
+
+Decided under LAB-014 ([#121](https://github.com/zachshallbetter/bc250-platform/issues/121)). The workbench's `simulate()` in `apps/bc250-cloud/python/server.py` is the only model that follows the evidence-cited boot vocabulary.
+
+| Model | Status | Event vocabulary |
+|---|---|---|
+| `tools/sim_experiment.py` (L0 experiment runner) | Active, kept as a **separate legacy power/fan fixture**. It still validates manifests and backs the evidence-envelope tests and CI smoke runs | Seven fixed power, fan, safety and `boot ready` events. It emits no boot-stage events. Its `ready` marks the end of this state machine, not firmware execution. Every report carries a limitation line that says so |
+| `crates/bc250-sim` with `bc250ctl` | **Paused**: neither the Dockerfile nor CI builds it | The same seven events as the runner. `tests/test_rust_parity.py` compares the two only where cargo is installed |
+| `apps/bc250-cloud/src/model.rs` (Rust port of the workbench) | **Paused**: not built or deployed | Still emits the retired workbench events (`firmware_fixture_ready`, `sio_fixture_ready`, `training_fixture_completed`, `apu_ready`) and has no boot-chain citations. Do not revive it without porting those citations |
+
+Why a legacy fixture instead of parity:
+- The runner's scenarios (nominal boot, fan-tach loss, power-good timeout) are a subset of the workbench's six, and it models no boot stages.
+- Matching the workbench vocabulary would change the runner's traces. Its Rust parity partner would then have to change too, and Rust is paused.
+
+The runner rejects any event outside its vocabulary. [`tests/test_sim_vocabulary.py`](../tests/test_sim_vocabulary.py) pins that boundary:
+- the runner emits only its seven events, and none of the workbench boot-stage or retired names;
+- `crates/bc250-sim` emits the same seven events, checked statically without cargo;
+- the scenario names the runner shares with the workbench do not imply identical traces;
+- this section stays in step with `model.rs`.
 
 ## Inputs still missing
 
@@ -115,7 +135,7 @@ The expanded read-only analyzer now parses 1,446 signals and 9,617 nodes from th
 
 The [Python reference runner](../tools/sim_experiment.py) now computes virtual state transitions, supports optional bounded synthetic `simulation_inputs.fault` and `simulation_inputs.fault_tick`, calculates actual observations independently of expected criteria, and records missing assertions on failure. Existing nominal boot/fan tach/power-good fixtures remain. An injected `none` fault for a fan-loss expectation **fails** rather than replaying an expected successful shutdown. `timeout_seconds` is treated as a virtual tick budget, **not real time**, hardware interrupt latency, or a watchdog bound.
 
-The [Rust workspace](../Cargo.toml) includes `bc250-core` (headless typed source classifications and input/scene states), `bc250-sim` (matching synthetic transitions) and `bc250ctl` (offline CLI). Cross-language comparison tests exist, but Rust build/parity success is **pending toolchain/CI verification**, not an achieved capability. [Evidence axes](EVIDENCE-CONTRACT.md) prevent synthetic runs from being labeled physically supported.
+The [Rust workspace](../Cargo.toml) includes `bc250-core` (headless typed source classifications and input/scene states), `bc250-sim` (matching synthetic transitions) and `bc250ctl` (offline CLI). Cross-language comparison tests exist, but Rust build/parity success is **pending toolchain/CI verification**, not an achieved capability. Rust is paused; see [Runner and Rust model status](#runner-and-rust-model-status). [Evidence axes](EVIDENCE-CONTRACT.md) prevent synthetic runs from being labeled physically supported.
 
 ```bash
 python tools/sim_experiment.py experiments/examples/nominal-boot.json

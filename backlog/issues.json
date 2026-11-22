@@ -5241,5 +5241,33 @@
       "Stable gaming environment unaffected or verified restored"
     ],
     "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "LAB-014",
+    "title": "Align remaining simulator outcome labels and legacy runners with the cited boot model",
+    "priority": "P2",
+    "workstream": "LAB",
+    "status": "planned",
+    "body": "## Objective\n\nBring the remaining synthetic simulator surfaces in line with the evidence-cited boot model from CAP-021 (#109, PR #119).\n\n## Scope / implementation\n\n- Cite or relabel the outcome-style fields the boot-chain citations don't cover yet: `final_state` (`memory: trained`, `apu: enumerated`, `system: ready`) and the `observed_assertions` names. They should read as modeled outcomes tied to a cited stage, not as observations.\n- Reconcile `tools/sim_experiment.py` (the L0 experiment runner) with the deployed workbench model's event vocabulary, or document explicitly that it stays a separate legacy fixture. Record the decision for the paused Rust model (`apps/bc250-cloud/src/model.rs`, `crates/bc250-sim`) without building Rust.\n- Keep the six scenarios, the self-test and the evidence envelope (`synthetic_model` / `unverified`) intact. Bump the model version again if traces change.\n\n## Dependencies\n\n- CAP-021 (#109)\n\n## Acceptance criteria\n\n1. No workbench response field states a hardware outcome without either a stage citation or an explicit modeled/synthetic label; tests enforce this for all six scenarios.\n2. `tools/sim_experiment.py` either emits the same event vocabulary as the workbench, with parity tests, or is documented and tested as a separate legacy fixture. The Rust model's status is recorded.\n3. Trace changes come with a model-version bump and updated docs (`docs/SIMULATION.md`, `docs/CLOUD-WORKBENCH.md`).\n\n## Non-goals / safety\n\nNo hardware access and no new hardware claims. Rust remains paused unless separately approved.\n\n## Metadata\n\n- Priority: P2\n- Stage: prehardware\n- Risk: L0\n- Workstream: LAB\n- Canonical backlog: `backlog/issues.json` (record added in the next backlog batch)",
+    "depends_on": [
+      "CAP-021"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Filed from the independent review of CAP-021's simulator wiring (PR #119). No hardware access and no new hardware claims; Rust stays paused unless separately approved. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/121",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "No workbench response field states a hardware outcome without either a stage citation or an explicit modeled/synthetic label; tests enforce this for all six scenarios.",
+      "`tools/sim_experiment.py` either emits the same event vocabulary as the workbench, with parity tests, or is documented and tested as a separate legacy fixture. The Rust model's status is recorded.",
+      "Trace changes come with a model-version bump and updated docs (`docs/SIMULATION.md`, `docs/CLOUD-WORKBENCH.md`)."
+    ],
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ]
   }
 ]
