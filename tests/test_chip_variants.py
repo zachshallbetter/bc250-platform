@@ -18,7 +18,9 @@ class VariantProvenanceTests(unittest.TestCase):
         self.assertEqual(len(VARIANTS["community_blob_sha"]), 40)
         for entry in records:
             with self.subTest(entry=entry["id"]):
-                self.assertEqual(entry["state"], "unresolved")
+                self.assertIn(entry["state"], ("unresolved", "evidence_review_pending", "resolved_for_this_board"))
+                if entry["state"] == "resolved_for_this_board":
+                    self.assertTrue(entry.get("resolution_evidence"), "Resolved variants must cite evidence")
                 self.assertIn("raw", entry["primary"])
                 self.assertIn("raw", entry["community"])
                 self.assertEqual(entry["primary"]["source_id"], "BOARDVIEW-001")
