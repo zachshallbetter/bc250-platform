@@ -7,7 +7,11 @@ import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
+import firmware
 import server
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "firmware"
+FORMSET = "11111111-2222-4333-8444-555555555555"
 
 
 class ModelTests(unittest.TestCase):
@@ -69,9 +73,78 @@ class ModelTests(unittest.TestCase):
                 server.replay_scene(req)
 
 
+class FirmwareModelTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.profiles = firmware.load_profiles(str(FIXTURES))
+        cls.model = cls.profiles["synthetic-stock"]
+
+    def test_loads_synthetic_profiles_and_summarizes(self):
+        self.assertEqual(sorted(self.profiles), ["synthetic-modified", "synthetic-stock"])
+        summary = self.model.summary()
+        self.assertEqual([t["title"] for t in summary["top_level_tabs"]], ["Main", "Child", "Main"])
+        self.assertEqual(summary["evidence"]["verification"], "unverified")
+        mod = self.profiles["synthetic-modified"].summary()["modification"]
+        self.assertEqual(mod["menu_reference_changes"][0]["other_refs"][0]["target_form_id"], 3)
+        self.assertEqual(firmware.load_profiles(None), {})
+
+    def test_form_view_reads_nvram_and_evaluates_conditions(self):
+        view = self.model.form_view(FORMSET, 1)
+        items = {i["prompt"]: i for i in view["items"] if i["kind"] != "subtitle"}
+        self.assertEqual(items["Mode"]["current_value"], 1)
+        self.assertEqual(items["Level"]["current_value"], 40)
+        self.assertEqual(items["Level"]["visibility"], "visible")
+        self.assertIs(items["Feature"]["current_value"], True)
+        self.assertEqual(items["Child page"]["target"], {"formset_guid": FORMSET, "form_id": 2, "resolved": True})
+        with self.assertRaises(firmware.SettingsError):
+            self.model.form_view(FORMSET, 99)
+
+    def test_settings_follow_menu_rules_on_an_ephemeral_copy(self):
+        r = self.model.apply_settings({"changes": [
+            {"formset_guid": FORMSET, "question_id": 0x11, "value": 70},
+            {"formset_guid": FORMSET, "question_id": 0x10, "value": 0},
+            {"formset_guid": FORMSET, "question_id": 0x11, "value": 50},
+            {"formset_guid": FORMSET, "question_id": 0x12, "value": False},
+        ]})
+        self.assertEqual([x["accepted"] for x in r["results"]], [True, True, False, True])
+        self.assertIn("suppressed", r["results"][2]["reason"])
+        self.assertFalse(r["accepted"])
+        self.assertEqual(r["variable_changes"][0]["changed_bytes"], [
+            {"offset": 0, "before": 1, "after": 0}, {"offset": 2, "before": 40, "after": 70},
+            {"offset": 4, "before": 1, "after": 0}])
+        self.assertFalse(r["persisted"])
+        self.assertEqual(r["authorized_hardware_operations"], [])
+        self.assertEqual(self.model.form_view(FORMSET, 1)["items"][1]["current_value"], 1)
+
+    def test_settings_reject_values_outside_the_menu(self):
+        cases = ((0x10, 2, "not a visible option"), (0x11, 15, "step"), (0x11, 110, "outside"),
+                 (0x12, 1, "true or false"), (0x13, 1, "no modeled storage"), (0x99, 1, "unknown"))
+        for qid, value, reason in cases:
+            with self.subTest(qid=qid, value=value):
+                r = self.model.apply_settings({"changes": [{"formset_guid": FORMSET, "question_id": qid, "value": value}]})
+                self.assertFalse(r["accepted"])
+                self.assertIn(reason, r["results"][0]["reason"])
+        for bad in ({"changes": []}, {"changes": [{"question_id": 1}]}, {"changes": [], "flash": True},
+                    {"changes": [{"formset_guid": FORMSET, "question_id": 0x10, "value": 0}] * 65}):
+            with self.subTest(bad=bad), self.assertRaises(firmware.SettingsError):
+                self.model.apply_settings(bad)
+
+    def test_malformed_profiles_fail_closed(self):
+        good = json.loads((FIXTURES / "synthetic-stock.json").read_text())
+        for mutate in (lambda d: d.update(profile_kind="other"),
+                       lambda d: d.update(label="../escape"),
+                       lambda d: d["evidence"].update(verification="independently_verified"),
+                       lambda d: d["setup_menus"][0]["forms"][0]["items"][1].update(offset=8)):
+            doc = json.loads(json.dumps(good))
+            mutate(doc)
+            with self.subTest(), self.assertRaises(firmware.ProfileError):
+                firmware.validate_profile(doc, "test")
+
+
 class HttpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        server.FIRMWARE.update(firmware.load_profiles(str(FIXTURES)))
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.Handler)
         cls.thread = Thread(target=cls.httpd.serve_forever, daemon=True)
         cls.thread.start()
@@ -82,6 +155,7 @@ class HttpTests(unittest.TestCase):
         cls.httpd.shutdown()
         cls.httpd.server_close()
         cls.thread.join(timeout=5)
+        server.FIRMWARE.clear()
 
     def get(self, path):
         with urlopen(self.base + path, timeout=4) as response:
@@ -125,6 +199,27 @@ class HttpTests(unittest.TestCase):
         with self.assertRaises(HTTPError) as err:
             urlopen(request, timeout=4)
         self.assertEqual(err.exception.code, 413)
+
+    def test_http_firmware_menu_and_settings(self):
+        _, _, body = self.get("/v1/firmware")
+        self.assertEqual([p["label"] for p in json.loads(body)["profiles"]],
+                         ["synthetic-modified", "synthetic-stock"])
+        _, _, body = self.get("/v1/firmware/synthetic-stock")
+        self.assertEqual(len(json.loads(body)["forms"]), 3)
+        _, _, body = self.get(f"/v1/firmware/synthetic-stock/forms/{FORMSET}/1")
+        self.assertEqual(json.loads(body)["title"], "Main")
+        change = {"changes": [{"formset_guid": FORMSET, "question_id": 16, "value": 0}]}
+        with self.post("/v1/firmware/synthetic-stock/settings", change) as response:
+            result = json.loads(response.read())
+        self.assertTrue(result["accepted"])
+        for path in ("/v1/firmware/missing", f"/v1/firmware/synthetic-stock/forms/{FORMSET}/99",
+                     "/v1/firmware/synthetic-stock/forms/x/1/extra"):
+            with self.subTest(path=path), self.assertRaises(HTTPError) as err:
+                self.get(path)
+            self.assertEqual(err.exception.code, 404)
+        with self.assertRaises(HTTPError) as err:
+            self.post("/v1/firmware/synthetic-stock/settings", {"changes": [], "flash": True})
+        self.assertEqual(err.exception.code, 400)
 
 
 if __name__ == "__main__":

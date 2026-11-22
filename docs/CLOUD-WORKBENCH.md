@@ -27,6 +27,9 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/self-test` | Public read | Seven model checks, including one negative scenario |
 | `POST /v1/simulations` | Public write to ephemeral computation | Compute deterministic model trace with max 32 virtual ticks, 8 KiB request cap |
 | `POST /v1/scene/replay` | Public write to ephemeral computation | Replay up to 64 allowlisted semantic actions, no file or device access |
+| `GET /v1/firmware` | Public read | Loaded firmware profiles: source hash, top-level tabs, formsets, default consistency, modification diff |
+| `GET /v1/firmware/{label}/forms/{formset_guid}/{form_id}` | Public read | One setup form with visibility, NVRAM values, options and resolved references |
+| `POST /v1/firmware/{label}/settings` | Public write to ephemeral computation | Apply up to 64 setup changes to a copy of the image's NVRAM under the menu's own rules; nothing persisted |
 
 The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.
 
@@ -48,6 +51,21 @@ The Python-only Docker build runs the eight API/HTTP tests before publishing its
 This is an original synthetic model, **not a BC-250 emulator**. Responses declare `MODEL_ONLY`, L0, unverified origin, physical-device access false and zero authorized hardware operations. They simulate power-good, fan-tach loss, memory-training failure, watchdog timeout and flash-variant conflicts on fictional virtual ticks. The actual BC-250 has not been commissioned or measured by this service. GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
 
 The first browser workbench includes an experiment studio, trace timeline, hardware source inspector, and instrumented mock console-scene preview. The workbench does not run PC games, decode media, interrogate PCI/GPU hardware or execute any BIOS code. A user must not treat it as evidence of actual voltage/current, firmware compatibility, thermal safety or a working recovery system.
+
+## Firmware setup model
+
+`tools/bios_profile.py` turns a BC-250 SPI image into a firmware profile ([schema](../schemas/bios-profile.schema.json)): AMD EFS/PSP/BIOS directory locations, the UEFI module inventory, the HII setup menus (AMD CBS and Setup formsets, AMITSE top-level tabs, questions, options, defaults, varstore offsets, suppress/gray-out conditions) and the NVRAM bytes of the setup variables. With `--base`, it records how a modified image differs from its stock image.
+
+```bash
+python tools/bios_profile.py BC250_3.00.ROM --label stock-p3.00 --output firmware-dumps/profiles/stock-p3.00.json
+python tools/bios_profile.py BC250_3.00_CHIPSETMENU.ROM --label chipset-menu-p3.00 \
+  --base BC250_3.00.ROM --output firmware-dumps/profiles/chipset-menu-p3.00.json
+BC250_FIRMWARE_PROFILE_DIR=firmware-dumps/profiles PORT=8080 python apps/bc250-cloud/python/server.py
+```
+
+On the P3.00 images every IFR default matches the stored NVRAM byte (1,133 AmdSetup and 141 Setup questions, no mismatches), which checks the offset and width decoding. The stock-to-chipset-menu diff reproduces the community patch: AMITSE's third tab changes from Security (form 0x2714) to Chipset (0x2713), and Chipset's "GFX Configuration" reference now opens AMD CBS "NBIO Common Options" (form 0x7005). In the stock image the Setup page's Chipset reference sits under `suppress_if true`.
+
+The workbench evaluates conditions and stores changes exactly as the menu definition says. It does **not** model what firmware code (AGESA, SMU, PSP) does with a stored value, whether this board honors it, or whether it is safe. Profiles from real images stay in the git-ignored `firmware-dumps/` and are not part of the deployed image; tests use a wholly synthetic image (`tests/firmware_fixture.py`) and its committed profiles under `apps/bc250-cloud/python/fixtures/firmware/`.
 
 ## Next implementation
 
