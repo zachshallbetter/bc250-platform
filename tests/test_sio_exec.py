@@ -32,10 +32,10 @@ VALIDATOR = Draft202012Validator(SCHEMA)
 SMALL = {"max_instructions": 10_000, "max_guest_bytes": 1 << 20}
 
 
-def in_process(payload, read_default=0, limits=None, sha=None, fixture=None, markers=()):
+def in_process(payload, read_default=0, limits=None, sha=None, fixture=None, install=()):
     """Run the worker engine here on synthetic code and build a trace (sandbox: null)."""
     lim = {**sx.DEFAULT_LIMITS, **SMALL, **(limits or {})}
-    job = sx.job_for(payload, lim, read_default, fixture=fixture, marker_ppis=markers)
+    job = sx.job_for(payload, lim, read_default, fixture=fixture, install_ppis=install)
     if sha:
         job["payload_sha256"] = sha
     buf = io.StringIO()
@@ -190,7 +190,7 @@ class VariableServiceTests(unittest.TestCase):
 
     def run_variant(self, selector=2, **kw):
         kw.setdefault("fixture", ex.synthetic_setup(selector))
-        kw.setdefault("markers", [ex.MARKER_GUID])
+        kw.setdefault("install", ["Smbus2"])
         t = in_process(ex.notify_variable_module(**kw.pop("module", {})), **kw)
         self.assertEqual(list(VALIDATOR.iter_errors(t)), [])
         return t
@@ -218,11 +218,19 @@ class VariableServiceTests(unittest.TestCase):
         self.assertEqual(t["result"]["stop"]["guid"], ex.VARIABLE_PPI_GUID)
 
     def test_notify_on_an_uninstalled_ppi_stays_pending(self):
-        t = self.run_variant(markers=[])
+        t = self.run_variant(install=[])
         self.assertEqual(t["result"]["status"], "returned")
         self.assertEqual([p["phase"] for p in t["result"]["phases"]], ["entry"])
-        self.assertEqual(t["result"]["pending_notifies"], [{"guid": ex.MARKER_GUID, "ppi": None}])
+        self.assertEqual(t["result"]["pending_notifies"], [{"guid": ex.SMBUS2_GUID, "ppi": "Smbus2"}])
         self.assertEqual(sx.ec_writes(t["events"]), [])
+
+    def test_smbus2_ppi_dispatches_notifies_but_any_call_stops(self):
+        t = in_process(ex.smbus_call_module(), install=["Smbus2"])
+        self.assertEqual(list(VALIDATOR.iter_errors(t)), [])
+        self.assertEqual(t["result"]["stop"]["reason"], "unsupported_service")
+        self.assertEqual(t["result"]["stop"]["service"], "Smbus2.Execute")
+        self.assertEqual(t["model"]["trap_ppis"], ["Smbus2"])
+        self.assertEqual(in_process(ex.module(ex.RET0), install=["Bogus"])["result"]["stop"]["reason"], "load_error")
 
     def test_small_buffer_gets_buffer_too_small_and_the_size(self):
         t = self.run_variant(module={"size": 4})
@@ -322,9 +330,9 @@ class SandboxTests(unittest.TestCase):
 
     def test_sandboxed_variable_service_run_matches_in_process(self):
         fixture = ex.synthetic_setup(4)
-        t = sx.execute(ex.notify_variable_module(), fixture=fixture, marker_ppis=[ex.MARKER_GUID])
+        t = sx.execute(ex.notify_variable_module(), fixture=fixture, install_ppis=["Smbus2"])
         self.assertEqual(t["result"]["status"], "returned")
-        ref = in_process(ex.notify_variable_module(), fixture=fixture, markers=[ex.MARKER_GUID])
+        ref = in_process(ex.notify_variable_module(), fixture=fixture, install=["Smbus2"])
         self.assertEqual(t["hashes"], ref["hashes"])
 
     def test_unexpected_port_stops_in_the_sandbox(self):
