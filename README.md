@@ -11,7 +11,7 @@ A safety-first Linux platform and autonomous engineering research program for re
 [![Status: early research](https://img.shields.io/badge/status-early%20research-386b7c)](docs/OVERVIEW.md)
 [![Backlog: 155](https://img.shields.io/badge/backlog-155-44546b)](backlog/issues.json)
 [![Hardware: unverified](https://img.shields.io/badge/hardware-unverified-a87934)](docs/SAFETY.md)
-[![Simulator: synthetic prototype](https://img.shields.io/badge/digital%20twin-planning-536e8d)](docs/SIMULATION.md)
+[![Simulator: synthetic prototype](https://img.shields.io/badge/digital%20twin-synthetic%20prototype-536e8d)](docs/SIMULATION.md)
 
 [**Overview**](docs/OVERVIEW.md) · [**Digital twin**](docs/SIMULATION.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Roadmap**](docs/ROADMAP.md) · [**Backlog**](backlog/issues.json) · [**Safety**](docs/SAFETY.md)
 
@@ -58,7 +58,7 @@ All 155 backlog items are currently marked `planned`. Each has planning dependen
 | **Off-device controller** | Agent research, builds, permissions, audit trail | Designed; not yet an operating controller |
 | **Stable BC-250 OS** | Steam/TV use and known-good operation | Not validated on reference board |
 | **Experimental BC-250 OS** | Approved driver/firmware tests | Recovery and isolation unproven |
-| **Digital twin** | Synthetic board, firmware-interface and fault tests | GenCAD inventory parser + L0 simulation runner and fixture tests |
+| **Digital twin** | Synthetic board, firmware-interface and fault tests | Complete GenCAD net parser + deterministic L0 synthetic state machine, with original Rust parity scaffold |
 | **Evidence registry** | Compare source claims, simulated output and real traces | Schema/policy design in progress |
 
 **No automated high-risk hardware operations are authorized by documentation.** See [AGENTS.md](AGENTS.md), [security](SECURITY.md), and the [L0–L3 safety policy](docs/SAFETY.md).
@@ -103,7 +103,7 @@ The **earlier partial copy** ends inside `$DEVICES` and has no `$SIGNALS` sectio
 | 🧪 Embedded preview | Run and replay actual product scenes inside the lab with focus/error/performance instrumentation |
 | 🛡️ Recovery | A minimal independent path, not coupled to experimental UI or privileged features |
 
-**Current state:** architecture and 12 planned GitHub tickets filed; no native Rust UI, renderer selection or finished game/media integration implemented. [Full UI architecture](docs/UI-PLATFORM.md) · [Technology decision](docs/decisions/ADR-001-RUST-UI-PLATFORM.md) · [Implementation tickets](docs/UI-TICKETS.md).
+**Current state:** Rust headless core, synthetic board model, semantic input/scene replay and Cargo workspace committed. The actual native GUI renderer, embedded preview, TV compositor and media integration are **not implemented or physically verified**. [Full UI architecture](docs/UI-PLATFORM.md) · [Technology decision](docs/decisions/ADR-001-RUST-UI-PLATFORM.md) · [Implementation tickets](docs/UI-TICKETS.md).
 
 ## 🧪 Current progress
 
@@ -178,3 +178,20 @@ The [chip documentation index](research/chips/INDEX.md) links **11 individual co
 ### Source variant policy
 
 When a GenCAD part number, signal name or function differs from community accounts, **retain both exact claims**, their source revisions, manufacturer cross-references and an explicit unresolved status. [Chip variants and discrepancies](research/chips/VARIANTS.md) · [Structured variant records](research/chips/VARIANTS.json) · [Winbond community BIOS alternative](research/chips/winbond-w25q128jv-community.md) · [Macronix community SIO alternative](research/chips/macronix-mx25l4006e-community.md). No firmware binaries or physical wiring actions are authorized by these records.
+
+
+## Audit remediation and developer commands (2026-11-21)
+
+The [remediation register](docs/AUDIT-REMEDIATION.md) separates implemented offline slices from unverified CI, missing security services, hardware prerequisites and license decisions. The canonical backlog has **155 tasks with no generic acceptance criteria**; all remain planned pending complete acceptance evidence.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+python tools/sim_experiment.py experiments/examples/fan-tach-loss.json
+python tools/fingerprint_plan.py fixtures/board-fingerprint.example.json
+cargo test --workspace --all-targets
+cargo run -p bc250ctl -- simulate nominal_boot
+cargo run -p bc250ctl -- scene-replay
+```
+
+**The Rust tests require an installed toolchain; passing CI is not yet confirmed.** These tools remain L0 synthetic/offline and are not approved for physical board operation. The repository has no selected top-level redistribution license; consult [licensing](docs/LICENSING.md) before distribution.
