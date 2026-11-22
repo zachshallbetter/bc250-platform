@@ -17,8 +17,10 @@ Capture hardware revision, BIOS/SMU versions, kernel and Mesa/ROCm revisions, cl
 ## Interfaces
 TV: game/controller UX. Phone: health and approvals. Engineering console: full logs and provenance. Shared backend; separate access controls.
 
-## Initial stack
-Python controller and analysis, Rust restricted worker when implemented, SQLite metadata, Git versioning, versioned binary/artifact storage. These are design decisions, not implemented claims.
+## Target stack and migration
+**Rust-first application/service core** (shared typed scene/action state, headless experiment client, device and capability projections), Rust restricted worker when independently authenticated, SQLite metadata, Git and versioned artifacts. `egui/eframe` for engineering panels and a renderer-neutral `wgpu` scene are candidates, **not chosen tooling** until a comparative experiment spike. Established Linux graphics, media and upstream driver ecosystems retain their native languages.
+
+**Existing reality:** GenCAD tools and the simulation-only runner are implemented in Python and remain authoritative reference fixtures until a Rust port proves parity. The production controller, UI renderer, isolated worker and hardware recovery are not implemented.
 
 ## Cross-cutting capability services
 
@@ -33,3 +35,8 @@ All three initiatives share controller authentication, immutable artifact storag
 
 ## Implemented offline safety prototype (November 2026)
 The [simulator runner](../tools/sim_experiment.py) accepts only explicitly enumerated synthetic scenarios through L0 simulation manifests. The declared permission level, target environment, approval ID and success criteria are checked before execution. Evidence JSON is marked `MODEL_ONLY` and has a validating schema. **This is a policy prototype, not the authenticated production controller described above.** Runtime privileges, independent recovery, signed manifests, secure artifact retention, hardware adapters and real-world deadlines have not been implemented.
+
+
+## Shared instrumented UI / game-media runtime
+[Instrumented UI platform](UI-PLATFORM.md) · [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md) · [12 filed tickets](UI-TICKETS.md).
+The same original scene/component implementation runs in desktop laboratory preview and TV presentation; inspection, frame/focus metrics, input replay, evidence grades and simulated fault injection attach to the scene without cloning application logic. Engineering panels and TV presentation are UI modes, **not** authorization levels. LAB owns trusted experiment decisions; CAP owns capability/evidence classification; CONSOLE-008 owns the optional original console content; MEDIA2 owns tested playback/codec/streaming backends. No live BC-250 UI or physical measurement is yet claimed.
