@@ -1,6 +1,6 @@
 # BC-250 BIOS P3.00: offline image findings
 
-**Status:** reproduced offline from two image files with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.1). Nothing here has been checked on a physical board: no image was read from or written to a BC-250, and no setting has been observed to change hardware. Ticket: [CAP-016](https://github.com/zachshallbetter/bc250-platform/issues/92). Follow-ups: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93) PSP/SMU/APCB inventory, [CAP-018](https://github.com/zachshallbetter/bc250-platform/issues/94) setting-to-consumer evidence, [CAP-019](https://github.com/zachshallbetter/bc250-platform/issues/95) NCT6686D initialization, [CAP-020](https://github.com/zachshallbetter/bc250-platform/issues/108) SMU behavior model, [CAP-021](https://github.com/zachshallbetter/bc250-platform/issues/109) PSP boot-chain model.
+**Status:** reproduced offline from two image files with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.1; menus, modules and NVRAM unchanged under 0.2). Nothing here has been checked on a physical board: no image was read from or written to a BC-250, and no setting has been observed to change hardware. Ticket: [CAP-016](https://github.com/zachshallbetter/bc250-platform/issues/92). Follow-ups: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93) PSP/SMU/APCB inventory, [CAP-018](https://github.com/zachshallbetter/bc250-platform/issues/94) setting-to-consumer evidence, [CAP-019](https://github.com/zachshallbetter/bc250-platform/issues/95) NCT6686D initialization, [CAP-020](https://github.com/zachshallbetter/bc250-platform/issues/108) SMU behavior model, [CAP-021](https://github.com/zachshallbetter/bc250-platform/issues/109) PSP boot-chain model.
 
 ## Sources
 
@@ -22,7 +22,7 @@ The images came to this project as files from the maintainer; the upstream repos
 | DXE volume | `0xAE0000` | 3.125 MiB | LZMA-compressed modules |
 | PEI / recovery volume | `0xE00000` | 2 MiB | Nested volume with PEIMs and SEC/PEI core |
 
-No level-2 directory pointer (PSP type `0x40` or BIOS type `0x70`) is present. Public PSP documentation names type `0x08` and `0x12` as SMU firmware and BIOS type `0x60` as the APCB (memory/AGESA configuration block); this extractor records only the numeric types, sizes and offsets, and those names are **unconfirmed here** (CAP-017).
+No level-2 directory pointer (PSP type `0x40` or BIOS type `0x70`) is present. Per-entry hashes, header versions, signing flags and PSPTool's type names (SMU_OFFCHIP_FW for `0x08`, APCB for `0x60`, and so on; source names, unconfirmed here) are in [PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md) (CAP-017).
 
 ## UEFI modules
 
@@ -69,13 +69,13 @@ This matches the patch bytes published in the community `CHIPSETMENU.md` exactly
 
 Reported by maintainer-supplied research; revisions not pinned and claims not checked by this project:
 
-- An SMU reverse-engineering effort reports extracting `SMU_OFFCHIP_FW` entries from BC-250 BIOS images and identifying Xtensa code, version 88.6.0 (CAP-017).
+- An SMU reverse-engineering effort reports extracting `SMU_OFFCHIP_FW` entries from BC-250 BIOS images and identifying Xtensa code, version 88.6.0. Location, version bytes (`0.58.6.0`) and the bytes of entry `0x08` now agree by hash at a pinned revision; the Xtensa claim is still unchecked ([PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md#smu-cross-check-against-the-community-project), CAP-017).
 - A BIOS comparison project reports matching CBS `AmdSetup` offsets for IOMMU, UMA and memory clock against NVRAM read from a real board, which would be an independent check of the decoding above (CAP-018).
 - Board notes report that enabling SVM and IOMMU makes AGESA create an IVRS ACPI table and an IOMMU at PCI `00:00.2` (CAP-018, FW-004).
-- P2.00 (`ee6150dfed33…`) and P5.00 (`0d6f136cb120…`) images are reported with published hashes; neither has been profiled (CAP-017).
+- P2.00 (`ee6150dfed33…`) and P5.00 (`0d6f136cb120…`) images are reported with published hashes; neither has been profiled; blocked until the images are available (CAP-017).
 
 ## Limits
 
 - Derived from image files; not evidence that either image is installed on any board.
-- No firmware is executed or emulated. PSP/SMU entries are located, not decoded, verified or signature-checked.
+- No firmware is executed or emulated. PSP/SMU entries are located, hashed and their headers read; they are not decoded, decompressed or signature-checked.
 - The workbench applies menu rules to an ephemeral copy of the variables; which code consumes a stored value, and its hardware effect, are unmodeled (CAP-018).

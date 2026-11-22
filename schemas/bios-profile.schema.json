@@ -58,6 +58,7 @@
       "properties": {
         "efs_offset": {"type": ["integer", "null"]},
         "efs_pointers": {"type": "object", "additionalProperties": {"type": ["integer", "null"]}},
+        "source_names": {"description": "Public source and pinned revision of every entry source_name and of the header layout.", "type": "string"},
         "directories": {"type": "array", "items": {"$ref": "#/$defs/amd_directory"}}
       }
     },
@@ -147,9 +148,57 @@
         "valid": {"type": "boolean"},
         "checksum": {"type": "integer"},
         "entry_count": {"type": "integer", "minimum": 0, "maximum": 256},
-        "entries": {"type": "array", "items": {"type": "object", "required": ["type", "size", "offset"]}},
+        "entries": {"type": "array", "items": {"$ref": "#/$defs/amd_entry"}},
         "children": {"type": "array", "items": {"$ref": "#/$defs/amd_directory"}}
       }
+    },
+    "amd_entry": {
+      "description": "One PSP or BIOS directory entry. Metadata only: no entry bytes are copied into a profile.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "source_name", "entry_class", "flags", "subprogram", "instance", "size", "offset",
+                   "address_mode", "content_status", "sha256", "header"],
+      "properties": {
+        "type": {"type": "integer", "minimum": 0, "maximum": 255},
+        "source_name": {"description": "Type name as the public source in amd_layout.source_names gives it, or UNKNOWN. Not confirmed by this project.", "type": "string"},
+        "entry_class": {"description": "Source classification of the entry's format.", "enum": ["header", "public_key", "key_store", "no_header", "directory"]},
+        "flags": {"type": "integer", "minimum": 0, "maximum": 65535},
+        "subprogram": {"type": "integer", "minimum": 0, "maximum": 255},
+        "instance": {"type": "integer", "minimum": 0, "maximum": 15},
+        "region_type": {"type": "integer", "minimum": 0, "maximum": 255},
+        "destination": {"type": "integer", "minimum": 0},
+        "size": {"type": "integer", "minimum": 0},
+        "offset": {"type": ["integer", "null"], "minimum": 0},
+        "address_mode": {"enum": ["physical", "relative_to_bios", "relative_to_directory", "relative_to_slot"]},
+        "content_status": {"enum": ["hashed", "no_location", "zero_size", "out_of_bounds", "UNKNOWN"]},
+        "sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "header": {"$ref": "#/$defs/amd_entry_header"}
+      }
+    },
+    "amd_entry_header": {
+      "description": "AMD firmware header fields (0x100-byte layout per the pinned source). UNKNOWN keeps entries that did not parse.",
+      "oneOf": [
+        {"type": "object", "additionalProperties": false, "required": ["status"],
+         "properties": {"status": {"enum": ["not_expected", "erased"]}}},
+        {"type": "object", "additionalProperties": false, "required": ["status", "reason"],
+         "properties": {"status": {"const": "UNKNOWN"}, "reason": {"type": "string"}}},
+        {"type": "object", "additionalProperties": false,
+         "required": ["status", "magic", "version", "version_bytes", "size_signed", "rom_size", "encrypted",
+                      "compressed", "signed", "signature_type", "signature_key_id"],
+         "properties": {
+           "status": {"const": "parsed"},
+           "magic": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+           "version": {"description": "Header bytes 0x60..0x63 most significant first, each in hex, dot-separated (PSPTool's readable form).", "type": "string"},
+           "version_bytes": {"type": "string", "pattern": "^[0-9a-f]{8}$"},
+           "size_signed": {"type": "integer", "minimum": 0},
+           "rom_size": {"type": "integer", "minimum": 0},
+           "encrypted": {"type": "boolean"},
+           "compressed": {"type": "boolean"},
+           "signed": {"type": "boolean"},
+           "signature_type": {"enum": ["SHA256", "SHA384", null]},
+           "signature_key_id": {"description": "Fingerprint of the signing key named in the header; not a verified signature.", "type": ["string", "null"], "pattern": "^[0-9a-f]{32}$"}
+         }}
+      ]
     },
     "condition": {
       "type": "object",
