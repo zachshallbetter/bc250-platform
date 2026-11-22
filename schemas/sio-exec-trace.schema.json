@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zachshallbetter/bc250-platform/schemas/sio-exec-trace.schema.json",
+  "title": "BC-250 BIOS PEIM executed against a virtual Super I/O interface",
+  "description": "Output of tools/sio_exec.py: the ordered port, MMIO, PEI-service and memory-fault events of one sandboxed emulator run, with a SHA-256 over their canonical serialization. Host firmware executed against a model; not hardware evidence.",
+  "type": "object",
+  "required": ["schema_version", "record_kind", "label", "runner", "worker", "environment", "supported_services",
+               "emulator", "sandbox", "limits", "model", "input", "result", "events", "hashes", "evidence",
+               "limitations"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "record_kind": {"const": "bc250_sio_exec_trace"},
+    "label": {"const": "host firmware executed against a virtual SIO interface"},
+    "runner": {"$ref": "#/$defs/tool"},
+    "worker": {"$ref": "#/$defs/tool"},
+    "environment": {
+      "type": "object",
+      "required": ["pei_services", "sio_model", "ecam_model", "cpu_environment"],
+      "additionalProperties": {"type": "string"}
+    },
+    "supported_services": {"type": "array", "items": {"type": "string"}},
+    "emulator": {
+      "type": ["object", "null"],
+      "required": ["name", "binding_version", "core_version"],
+      "additionalProperties": false,
+      "properties": {"name": {"const": "unicorn"}, "binding_version": {"type": "string"},
+                     "core_version": {"type": "string"}}
+    },
+    "sandbox": {
+      "description": "Sandbox the worker ran in. null only for in-process unit tests of synthetic code; tools/sio_exec.py never runs firmware without one.",
+      "type": ["object", "null"],
+      "required": ["backend", "profile_sha256", "denied"],
+      "additionalProperties": false,
+      "properties": {"backend": {"type": "string"}, "profile_sha256": {"$ref": "#/$defs/sha256"},
+                     "denied": {"type": "array", "items": {"type": "string"}, "minItems": 1}}
+    },
+    "limits": {
+      "type": "object",
+      "required": ["max_instructions", "max_guest_bytes", "wall_clock_seconds", "cpu_seconds", "max_rss_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "max_instructions": {"type": "integer", "minimum": 1},
+        "max_guest_bytes": {"type": "integer", "minimum": 1},
+        "wall_clock_seconds": {"type": "number", "exclusiveMinimum": 0},
+        "cpu_seconds": {"type": "integer", "minimum": 1},
+        "max_rss_bytes": {"type": "integer", "minimum": 1}
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": ["sio", "read_default", "chip_id", "ecam_registers"],
+      "additionalProperties": false,
+      "properties": {"sio": {"type": "string"}, "read_default": {"$ref": "#/$defs/byte"},
+                     "chip_id": {"type": "string"}, "ecam_registers": {"type": "array", "items": {"type": "string"}}}
+    },
+    "input": {
+      "type": "object",
+      "required": ["module", "payload_format", "payload_sha256", "payload_size", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "module": {"type": "object", "required": ["name"]},
+        "payload_format": {"const": "te"},
+        "payload_sha256": {"$ref": "#/$defs/sha256"},
+        "payload_size": {"type": "integer", "minimum": 1},
+        "source": {
+          "type": ["object", "null"],
+          "required": ["file_name", "sha256", "size"],
+          "properties": {"file_name": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"},
+                         "size": {"type": "integer"}}
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "required": ["status", "stop"],
+      "properties": {
+        "status": {"enum": ["returned", "stopped"]},
+        "stop": {
+          "type": ["object", "null"],
+          "required": ["reason", "detail", "eip"],
+          "properties": {
+            "reason": {"enum": ["unexpected_io", "unexpected_mmio", "unsupported_service", "unsupported_instruction",
+                                "unmapped_memory", "protected_memory", "write_to_code", "instruction_limit",
+                                "emulator_error", "load_error", "wall_clock_limit", "cpu_limit",
+                                "host_memory_limit", "worker_failure"]},
+            "detail": {"type": "string"},
+            "eip": {"type": ["integer", "null"]}
+          }
+        },
+        "return_status": {"type": ["integer", "null"]},
+        "instructions": {"type": "integer", "minimum": 0}
+      },
+      "if": {"properties": {"status": {"const": "returned"}}},
+      "then": {"properties": {"stop": {"type": "null"}}, "required": ["return_status", "instructions"]},
+      "else": {"properties": {"stop": {"type": "object"}}}
+    },
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "hashes": {
+      "type": "object",
+      "required": ["canonicalization", "trace_sha256", "sio_port_trace_sha256"],
+      "additionalProperties": false,
+      "properties": {"canonicalization": {"type": "string"}, "trace_sha256": {"$ref": "#/$defs/sha256"},
+                     "sio_port_trace_sha256": {"$ref": "#/$defs/sha256"}}
+    },
+    "repeat": {
+      "type": "object",
+      "required": ["runs", "distinct_trace_sha256"],
+      "properties": {"runs": {"type": "integer", "minimum": 1},
+                     "distinct_trace_sha256": {"type": "array", "items": {"$ref": "#/$defs/sha256"}}}
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {"origin": {"const": "emulated_execution"}, "verification": {"const": "unverified"},
+                     "availability": {"type": "string"}, "risk_level": {"const": "L0"}}
+    },
+    "limitations": {"type": "array", "items": {"type": "string"}, "minItems": 1}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "byte": {"type": "integer", "minimum": 0, "maximum": 255},
+    "tool": {"type": "object", "required": ["tool", "version"], "additionalProperties": false,
+             "properties": {"tool": {"type": "string"}, "version": {"type": "string"}}},
+    "event": {
+      "type": "object",
+      "required": ["seq", "kind"],
+      "properties": {
+        "seq": {"type": "integer", "minimum": 0},
+        "kind": {"enum": ["io", "mmio", "pei_service", "memory_fault"]}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "io"}}},
+         "then": {"required": ["dir", "port", "size", "value", "eip", "device"],
+                  "properties": {"dir": {"enum": ["in", "out"]}, "port": {"type": "integer", "minimum": 0, "maximum": 65535},
+                                 "size": {"enum": [1, 2, 4]}, "value": {"type": ["integer", "null"]},
+                                 "device": {"enum": ["sio_config", null]}}}},
+        {"if": {"properties": {"kind": {"const": "mmio"}}},
+         "then": {"required": ["dir", "address", "size", "value", "eip", "device"],
+                  "properties": {"dir": {"enum": ["read", "write"]}, "address": {"type": "integer"},
+                                 "size": {"type": "integer"}, "value": {"type": ["integer", "null"]},
+                                 "device": {"enum": ["fch_lpc_bridge", null]}}}},
+        {"if": {"properties": {"kind": {"const": "pei_service"}}},
+         "then": {"required": ["name", "supported"],
+                  "properties": {"name": {"type": "string"}, "supported": {"type": "boolean"}}}},
+        {"if": {"properties": {"kind": {"const": "memory_fault"}}},
+         "then": {"required": ["access", "address", "size", "eip"],
+                  "properties": {"access": {"enum": ["read", "write", "fetch"]}}}}
+      ]
+    }
+  }
+}
