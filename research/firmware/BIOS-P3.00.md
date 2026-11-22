@@ -33,7 +33,7 @@ No level-2 directory pointer (PSP type `0x40` or BIOS type `0x70`) is present. P
 - Super I/O and fans: `NCT6686DPeiInit`, `FanTuningPei`, `FanTuningDxe`, `SioDxeInit`, `GenericSio`, `SioDynamicSetup`
 - ACPI / SMBIOS: `ACPI`, `AmdAcpiDxe`, `AcpiS3SaveDxe`, `Smbios`, `SmbiosBoard`, `AmdSmbiosDxe`
 
-The BIOS itself initializes the NCT6686D (`NCT6686DPeiInit`, `FanTuning*`). That is separate from the Super I/O's own program in the `SIO1_R` flash, which is not part of this image and remains unknown (FW-001).
+The BIOS itself initializes the NCT6686D (`NCT6686DPeiInit`, `FanTuning*`; recovered writes and fan curves in [NCT6686D BIOS initialization](NCT6686D-BIOS-INIT.md)). That is separate from the Super I/O's own program in the `SIO1_R` flash, which is not part of this image and remains unknown (FW-001).
 
 ## Setup menus
 
