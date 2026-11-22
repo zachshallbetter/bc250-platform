@@ -20,7 +20,7 @@ The research goal is to **recover practical capability**, not assume that shared
 | Backlog-only tasks | **66** | Work has been abandoned |
 | Hardware sources indexed | **9** | All nine fully verified |
 | Uploaded GenCAD | **2,163** components; **1,446** nets; **9,617** node memberships | Electrically verified connectivity or physical PCB match |
-| Simulator | Data parser and fixture tests exist | A BC-250 virtual machine exists |
+| Simulator | Source graph, input-driven synthetic state machine and Rust headless scaffold | A hardware-calibrated BC-250 virtual machine exists |
 
 ### Six engineering outcomes
 
@@ -98,13 +98,13 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 | GenCAD inventory parser | Initial code | [Read-only parser](../tools/gencad.py), synthetic fixture/test |
 | Source provenance | Cataloged | Pinned upstream GitHub blob SHAs where known |
 | Physical commissioning | Not started / not verified here | None |
-| Simulator state machines and virtual PCI device | Planned | No implementation |
+| Synthetic state machine / virtual PCI device | L0 state machine implemented / PCI device planned | Python engine, Rust headless scaffold; no QEMU device |
 | SMU/VCN/GPU functional unlocks | Research only | No reproduction on our board |
 | Independent hardware recovery | Required, unproven | No recovery drill |
 
 ## Recommended next deliverable
 
-**Next engineering slice:** preserve the now-complete GenCAD source graph and provenance, strengthen malformed-input handling, build a state-driven synthetic power/fan model with explicit input faults, unify evidence and UI event contracts, and compare synthetic vs future authorized physical traces. The complete `$SIGNALS` data is already archived privately.
+**Next engineering slice:** verify Cargo compilation and Python/Rust parity in CI, turn the source-level netlist into an explicit typed board graph API, test shared scene behavior in actual UI renderers, and build authenticated evidence persistence. The synthetic power/fan state engine and evidence classification v0.1 are now committed; physical traces remain future work.
 
 Avoid a cycle-accurate GPU emulator until a small, falsifiable target and good hardware traces justify its cost.
 
@@ -120,3 +120,8 @@ Third-party boardviews, copyrighted datasheets and firmware binaries are not aut
 ## Engineering workbench to console — shared runtime direction
 
 A Rust-first [instrumented UI platform](UI-PLATFORM.md) is now specified, with [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md) and [12 filed implementation tickets](UI-TICKETS.md). The same original product scenes are intended to run within a testbench preview, then as controller-first fullscreen game/media UI. The lab adds hardware graph exploration, experiment authoring, telemetry, differential traces, replay and synthetic fault tests. Presentation mode does not change LAB/PLAT safety permissions, and no Rust workbench or TV compositor is claimed implemented yet.
+
+
+## Latest audit remediation
+
+[Audit remediation and unresolved gates](AUDIT-REMEDIATION.md) · [canonical evidence contract](EVIDENCE-CONTRACT.md) · [Rust workspace](../Cargo.toml). The backlog has 155 distinct tasks; previous 82 generic acceptance sets were rewritten as domain-specific observable success/failure criteria. **No tickets are treated as completed solely by this remediation.** Rust compilation and full repository CI remain unverified in this environment.
