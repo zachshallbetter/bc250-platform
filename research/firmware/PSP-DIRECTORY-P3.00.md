@@ -26,7 +26,7 @@ Identical in the stock and the CHIPSETMENU image: every entry has the same offse
 
 | Dir | Type | Source name (PSPTool) | Offset | Size | SHA-256 | Header version | Signing / flags | Key id |
 |---|---|---|---|---|---|---|---|---|
-| $PSP | `0x01` | PSP_FW_BOOT_LOADER | `0x8e0400` | `0xa800` | `9c428e418aed…` | UNKNOWN | signed field `0xad8b47bd` is not 0, 1 or `0xffff0000` | — |
+| $PSP | `0x01` | PSP_FW_BOOT_LOADER | `0x8e0400` | `0xa800` | `9c428e418aed…` | UNKNOWN | header size `0xd1fea445` runs past the image | — |
 | $PSP | `0x02` | PSP_FW_TRUSTED_OS | `0x8eac00` | `0x14350` | `fc6459ae7833…` | `0.1C.0.2` | SHA256 | `5a3587b5…` |
 | $PSP | `0x08` | SMU_OFFCHIP_FW | `0x8ff000` | `0x40200` | `6a3da1ef6024…` | `0.58.6.0` | SHA256 | `8b8df41e…` |
 | $PSP | `0x09` | SEC_DBG_PUBLIC_KEY | `0x93f200` | `0x440` | `347eb437947a…` | no header expected (public key) | — | — |
@@ -40,7 +40,7 @@ Identical in the stock and the CHIPSETMENU image: every entry has the same offse
 | $PSP | `0x32` | ABL2 | `0x9abb00` | `0x3f70` | `7bec60035bd5…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
 | $PSP | `0x33` | ABL3 | `0x9afb00` | `0xa160` | `a29f61ad3c67…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
 | $PSP | `0x34` | ABL4 | `0x9b9d00` | `0x9fe0` | `8ae6efffc2d1…` | `21.11.26.0` | SHA256, compressed | `663ca522…` |
-| $PSP | `0x44` | FW_XHCI | `0x9c3d00` | `0x6610` | `4d8b8d271acc…` | `0.0.0.1` | SHA256 | `9ace85d9…` |
+| $PSP | `0x44` | FW_XHCI | `0x9c3d00` | `0x6610` | `4d8b8d271acc…` | `0.0.0.1`, then `3.29.83.13`, `3.19.58.37` | SHA256 (all three) | `9ace85d9…` |
 | $PSP | `0x45` | TOS_SECURITY_POLICY | `0x9ca400` | `0x6e0` | `272514c082e6…` | `B.51.1.16` | SHA256 | `96ea7cfe…` |
 | $PSP | `0x4f` | UMC_FW | `0x9cab00` | `0x10200` | `4435c945ce91…` | `81.2.12.0` | SHA256 | `39bfc192…` |
 | $PSP | `0x50` | BL_PUBLIC_KEY | `0x9dad00` | `0xdd0` | `78c3fe9b99ca…` | `30.1C.0.1` | SHA384 | `ffc8acd4…` |
@@ -54,9 +54,40 @@ Full hashes and key ids are in the exports. Every location is a physical (`0xFF�
 
 Observations:
 
-- The type `0x01` entry does not fit the header layout: there is no `$PS1` magic at `0x10` and the signed field is out of range. PSPTool applies the same check, so it would reject this header too. Cause unknown; recorded as UNKNOWN.
+- The type `0x01` entry does not fit the header layout. It has no `$PS1` magic at `0x10`, its declared header size (`0xd1fea445`) is far larger than the 16 MiB image, and its signed field (`0xad8b47bd`) is out of range. The header checks run in PSPTool's order, so the recorded reason is the size overflow PSPTool also reports. The bytes may be encrypted or use a different header format; the cause is unknown, so the header is recorded as UNKNOWN. The entry's hash is kept.
 - Both SMU entries (`0x08`, `0x12`) read version `0.58.6.0` and name the same signing key id, but their bytes differ.
+- The `FW_XHCI` slot (`0x44`, `0x6610` bytes) holds three `$PS1`-headed files back to back, with header sizes `0x210`, `0x3200` and `0x3200`. Together they fill the slot exactly (`bytes_after_headers: 0`). All three are signed with the same key id and are uncompressed and unencrypted. The first wraps a `0x10`-byte signed body (version `0.0.0.1`); the other two each sign `0x3000` bytes (versions `3.29.83.13` and `3.19.58.37`). The profile records the second and third as `following_headers`. What reads each file at runtime is unknown.
+- The second SMU entry (`0x12`) has 343 nonzero bytes, 264 of them after its header; the rest is zero.
 - `UMC_FW` (`0x4f`) has zero magic where the other headers carry `$PS1`, yet its remaining fields parse consistently.
+
+## Reconciliation with PR #96 (subsystem inventory)
+
+Draft [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96) (branch `research/bc250-subsystem-inventory`, commit `e6bc26e`) is a separate research pass over the same two images. Its `research/firmware/registry.json` hashes eight ranges using extractor 0.1 offsets, and it ran PSPTool at the same pinned commit `bf7f6bd`. This section cross-checks the two passes; PR #96's files are cited, not edited. I could not run PSPTool here (installing it was refused in this session), so the PSPTool column is PR #96's recorded output, checked against PSPTool's source at the same commit.
+
+| PR #96 registry `artifact_id` | Entry here | Offset / size | SHA-256 | Header |
+|---|---|---|---|---|
+| `psp-bootloader` | `$PSP 0x01` | agree | **equal** | Here: UNKNOWN (header size overflow). PSPTool: same rejection, entry omitted |
+| `psp-trusted-os` | `$PSP 0x02` | agree | **equal** | `0.1C.0.2` both |
+| `smu-offchip-1` | `$PSP 0x08` | agree | **equal** | `0.58.6.0` both |
+| `smu-offchip-2` | `$PSP 0x12` | agree | **equal** | `0.58.6.0` both; PR #96's 343 nonzero bytes reproduced |
+| `fch-xhci-slot` | `$PSP 0x44` | agree | **equal** | `0.0.0.1` both for the first header; this pass also reads two more (below) |
+| `apcb-primary` | `$BHD 0x60` | agree | **equal** | no header expected; PR #96's APCB group walk is not repeated here |
+| `bios-reset` | `$BHD 0x62` | agree | **equal** | no header expected |
+| `apcb-backup` | `$BHD 0x63` | agree | **equal** | no header expected; PR #96's "erased" result agrees with the all-`FF` range |
+
+Both passes also agree that every entry is identical in the stock and modified images, and that `$BHD 0x61` has no flash location.
+
+Discrepancies PR #96 flagged:
+
+- **Type `0x01` bootloader.** PSPTool reads the header size at `0x6c` before it checks the signed field. Here that size is `0xd1fea445`, so PSPTool stops with "header size overflows" and leaves the entry out (PR #96 counts 18 PSP entries). Extractor 0.2 now runs the checks in the same order and records the same reason, while keeping the entry and its hash. The two parsers agree; the open question is the format of these bytes.
+- **xHCI slot (26,128 bytes) versus the 528-byte wrapper.** PSPTool sizes the file by its first header (`rom_size` `0x210` = `0x100` header + `0x10` body + `0x100` signature), so it reports only that one. The slot actually holds two more signed files of `0x3200` bytes each, which together account for every byte of the slot. That resolves the size difference; the roles of the three files remain open.
+
+Registry entries that should change once both PRs land (left for PR #96's owner):
+
+- `fch-xhci-slot`: replace the "remaining slot bytes need explanation" limitation with the three-header layout (`0x210` + `0x3200` + `0x3200`, versions `0.0.0.1`, `3.29.83.13`, `3.19.58.37`, one shared key id), and keep the runtime-use question.
+- `psp-bootloader` and `local_observations` (PSPTool, `bootloader_warning`): record that extractor 0.2 reaches PSPTool's rejection for the same reason (header size `0xd1fea445`) and keeps the entry as UNKNOWN.
+- `sources.bios-profile` and each artifact's `extraction_method`: once this PR merges, point them at extractor 0.2, which records these hashes and header fields directly.
+- The PR #96 checklist item that asks for both discrepancies to be resolved: the xHCI half is answered here; the bootloader header format is still open.
 
 ## SMU cross-check against the community project
 
@@ -76,7 +107,7 @@ None of this is verified on a board, and none of it decodes SMU messages.
 
 - P2.00 and P5.00: **blocked**. No image is available to this project; their published hashes (`ee6150dfed33…`, `0d6f136cb120…`, as reported in BIOS-P3.00.md) have not been matched.
 - APCB (`0x60`) and BIOS (`0x62`) contents are hashed, not decoded. Decoding APCB memory parameters is out of CAP-017's scope.
-- No signature is verified, so the signed flags and key ids show what the headers claim, not that any signature is valid.
+- This project's code verifies no signature, so its signed flags and key ids show only what the headers claim. PR #96 reports a separate PSPTool run that verified three wrapper signatures against keys found inside the images (see below); that is not a factory trust anchor.
 
 ## Limits
 
