@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
-def analyze(path, selected_components=(), selected_nets=(), max_peers=24):
+def analyze(path, selected_components=(), selected_nets=(), max_peers=24, include_graph=False):
     src = Path(path)
     raw = src.read_bytes()
     lines = raw.decode('utf-8', errors='replace').splitlines()
@@ -176,7 +176,38 @@ def analyze(path, selected_components=(), selected_nets=(), max_peers=24):
               'shape_pins': sum(map(len, shapes.values())),
               'pads': pad_count, 'devices': len(devices),
               'signals': len(signals), 'nodes': sum(map(len, signals.values()))}
-    return {'source': {'filename': src.name, 'bytes': len(raw), 'lines': len(lines),
+    if include_graph and errors:
+        raise ValueError('Refusing graph export from invalid or truncated GenCAD source')
+    graph = None
+    if include_graph:
+        graph = {
+            'schema_version': '0.1',
+            'origin': 'external_source',
+            'source_sha256': hashlib.sha256(raw).hexdigest(),
+            'physical_electrical_validation': False,
+            'components': [
+                {
+                    'ref': ref,
+                    'shape': meta.get('shape', [None])[0],
+                    'device_key': meta.get('device', [None])[0],
+                    'part_claim': devices.get(meta.get('device', [None])[0]),
+                }
+                for ref, meta in sorted(components.items())
+            ],
+            'signals': [
+                {
+                    'name': name,
+                    'is_no_connect_group': name.upper() == 'NC',
+                    'nodes': [
+                        {'component': comp, 'pin': pin}
+                        for comp, pin in nodes
+                    ],
+                }
+                for name, nodes in sorted(signals.items())
+            ],
+        }
+
+    report = {'source': {'filename': src.name, 'bytes': len(raw), 'lines': len(lines),
                        'sha256': hashlib.sha256(raw).hexdigest()},
             'header': header, 'sections': sections, 'closed_sections': closed,
             'counts': counts, 'complete': not errors, 'issues': errors,
@@ -188,6 +219,9 @@ def analyze(path, selected_components=(), selected_nets=(), max_peers=24):
             'caveats': ['Node membership is not an electrically verified schematic.',
                         'NC is a no-connect group, never an electrically shared net.',
                         'Board revision, voltage, safe wiring and sequencing remain unverified.']}
+    if graph is not None:
+        report['graph'] = graph
+    return report
 
 
 def main(argv=None):
@@ -197,9 +231,10 @@ def main(argv=None):
     parser.add_argument('--net', action='append', default=[])
     parser.add_argument('--output', type=Path)
     parser.add_argument('--strict', action='store_true')
+    parser.add_argument('--graph', action='store_true', help='include full source-only graph; refuses malformed inputs')
     args = parser.parse_args(argv)
     try:
-        report = analyze(args.input, args.component, args.net)
+        report = analyze(args.input, args.component, args.net, include_graph=args.graph)
     except ValueError as exc:
         parser.error(str(exc))
     content = json.dumps(report, indent=2) + '\n'
