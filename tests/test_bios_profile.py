@@ -66,7 +66,7 @@ class BiosProfileTests(unittest.TestCase):
     def test_directory_entry_inventory(self):
         psp, bhd = self.stock["amd_layout"]["directories"]
         self.assertEqual(len(psp["entries"]), len(fx.PSP_ENTRIES))   # nothing dropped
-        smu, key, bad, erased, past_end, relative = psp["entries"]
+        smu, key, bad, erased, past_end, relative, packed = psp["entries"]
         image = fx.build_image()
         self.assertEqual(smu["sha256"], bp.sha256(image[0x22000:0x22200]))
         self.assertEqual((smu["source_name"], smu["address_mode"]), ("SMU_OFFCHIP_FW", "physical"))
@@ -82,6 +82,10 @@ class BiosProfileTests(unittest.TestCase):
         self.assertEqual(past_end["header"]["status"], "UNKNOWN")
         self.assertEqual((relative["address_mode"], relative["offset"], relative["content_status"]),
                          ("relative_to_directory", None, "UNKNOWN"))
+        self.assertEqual(packed["header"]["rom_size"], 0x200)
+        self.assertEqual(packed["following_headers"], [smu["header"]])
+        self.assertEqual(packed["bytes_after_headers"], 0)
+        self.assertNotIn("following_headers", smu)
         apob, apcb = bhd["entries"]
         self.assertEqual((apob["content_status"], apob["destination"]), ("no_location", 0x1000))
         self.assertEqual((apcb["source_name"], apcb["header"]), ("APCB", {"status": "not_expected"}))

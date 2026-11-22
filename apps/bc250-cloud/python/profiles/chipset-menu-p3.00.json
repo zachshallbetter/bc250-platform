@@ -11,7 +11,7 @@
       "entry_class": "header",
       "flags": 0,
       "header": {
-       "reason": "signed field 0xad8b47bd is not 0, 1 or 0xffff0000",
+       "reason": "header size 0xd1fea445 runs past the image",
        "status": "UNKNOWN"
       },
       "instance": 0,
@@ -352,9 +352,38 @@
      },
      {
       "address_mode": "physical",
+      "bytes_after_headers": 0,
       "content_status": "hashed",
       "entry_class": "header",
       "flags": 0,
+      "following_headers": [
+       {
+        "compressed": false,
+        "encrypted": false,
+        "magic": "24505331",
+        "rom_size": 12800,
+        "signature_key_id": "9ace85d9b8084270af98d5483e11d800",
+        "signature_type": "SHA256",
+        "signed": true,
+        "size_signed": 12288,
+        "status": "parsed",
+        "version": "3.29.83.13",
+        "version_bytes": "03298313"
+       },
+       {
+        "compressed": false,
+        "encrypted": false,
+        "magic": "24505331",
+        "rom_size": 12800,
+        "signature_key_id": "9ace85d9b8084270af98d5483e11d800",
+        "signature_type": "SHA256",
+        "signed": true,
+        "size_signed": 12288,
+        "status": "parsed",
+        "version": "3.19.58.37",
+        "version_bytes": "03195837"
+       }
+      ],
       "header": {
        "compressed": false,
        "encrypted": false,
@@ -676,7 +705,7 @@
    "NVRAM default stores (StdDefaults/MfgDefaults contents)"
   ],
   "kind": "workbench",
-  "source_profile_sha256": "ef7714d932f8aa690eab833e36745a4ea35d65882af0a720eb8ee7aae9f582e2"
+  "source_profile_sha256": "6add5055a369c413e8ef6d482458b3e9d35b6a1791a59db45401f3e79581cc5b"
  },
  "extractor": {
   "tool": "tools/bios_profile.py",

@@ -113,9 +113,51 @@
       "source_name": "DEBUG_UNLOCK",
       "subprogram": 0,
       "type": 19
+     },
+     {
+      "address_mode": "physical",
+      "bytes_after_headers": 0,
+      "content_status": "hashed",
+      "entry_class": "header",
+      "flags": 0,
+      "following_headers": [
+       {
+        "compressed": false,
+        "encrypted": false,
+        "magic": "24505331",
+        "rom_size": 512,
+        "signature_key_id": "101112131415161718191a1b1c1d1e1f",
+        "signature_type": "SHA256",
+        "signed": true,
+        "size_signed": 256,
+        "status": "parsed",
+        "version": "0.58.6.0",
+        "version_bytes": "00580600"
+       }
+      ],
+      "header": {
+       "compressed": false,
+       "encrypted": false,
+       "magic": "24505331",
+       "rom_size": 512,
+       "signature_key_id": "101112131415161718191a1b1c1d1e1f",
+       "signature_type": "SHA256",
+       "signed": true,
+       "size_signed": 256,
+       "status": "parsed",
+       "version": "0.58.6.0",
+       "version_bytes": "00580600"
+      },
+      "instance": 0,
+      "offset": 141312,
+      "sha256": "cfcf84b78bad3bc93c10a68200a371af84b1da49a46ed7f17cc6506b422d793d",
+      "size": 1024,
+      "source_name": "FW_XHCI",
+      "subprogram": 0,
+      "type": 68
      }
     ],
-    "entry_count": 6,
+    "entry_count": 7,
     "offset": 135168,
     "signature": "$PSP",
     "valid": true,
@@ -221,7 +263,7 @@
  "modification": {
   "added_modules": [],
   "base_label": "synthetic-stock",
-  "base_sha256": "3ad61a3e1918500a12074e774007c5b920a04a20a380cabe29cc84c2a0dc753e",
+  "base_sha256": "999269575ce369ac19e362465b9f8934008aa3e1aa4e1f6f8bb6c6effef8a61f",
   "changed_modules": [
    "AMITSE",
    "Setup"
@@ -247,7 +289,7 @@
    }
   ],
   "other_label": "synthetic-modified",
-  "other_sha256": "d4843edf67de1f3754652065b9cb4f220d74086656cdcc6b0426e58ce91747a6",
+  "other_sha256": "6f2a48d042d3f602a6ebd9086904f891a4b731917bdf3dbac5536bc59a756994",
   "removed_modules": [],
   "top_level_tabs": {
    "base": [
@@ -490,7 +532,7 @@
  ],
  "source": {
   "file_name": "synthetic-modified.rom",
-  "sha256": "d4843edf67de1f3754652065b9cb4f220d74086656cdcc6b0426e58ce91747a6",
+  "sha256": "6f2a48d042d3f602a6ebd9086904f891a4b731917bdf3dbac5536bc59a756994",
   "size": 262144
  },
  "top_level_tabs": [

@@ -2,7 +2,8 @@
 
 Every byte is generated here: an AMD EFS with a PSP and a BIOS directory whose
 entries cover each inventory outcome (parsed header, key, parse failure, erased,
-unnamed type, out of bounds, unresolved address mode, no location), an AMI NVAR
+unnamed type, out of bounds, unresolved address mode, packed headers, no
+location), an AMI NVAR
 NVRAM volume (with an update chain and a nested StdDefaults store), and a
 firmware volume holding an LZMA-compressed "Setup" driver (HII strings + IFR)
 and an "AMITSE" module with a top-level page table. No vendor code or data.
@@ -169,6 +170,7 @@ def build_image(modified=False):
     image[0x22000:0x22200] = psp_header(signed=1)
     image[0x22200:0x22240] = b"\x01" * 0x40                # public key: no header expected
     image[0x22300:0x22400] = psp_header(signed=0xDEADBEEF)  # does not fit the header layout
+    image[0x22800:0x22C00] = psp_header(signed=1) * 2
     image[0x23000:0x23040] = b"$BHD" + struct.pack("<III", 0, 2, 0) \
         + struct.pack("<BBHIQQ", 0x61, 0, 0, 0, 0, 0x1000) + struct.pack("<BBHIQQ", 0x60, 0, 0, 0x40, 0x23100, 0)
     image[0x23100:0x23140] = b"APCB" + b"\0" * 0x3C
@@ -183,6 +185,7 @@ PSP_ENTRIES = (
     (0x77, 0x100, 0x22400),              # type with no source name, erased flash
     (0x02, 0x1000, 0x3F800),             # runs past the image end
     (0x13, 0x100, 2 << 62 | 0x100),      # relative-to-directory address: not resolved
+    (0x44, 0x400, 0x22800),              # two headers packed back to back in one entry
 )
 HEADER_KEY_ID = bytes(range(0x10, 0x20))
 
