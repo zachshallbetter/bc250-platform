@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""BC-250 cloud workbench: synthetic-only, bounded, Python standard-library HTTP.
+
+This service never connects to the physical BC-250, runs user commands, modifies
+firmware, or accepts hardware authorization. Public API results are MODEL_ONLY.
+"""
+from __future__ import annotations
+
+import hashlib
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+import os
+from pathlib import Path
+from socketserver import ThreadingMixIn
+from urllib.parse import urlsplit
+
+MODEL_VERSION = "python-control-v0.1"
+GENCAD_SHA = "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8"
+COMMUNITY_REV = "f4815845a768ed259693cc75282d6dca4660ba78"
+MAX_BODY = 8192
+SCENARIOS = (
+    "nominal_boot", "power_good_timeout", "fan_tach_loss",
+    "memory_training_failure", "flash_identity_conflict", "watchdog_timeout",
+)
+EXPECTED = {
+    "nominal_boot": ("ready", "power_good", "fan_ok", "memory_trained"),
+    "power_good_timeout": ("fault_detected", "safe_shutdown"),
+    "fan_tach_loss": ("fault_detected", "safe_shutdown"),
+    "memory_training_failure": ("fault_detected", "boot_blocked"),
+    "flash_identity_conflict": ("review_required", "variants_preserved"),
+    "watchdog_timeout": ("fault_detected", "safe_shutdown"),
+}
+DEFAULT_FAULT_TICKS = {"power_good_timeout": 2, "fan_tach_loss": 6, "watchdog_timeout": 7}
+CLAIMS = (
+    ("U25", "AMD APU / graphics", "AMD Robin", None),
+    ("BIOS_A1", "BIOS SPI flash", "Macronix MX25L12872FM2I-10G", "Winbond 25Q168JVSQ (literal community claim; possible typo)"),
+    ("SIO1_R", "Super I/O firmware flash", "Macronix MX25V4035FM2I", "Macronix MX25L4006E"),
+    ("UIO1", "fan and watchdog Super I/O", "Nuvoton NCT6686D(B)", None),
+    ("PUA1", "core / graphics regulator", "Renesas ISL69247IRAZ-T-C51", None),
+    ("PUIO1", "memory-I/O-labeled regulator", "Renesas ISL95712HRZ-T", "Community calls this a core supply PMIC"),
+    ("PUA11/12/21/22/23/24", "power stages", "Renesas ISL99360FRZ-T", None),
+    ("U27/29/31/33/37/39/41/43", "GDDR6 packages", "Micron MT61K512M32KPA-14:C", None),
+    ("SU1", "platform I/O FCH", "AMD Bolton-D2H", None),
+    ("U30", "ethernet controller", "Realtek RTL8111H", None),
+    ("M2U2", "PCIe signal mux", "NXP CBTL04083B", None),
+)
+SCENE_TILES = (
+    {"id": "home.games", "title": "Games", "kind": "game", "description": "Original placeholder game library; no installed titles detected."},
+    {"id": "home.media", "title": "Media", "kind": "media", "description": "Synthetic media scene; no decoder or streaming backend."},
+    {"id": "home.system", "title": "System", "kind": "system", "description": "Source-qualified hardware information, no controls."},
+)
+ACTIONS = frozenset(("navigate_left", "navigate_right", "confirm", "back"))
+WEB_ROOT = Path(__file__).resolve().parent / "web"
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+
+
+def sha(value: object) -> str:
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def evidence() -> dict:
+    return {"origin": "synthetic_model", "verification": "unverified",
+            "availability": "not_assessed", "risk_level": "L0"}
+
+
+def component_catalog() -> list:
+    return [{"designator": d, "role": r, "gencad_part": g, "community_part": c,
+             "physical_identity_verified": False} for d, r, g, c in CLAIMS]
+
+
+def validate_request(request: object) -> tuple:
+    if not isinstance(request, dict):
+        raise ValueError("request must be a JSON object")
+    if set(request) - {"scenario", "variant_profile", "max_ticks", "fault_tick"}:
+        raise ValueError("unsupported request field; physical targets are not permitted")
+    scenario = request.get("scenario")
+    if scenario not in SCENARIOS:
+        raise ValueError("scenario is not on the synthetic allowlist")
+    variant = request.get("variant_profile", "gencad")
+    if variant not in ("gencad", "community"):
+        raise ValueError("unknown source variant profile")
+    ticks = request.get("max_ticks", 12)
+    fault_tick = request.get("fault_tick", DEFAULT_FAULT_TICKS.get(scenario, 8))
+    if type(ticks) is not int or not 1 <= ticks <= 32:
+        raise ValueError("max_ticks must be an integer between 1 and 32")
+    if type(fault_tick) is not int or not 1 <= fault_tick <= 32:
+        raise ValueError("fault_tick must be an integer between 1 and 32")
+    if scenario == "fan_tach_loss" and fault_tick < 3:
+        raise ValueError("fan tach loss is only modeled after tick 2")
+    if scenario == "watchdog_timeout" and fault_tick < 5:
+        raise ValueError("watchdog timeout is only modeled after tick 4")
+    if scenario == "power_good_timeout" and fault_tick < 2:
+        raise ValueError("power-good timeout is only modeled after tick 1")
+    if scenario in ("memory_training_failure", "flash_identity_conflict") and "fault_tick" in request:
+        raise ValueError("this startup fault uses a fixed tick")
+    return scenario, variant, ticks, fault_tick
+
+
+def simulate(request: object) -> dict:
+    scenario, variant, max_ticks, fault_tick = validate_request(request)
+    state = {"system": "starting", "rails": "off", "firmware": "unknown",
+             "fan": "unknown", "memory": "unknown", "apu": "unknown"}
+    events, observed = [], set()
+
+    def emit(tick: int, component: str, name: str, detail: str) -> None:
+        events.append({"tick": tick, "component": component, "event": name, "detail": detail})
+
+    for tick in range(max_ticks):
+        if tick == 0:
+            state["rails"] = "starting"
+            emit(tick, "PSU", "power_requested", "Synthetic supply request only.")
+        elif tick == 1:
+            if scenario == "power_good_timeout":
+                state["rails"] = "waiting_power_good"
+                emit(tick, "PUA1", "power_good_pending", "Fictional timeout delays power-good.")
+            else:
+                state["rails"] = "power_good"
+                observed.add("power_good")
+                emit(tick, "PUA1", "core_gfx_pgood", "Modeled regulator response.")
+                emit(tick, "PUIO1", "memio_pgood", "Modeled memory-I/O regulator response.")
+        elif tick == 2 and state["rails"] == "power_good":
+            if scenario == "flash_identity_conflict":
+                state["firmware"] = "unverified_variant"
+                state["system"] = "review_required"
+                observed.update(("review_required", "variants_preserved"))
+                emit(tick, "BIOS_A1", "identity_conflict", "Both source claims retained; no actual chip inspected.")
+                emit(tick, "SIO1_R", "identity_conflict", "GenCAD and community part identities differ.")
+            else:
+                state["firmware"] = "synthetic_ready"
+                emit(tick, "BIOS_A1", "firmware_fixture_ready", "Fictional fixture, not BIOS execution.")
+                emit(tick, "SIO1_R", "sio_fixture_ready", "Fictional fixture, not SIO firmware.")
+        elif tick == 3 and state["firmware"] == "synthetic_ready":
+            state["fan"] = "tach_modeled"
+            observed.add("fan_ok")
+            emit(tick, "UIO1", "tach_modeled", "Not calibrated against real fan RPM or PWM.")
+        elif tick == 4 and state["fan"] == "tach_modeled":
+            if scenario == "memory_training_failure":
+                state["memory"] = "training_failed"
+                state["system"] = "review_required"
+                observed.update(("fault_detected", "boot_blocked"))
+                emit(tick, "GDDR6", "training_failed", "Fictional failure; no GDDR6 emulation.")
+            else:
+                state["memory"] = "trained"
+                observed.add("memory_trained")
+                emit(tick, "GDDR6", "training_fixture_completed", "Fictional training response.")
+        elif tick == 5 and state["memory"] == "trained":
+            state["apu"] = "enumerated"
+            state["system"] = "ready"
+            observed.add("ready")
+            emit(tick, "U25", "apu_ready", "Synthetic APU event; no CPU/GPU execution.")
+            emit(tick, "SU1", "io_fixture_enumerated", "Synthetic I/O enumeration.")
+
+        fault_conditions = (
+            (scenario == "power_good_timeout", "PUA1", "power_good_timeout"),
+            (scenario == "fan_tach_loss", "UIO1", "tach_missing"),
+            (scenario == "watchdog_timeout", "UIO1", "watchdog_timeout"),
+        )
+        for active, component, name in fault_conditions:
+            if active and tick == fault_tick:
+                observed.update(("fault_detected", "safe_shutdown"))
+                state["system"], state["apu"] = "shutdown", "stopped"
+                if name == "power_good_timeout":
+                    state["rails"] = "off"
+                if name == "tach_missing":
+                    state["fan"] = "tach_missing"
+                    observed.discard("fan_ok")
+                emit(tick, component, name, "Invented virtual-tick fault.")
+                emit(tick, "UIO1", "shutdown_modeled", "No physical shutdown action.")
+                break
+        if state["system"] in ("shutdown", "review_required") or (scenario == "nominal_boot" and state["system"] == "ready"):
+            break
+    if state["system"] == "starting" or (state["system"] == "ready" and scenario != "nominal_boot"):
+        state["system"] = "incomplete"
+
+    expected = list(EXPECTED[scenario])
+    missing = [item for item in expected if item not in observed]
+    flashes = (
+        {"BIOS_A1": "Macronix MX25L12872FM2I-10G (source claim)",
+         "SIO1_R": "Macronix MX25V4035FM2I (source claim)"}
+        if variant == "gencad" else
+        {"BIOS_A1": "Winbond 25Q168JVSQ (literal community claim; unverified)",
+         "SIO1_R": "Macronix MX25L4006E (source claim)"}
+    )
+    return {
+        "schema_version": "0.1", "model_version": MODEL_VERSION, "mode": "simulation",
+        "evidence": evidence(),
+        "source_reference": {"gencad_sha256": GENCAD_SHA,
+                             "community_revision": COMMUNITY_REV,
+                             "physical_revision_verified": False},
+        "request": {"scenario": scenario, "variant_profile": variant,
+                    "max_ticks": max_ticks, "fault_tick": fault_tick},
+        "selected_flash_claims": flashes, "virtual_ticks_executed": (tick + 1),
+        "events": events, "final_state": state,
+        "expected_assertions": expected, "observed_assertions": sorted(observed),
+        "missing_assertions": missing, "success": not missing,
+        "trace_sha256": sha(events),
+        "authorized_hardware_operations": [],
+        "limitations": [
+            "Invented virtual ticks; no physical BC-250 was connected.",
+            "No CPU/GPU execution, BIOS, GDDR6, rails or firmware is emulated.",
+            "Source part claims do not verify installed components, electrical safety or compatibility.",
+        ],
+    }
+
+
+def replay_scene(request: object) -> dict:
+    if not isinstance(request, dict) or set(request) != {"actions"}:
+        raise ValueError("scene replay accepts only an actions array")
+    actions = request["actions"]
+    if not isinstance(actions, list) or len(actions) > 64:
+        raise ValueError("actions must be an array of at most 64 semantic actions")
+    focus, opened, events = 0, None, []
+    for seq, action in enumerate(actions, 1):
+        if type(action) is not str or action not in ACTIONS:
+            raise ValueError("unknown semantic action")
+        if action == "navigate_right" and opened is None:
+            focus = (focus + 1) % len(SCENE_TILES)
+        elif action == "navigate_left" and opened is None:
+            focus = (focus - 1) % len(SCENE_TILES)
+        elif action == "confirm":
+            opened = SCENE_TILES[focus]["id"]
+        elif action == "back":
+            opened = None
+        events.append({"sequence": seq, "focus_id": SCENE_TILES[focus]["id"],
+                       "action": action, "opened_id": opened,
+                       "origin": "synthetic_model"})
+    return {"mode": "MODEL_ONLY", "scene_id": "home.original.v0", "events": events,
+            "final_state": {"focus_id": SCENE_TILES[focus]["id"], "opened_id": opened},
+            "trace_sha256": sha(events), "authorized_hardware_operations": []}
+
+
+def self_test() -> dict:
+    results = []
+    for scenario in SCENARIOS:
+        result = simulate({"scenario": scenario})
+        results.append({"scenario": scenario,
+                        "passed": result["success"] and result["evidence"]["origin"] == "synthetic_model"
+                        and not result["authorized_hardware_operations"]})
+    negative = simulate({"scenario": "fan_tach_loss", "max_ticks": 3, "fault_tick": 6})
+    results.append({"scenario": "missing_injected_fault_negative",
+                    "passed": not negative["success"] and "fault_detected" in negative["missing_assertions"]})
+    return {"passed": all(r["passed"] for r in results), "test_count": len(results),
+            "results": results, "mode": "MODEL_ONLY", "physical_device_accessed": False}
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "BC250-Synthetic/0.1"
+    sys_version = ""
+
+    def log_message(self, fmt: str, *args) -> None:
+        print("cloud-request " + fmt % args, flush=True)
+
+    def reply(self, status: int, value: object, content_type: str = "application/json; charset=utf-8") -> None:
+        payload = canonical(value) if content_type.startswith("application/json") else value
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self) -> None:
+        path = urlsplit(self.path).path
+        if path == "/":
+            self.reply(200, (WEB_ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif path == "/healthz":
+            self.reply(200, {"status": "ok", "service": "bc250-cloud-python", "mode": "simulation"})
+        elif path == "/v1/model":
+            self.reply(200, {
+                "schema_version": "0.1", "model_version": MODEL_VERSION, "mode": "simulation",
+                "physical_board_connected": False, "backend": "python_synthetic_state_machine",
+                "source_claims": {"gencad_sha256": GENCAD_SHA, "community_revision": COMMUNITY_REV,
+                                  "physical_board_verified": False},
+                "limits": {"max_virtual_ticks": 32, "max_request_bytes": MAX_BODY},
+                "not_emulated": ["CPU/GPU execution", "physical voltages", "firmware binaries",
+                                 "BIOS/PSP execution", "GDDR6 training", "real PCI hardware"],
+                "safety": "L0 MODEL_ONLY; no physical operations",
+            })
+        elif path == "/v1/components":
+            self.reply(200, {"schema_version": "0.1", "origin": "external_source",
+                             "physical_board_verified": False, "component_models": component_catalog()})
+        elif path == "/v1/scenarios":
+            self.reply(200, {"schema_version": "0.1", "mode": "simulation",
+                             "scenario_names": SCENARIOS, "variant_profiles": ("gencad", "community"),
+                             "max_ticks": 32, "request_example": {"scenario": "fan_tach_loss",
+                             "variant_profile": "gencad", "fault_tick": 6, "max_ticks": 12}})
+        elif path == "/v1/scene":
+            self.reply(200, {"scene_id": "home.original.v0", "mode": "MODEL_ONLY",
+                             "tiles": SCENE_TILES, "actions": sorted(ACTIONS),
+                             "hardware_backends_connected": False})
+        elif path == "/v1/self-test":
+            result = self_test()
+            self.reply(200 if result["passed"] else 500, result)
+        else:
+            self.reply(404, {"error": "not found", "mode": "simulation"})
+
+    def do_POST(self) -> None:
+        path = urlsplit(self.path).path
+        if path not in ("/v1/simulations", "/v1/scene/replay"):
+            self.reply(404, {"error": "not found", "mode": "simulation"})
+            return
+        try:
+            raw_len = self.headers.get("Content-Length")
+            if raw_len is None or not raw_len.isdecimal():
+                raise ValueError("Content-Length required")
+            length = int(raw_len)
+            if length > MAX_BODY:
+                self.reply(413, {"error": "request exceeds 8192 bytes", "mode": "simulation"})
+                return
+            if self.headers.get_content_type() != "application/json":
+                self.reply(415, {"error": "application/json required", "mode": "simulation"})
+                return
+            body = json.loads(self.rfile.read(length))
+            result = simulate(body) if path == "/v1/simulations" else replay_scene(body)
+            self.reply(200, result)
+        except (ValueError, UnicodeError, json.JSONDecodeError) as error:
+            self.reply(400, {"error": str(error), "mode": "simulation",
+                             "authorized_hardware_operations": []})
+
+
+def main() -> None:
+    port = int(os.environ.get("PORT", "8080"))
+    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    print(f"BC-250 Python cloud workbench listening on {port}; MODEL_ONLY; no hardware adapters", flush=True)
+    server.serve_forever(poll_interval=0.25)
+
+
+if __name__ == "__main__":
+    main()
