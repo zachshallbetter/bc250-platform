@@ -1,0 +1,61 @@
+# Python cloud engineering workbench
+
+**Status:** First Python-only L0 synthetic cloud workbench deployed to Railway on 2026-11-21 (America/Los_Angeles). Railway deployment `7e9fcae3-35d4-4dc9-b09d-cc2e3ddc7041` reported `SUCCESS`, with one running replica and zero crashed replicas at the time of verification. The container build executed eight Python tests successfully. The platform created a public domain; independent external browser fetch was unavailable in the tooling environment, so browser reachability is not independently confirmed here.
+
+- Workbench: https://bc250-cloud-production.up.railway.app/
+- Health: https://bc250-cloud-production.up.railway.app/healthz
+- Synthetic self-tests: https://bc250-cloud-production.up.railway.app/v1/self-test
+- Railway project: `bc250-simulator`
+- Service: `bc250-cloud`
+
+## Language decision
+
+**Python is the active cloud implementation language.** Rust is explicitly paused: its crates remain in the repo as earlier research/reference code, but neither the current Dockerfile nor the current GitHub workflow compiles Rust. This is intended to prevent Rust toolchain/dependency problems from blocking the prototype. Revisit Rust only if tests, performance, or device integration create a concrete need.
+
+## Architecture
+
+The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, and the container uses `python:3.12-slim-bookworm` and Python's standard library. The browser workbench is a single static HTML/CSS/JavaScript page served by that Python process; no npm or front-end build tool is required.
+
+| API | Access | Contract |
+|---|---|---|
+| `GET /` | Public read | Engineering workbench UI |
+| `GET /healthz` | Public read | Process health; no physical board claim |
+| `GET /v1/model` | Public read | Modeled subsystems, version, provenance and limitations |
+| `GET /v1/components` | Public read | Source-qualified chip candidates; all physical IDs unverified |
+| `GET /v1/scenarios` | Public read | Six allowlisted virtual scenarios, parameter bounds |
+| `GET /v1/scene` | Public read | Original mock console scene and semantic input actions |
+| `GET /v1/self-test` | Public read | Seven model checks, including one negative scenario |
+| `POST /v1/simulations` | Public write to ephemeral computation | Compute deterministic model trace with max 32 virtual ticks, 8 KiB request cap |
+| `POST /v1/scene/replay` | Public write to ephemeral computation | Replay up to 64 allowlisted semantic actions, no file or device access |
+
+The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.
+
+### Test procedures
+
+```bash
+python -m unittest discover -s apps/bc250-cloud/python -p 'test_*.py' -v
+PORT=8080 python apps/bc250-cloud/python/server.py
+curl -fsS http://127.0.0.1:8080/v1/self-test
+curl -fsS -X POST http://127.0.0.1:8080/v1/simulations \
+  -H 'content-type: application/json' \
+  -d '{"scenario":"fan_tach_loss","variant_profile":"community","fault_tick":6}'
+```
+
+The Python-only Docker build runs the eight API/HTTP tests before publishing its runtime image. GitHub Actions now runs the existing research tests and these new cloud tests; a successful Actions workflow run has not been independently confirmed.
+
+## Safety, rights and fidelity
+
+This is an original synthetic model, **not a BC-250 emulator**. Responses declare `MODEL_ONLY`, L0, unverified origin, physical-device access false and zero authorized hardware operations. They simulate power-good, fan-tach loss, memory-training failure, watchdog timeout and flash-variant conflicts on fictional virtual ticks. The actual BC-250 has not been commissioned or measured by this service. GenCAD/community labels are source claims, and the literal community Winbond string `25Q168JVSQ` is deliberately preserved rather than automatically corrected.
+
+The first browser workbench includes an experiment studio, trace timeline, hardware source inspector, and instrumented mock console-scene preview. The workbench does not run PC games, decode media, interrogate PCI/GPU hardware or execute any BIOS code. A user must not treat it as evidence of actual voltage/current, firmware compatibility, thermal safety or a working recovery system.
+
+## Next implementation
+
+1. Verify user-facing HTTPS reachability and manual browser navigation on desktop/mobile.
+2. Run the repository's full Python CI and fix any regressions; deployment build currently ran only the eight cloud tests.
+3. Persist tamper-evident, source-hashed synthetic experiment records without introducing privileged operations.
+4. Add deterministic scene snapshot/export and controlled comparison of two runs.
+5. Extend the board inspector from the 11-source chip catalog to a filtered **source-only** GenCAD graph, after checking private-source redistribution rights.
+6. Defer real device adapters, physical approval workflows, recovery and console/game/media integration to separately verified milestones.
+
+[Architecture](ARCHITECTURE.md) · [UI platform](UI-PLATFORM.md) · [Remediation](AUDIT-REMEDIATION.md) · [Safety](SAFETY.md)
