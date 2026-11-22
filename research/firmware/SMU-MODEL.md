@@ -86,7 +86,12 @@ Each one is a record in `disagreements` with every position kept. None is settle
 
 ## What the workbench needs to consume this
 
-The workbench in [`apps/bc250-cloud/python/`](../../apps/bc250-cloud/python/) runs a fixed synthetic boot sequence (`server.py`: power-good, firmware fixture, fan, memory, APU ready) with no SMU stage. Step 1 and the read-only part of step 4 now exist in [`smu.py`](../../apps/bc250-cloud/python/smu.py): it loads the bundled copy `models/smu-model.json`, which a repository test keeps byte-identical to this model, checks these invariants with the standard library, and answers power-state, clock-domain, interface, message and limit queries with grades and linked disagreements. Steps 2, 3, 5 and 6 and the `server.py` endpoint are not built yet. The full list:
+The workbench in [`apps/bc250-cloud/python/`](../../apps/bc250-cloud/python/) runs a synthetic boot sequence whose stages follow the PSP boot-chain model (CAP-021). Built so far:
+- Step 1 is [`smu.py`](../../apps/bc250-cloud/python/smu.py). It loads the bundled copy `models/smu-model.json`, which a repository test keeps byte-identical to this model, checks these invariants with the standard library, and answers queries with grades and linked disagreements. `server.py` loads it at start-up.
+- Step 4 is in place for the `smu-firmware-load` stage event. It carries an `smu_model` citation with `messages_sent: 0`, and responses record the model hash (`python-control-v0.3`).
+- The read-only part of step 5 is `GET /v1/smu`, with message, detail and disagreement routes. It shows grades and makes no observation claim.
+
+Steps 2 (synthetic mailbox), 3 (bounded synthetic state), the web panel of step 5, and step 6 (refusing a non-matching profile) are not built. The full list:
 
 1. **Load and validate at start-up.** Read `smu-model.json`, validate it against the schema, and refuse to start if `hardware_access` is not `none`, `power_behavior_verified` is not `false` or validation fails. Keep it read-only and in memory, the way `firmware.py` treats profiles.
 2. **A synthetic mailbox, not a client.** An in-process function `(queue, message_id, argument) → (response_code, value, provenance)`. It answers from the model only: `source_defined` messages per their recorded shape (TestMessage returns argument + 1; GetSmuVersion returns `0x00580600`, tagged with its source); slots recorded as having no handler return `0xFE`; everything else returns an explicit `unmodeled` result, never an invented value. Hazard-flagged messages return `unmodeled` with the hazard names attached. No code path may import a PCI, MMIO or SMN accessor; the existing request allowlist in `validate_request` would gain a closed set of synthetic SMU scenarios rather than free-form message ids.

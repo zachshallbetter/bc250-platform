@@ -205,6 +205,11 @@ class SmuModel:
                                       "response", "effect", "effect_basis", "hazards", "simulator_response"))
         raise SmuQueryError(f"no message {message_id!r} on {interface!r}")
 
+    def firmware_entries(self) -> list:
+        fields = ("id", "image", "image_sha256", "directory", "entry_type", "source_name", "offset", "size",
+                  "entry_sha256", "header_version_raw", "registry_artifact_id", "executing_slot")
+        return [self._view(f, fields) for f in self._doc["firmware_entries"]]
+
     def limits(self) -> list:
         fields = ("id", "quantity", "units", "min", "max", "enforced_by")
         return [self._view(l, fields) for l in self._doc["limits"]]
