@@ -34,7 +34,7 @@
 |---|---|---|---|
 | Cargo/host developer baseline | PLAT-010, UX-011, SDK-009 | Rust build and formatting not run here | Clean Linux compile, unit tests and cross-language parity |
 | Real instrumented workbench and console preview | UX-010–020, CONSOLE-008 | Rust has headless scene state only; no renderer or GPU integration | Same scene actually renders in embedded and fullscreen modes with focus/replay parity |
-| Typed board graph API | CAP-001, UX-014 | Python parser returns source-level connectivity and selected views; no stable versioned graph API/renderer contract | Schema, graph export, query tests and provenance validation |
+| Typed board graph API | CAP-001, UX-014 | Versioned read-only GenCAD graph JSON and schema now implemented; Rust graph bindings and actual viewer remain missing | Validate complete private source export, Rust consumption, UI graph selection and source provenance |
 | Reliable artifact registry | LAB-004 | Exclusive local file creation is not immutable audit evidence | Content-addressed storage, tamper detection, durable transactions and review |
 | Authenticated hardware controller | LAB-002, LAB-005, LAB-006 | L0 prototype only; records cannot authorize physical actions | Server-side auth, signed manifest binding, wrong-target/replay/expiry rejection |
 | Physical commissioning | PWR-001, PLAT-001, FW-001 | Reference board uninspected and unpowered in this workflow | Verified revision/chips/cables/cooling; attended electrical clearance and safe inventory |
@@ -64,3 +64,8 @@ No named engineer assignments, effort estimates or schedules were invented. Thes
 No firmware flash, chipset register write, SMU adjustment, raw GPU command injection, unsafe power wiring, automated power cycling, unattended destabilizing physical tests or protected software redistribution is authorized by this remediation. **Schema validation, a claimed human review field and UI presentation state are never permission tokens.**
 
 [Architecture](ARCHITECTURE.md) · [Hardware check](HARDWARE-CHECK.md) · [Capability evidence](CAPABILITY-EVIDENCE.md) · [Source variants](../research/chips/VARIANTS.md) · [UI tickets](UI-TICKETS.md)
+
+
+## Additional offline source-graph slice
+
+The [GenCAD parser](../tools/gencad.py) now supports an opt-in complete graph export, with [versioned schema](../schemas/board-graph.schema.json) and [negative tests](../tests/test_board_graph.py). Export refuses invalid/truncated inputs, labels NC as non-conductive grouping, records source SHA and explicitly sets physical_electrical_validation=false. This is a **source-only typed JSON interchange**, not a Rust hardware graph, electrically verified schematic, chip driver or permission for probing. The original CAD and generated full graph should remain in private research storage until reuse/redistribution rights are assessed.
