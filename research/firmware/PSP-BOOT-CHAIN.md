@@ -88,22 +88,33 @@ All 19 `$PSP` payloads have `content_status: UNKNOWN`. 17 carry a signed header 
 | `type-0x44-slot` | PSPTool: one 528-byte wrapper. CAP-017: three signed files filling the 26,128-byte slot. coreboot names it `USB_PHY`, PSPTool `FW_XHCI` | Unassigned |
 | `type-0x63-name` | Guide and PSPTool: APOB NV copy (APCB backup is `0x68`). PR #96 artifact `apcb-backup` calls `0x63` an APCB backup | Model follows the guide. PR #96's label is left for its owner |
 
-## How the synthetic boot model would cite this graph (not implemented)
+## How the synthetic boot model cites this graph
 
-`apps/bc250-cloud/python/server.py` `simulate()` currently invents firmware progress on virtual ticks. At tick 2 it emits `BIOS_A1 firmware_fixture_ready` ("Fictional fixture, not BIOS execution"), at tick 4 `GDDR6 training_fixture_completed`, and at tick 5 `U25 apu_ready`. A follow-up change would replace those three with events derived from this file:
+`simulate()` in `apps/bc250-cloud/python/server.py` reads a copy of this file at `apps/bc250-cloud/python/data/psp-boot-chain.json`, because the Docker image only contains that folder. `tests/test_psp_boot_chain.py` keeps the copy byte-identical to the research file. The fictional `firmware_fixture_ready`, `sio_fixture_ready`, `training_fixture_completed` and `apu_ready` events are gone.
 
-1. At startup, load `research/firmware/psp-boot-chain.json`, validate it against the schema, and refuse to start if it fails or if `ordering_observed_on_board` is not `false`.
-2. Once the modeled rails reach power-good, walk the stages in a topological order. Emit one event per stage in place of `firmware_fixture_ready`:
-   `{"tick": n, "component": "U25", "event": "stage_modeled", "stage": "<stage id>", "via_edges": [{"id", "grade", "sources"}], "entries": ["psp-0x02", …], "ordering": "modeled_unverified"}`.
-   `tick` stays a sequence counter and carries no time meaning.
-3. Ties among `psp-secure-os`, `smu-firmware-load` and `abl-silicon-init` are broken by stage id, and those events add `"order_among_siblings": "arbitrary"` with a reference to discrepancy `boot-order-siblings`.
-4. When an event's stage uses an entry whose `content_status` or header is UNKNOWN, the event lists the entry under `unknowns` together with the relevant discrepancy ids.
-5. `training_fixture_completed` would point to stage `abl-silicon-init`. `memory_training_failure` would become a fault injected at that stage, labelled synthetic. `apu_ready` would point to `x86-reset-release` and `host-agesa-pei`. A failure scenario may block any stage, but it must never present that stage's success as observed.
-6. Add `"boot_chain_model": {"path", "sha256", "issue": "CAP-021"}` to the response's `source_reference`. Keep the existing limitations, and add "Stage order is a source-qualified model; no stage was observed on a board."
+1. **Load and fail closed.** At import, `load_boot_chain()` runs stdlib-only checks; full schema validation runs in the repository tests. The server refuses to start in any of these cases:
+   - `ordering_observed_on_board` or `board_physically_validated` is not `false`;
+   - any authentic gate is satisfied;
+   - an edge lacks a grade or source;
+   - the graph has a cycle;
+   - the fixed tick plan would contradict an edge.
+2. **Report stages by tick.** Once modeled power-good is reached, stages are reported in topological order, with ties broken by tick and then stage id:
+   - tick 2: `onchip-bootrom`, `psp-bootloader`, `psp-secure-os`, `smu-firmware-load`;
+   - tick 4: `abl-silicon-init`, after the fan model at tick 3;
+   - tick 5: `apob-handoff`, `x86-reset-release`, `host-agesa-pei`, `host-agesa-dxe`.
 
-The flash-identity, power-good, fan and watchdog paths are outside this graph and would keep their current events. CAP-020 owns SMU behavior after load.
+   Each is a `U25 boot_stage_modeled` event. Ticks remain a fictional sequence counter.
+3. **What each event carries.** The `boot_chain` object holds:
+   - `stage`, `status: modeled_unverified` and the graded `entries`, `artifacts` and `interfaces`;
+   - `incoming_edges`, each with grade and sources, plus `weakest_incoming_grade`;
+   - `unknown_edges` and `unknown_entries`, the entries with UNKNOWN content or header;
+   - `authentic_gate_satisfied: false` and `authentic_gate_requires`.
+4. **Arbitrary order.** `psp-secure-os`, `smu-firmware-load` and `abl-silicon-init` add `order_among_siblings: arbitrary`. Their placement at ticks 2 and 4 is one order the graph allows, not a finding.
+5. **Fault injection.** `memory_training_failure` emits `training_failed` citing `abl-silicon-init` with `status: synthetic_fault_injected`, and no later stage is reported.
+6. **Outside the graph.** The Super I/O program is not part of this graph and is reported as `sio_program_not_modeled`. Flash identity, power-good, fan, watchdog and `io_fixture_enumerated` keep their earlier events. CAP-020 owns SMU behavior after load.
+7. **Response provenance.** `source_reference.boot_chain_model` records the copy's path, its SHA-256, `CAP-021` and `ordering_observed_on_board: false`. A new limitation says stage order is modeled, never observed.
 
-A simulator event can never satisfy an `authentic_gate`. `tests/test_psp_boot_chain.py` runs the current `simulate({"scenario": "nominal_boot"})` and places each `*_ready` event, including `firmware_fixture_ready`, into every stage's gate. It does the same with relabelled variants of those events. The schema rejects all of them.
+A simulator event can never satisfy an `authentic_gate`. `tests/test_psp_boot_chain.py` places every `boot_stage_modeled` event from `simulate({"scenario": "nominal_boot"})`, a literal synthetic `firmware_ready` event and relabelled variants into every stage's gate, and the schema rejects them all. A second test checks that no scenario emits an event claiming a satisfied gate.
 
 ## Use by VIRT-004
 
@@ -113,7 +124,7 @@ A simulator event can never satisfy an `authentic_gate`. `tests/test_psp_boot_ch
 |---|---|---|
 | Each boot stage linked to an exact artifact/source and hardware-facing interface, with explicit unknown edges | PSP, SMU-load, ABL, APOB and reset-release stages, plus host PEI/DXE at module level: `artifacts`, `interfaces`, `unknown_edges` | Stages beyond this graph: x86 microcode and CPU init detail, VBIOS/GOP, Super I/O (CAP-019), SMU runtime (CAP-020), and the Robin device contract from VIRT-002 |
 | Offline feasibility report: runnable, blocked and unsupported stages, with reasons, hashes, legal constraints and next evidence | Inputs only: per-stage `authentic_gate.required_evidence`, UNKNOWN entries and discrepancies | The runnable/blocked/unsupported classification, the QEMU feasibility analysis, legal and reproduction constraints, and the report itself |
-| Parsed ROM/menu/default distinguished from execution; synthetic `firmware_ready` cannot pass an authentic-boot gate | For the PSP chain: `current_basis` is fixed to parsed metadata and documentation, and the gate test above | The same distinction for BIOS menus and defaults (PR #91) and for any QEMU run |
+| Parsed ROM/menu/default distinguished from execution; synthetic `firmware_ready` cannot pass an authentic-boot gate | For the PSP chain: `current_basis` is fixed to parsed metadata and documentation, the gate tests above, and simulator events that carry `authentic_gate_satisfied: false` | The same distinction for BIOS menus and defaults (PR #91) and for any QEMU run |
 | No claim of ROM bootability or PSP/SMU execution without instruction-level proof | `ordering_observed_on_board: false`, every gate unsatisfied, and PSP/SMU gates require `instruction_level_trace` | Keeping that rule in VIRT-004's own report and any emulator output |
 
 ## Reproduce

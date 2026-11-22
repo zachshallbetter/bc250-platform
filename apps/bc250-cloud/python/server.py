@@ -55,6 +55,98 @@ ACTIONS = frozenset(("navigate_left", "navigate_right", "confirm", "back"))
 WEB_ROOT = Path(__file__).resolve().parent / "web"
 # label -> firmware.FirmwareModel; loaded once at startup from BC250_FIRMWARE_PROFILE_DIR.
 FIRMWARE: dict = {}
+# Copy of research/firmware/psp-boot-chain.json (CAP-021); tests/test_psp_boot_chain.py keeps it identical.
+BOOT_CHAIN_PATH = Path(__file__).resolve().parent / "data" / "psp-boot-chain.json"
+GRADES = ("code_found", "documented", "source_claimed", "hypothesis")  # strongest first
+# Virtual tick at which each boot-chain stage is reported. The graph does not order
+# psp-secure-os, smu-firmware-load and abl-silicon-init against each other; this plan
+# is one arbitrary order that respects every graph edge (checked at load).
+STAGE_TICKS = {
+    "onchip-bootrom": 2, "psp-bootloader": 2, "psp-secure-os": 2, "smu-firmware-load": 2,
+    "abl-silicon-init": 4,
+    "apob-handoff": 5, "x86-reset-release": 5, "host-agesa-pei": 5, "host-agesa-dxe": 5,
+}
+
+
+def load_boot_chain(path: Path = BOOT_CHAIN_PATH) -> dict:
+    """Load the CAP-021 stage graph and fail closed on anything that would overstate it.
+
+    Full JSON Schema validation runs in the repository tests; the runtime image is stdlib-only.
+    """
+    raw = path.read_bytes()
+    doc = json.loads(raw)
+    if (doc.get("schema_version"), doc.get("model_kind")) != ("0.1", "bc250_psp_boot_chain"):
+        raise ValueError("unsupported boot-chain model")
+    if doc.get("ordering_observed_on_board") is not False or doc.get("board_physically_validated") is not False:
+        raise ValueError("boot-chain model must not claim board observation")
+    stages = {s["id"]: s for s in doc["stages"]}
+    if set(stages) != set(STAGE_TICKS):
+        raise ValueError("boot-chain stages do not match the simulator tick plan")
+    for stage in stages.values():
+        if stage["authentic_gate"]["satisfied"] is not False:
+            raise ValueError("a synthetic boot model cannot carry a satisfied authentic-boot gate")
+    entries = {e["id"]: e for e in doc["entries"]}
+    # Topological order (Kahn), ties broken by tick then stage id, so the order is deterministic.
+    incoming = {s: sum(e["to"] == s for e in doc["edges"]) for s in stages}
+    order = []
+    while len(order) < len(stages):
+        ready = sorted((s for s, n in incoming.items() if n == 0 and s not in order),
+                       key=lambda s: (STAGE_TICKS[s], s))
+        if not ready:
+            raise ValueError("boot-chain graph has a cycle")
+        order.append(ready[0])
+        for edge in doc["edges"]:
+            if edge["from"] == ready[0]:
+                incoming[edge["to"]] -= 1
+    for edge in doc["edges"]:
+        if edge["from"] not in stages or edge["to"] not in stages:
+            raise ValueError(f"edge {edge['id']} cites an unknown stage")
+        if STAGE_TICKS[edge["from"]] > STAGE_TICKS[edge["to"]]:
+            raise ValueError(f"tick plan violates edge {edge['id']}")
+    for edge in doc["edges"]:
+        if edge["grade"] not in GRADES or not edge["sources"]:
+            raise ValueError(f"edge {edge['id']} lacks a grade or source")
+        if order.index(edge["from"]) >= order.index(edge["to"]):
+            raise ValueError(f"tick plan violates edge {edge['id']}")
+    for stage in stages.values():
+        if any(r["entry"] not in entries for r in stage["entries"]):
+            raise ValueError(f"stage {stage['id']} cites an unknown entry")
+        if any(r["grade"] not in GRADES for r in stage["entries"] + stage["interfaces"]):
+            raise ValueError(f"stage {stage['id']} cites an unknown grade")
+    siblings = {s for u in doc["unknown_edges"] if u["discrepancy"] == "boot-order-siblings" for s in u["stages"]}
+    return {"doc": doc, "stages": stages, "entries": entries, "order": order, "siblings": siblings,
+            "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+BOOT_CHAIN = load_boot_chain()
+
+
+def stage_citation(stage_id: str, status: str = "modeled_unverified") -> dict:
+    """Evidence attached to a synthetic boot-stage event; never an observation."""
+    stage = BOOT_CHAIN["stages"][stage_id]
+    doc = BOOT_CHAIN["doc"]
+    incoming = [{"edge": e["id"], "from": e["from"], "relation": e["relation"], "grade": e["grade"],
+                 "sources": sorted({c["source"] for c in e["sources"]})}
+                for e in doc["edges"] if e["to"] == stage_id]
+    weakest = max((GRADES.index(e["grade"]) for e in incoming), default=None)
+    unknown_entries = sorted(r["entry"] for r in stage["entries"]
+                             if BOOT_CHAIN["entries"][r["entry"]]["content_status"] == "UNKNOWN"
+                             or BOOT_CHAIN["entries"][r["entry"]]["header"]["status"] == "UNKNOWN")
+    citation = {
+        "stage": stage_id, "status": status, "processor": stage["processor"],
+        "entries": [{"entry": r["entry"], "grade": r["grade"]} for r in stage["entries"]],
+        "artifacts": [a["ref"] for a in stage["artifacts"]],
+        "interfaces": [{"name": i["name"], "grade": i["grade"]} for i in stage["interfaces"]],
+        "incoming_edges": incoming,
+        "weakest_incoming_grade": None if weakest is None else GRADES[weakest],
+        "unknown_edges": sorted(u["id"] for u in doc["unknown_edges"] if stage_id in u["stages"]),
+        "unknown_entries": unknown_entries,
+        "authentic_gate_satisfied": False,
+        "authentic_gate_requires": stage["authentic_gate"]["required_evidence"],
+    }
+    if stage_id in BOOT_CHAIN["siblings"]:
+        citation["order_among_siblings"] = "arbitrary"
+    return citation
 
 
 def canonical(value: object) -> bytes:
@@ -109,8 +201,19 @@ def simulate(request: object) -> dict:
              "fan": "unknown", "memory": "unknown", "apu": "unknown"}
     events, observed = [], set()
 
-    def emit(tick: int, component: str, name: str, detail: str) -> None:
-        events.append({"tick": tick, "component": component, "event": name, "detail": detail})
+    def emit(tick: int, component: str, name: str, detail: str, boot_chain: dict | None = None) -> None:
+        event = {"tick": tick, "component": component, "event": name, "detail": detail}
+        if boot_chain is not None:
+            event["boot_chain"] = boot_chain
+        events.append(event)
+
+    def emit_stages(tick: int) -> None:
+        for stage_id in BOOT_CHAIN["order"]:
+            if STAGE_TICKS[stage_id] == tick:
+                label = BOOT_CHAIN["stages"][stage_id]["label"]
+                emit(tick, "U25", "boot_stage_modeled",
+                     f"{label}: modeled from source claims; not executed or observed on a board.",
+                     stage_citation(stage_id))
 
     for tick in range(max_ticks):
         if tick == 0:
@@ -134,8 +237,9 @@ def simulate(request: object) -> dict:
                 emit(tick, "SIO1_R", "identity_conflict", "GenCAD and community part identities differ.")
             else:
                 state["firmware"] = "synthetic_ready"
-                emit(tick, "BIOS_A1", "firmware_fixture_ready", "Fictional fixture, not BIOS execution.")
-                emit(tick, "SIO1_R", "sio_fixture_ready", "Fictional fixture, not SIO firmware.")
+                emit_stages(tick)
+                emit(tick, "SIO1_R", "sio_program_not_modeled",
+                     "Separate Super I/O program; not part of the PSP boot chain and not acquired (FW-001).")
         elif tick == 3 and state["firmware"] == "synthetic_ready":
             state["fan"] = "tach_modeled"
             observed.add("fan_ok")
@@ -145,16 +249,18 @@ def simulate(request: object) -> dict:
                 state["memory"] = "training_failed"
                 state["system"] = "review_required"
                 observed.update(("fault_detected", "boot_blocked"))
-                emit(tick, "GDDR6", "training_failed", "Fictional failure; no GDDR6 emulation.")
+                emit(tick, "GDDR6", "training_failed",
+                     "Injected synthetic fault at the ABL memory-init stage; no GDDR6 emulation.",
+                     stage_citation("abl-silicon-init", "synthetic_fault_injected"))
             else:
                 state["memory"] = "trained"
                 observed.add("memory_trained")
-                emit(tick, "GDDR6", "training_fixture_completed", "Fictional training response.")
+                emit_stages(tick)
         elif tick == 5 and state["memory"] == "trained":
             state["apu"] = "enumerated"
             state["system"] = "ready"
             observed.add("ready")
-            emit(tick, "U25", "apu_ready", "Synthetic APU event; no CPU/GPU execution.")
+            emit_stages(tick)
             emit(tick, "SU1", "io_fixture_enumerated", "Synthetic I/O enumeration.")
 
         fault_conditions = (
@@ -193,7 +299,9 @@ def simulate(request: object) -> dict:
         "evidence": evidence(),
         "source_reference": {"gencad_sha256": GENCAD_SHA,
                              "community_revision": COMMUNITY_REV,
-                             "physical_revision_verified": False},
+                             "physical_revision_verified": False,
+                             "boot_chain_model": {"path": "data/psp-boot-chain.json", "sha256": BOOT_CHAIN["sha256"],
+                                                  "issue": "CAP-021", "ordering_observed_on_board": False}},
         "request": {"scenario": scenario, "variant_profile": variant,
                     "max_ticks": max_ticks, "fault_tick": fault_tick},
         "selected_flash_claims": flashes, "virtual_ticks_executed": (tick + 1),
@@ -205,6 +313,8 @@ def simulate(request: object) -> dict:
         "limitations": [
             "Invented virtual ticks; no physical BC-250 was connected.",
             "No CPU/GPU execution, BIOS, GDDR6, rails or firmware is emulated.",
+            "Boot-stage events cite the source-qualified PSP boot-chain model (CAP-021); stage order is modeled, "
+            "never observed, and no stage satisfies an authentic-boot gate.",
             "Source part claims do not verify installed components, electrical safety or compatibility.",
         ],
     }
