@@ -4,6 +4,12 @@ Only synthetic virtual states are modeled. This is not a real BC-250 emulator,
 hardware safety proof, authenticated controller, or physical permission system.
 The tool never executes a manifest command, imports a hardware driver, or
 creates a hardware adapter.
+
+This runner is a legacy power/fan fixture (LAB-014). It keeps its own small event
+vocabulary, shared with the paused Rust crate bc250-sim. It does not follow the
+cloud workbench's evidence-cited boot model (CAP-021): it emits no boot-stage
+events, and its "boot ready" state is the end of this state machine, not firmware
+execution. See docs/SIMULATION.md.
 """
 
 import argparse
@@ -23,6 +29,15 @@ SCENARIOS = {
     "power_good_timeout": {"fault": "power_good_timeout", "expected": {"fault_detected", "safe_shutdown", "no_hardware_writes"}},
 }
 FAULTS = {"none", "fan_tach_loss", "power_good_timeout"}
+# The only (subsystem, event) pairs this legacy fixture may emit. crates/bc250-sim emits the same set.
+EVENT_VOCABULARY = frozenset({
+    ("power", "power_on_requested"), ("power", "power_good_asserted"), ("power", "power_good_timeout"),
+    ("fan", "tach_observed"), ("fan", "tach_missing"),
+    ("safety", "shutdown_modeled"),
+    ("boot", "ready"),
+})
+LEGACY_LIMITATION = ("Legacy power/fan fixture: its events do not follow the cloud workbench's evidence-cited "
+                     "boot-stage vocabulary (CAP-021); see docs/SIMULATION.md.")
 
 
 class ExperimentRejected(ValueError):
@@ -72,6 +87,8 @@ class SyntheticBoard:
         self.events = []
 
     def event(self, tick, subsystem, name):
+        if (subsystem, name) not in EVENT_VOCABULARY:
+            raise ValueError(f"event {subsystem}/{name} is outside the legacy fixture vocabulary")
         self.events.append({"tick": tick, "subsystem": subsystem, "event": name})
 
     def shutdown(self, tick):
@@ -167,6 +184,7 @@ def run_simulation(manifest):
             "No physical BC-250, driver, firmware, fan, SMU or power control was exercised.",
             "Source revision was declared by the manifest, not independently verified.",
             "Exclusive file creation is not an immutable or signed evidence registry.",
+            LEGACY_LIMITATION,
         ],
     }
 
