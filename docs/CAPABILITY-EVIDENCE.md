@@ -1,5 +1,9 @@
 # Evidence and validation methodology
 
+## Legacy presentation labels — use canonical independent axes
+
+The historical claim labels below are useful for humans but are **not** one machine-readable status enum. Implementations must use [evidence origin / verification / availability / risk](EVIDENCE-CONTRACT.md) and [JSON Schema](../schemas/evidence-classification.schema.json). In particular, MODEL_ONLY is not physical observation, RELEASED is a deployment stage, BLOCKED is availability, and a hardware limit requires independently evidenced scope.
+
 ## Claim grades
 
 - **HYPOTHESIS:** inferred or suggested; not supported by an experiment.
