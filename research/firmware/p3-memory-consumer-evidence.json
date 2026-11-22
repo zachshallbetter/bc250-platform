@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "risk_level": "L0",
+  "board_execution_verified": false,
+  "input_images": [
+    {
+      "name": "BC250_3.00.ROM",
+      "sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "bytes": 16777216
+    },
+    {
+      "name": "BC250_3.00_CHIPSETMENU.ROM",
+      "sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+      "bytes": 16777216
+    }
+  ],
+  "directory_profile_revision": "4bf4be6be26afecdc2d9c9da675bc072b3937b08",
+  "offsets": {
+    "x86": "module RVA",
+    "arm": "zero-based offset into decompressed ABL body"
+  },
+  "host_scan": {
+    "sections": 251,
+    "literal_modules": [
+      "AmdCcxVhAriDxe",
+      "AmdFabricAriPei",
+      "AmdNbioBaseARIPei",
+      "AmdNbioGfxARIPei",
+      "AmdNbioPcieARIPei",
+      "AmdNbioSmuV10Pei",
+      "AmdSocBl5AriPei",
+      "CbsBasePei"
+    ],
+    "coverage": "Exact ASCII marker in parsed PE32/TE/raw sections. No claim about dynamic, split, encoded or nested references."
+  },
+  "x86_reader_modules": {
+    "AmdCcxVhAriDxe": {
+      "guid": "3c9a095d-c3cb-4302-96e1-7105a7c46a69",
+      "section": "pe32",
+      "section_sha256": "d9bc6337e3d039922016e95ed8be1fda5d7fb3e0250e43a6058d9c0d305997f0",
+      "section_bytes": 41216
+    },
+    "AmdFabricAriPei": {
+      "guid": "09df88e2-0e05-4f28-a55f-0d62bfbcf59f",
+      "section": "te",
+      "section_sha256": "c5b99650a442ed9be1cf3a62e7571f7eb163b9f80a60d4fcc7b3e9afe4506f78",
+      "section_bytes": 96680
+    }
+  },
+  "inv_readers": [
+    {
+      "module": "AmdFabricAriPei",
+      "table_tag": "NVTB",
+      "lookup_rva": "0x1d3c",
+      "marker_check_rva": "0x1dfc",
+      "caller_requests": [
+        {
+          "rva": "0x1ebd",
+          "record_id": "0x10ff"
+        },
+        {
+          "rva": "0x1f94",
+          "record_id": "0x1104"
+        }
+      ]
+    },
+    {
+      "module": "AmdCcxVhAriDxe",
+      "table_tag": "NVTB",
+      "lookup_rva": "0x5ac4",
+      "marker_check_rva": "0x5bbe",
+      "caller_requests": [
+        {
+          "rva": "0x5ca5",
+          "record_id": "0x1000"
+        },
+        {
+          "rva": "0x5cf1",
+          "record_id": "0x1001"
+        }
+      ]
+    }
+  ],
+  "untraced_inv_records": [
+    {
+      "id": "0x113d",
+      "name": "UMA mode"
+    },
+    {
+      "id": "0x113e",
+      "name": "UMA size"
+    },
+    {
+      "id": "0x11ed",
+      "name": "memory clock"
+    }
+  ],
+  "arm_stages": {
+    "ABL0": {
+      "type": "0x30",
+      "rom_offset": 10090240,
+      "packed_bytes": 1088,
+      "packed_sha256": "8591b9e8429f74aff7e1a38c79fb385ffbab017cb30295432ff1d9a9313e0adf",
+      "decoded_bytes": 3856,
+      "decoded_sha256": "cd74db322ad1e3e3b000f985ee2cffb5ed3d2c1d1e9ef0737b099eb4e574bd2e",
+      "matches_p3_pair": true,
+      "inv_literal_occurrences": 0
+    },
+    "ABL1": {
+      "type": "0x31",
+      "rom_offset": 10091520,
+      "packed_bytes": 48848,
+      "packed_sha256": "a13925644a95648e9867e333c0c7d11b4cfe9b91ed83febcc8cd55b3b1da2f83",
+      "decoded_bytes": 94608,
+      "decoded_sha256": "ce0d5f3350b1382207c16f1cfda24a2161e7e05c3c3cfe5b4ee610273bdda84a",
+      "matches_p3_pair": true,
+      "inv_literal_occurrences": 0
+    },
+    "ABL2": {
+      "type": "0x32",
+      "rom_offset": 10140416,
+      "packed_bytes": 16240,
+      "packed_sha256": "7bec60035bd5c969bb37d6c9d2b44622babf1cdccd10c761d620e0621cf9fd4f",
+      "decoded_bytes": 30336,
+      "decoded_sha256": "210752e62ff88cea6347c408f0b6e16834a30dfb26259499c9a7fc60e5fd2987",
+      "matches_p3_pair": true,
+      "inv_literal_occurrences": 0
+    },
+    "ABL3": {
+      "type": "0x33",
+      "rom_offset": 10156800,
+      "packed_bytes": 41312,
+      "packed_sha256": "a29f61ad3c67f56d81f4ce3b2d6c4c3e8cd3ee30960eaaa73945213354e81ada",
+      "decoded_bytes": 85200,
+      "decoded_sha256": "4b9f013864e9c96d5fed681a43af5e91d8322aaf6c51679e728b0ca099df94ba",
+      "matches_p3_pair": true,
+      "inv_literal_occurrences": 0
+    },
+    "ABL4": {
+      "type": "0x34",
+      "rom_offset": 10198272,
+      "packed_bytes": 40928,
+      "packed_sha256": "8ae6efffc2d111cbb9f49c2271879ade621dd7be901360ebfc8b6155b560589f",
+      "decoded_bytes": 88000,
+      "decoded_sha256": "5e3908768e281b0a2235e9988743f6a8fa383772ebf20ef0e183c039c7fedca6",
+      "matches_p3_pair": true,
+      "inv_literal_occurrences": 0
+    }
+  },
+  "arm_apcb_handoff": {
+    "stage": "ABL0",
+    "type": "0x60",
+    "prepare_offset": "0x36",
+    "service_call_offset": "0x4e",
+    "shared_buffer_address": "0x7a000",
+    "reader_stage": "ABL2",
+    "reader_offset": "0x22d0",
+    "reader_literal_offset": "0x23a0",
+    "limitation": "Caller, success checks and shared address are visible. Service implementation and actual boot execution are unverified."
+  },
+  "memg": [
+    {
+      "id": "0x0007",
+      "status": "grouped_lookup",
+      "stage": "ABL2",
+      "call_offsets": [
+        "0x2090"
+      ],
+      "selector_field": "0x0000",
+      "observation": "Switch cases 7 and 8 select MEMG; the two-iteration path requests base type 7 plus the loop index and processes the returned configuration table."
+    },
+    {
+      "id": "0x0008",
+      "status": "grouped_lookup",
+      "stage": "ABL2",
+      "call_offsets": [
+        "0x2090"
+      ],
+      "selector_field": "0x0000",
+      "observation": "Second iteration of the same base-type-7 path."
+    },
+    {
+      "id": "0x0031",
+      "status": "consumer_unresolved",
+      "observation": "Present in primary APCB. No traced group/type-to-lookup path."
+    },
+    {
+      "id": "0x0050",
+      "status": "consumer_unresolved",
+      "observation": "Present in primary APCB. No traced group/type-to-lookup path."
+    },
+    {
+      "id": "0x0052",
+      "status": "body_reads",
+      "stage": "ABL2",
+      "call_offsets": [
+        "0x3308",
+        "0x1c34"
+      ],
+      "selector_field": "0x0000",
+      "observation": "Phase-2 path calls wrapper at 0x1be4. Lookup receives MEMG/type 0x52 and the following code copies selected fields into a configuration block."
+    },
+    {
+      "id": "0x0053",
+      "status": "body_reads",
+      "stage": "ABL2",
+      "call_offsets": [
+        "0x3314",
+        "0x1ccc"
+      ],
+      "selector_field": "0x0000",
+      "observation": "Phase-2 path calls wrapper at 0x1c7c. Lookup receives MEMG/type 0x53 and the following code copies selected fields into a configuration block."
+    }
+  ],
+  "additional_stage_sites": [
+    {
+      "stage": "ABL1",
+      "lookup_offset": "0x4d30",
+      "type_52_call": "0x4694",
+      "type_53_call": "0x472c",
+      "grouped_call": "0x4af0"
+    },
+    {
+      "stage": "ABL3",
+      "lookup_offset": "0x52e0",
+      "type_52_call": "0x4c44",
+      "type_53_call": "0x4cdc",
+      "grouped_call": "0x50a0"
+    },
+    {
+      "stage": "ABL4",
+      "lookup_offset": "0x7bec",
+      "grouped_call": "0x79ac"
+    }
+  ],
+  "separate_arm_reads": [
+    {
+      "stage": "ABL1",
+      "field": "UMA mode and size",
+      "offsets": [
+        "0x1760",
+        "0x176e",
+        "0x1772",
+        "0x7ba6",
+        "0x7bb0"
+      ],
+      "finding": "Phase 1 prints mode and size from boot-configuration structure and has a separate indexed UMA frame-buffer size read."
+    },
+    {
+      "stage": "ABL1",
+      "field": "target memory speed",
+      "offsets": [
+        "0x7c5c",
+        "0xaba8",
+        "0xac38",
+        "0xac40",
+        "0xac72"
+      ],
+      "finding": "The named GDDR6 target-speed routine uses a configuration field on one branch and stores a computed target into channel state."
+    },
+    {
+      "stage": "ABL3",
+      "field": "UMA size override",
+      "offsets": [
+        "0x5fb8",
+        "0x5fc2",
+        "0x5fd0",
+        "0x5fe4",
+        "0x5ff6"
+      ],
+      "finding": "A conditionally gated indexed input is range-checked and used in the Phase 3 UMA-size override path."
+    }
+  ],
+  "unresolved": [
+    "Producer-to-NVTB placement for a specific boot",
+    "No exact reader for the three named x86 $INV IDs was established",
+    "No mapping from the named x86 $INV IDs to ARM-side inputs was established",
+    "MEMG 0x31 and 0x50 consumers",
+    "Runtime branch selection, actual GDDR6 training and physical UMA sizing are unverified"
+  ]
+}
