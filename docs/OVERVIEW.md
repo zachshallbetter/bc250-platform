@@ -2,7 +2,7 @@
 
 ![Three-part BC-250 engineering platform](assets/platform-overview.svg)
 
-> **As of November 21, 2026:** early code and source research are underway. The 143-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or PS5-compatible game has been validated on our reference hardware.
+> **As of November 21, 2026:** early code and source research are underway. The 155-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or PS5-compatible game has been validated on our reference hardware.
 
 ## Mission
 
@@ -14,9 +14,9 @@ The research goal is to **recover practical capability**, not assume that shared
 
 | Metric | Current verified planning state | What it does not mean |
 |:--|--:|:--|
-| Canonical backlog | **143** tasks | 143 implemented features |
+| Canonical backlog | **155** tasks | 155 implemented features |
 | Engineering workstreams | **12** classifications | 12 separate GitHub Projects |
-| Open GitHub issues | **77** filed | All backlog tasks filed |
+| Open GitHub issues | **89** filed | All backlog tasks filed |
 | Backlog-only tasks | **66** | Work has been abandoned |
 | Hardware sources indexed | **9** | All nine fully verified |
 | Uploaded GenCAD | **2,163** components; **9,617** footprint pins | Electrical nets present |
@@ -93,7 +93,7 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 | Deliverable | State | Current proof |
 |:--|:--|:--|
 | Program charter, architecture, roadmap, safety | Documented | Versioned repository documentation |
-| Dependency graph and work ownership | Reviewed | 143 unique IDs, no known dependency cycles |
+| Dependency graph and work ownership | Reviewed | 155 unique IDs, no known dependency cycles |
 | Experiment manifest schema and basic scaffold tests | Initial code | [Schemas and tests](../tests/) |
 | GenCAD inventory parser | Initial code | [Read-only parser](../tools/gencad.py), synthetic fixture/test |
 | Source provenance | Cataloged | Pinned upstream GitHub blob SHAs where known |
@@ -115,3 +115,8 @@ The **twelve workstreams are engineering disciplines**, not final project bounda
 ## Source and intellectual property policy
 
 Third-party boardviews, copyrighted datasheets and firmware binaries are not automatically redistributable. The repository stores original diagrams, notes, code, and source metadata. Do not commit game files, console firmware, security keys, or unlicensed SDK materials. See [Licensing](LICENSING.md) and [Security](../SECURITY.md).
+
+
+## Engineering workbench to console — shared runtime direction
+
+A Rust-first [instrumented UI platform](UI-PLATFORM.md) is now specified, with [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md) and [12 filed implementation tickets](UI-TICKETS.md). The same original product scenes are intended to run within a testbench preview, then as controller-first fullscreen game/media UI. The lab adds hardware graph exploration, experiment authoring, telemetry, differential traces, replay and synthetic fault tests. Presentation mode does not change LAB/PLAT safety permissions, and no Rust workbench or TV compositor is claimed implemented yet.
