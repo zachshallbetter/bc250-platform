@@ -4,6 +4,7 @@ members = [
     "crates/bc250-core",
     "crates/bc250-sim",
     "apps/bc250ctl",
+    "apps/bc250-cloud",
 ]
 
 [workspace.package]
