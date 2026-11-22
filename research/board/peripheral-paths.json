@@ -1,0 +1,934 @@
+{
+  "schema_version": 1,
+  "board_source_sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+  "source_ids": [
+    "cad",
+    "nxp",
+    "bolton",
+    "linux-nic"
+  ],
+  "evidence": "GenCAD segments and product pin function",
+  "physical_population_verified": false,
+  "validated_link_parameters": false,
+  "mux": {
+    "port_pins": [
+      {
+        "channel": 0,
+        "A": [
+          1,
+          2
+        ],
+        "B": [
+          37,
+          36
+        ],
+        "C": [
+          3,
+          4
+        ]
+      },
+      {
+        "channel": 1,
+        "A": [
+          5,
+          6
+        ],
+        "B": [
+          33,
+          32
+        ],
+        "C": [
+          7,
+          8
+        ]
+      },
+      {
+        "channel": 2,
+        "A": [
+          10,
+          11
+        ],
+        "B": [
+          28,
+          27
+        ],
+        "C": [
+          12,
+          13
+        ]
+      },
+      {
+        "channel": 3,
+        "A": [
+          14,
+          15
+        ],
+        "B": [
+          24,
+          23
+        ],
+        "C": [
+          16,
+          17
+        ]
+      }
+    ],
+    "sel": {
+      "net": "M2_1_CFG",
+      "endpoints": [
+        "M2_1:69",
+        "M2U2:30"
+      ]
+    },
+    "shutdown_cad_net": "GND",
+    "logic_when_enabled": {
+      "low": "A-B",
+      "high": "A-C"
+    },
+    "b_nc_pins": [
+      32,
+      33,
+      36,
+      37
+    ],
+    "active_selector": null,
+    "routes": {
+      "common_to_socket": [
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_TXP1",
+              "endpoints": [
+                "M2U2:2",
+                "M2SC33:2"
+              ]
+            },
+            {
+              "net": "N22807346",
+              "endpoints": [
+                "M2SC33:1",
+                "M2_1:37"
+              ]
+            }
+          ],
+          "series_component": "M2SC33"
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_TXN1",
+              "endpoints": [
+                "M2U2:1",
+                "M2SC34:2"
+              ]
+            },
+            {
+              "net": "N22807341",
+              "endpoints": [
+                "M2SC34:1",
+                "M2_1:35"
+              ]
+            }
+          ],
+          "series_component": "M2SC34"
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_RXP1",
+              "endpoints": [
+                "M2U2:6",
+                "M2_1:31"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_RXN1",
+              "endpoints": [
+                "M2U2:5",
+                "M2_1:29"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_TXN0",
+              "endpoints": [
+                "M2U2:10",
+                "M2SR28:1"
+              ]
+            },
+            {
+              "net": "N22807429",
+              "endpoints": [
+                "M2SR28:2",
+                "M2_1:47"
+              ]
+            }
+          ],
+          "series_component": "M2SR28"
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_TXP0",
+              "endpoints": [
+                "M2U2:11",
+                "M2SR29:1"
+              ]
+            },
+            {
+              "net": "N22807440",
+              "endpoints": [
+                "M2SR29:2",
+                "M2_1:49"
+              ]
+            }
+          ],
+          "series_component": "M2SR29"
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_RXN0",
+              "endpoints": [
+                "M2U2:14",
+                "M2SR24:1"
+              ]
+            },
+            {
+              "net": "N22807387",
+              "endpoints": [
+                "M2SR24:2",
+                "M2_1:41"
+              ]
+            }
+          ],
+          "series_component": "M2SR24"
+        },
+        {
+          "name": "connector side",
+          "segments": [
+            {
+              "net": "SW_GPP_RXP0",
+              "endpoints": [
+                "M2U2:15",
+                "M2SR25:1"
+              ]
+            },
+            {
+              "net": "N22807392",
+              "endpoints": [
+                "M2SR25:2",
+                "M2_1:43"
+              ]
+            }
+          ],
+          "series_component": "M2SR25"
+        }
+      ],
+      "c_to_fch": [
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_TXP1",
+              "endpoints": [
+                "M2U2:4",
+                "SU1:W30"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_TXN1",
+              "endpoints": [
+                "M2U2:3",
+                "SU1:W32"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_RXP1",
+              "endpoints": [
+                "M2U2:8",
+                "SU1:W27"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_RXN1",
+              "endpoints": [
+                "M2U2:7",
+                "SU1:V27"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "GPP_TXN0",
+              "endpoints": [
+                "M2U2:12",
+                "M2SC44:1"
+              ]
+            },
+            {
+              "net": "P_GPP_TXN0",
+              "endpoints": [
+                "M2SC44:2",
+                "SU1:V31"
+              ]
+            }
+          ],
+          "series_component": "M2SC44"
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "GPP_TXP0",
+              "endpoints": [
+                "M2U2:13",
+                "M2SC45:1"
+              ]
+            },
+            {
+              "net": "P_GPP_TXP0",
+              "endpoints": [
+                "M2SC45:2",
+                "SU1:V33"
+              ]
+            }
+          ],
+          "series_component": "M2SC45"
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_RXN0",
+              "endpoints": [
+                "M2U2:16",
+                "SU1:AA26"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "GPP side",
+          "segments": [
+            {
+              "net": "P_GPP_RXP0",
+              "endpoints": [
+                "M2U2:17",
+                "SU1:AA27"
+              ]
+            }
+          ]
+        }
+      ],
+      "b_to_fch": [
+        {
+          "name": "SATA/GPP-labelled side",
+          "segments": [
+            {
+              "net": "N22807992",
+              "endpoints": [
+                "M2U2:28",
+                "M2SC46:1"
+              ]
+            },
+            {
+              "net": "SW_SATA_GPP_TXN3",
+              "endpoints": [
+                "M2SC46:2",
+                "SU1:AM19"
+              ]
+            }
+          ],
+          "series_component": "M2SC46"
+        },
+        {
+          "name": "SATA/GPP-labelled side",
+          "segments": [
+            {
+              "net": "N22808014",
+              "endpoints": [
+                "M2U2:27",
+                "M2SC47:1"
+              ]
+            },
+            {
+              "net": "SW_SATA_GPP_TXP3",
+              "endpoints": [
+                "M2SC47:2",
+                "SU1:AK19"
+              ]
+            }
+          ],
+          "series_component": "M2SC47"
+        },
+        {
+          "name": "SATA/GPP-labelled side",
+          "segments": [
+            {
+              "net": "S_SW_SATA_GPP_RXN3",
+              "endpoints": [
+                "M2U2:24",
+                "M2SC48:1"
+              ]
+            },
+            {
+              "net": "SW_SATA_GPP_RXP3",
+              "endpoints": [
+                "M2SC48:2",
+                "SU1:AN20"
+              ]
+            }
+          ],
+          "series_component": "M2SC48"
+        },
+        {
+          "name": "SATA/GPP-labelled side",
+          "segments": [
+            {
+              "net": "S_SW_SATA_GPP_RXP3",
+              "endpoints": [
+                "M2U2:23",
+                "M2SC49:1"
+              ]
+            },
+            {
+              "net": "SW_SATA_GPP_RXN3",
+              "endpoints": [
+                "M2SC49:2",
+                "SU1:AL20"
+              ]
+            }
+          ],
+          "series_component": "M2SC49"
+        }
+      ]
+    }
+  },
+  "usb": {
+    "superspeed": [
+      {
+        "name": "FCH receive",
+        "segments": [
+          {
+            "net": "U3RXN0",
+            "endpoints": [
+              "SU1:K15",
+              "USB_3_4:14"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "FCH receive",
+        "segments": [
+          {
+            "net": "U3RXP0",
+            "endpoints": [
+              "SU1:J15",
+              "USB_3_4:15"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "FCH receive",
+        "segments": [
+          {
+            "net": "U3RXN1",
+            "endpoints": [
+              "SU1:G13",
+              "USB_3_4:5"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "FCH receive",
+        "segments": [
+          {
+            "net": "U3RXP1",
+            "endpoints": [
+              "SU1:H13",
+              "USB_3_4:6"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "FCH transmit",
+        "segments": [
+          {
+            "net": "U3TXP0",
+            "endpoints": [
+              "SU1:J16",
+              "U3C7:2"
+            ]
+          },
+          {
+            "net": "SSTX+_1",
+            "endpoints": [
+              "U3C7:1",
+              "USB_3_4:18"
+            ]
+          }
+        ],
+        "series_component": "U3C7"
+      },
+      {
+        "name": "FCH transmit",
+        "segments": [
+          {
+            "net": "U3TXN0",
+            "endpoints": [
+              "SU1:H16",
+              "U3C9:2"
+            ]
+          },
+          {
+            "net": "SSTX-_1",
+            "endpoints": [
+              "U3C9:1",
+              "USB_3_4:17"
+            ]
+          }
+        ],
+        "series_component": "U3C9"
+      },
+      {
+        "name": "FCH transmit",
+        "segments": [
+          {
+            "net": "U3TXP1",
+            "endpoints": [
+              "SU1:F15",
+              "U3C10:2"
+            ]
+          },
+          {
+            "net": "SSTX+_2",
+            "endpoints": [
+              "U3C10:1",
+              "USB_3_4:9"
+            ]
+          }
+        ],
+        "series_component": "U3C10"
+      },
+      {
+        "name": "FCH transmit",
+        "segments": [
+          {
+            "net": "U3TXN1",
+            "endpoints": [
+              "SU1:G15",
+              "U3C11:2"
+            ]
+          },
+          {
+            "net": "SSTX-_2",
+            "endpoints": [
+              "U3C11:1",
+              "USB_3_4:8"
+            ]
+          }
+        ],
+        "series_component": "U3C11"
+      }
+    ],
+    "usb2_shared_connector_nets": [
+      {
+        "net": "P+10",
+        "endpoints": [
+          "USB2:7",
+          "USB_3_4:12"
+        ]
+      },
+      {
+        "net": "P-10",
+        "endpoints": [
+          "USB2:6",
+          "USB_3_4:11"
+        ]
+      },
+      {
+        "net": "P+11",
+        "endpoints": [
+          "USB2:3",
+          "USB_3_4:3"
+        ]
+      },
+      {
+        "net": "P-11",
+        "endpoints": [
+          "USB2:2",
+          "USB_3_4:2"
+        ]
+      }
+    ],
+    "alternative_series_positions": [
+      {
+        "socket_net": "P+10",
+        "candidates": [
+          {
+            "part_claim": "RES 0 OHM 1/16W(0402)JUMP TA-I/RM04JTN0",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP+10",
+                "endpoints": [
+                  "SU1:K12",
+                  "RU25:1"
+                ]
+              },
+              {
+                "net": "P+10",
+                "endpoints": [
+                  "RU25:2",
+                  "USB_3_4:12"
+                ]
+              }
+            ],
+            "series_component": "RU25"
+          },
+          {
+            "part_claim": "GRES1005_BGA",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP+8",
+                "endpoints": [
+                  "SU1:E10",
+                  "RU27:1"
+                ]
+              },
+              {
+                "net": "P+10",
+                "endpoints": [
+                  "RU27:2",
+                  "USB_3_4:12"
+                ]
+              }
+            ],
+            "series_component": "RU27"
+          }
+        ]
+      },
+      {
+        "socket_net": "P-10",
+        "candidates": [
+          {
+            "part_claim": "RES 0 OHM 1/16W(0402)JUMP TA-I/RM04JTN0",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP-10",
+                "endpoints": [
+                  "SU1:K13",
+                  "RU26:1"
+                ]
+              },
+              {
+                "net": "P-10",
+                "endpoints": [
+                  "RU26:2",
+                  "USB_3_4:11"
+                ]
+              }
+            ],
+            "series_component": "RU26"
+          },
+          {
+            "part_claim": "GRES1005_BGA",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP-8",
+                "endpoints": [
+                  "SU1:F10",
+                  "RU28:1"
+                ]
+              },
+              {
+                "net": "P-10",
+                "endpoints": [
+                  "RU28:2",
+                  "USB_3_4:11"
+                ]
+              }
+            ],
+            "series_component": "RU28"
+          }
+        ]
+      },
+      {
+        "socket_net": "P+11",
+        "candidates": [
+          {
+            "part_claim": "RES 0 OHM 1/16W(0402)JUMP TA-I/RM04JTN0",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP+11",
+                "endpoints": [
+                  "SU1:G12",
+                  "RU23:1"
+                ]
+              },
+              {
+                "net": "P+11",
+                "endpoints": [
+                  "RU23:2",
+                  "USB_3_4:3"
+                ]
+              }
+            ],
+            "series_component": "RU23"
+          },
+          {
+            "part_claim": "GRES1005_BGA",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP+9",
+                "endpoints": [
+                  "SU1:B11",
+                  "RU29:1"
+                ]
+              },
+              {
+                "net": "P+11",
+                "endpoints": [
+                  "RU29:2",
+                  "USB_3_4:3"
+                ]
+              }
+            ],
+            "series_component": "RU29"
+          }
+        ]
+      },
+      {
+        "socket_net": "P-11",
+        "candidates": [
+          {
+            "part_claim": "RES 0 OHM 1/16W(0402)JUMP TA-I/RM04JTN0",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP-11",
+                "endpoints": [
+                  "SU1:F12",
+                  "RU24:1"
+                ]
+              },
+              {
+                "net": "P-11",
+                "endpoints": [
+                  "RU24:2",
+                  "USB_3_4:2"
+                ]
+              }
+            ],
+            "series_component": "RU24"
+          },
+          {
+            "part_claim": "GRES1005_BGA",
+            "name": "source option",
+            "segments": [
+              {
+                "net": "LP-9",
+                "endpoints": [
+                  "SU1:D11",
+                  "RU30:1"
+                ]
+              },
+              {
+                "net": "P-11",
+                "endpoints": [
+                  "RU30:2",
+                  "USB_3_4:2"
+                ]
+              }
+            ],
+            "series_component": "RU30"
+          }
+        ]
+      }
+    ]
+  },
+  "ethernet": {
+    "gpp2": [
+      {
+        "name": "FCH lane 2",
+        "segments": [
+          {
+            "net": "P_GPP_TXN2",
+            "endpoints": [
+              "SU1:AB27",
+              "GC22:1"
+            ]
+          },
+          {
+            "net": "HSIN",
+            "endpoints": [
+              "GC22:2",
+              "U30:14"
+            ]
+          }
+        ],
+        "series_component": "GC22"
+      },
+      {
+        "name": "FCH lane 2",
+        "segments": [
+          {
+            "net": "P_GPP_TXP2",
+            "endpoints": [
+              "SU1:AB26",
+              "GC25:1"
+            ]
+          },
+          {
+            "net": "HSIP",
+            "endpoints": [
+              "GC25:2",
+              "U30:13"
+            ]
+          }
+        ],
+        "series_component": "GC25"
+      },
+      {
+        "name": "FCH lane 2",
+        "segments": [
+          {
+            "net": "P_GPP_RXN2",
+            "endpoints": [
+              "SU1:W26",
+              "GC23:2"
+            ]
+          },
+          {
+            "net": "HSON",
+            "endpoints": [
+              "GC23:1",
+              "U30:18"
+            ]
+          }
+        ],
+        "series_component": "GC23"
+      },
+      {
+        "name": "FCH lane 2",
+        "segments": [
+          {
+            "net": "P_GPP_RXP2",
+            "endpoints": [
+              "SU1:V26",
+              "GC24:2"
+            ]
+          },
+          {
+            "net": "HSOP",
+            "endpoints": [
+              "GC24:1",
+              "U30:17"
+            ]
+          }
+        ],
+        "series_component": "GC24"
+      }
+    ],
+    "phy_connector": [
+      {
+        "net": "LAN_MDI0N",
+        "endpoints": [
+          "U30:2",
+          "LAN1:R2"
+        ]
+      },
+      {
+        "net": "LAN_MDI0P",
+        "endpoints": [
+          "U30:1",
+          "LAN1:R1"
+        ]
+      },
+      {
+        "net": "LAN_MDI1N",
+        "endpoints": [
+          "U30:5",
+          "LAN1:R4"
+        ]
+      },
+      {
+        "net": "LAN_MDI1P",
+        "endpoints": [
+          "U30:4",
+          "LAN1:R3"
+        ]
+      },
+      {
+        "net": "LAN_MDI2N",
+        "endpoints": [
+          "U30:7",
+          "LAN1:R8"
+        ]
+      },
+      {
+        "net": "LAN_MDI2P",
+        "endpoints": [
+          "U30:6",
+          "LAN1:R7"
+        ]
+      },
+      {
+        "net": "LAN_MDI3N",
+        "endpoints": [
+          "U30:10",
+          "LAN1:R10"
+        ]
+      },
+      {
+        "net": "LAN_MDI3P",
+        "endpoints": [
+          "U30:9",
+          "LAN1:R9"
+        ]
+      }
+    ]
+  }
+}

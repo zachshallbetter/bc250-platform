@@ -148,6 +148,63 @@ class FirmwareResearchTests(unittest.TestCase):
             for key in ("packed_sha256", "decoded_sha256"):
                 self.assertRegex(stage[key], r"^[0-9a-f]{64}$")
 
+    def test_peripheral_paths_preserve_source_and_selector_scope(self):
+        observed = self.registry["local_observations"]["peripheral_paths"]
+        root = ROOT / "research/firmware"
+        self.assertTrue((root / observed["report"]).is_file())
+        trace = read_json("research/firmware/" + observed["path"])
+        self.assertEqual(trace["board_source_sha256"], self.registry["sources"]["cad"]["sha256"])
+        self.assertLessEqual(set(trace["source_ids"]), set(self.registry["sources"]))
+        self.assertFalse(trace["physical_population_verified"])
+        self.assertFalse(trace["validated_link_parameters"])
+        mux = trace["mux"]
+        self.assertIsNone(mux["active_selector"])
+        self.assertEqual(mux["logic_when_enabled"], {"low": "A-B", "high": "A-C"})
+
+        for route, port in (("common_to_socket", "A"), ("c_to_fch", "C"), ("b_to_fch", "B")):
+            expected = {pin for row in mux["port_pins"] for pin in row[port]}
+            if port == "B":
+                expected -= set(mux["b_nc_pins"])
+            actual = set()
+            for path in mux["routes"][route]:
+                if "series_component" in path:
+                    ref = path["series_component"] + ":"
+                    pads = {pad for seg in path["segments"] for pad in seg["endpoints"] if pad.startswith(ref)}
+                    self.assertEqual(len(pads), 2)
+                for segment in path["segments"]:
+                    self.assertNotEqual(segment["net"], "NC")
+                    for endpoint in segment["endpoints"]:
+                        if endpoint.startswith("M2U2:"):
+                            actual.add(int(endpoint.split(":")[1]))
+            self.assertEqual(actual, expected, route)
+
+        self.assertEqual(len(trace["usb"]["superspeed"]), 8)
+        for alternate in trace["usb"]["alternative_series_positions"]:
+            self.assertEqual(len(alternate["candidates"]), 2)
+            for candidate in alternate["candidates"]:
+                self.assertEqual(candidate["segments"][-1]["net"], alternate["socket_net"])
+        self.assertEqual(len(trace["ethernet"]["gpp2"]), 4)
+        self.assertEqual(len(trace["ethernet"]["phy_connector"]), 8)
+
+    def test_xhci_packed_files_cover_the_hashed_slot(self):
+        record = next(row for row in self.registry["artifacts"] if row["artifact_id"] == "fch-xhci-slot")
+        wrappers = self.registry["local_observations"]["xhci_packed_files"]
+        self.assertIsNone(record["firmware_version"])
+        for profile_name in ("stock-p3.00", "chipset-menu-p3.00"):
+            profile = read_json(f"apps/bc250-cloud/python/profiles/{profile_name}.json")
+            psp = next(directory for directory in profile["amd_layout"]["directories"] if directory["signature"] == "$PSP")
+            slot = next(entry for entry in psp["entries"] if entry["type"] == 0x44)
+            self.assertEqual(slot["sha256"], record["artifact_sha256"])
+            headers = [slot["header"], *slot["following_headers"]]
+            self.assertEqual(len(wrappers), len(headers))
+            offset = 0
+            for wrapper, header in zip(wrappers, headers):
+                self.assertEqual(wrapper["relative_offset"], offset)
+                self.assertEqual(wrapper["bytes"], header["rom_size"])
+                self.assertEqual(wrapper["version"], header["version"])
+                offset += wrapper["bytes"]
+            self.assertEqual(offset, record["bytes"])
+
     def test_rejects_candidate_promoted_to_acquired_hash(self):
         registry = copy.deepcopy(self.registry)
         candidate = next(row for row in registry["artifacts"] if row["acquisition_status"] == "located_not_acquired")

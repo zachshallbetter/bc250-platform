@@ -359,6 +359,13 @@
       "scope": "Earlier volatile implementation cited by community work. It changes hardware state and was neither executed nor adopted.",
       "sha256": "e68cceae9956c73fcbaa6d7376c26db58a442d2adfb7e331339bc58ac0472517",
       "bytes": 5645
+    },
+    "cap017-directory": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/047981af1aba9672ab48d21d3eb4970d327a09d7/research/firmware/PSP-DIRECTORY-P3.00.md",
+      "revision": "047981af1aba9672ab48d21d3eb4970d327a09d7",
+      "inspection": "source_and_private_artifacts_inspected",
+      "license_status": "Private repository research. Firmware bytes excluded.",
+      "scope": "Extractor 0.2 and PSPTool cross-check. Independently compared the three xHCI wrapper boundaries and version bytes against both local images."
     }
   },
   "subsystems": {
@@ -715,8 +722,8 @@
         "U25"
       ],
       "category": "host_controller_logic_and_host_drivers",
-      "finding": "CAD lists USB connectors and FCH SuperSpeed signal families. Bolton databook and P3.00 UsbPei/UsbRtDxe constrain candidates. The PSP directory contains an FW_XHCI slot. PSPTool recognizes a small signed wrapper within it.",
-      "limitations": "Controller ownership, port pairing and installed population remain unvalidated. The 0x44 slot is an embedded firmware reference, with payload use and remaining slot bytes unresolved. Device firmware belongs to endpoint vendors.",
+      "finding": "CAD lists USB connectors and FCH SuperSpeed signal families. Bolton databook and P3.00 UsbPei/UsbRtDxe constrain candidates. The PSP directory contains an FW_XHCI slot. PSPTool recognizes a small signed wrapper within it. Three header-bearing files fill the xHCI slot. CAD traces both SuperSpeed paths through to the connector.",
+      "limitations": "Installed population, shared USB 2.0 routing choices, and active xHCI file remain unverified. Device firmware belongs to endpoint vendors.",
       "readiness": {
         "current": "L0 BC-250",
         "next": "Map per-port enumeration, controller identity, negotiated speed and wake separately."
@@ -2137,7 +2144,7 @@
       ],
       "artifact_type": "embedded_payload",
       "firmware_name": "FW_XHCI directory slot",
-      "firmware_version": "0.0.0.1",
+      "firmware_version": null,
       "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
       "artifact_sha256": "4d8b8d271acc4bd9bb98992a6dafc823066e8b014cfb86d272281a8212fec9f0",
       "source_reported_sha256": null,
@@ -2152,16 +2159,17 @@
       "board_revision_scope": "reference PCB unverified",
       "simulator_implementation": "L0 BC-250",
       "known_limitations": [
-        "The directory slot spans 26,128 bytes. PSPTool recognizes a 528-byte signed wrapper with a 16-byte payload. Full slot purpose and runtime use unresolved. No standalone xHCI image identified."
+        "Three header-bearing files fill the 26,128-byte slot. PSPTool lists only the first. Header flags and versions do not identify the active runtime file."
       ],
       "unresolved_questions": [
-        "Explain raw slot versus wrapper size, and establish whether target xHCI uses any part of this slot."
+        "Which file, if any, the installed FCH loads, and under which boot conditions."
       ],
       "bytes": 26128,
       "sources": [
         "bios-profile",
         "psptool",
-        "bolton"
+        "bolton",
+        "cap017-directory"
       ],
       "directory": "$PSP",
       "entry_type": "0x44",
@@ -2804,6 +2812,28 @@
       "path": "p3-memory-consumer-evidence.json",
       "report": "P3-MEMORY-CONSUMERS.md",
       "scope": "Offline x86 format consumers and ARM APCB record readers. Runtime selection unverified."
+    },
+    "xhci_packed_files": [
+      {
+        "relative_offset": 0,
+        "bytes": 528,
+        "version": "0.0.0.1"
+      },
+      {
+        "relative_offset": 528,
+        "bytes": 12800,
+        "version": "3.29.83.13"
+      },
+      {
+        "relative_offset": 13328,
+        "bytes": 12800,
+        "version": "3.19.58.37"
+      }
+    ],
+    "peripheral_paths": {
+      "path": "../board/peripheral-paths.json",
+      "report": "../board/PERIPHERAL-PATHS.md",
+      "scope": "CAD topology and NXP selector semantics, with no physical link or population claims."
     }
   },
   "$schema": "../../schemas/firmware-research.schema.json",
@@ -2835,7 +2865,7 @@
         "smu",
         "agesa-apcb"
       ],
-      "completion": "Resolve type 0x01 header disagreement, type 0x44 raw slot versus packed wrapper and active slot selection after the completed dual-parser comparison."
+      "completion": "The xHCI slot is fully accounted for and both parsers agree on the bootloader header overflow. Identify the actual type 0x01 format and which xHCI file, if any, the installed controller loads."
     },
     {
       "id": "trace-readers",
