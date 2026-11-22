@@ -1842,7 +1842,7 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "integrate",
     "stage_description": "Previously demonstrated feature integration and testing",
-    "scope_note": "Steam launch/controller baseline; CONSOLE-008 independent optional console shell",
+    "scope_note": "Own validated stock Steam Big Picture bootstrap/controller navigation; shared UX-019 presentation is optional original shell and does not replace stock Steam baseline.",
     "outcome_type": "validation",
     "acceptance": [
       "Produce a reproducible test result for: Steam Big Picture boot and controller navigation",
@@ -2267,7 +2267,7 @@
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
     "execution_stage": "recover",
     "stage_description": "Isolated experimental environment and proven recovery",
-    "scope_note": "Generic test-executor/harness; SDK-003/004 own domain-specific reference suites",
+    "scope_note": "Own generic experiment correctness/benchmark harness; UX-018 covers UI semantic replay, snapshots, focus/accessibility fixtures, and UX-016 covers evidence visualization.",
     "outcome_type": "validation",
     "acceptance": [
       "Produce a reproducible test result for: Benchmark and correctness harness",
@@ -2412,7 +2412,7 @@
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
     "execution_stage": "recover",
     "stage_description": "Isolated experimental environment and proven recovery",
-    "scope_note": null,
+    "scope_note": "Remote dashboard/conversational client reuses PLAT-010 shared Rust API contracts and authoritative LAB experiment/evidence state. Do not duplicate the local workbench or policy engine; remote access remains separately authenticated.",
     "outcome_type": "validation",
     "acceptance": [
       "Produce a reproducible test result for: Remote dashboard and conversational interface",
@@ -2685,7 +2685,7 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "integrate",
     "stage_description": "Previously demonstrated feature integration and testing",
-    "scope_note": null,
+    "scope_note": "Own original optional controller-first game/TV launcher scenes and assets; consume UX-011 shared scene contract, UX-012 embedded preview, UX-017 focus input and UX-019 presentation layer. No separate renderer/state implementation, no proprietary PS5 UI assets.",
     "outcome_type": "implementation",
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
@@ -4077,7 +4077,7 @@
     "safety_gate": "Bounded unprivileged measurement on experimental board; escalate privileged access or hangs to L2",
     "execution_stage": "release",
     "stage_description": "Validated packaging, support and community reproducibility",
-    "scope_note": null,
+    "scope_note": "Own opt-in streaming product integration of validated MEDIA2 codecs/transport; UX-019/020 supply shared TV scene host and instrumentation only, with backend selection from MEDIA2-008.",
     "outcome_type": "implementation",
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
