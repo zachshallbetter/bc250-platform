@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zachshallbetter/bc250-platform/schemas/peripheral-map.schema.json",
+  "title": "BC-250 virtual peripheral map",
+  "description": "VIRT-008: per-device matrix, ACPI/reset/interrupt/bus/power dependency edges and unresolved source conflicts for a virtual BC-250 topology. GenCAD edges are label membership only; nothing is measured.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "schema_version", "map_kind", "issue", "as_of", "classification",
+               "board_physically_validated", "gencad_sha256", "evidence_levels", "substitute_statuses", "sources",
+               "devices", "auxiliary_nodes", "edges", "unknown_edges", "conflicts", "related_open_records",
+               "fixtures", "limitations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "0.1"},
+    "map_kind": {"const": "bc250_virtual_peripheral_map"},
+    "issue": {"const": "VIRT-008"},
+    "as_of": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {
+        "origin": {"const": "derived_analysis"},
+        "verification": {"const": "unverified"},
+        "availability": {"type": "string"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "board_physically_validated": {"const": false},
+    "gencad_sha256": {"$ref": "#/$defs/sha256"},
+    "evidence_levels": {"type": "object", "propertyNames": {"$ref": "#/$defs/evidence_level"},
+                        "additionalProperties": {"type": "string"}},
+    "substitute_statuses": {"type": "object", "propertyNames": {"$ref": "#/$defs/substitute_status"},
+                            "additionalProperties": {"type": "string"}},
+    "sources": {"type": "object", "propertyNames": {"$ref": "#/$defs/id"},
+                "additionalProperties": {"$ref": "#/$defs/source"}},
+    "devices": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/device"}},
+    "auxiliary_nodes": {"type": "array", "items": {"$ref": "#/$defs/aux_node"}},
+    "edges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/edge"}},
+    "unknown_edges": {"type": "array", "items": {"$ref": "#/$defs/unknown_edge"}},
+    "conflicts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/conflict"}},
+    "related_open_records": {"type": "array", "items": {"type": "string"}},
+    "fixtures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "path", "device"],
+        "properties": {"id": {"$ref": "#/$defs/id"}, "path": {"type": "string"}, "device": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_level": {"enum": ["project_reproduced", "upstream_source", "community_observation", "cad_source_claim",
+                                "inferred", "unknown"]},
+    "substitute_status": {"enum": ["stock_model", "stock_model_differs", "custom_device_required", "generic_substitute",
+                                   "fixture_only", "not_emulated"]},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "url", "revision", "inspection", "scope"],
+      "properties": {
+        "kind": {"enum": ["project_reproduced", "project_document", "project_unmerged", "upstream_code",
+                          "community_observation"]},
+        "url": {"type": "string", "pattern": "^https://"},
+        "revision": {"type": "string", "minLength": 1},
+        "inspection": {"enum": ["read_in_repo", "fetched_and_read", "git_tree_listed"]},
+        "scope": {"type": "string", "minLength": 1}
+      }
+    },
+    "ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "locator"],
+      "properties": {"source": {"$ref": "#/$defs/id"}, "locator": {"type": "string", "minLength": 1}}
+    },
+    "refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ref"}},
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "evidence_level", "sources"],
+      "properties": {"value": {}, "evidence_level": {"$ref": "#/$defs/evidence_level"}, "sources": {"$ref": "#/$defs/refs"}}
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "detail", "evidence_level", "sources"],
+      "properties": {
+        "kind": {"enum": ["pci_config", "pcie", "mmio", "io_ports", "smbus", "pmbus", "i2c", "svi2", "spi", "spi_master",
+                          "smu_mailbox", "memory_bus", "gpio_select", "analog", "acpi_table", "smbios_table", "none"]},
+        "detail": {"type": "string", "minLength": 1},
+        "evidence_level": {"$ref": "#/$defs/evidence_level"},
+        "sources": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "evidence_level", "sources"],
+      "properties": {"what": {"type": "string", "minLength": 1}, "evidence_level": {"$ref": "#/$defs/evidence_level"},
+                     "sources": {"$ref": "#/$defs/refs"}}
+    },
+    "substitute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "qemu_model", "project_fixture", "notes", "sources"],
+      "properties": {
+        "status": {"$ref": "#/$defs/substitute_status"},
+        "qemu_model": {"type": ["string", "null"]},
+        "project_fixture": {"type": ["string", "null"]},
+        "notes": {"type": "string", "minLength": 1},
+        "sources": {"$ref": "#/$defs/refs"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "fixture_only"}}},
+         "then": {"properties": {"project_fixture": {"type": "string"}}}}
+      ]
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "designators", "class", "name", "expected_id", "software_interfaces", "firmware_config",
+                   "virtual_substitute", "physical_unknowns", "non_goals", "conflicts", "contract_refs"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "designators": {"type": "array", "items": {"type": "string"}},
+        "class": {"enum": ["soc", "fch", "super_io", "spi_flash", "vr_controller", "power_stage", "dram", "nic", "mux",
+                           "firmware_generated", "connector"]},
+        "name": {"type": "string", "minLength": 1},
+        "expected_id": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/claim"}},
+        "software_interfaces": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/interface"}},
+        "firmware_config": {"type": "array", "items": {"$ref": "#/$defs/requirement"}},
+        "virtual_substitute": {"$ref": "#/$defs/substitute"},
+        "physical_unknowns": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "non_goals": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "conflicts": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "contract_refs": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+      }
+    },
+    "aux_node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "label", "sources"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["net_label", "firmware_module", "setup_setting"]},
+        "label": {"type": "string", "minLength": 1},
+        "sources": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "from", "to", "relation", "basis", "direction", "pins", "claim", "sources", "conflicts",
+                   "measured", "missing_observation"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["acpi_generation", "reset", "interrupt", "bus", "power"]},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "relation": {"type": "string", "minLength": 1},
+        "basis": {"$ref": "#/$defs/evidence_level"},
+        "direction": {"enum": ["from_to", "bidirectional", "unknown"]},
+        "pins": {"type": "array", "items": {"type": "string"}},
+        "claim": {"type": "string", "minLength": 1},
+        "sources": {"$ref": "#/$defs/refs"},
+        "conflicts": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "measured": {"const": false},
+        "missing_observation": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {"if": {"properties": {"basis": {"const": "cad_source_claim"}}},
+         "then": {"properties": {"direction": {"const": "unknown"},
+                                 "relation": {"enum": ["member_of_net", "connected_via_resistor_array"]}}}}
+      ]
+    },
+    "unknown_edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "nodes", "question", "sources"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "nodes": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/id"}},
+        "question": {"type": "string", "minLength": 1},
+        "sources": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "variant_record", "subject", "claims", "state", "affects_devices", "affects_edges",
+                   "virtual_handling", "resolution_requires"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "variant_record": {"type": "string", "minLength": 1},
+        "subject": {"type": "string", "minLength": 1},
+        "claims": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["summary", "evidence_level", "sources"],
+            "properties": {"summary": {"type": "string"}, "evidence_level": {"$ref": "#/$defs/evidence_level"},
+                           "sources": {"$ref": "#/$defs/refs"}}
+          }
+        },
+        "state": {"const": "unresolved"},
+        "affects_devices": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "affects_edges": {"type": "array", "items": {"$ref": "#/$defs/id"}},
+        "virtual_handling": {"type": "string", "minLength": 1},
+        "resolution_requires": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

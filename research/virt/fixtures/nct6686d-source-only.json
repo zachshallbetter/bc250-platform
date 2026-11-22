@@ -1,0 +1,98 @@
+{
+ "$schema": "../../../schemas/peripheral-fixture.schema.json",
+ "schema_version": "0.1",
+ "fixture_kind": "bc250_peripheral_fixture",
+ "fixture_id": "nct6686d-source-only",
+ "issue": "VIRT-008",
+ "device": "nct6686d",
+ "designator": "UIO1",
+ "provenance": "source_only",
+ "calibration": "none",
+ "physical_observation": false,
+ "label": "Source-only fixture: Super I/O protocol facts from static analysis and an upstream driver constant. Not calibrated, not physical, not the EC program.",
+ "sources": {
+  "cap-019": {
+   "kind": "project_reproduced",
+   "url": "https://github.com/zachshallbetter/bc250-platform/blob/1bbb25913da068b3d94d19ded98abd71cc4f89ba/research/firmware/NCT6686D-BIOS-INIT.md",
+   "revision": "1bbb25913da068b3d94d19ded98abd71cc4f89ba",
+   "inspection": "read_in_repo",
+   "scope": "Config protocol (sections 1-2) and EC window access sequence recovered from BIOS code."
+  },
+  "virt-011": {
+   "kind": "project_reproduced",
+   "url": "https://github.com/zachshallbetter/bc250-platform/blob/1bbb25913da068b3d94d19ded98abd71cc4f89ba/research/firmware/VIRT-011-NCT6686D-EXEC.md",
+   "revision": "1bbb25913da068b3d94d19ded98abd71cc4f89ba",
+   "inspection": "read_in_repo",
+   "scope": "Records NCT6686D_ID 0xD440 from the Linux nct6683 driver (revision not pinned) as its model's chip ID."
+  }
+ },
+ "config_interface": {
+  "index_port": 46,
+  "data_port": 47,
+  "enter_sequence": [
+   135,
+   135
+  ],
+  "exit_value": 170,
+  "ldn_index": 7,
+  "global_registers_below": 48,
+  "evidence_level": "project_reproduced",
+  "sources": [
+   {
+    "source": "cap-019",
+    "locator": "section 1"
+   }
+  ]
+ },
+ "declared_registers": [
+  {
+   "scope": "global",
+   "register": 32,
+   "value": 212,
+   "evidence_level": "upstream_source",
+   "sources": [
+    {
+     "source": "virt-011",
+     "locator": "What the model provides"
+    }
+   ],
+   "note": "Chip ID high byte of NCT6686D_ID 0xD440; driver revision not pinned; never read by the P3.00 PEIM."
+  },
+  {
+   "scope": "global",
+   "register": 33,
+   "value": 64,
+   "evidence_level": "upstream_source",
+   "sources": [
+    {
+     "source": "virt-011",
+     "locator": "What the model provides"
+    }
+   ],
+   "note": "Chip ID low byte of NCT6686D_ID 0xD440."
+  }
+ ],
+ "ec_window": {
+  "ldn": 11,
+  "base_high_register": 96,
+  "base_low_register": 97,
+  "activate_register": 48,
+  "page_offset": 0,
+  "index_offset": 1,
+  "data_offset": 2,
+  "frame_value": 255,
+  "evidence_level": "project_reproduced",
+  "sources": [
+   {
+    "source": "cap-019",
+    "locator": "section 2"
+   }
+  ]
+ },
+ "unmodeled_access": "raise",
+ "limitations": [
+  "Reads return only declared values or values written earlier in the same run; nothing else is invented.",
+  "Register contents after reset, the EC program in SIO1_R and every fan, watchdog or power behavior are unknown and not modeled.",
+  "The EC window exists only after a run programs LDN 0x0B's base and activation, as the BIOS does."
+ ]
+}
