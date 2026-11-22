@@ -89,6 +89,10 @@ The fixture source revision is **declared by the manifest**, not automatically v
 
 See [experiment schema](../schemas/experiment.schema.json), [evidence schema](../schemas/evidence.schema.json), [runner tests](../tests/test_sim_experiment.py), and the [example manifests](../experiments/examples/).
 
+## Firmware configuration input
+
+The cloud workbench loads reviewed exports of real BIOS setup menus (see [Cloud workbench](CLOUD-WORKBENCH.md#firmware-setup-model) and [BIOS P3.00 findings](../research/firmware/BIOS-P3.00.md)). They give the twin authentic configuration data: questions, defaults, visibility rules and variable layout. They do not yet drive the synthetic boot model; linking a setting to firmware behavior is CAP-018.
+
 ## Inputs still missing
 
 - Redistribution permission and physical board-revision match for the now-available complete GenCAD file
