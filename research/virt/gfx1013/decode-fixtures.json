@@ -1,0 +1,33 @@
+{
+ "schema_version": "0.1",
+ "fixture_kind": "bc250_gfx1013_decode_fixtures",
+ "issue": "VIRT-006",
+ "provenance": "Original instruction streams written for this project. Bytes come from assembling the listed source with llvm-mc -triple=amdgcn -mcpu=gfx1013 -show-encoding; the unsupported stream is hand-written. No firmware, driver or vendor shader bytes are included.",
+ "cpus": ["gfx1013", "gfx1010", "gfx900"],
+ "streams": [
+  {
+   "id": "scalar_vector",
+   "purpose": "Scalar move/add, a vector move from SGPR, a VOP3-encoded vector add with an inline constant, a wait and end of program.",
+   "source": ["s_mov_b32 s0, 0x1234", "s_add_u32 s1, s0, 4", "v_mov_b32 v0, s1", "v_add_nc_u32 v1, v0, 1", "s_waitcnt 0", "s_endpgm"],
+   "bytes": ["0xff 0x03 0x80 0xbe 0x34 0x12 0x00 0x00", "0x00 0x84 0x01 0x80", "0x01 0x02 0x00 0x7e", "0x01 0x00 0x25 0xd5 0x00 0x03 0x01 0x02", "0x00 0x00 0x8c 0xbf", "0x00 0x00 0x81 0xbf"]
+  },
+  {
+   "id": "memory",
+   "purpose": "Global (flat-segment) load and store through a 64-bit VGPR address, with a vector-memory wait between them.",
+   "source": ["global_load_dword v2, v[0:1], off", "s_waitcnt vmcnt(0)", "global_store_dword v[0:1], v2, off", "s_endpgm"],
+   "bytes": ["0x00 0x80 0x30 0xdc 0x00 0x00 0x7d 0x02", "0x70 0x3f 0x8c 0xbf", "0x00 0x80 0x70 0xdc 0x00 0x02 0x7d 0x00", "0x00 0x00 0x81 0xbf"]
+  },
+  {
+   "id": "bvh",
+   "purpose": "The gfx1013-specific BVH ray-intersection instruction (FeatureGFX10_AEncoding).",
+   "source": ["image_bvh_intersect_ray v[0:3], v[4:14], s[0:3]", "s_endpgm"],
+   "bytes": ["0x01 0x9f 0x98 0xf1 0x04 0x00 0x00 0x00", "0x00 0x00 0x81 0xbf"]
+  },
+  {
+   "id": "unsupported",
+   "purpose": "Deliberately unassigned encodings: SOPP opcode 0x7f and an all-ones word, followed by s_endpgm. Expected result: an explicit invalid-encoding report, never a guessed instruction.",
+   "source": ["(hand-written: SOPP opcode 0x7f)", "(hand-written: 0xffffffff)", "s_endpgm"],
+   "bytes": ["0x00 0x00 0x7f 0xbf", "0xff 0xff 0xff 0xff", "0x00 0x00 0x81 0xbf"]
+  }
+ ]
+}

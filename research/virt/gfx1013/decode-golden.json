@@ -1,0 +1,184 @@
+{
+ "cpus": [
+  "gfx1013",
+  "gfx1010",
+  "gfx900"
+ ],
+ "fixtures_sha256": "73cdc1e16b34184adf19132f75da4ffc0ba7d7b0d7b9592f47f125fb7d387571",
+ "golden_kind": "bc250_gfx1013_decode_golden",
+ "interpretation": "Disassembler output only. It shows how LLVM decodes the bytes, not how any device or simulator executes them.",
+ "issue": "VIRT-006",
+ "results": {
+  "bvh": {
+   "gfx1010": {
+    "exit_code": 0,
+    "instructions": [
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     },
+     {
+      "column": 21,
+      "line": 1
+     }
+    ]
+   },
+   "gfx1013": {
+    "exit_code": 0,
+    "instructions": [
+     "image_bvh_intersect_ray v[0:3], v[4:14], s[0:3]",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   },
+   "gfx900": {
+    "exit_code": 0,
+    "instructions": [
+     "v_cndmask_b32_e32 v0, s4, v0, vcc",
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     }
+    ]
+   }
+  },
+  "memory": {
+   "gfx1010": {
+    "exit_code": 0,
+    "instructions": [
+     "global_load_dword v2, v[0:1], off",
+     "s_waitcnt vmcnt(0)",
+     "global_store_dword v[0:1], v2, off",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   },
+   "gfx1013": {
+    "exit_code": 0,
+    "instructions": [
+     "global_load_dword v2, v[0:1], off",
+     "s_waitcnt vmcnt(0)",
+     "global_store_dword v[0:1], v2, off",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   },
+   "gfx900": {
+    "exit_code": 0,
+    "instructions": [
+     "v_add_f32_e32 v62, s0, v128",
+     "s_waitcnt vmcnt(0)",
+     "global_store_dword v0, v2, null",
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     }
+    ]
+   }
+  },
+  "scalar_vector": {
+   "gfx1010": {
+    "exit_code": 0,
+    "instructions": [
+     "s_mov_b32 s0, 0x1234",
+     "s_add_u32 s1, s0, 4",
+     "v_mov_b32_e32 v0, s1",
+     "v_add_nc_u32_e64 v1, v0, 1",
+     "s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   },
+   "gfx1013": {
+    "exit_code": 0,
+    "instructions": [
+     "s_mov_b32 s0, 0x1234",
+     "s_add_u32 s1, s0, 4",
+     "v_mov_b32_e32 v0, s1",
+     "v_add_nc_u32_e64 v1, v0, 1",
+     "s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   },
+   "gfx900": {
+    "exit_code": 0,
+    "instructions": [
+     "s_cmov_b64 s[0:1], 0x1234",
+     "s_add_u32 s1, s0, 4",
+     "v_mov_b32_e32 v0, s1",
+     "v_interp_p2_f32_e32 v73, v1, attr0.x",
+     "v_add_f32_e32 v0, v0, v129",
+     "s_waitcnt vmcnt(0) expcnt(0) lgkmcnt(0)",
+     "s_endpgm"
+    ],
+    "invalid_encodings": []
+   }
+  },
+  "unsupported": {
+   "gfx1010": {
+    "exit_code": 0,
+    "instructions": [
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     },
+     {
+      "column": 1,
+      "line": 2
+     }
+    ]
+   },
+   "gfx1013": {
+    "exit_code": 0,
+    "instructions": [
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     },
+     {
+      "column": 1,
+      "line": 2
+     }
+    ]
+   },
+   "gfx900": {
+    "exit_code": 0,
+    "instructions": [
+     "s_endpgm"
+    ],
+    "invalid_encodings": [
+     {
+      "column": 1,
+      "line": 1
+     },
+     {
+      "column": 1,
+      "line": 2
+     }
+    ]
+   }
+  }
+ },
+ "schema_version": "0.1",
+ "tool": {
+  "command_template": "llvm-mc --disassemble -triple=amdgcn -mcpu={cpu} {stream}.txt",
+  "name": "llvm-mc",
+  "version": "Homebrew LLVM version 23.1.5"
+ }
+}
