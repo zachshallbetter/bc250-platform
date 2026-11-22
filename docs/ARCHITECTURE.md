@@ -20,7 +20,7 @@ TV: game/controller UX. Phone: health and approvals. Engineering console: full l
 ## Target stack and migration
 **Rust-first application/service core** (shared typed scene/action state, headless experiment client, device and capability projections), Rust restricted worker when independently authenticated, SQLite metadata, Git and versioned artifacts. `egui/eframe` for engineering panels and a renderer-neutral `wgpu` scene are candidates, **not chosen tooling** until a comparative experiment spike. Established Linux graphics, media and upstream driver ecosystems retain their native languages.
 
-**Existing reality:** GenCAD tools and the simulation-only runner are implemented in Python and remain authoritative reference fixtures until a Rust port proves parity. The production controller, UI renderer, isolated worker and hardware recovery are not implemented.
+**Existing reality:** a no-dependency Rust Cargo workspace now contains a headless scene/action model, deterministic synthetic board controller and offline CLI. Python GenCAD and simulation tools remain reference fixtures until compiler/CI and cross-language trace parity are verified. The production controller, rendered UI, isolated worker, immutable registry and independent hardware recovery remain unimplemented.
 
 ## Cross-cutting capability services
 
@@ -40,3 +40,8 @@ The [simulator runner](../tools/sim_experiment.py) accepts only explicitly enume
 ## Shared instrumented UI / game-media runtime
 [Instrumented UI platform](UI-PLATFORM.md) · [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md) · [12 filed tickets](UI-TICKETS.md).
 The same original scene/component implementation runs in desktop laboratory preview and TV presentation; inspection, frame/focus metrics, input replay, evidence grades and simulated fault injection attach to the scene without cloning application logic. Engineering panels and TV presentation are UI modes, **not** authorization levels. LAB owns trusted experiment decisions; CAP owns capability/evidence classification; CONSOLE-008 owns the optional original console content; MEDIA2 owns tested playback/codec/streaming backends. No live BC-250 UI or physical measurement is yet claimed.
+
+
+## Audit corrections — 2026-11-21
+
+The synthetic model now computes power-good, tach loss, virtual timeout and modeled shutdown transitions rather than replaying canned successful traces. Model results use the [canonical independent evidence dimensions](EVIDENCE-CONTRACT.md). The [offline fingerprint advisor](../tools/fingerprint_plan.py) can report unresolved source conflicts but **cannot authorize any hardware operations**, regardless of its input review flags. Rust headless scene logic cannot call a physical adapter. UI modes are presentation, never authority. No board has been commissioned as part of these updates.
