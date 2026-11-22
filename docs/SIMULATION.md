@@ -120,3 +120,12 @@ cargo run -p bc250ctl -- simulate fan_tach_loss
 ```
 
 This is a small **original synthetic model**, not a silicon-accurate virtual BC-250, a QEMU virtual PCI device, a firmware emulator, an immutable artifact registry or a physical recovery test.
+
+
+## Typed source graph export (offline)
+
+Use the [read-only parser](../tools/gencad.py) with `--graph --strict` to emit a full component/net JSON interchange validated by [board-graph.schema.json](../schemas/board-graph.schema.json). The exporter refuses malformed inputs and explicitly sets `physical_electrical_validation=false`. `NC` remains a no-connect grouping and must never be interpreted as a shared net. Save the full graph privately alongside the source; no exported proprietary CAD or full derived graph is committed here.
+
+```bash
+python tools/gencad.py path/to/privately-stored-complete.cad --graph --strict --output /private/output.json
+```
