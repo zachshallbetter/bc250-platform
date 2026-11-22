@@ -11,6 +11,14 @@
    "note": "Stock P3.00 image analyzed by tools/setting_deps.py; see research/firmware/BIOS-P3.00.md."
   },
   {
+   "id": "firmware-registry",
+   "kind": "repository",
+   "locator": "https://github.com/zachshallbetter/bc250-platform/blob/afce8390941b5281a2d440f35baaa06251b6fedc/research/firmware/registry.json",
+   "revision": "afce8390941b5281a2d440f35baaa06251b6fedc",
+   "retrieved": "2026-11-21",
+   "note": "Firmware research registry (draft PR #96); registry_edges name its dependency_edges ids. Its P3-CONSUMER-TRACE.md independently reports the same CbsBasePei $INV record ids and RVAs for UMA Mode, UMA Frame buffer Size, IOMMU and Memory Clock Speed."
+  },
+  {
    "id": "mtsistemi-bios-compare",
    "kind": "repository",
    "locator": "https://github.com/MTSistemi/bc250-bios-compare",
@@ -33,6 +41,14 @@
    "revision": "3e722403cd16388a0e4044e705a2b34c841d76ca",
    "retrieved": "2026-11-21",
    "note": "PCD_PPI and PCD_PROTOCOL GUIDs and member order used to name the PCD calls."
+  },
+  {
+   "id": "coderredlab-8core-unlock",
+   "kind": "repository",
+   "locator": "https://github.com/coderredlab/bc250-8core-unlock",
+   "revision": "6ac2510ef770a1beccf21ef6994b7897fe17c929",
+   "retrieved": "2026-11-21",
+   "note": "Author report of a modified P3.00 derivative (8C/16T on one board). The author's base image hash differs from both local P3.00 references; the LICENSE excludes the derivative ROM, which was not fetched or used."
   }
  ],
  "questions": [
@@ -40,49 +56,100 @@
    "varstore": "AmdSetup",
    "offset": 612,
    "prompt": "IOMMU",
+   "registry_edges": [
+    "setup",
+    "iommu"
+   ],
    "claimed_effects": [
     {
      "claim": "Dynamic PCD token 0xD3, which PEI sets from this question when it is not Auto (15), is the AGESA IOMMU enable; while it is FALSE, AmdNbioIOMMUARIDxe skips the IOMMU initialization that publishes the IVRS ACPI table.",
      "grade": "hypothesis",
-     "citations": [{"source_id": "bc250-p300-stock"}],
+     "citations": [
+      {
+       "source_id": "bc250-p300-stock"
+      }
+     ],
      "note": "Code shows AmdNbioIOMMUARIDxe, the only module containing the IVRS signature, calls PCD_PROTOCOL GetBool(0xD3) and skips a registration when it returns FALSE. The PCD's name, its build default (used when this question is Auto) and what the skipped registration does are not decoded."
     },
     {
      "claim": "With SVM Mode and IOMMU enabled under Advanced > CPU Configuration on a modded P3.00, the board publishes a 208-byte revision-2 IVRS table and an IOMMU PCI function at 00:00.2 (1022:13e1); with IOMMU disabled neither appears.",
      "grade": "source_claimed",
      "citations": [
-      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "23-26"},
-      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "83-90"},
-      {"source_id": "lorek123-bc250-notes", "path": "README.md", "lines": "21-22"}
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "iommu-result.md",
+       "lines": "23-26"
+      },
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "iommu-result.md",
+       "lines": "83-90"
+      },
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "README.md",
+       "lines": "21-22"
+      }
      ],
      "note": "The toggles reported are the Setup-varstore questions under CPU Configuration (Setup offsets 176 and 210), not this AMD CBS question; the report does not separate the two toggles."
     }
    ],
    "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 612, "reported_value": 15, "grade": "source_claimed", "note": "Written as 0x264; width not stated. 0xF read from the running board's variable."}
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-261",
+     "varstore": "AmdSetup",
+     "offset": 612,
+     "reported_value": 15,
+     "grade": "source_claimed",
+     "note": "Written as 0x264; width not stated. 0xF read from the running board's variable."
+    }
    ],
    "unknowns": [
     "Build default of PCD token 0xD3 when this question is Auto.",
     "Which question wins when this question and Setup IOMMU (offset 210) disagree.",
-    "Whether IVRS creation depends on PCD token 0x104, which the same DXE code also checks."
+    "Whether IVRS creation depends on PCD token 0x104, which the same DXE code also checks.",
+    "AmdNbioBaseARIPei also reads token 0xD3 (GetBool) in PEI; what it gates is not decoded."
    ]
   },
   {
    "varstore": "AmdSetup",
    "offset": 613,
    "prompt": "IOMMU Page Table Format",
+   "registry_edges": [
+    "setup"
+   ],
    "claimed_effects": [],
    "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-259", "varstore": "AmdSetup", "offset": 613, "grade": "source_claimed", "note": "Written as 0x265."}
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-259",
+     "varstore": "AmdSetup",
+     "offset": 613,
+     "grade": "source_claimed",
+     "note": "Written as 0x265."
+    }
    ],
-   "unknowns": ["Consumer of PCD token 0x70 not found by this method."]
+   "unknowns": [
+    "Consumer of PCD token 0x70 not found by this method."
+   ]
   },
   {
    "varstore": "AmdSetup",
    "offset": 606,
    "prompt": "UMA Mode",
+   "registry_edges": [
+    "setup"
+   ],
    "claimed_effects": [
-    {"claim": "Selects how the integrated GPU's UMA frame buffer size is chosen (Auto, specified size, or UMA_AUTO).", "grade": "hypothesis", "citations": [], "note": "Inferred from the option text only."}
+    {
+     "claim": "Selects how the integrated GPU's UMA frame buffer size is chosen (Auto, specified size, or UMA_AUTO).",
+     "grade": "hypothesis",
+     "citations": [],
+     "note": "Inferred from the option text only."
+    }
    ],
    "offset_comparisons": [],
    "unknowns": [
@@ -94,12 +161,41 @@
    "varstore": "AmdSetup",
    "offset": 607,
    "prompt": "UMA Frame buffer Size",
+   "registry_edges": [
+    "setup"
+   ],
    "claimed_effects": [
-    {"claim": "Sets the size in MiB of the memory carved out for the integrated GPU's frame buffer; Auto (0xFFFFFFFF) lets firmware choose.", "grade": "hypothesis", "citations": [], "note": "Inferred from the option text."},
-    {"claim": "Auto is 0xFFFFFFFF and the other values are megabytes from 256M up to 12G.", "grade": "source_claimed", "citations": [{"source_id": "mtsistemi-bios-compare", "path": "cards/en.json", "lines": "8"}], "note": "This image's options run from 256M to 5G."}
+    {
+     "claim": "Sets the size in MiB of the memory carved out for the integrated GPU's frame buffer; Auto (0xFFFFFFFF) lets firmware choose.",
+     "grade": "hypothesis",
+     "citations": [],
+     "note": "Inferred from the option text."
+    },
+    {
+     "claim": "Auto is 0xFFFFFFFF and the other values are megabytes from 256M up to 12G.",
+     "grade": "source_claimed",
+     "citations": [
+      {
+       "source_id": "mtsistemi-bios-compare",
+       "path": "cards/en.json",
+       "lines": "8"
+      }
+     ],
+     "note": "This image's options run from 256M to 5G."
+    }
    ],
    "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 607, "width": 4, "reported_value": 4294967295, "grade": "source_claimed", "note": "Written as 0x25F (4 bytes); 0xFFFFFFFF read from the running board's variable."}
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-261",
+     "varstore": "AmdSetup",
+     "offset": 607,
+     "width": 4,
+     "reported_value": 4294967295,
+     "grade": "source_claimed",
+     "note": "Written as 0x25F (4 bytes); 0xFFFFFFFF read from the running board's variable."
+    }
    ],
    "unknowns": [
     "Only the CBS IDS NV table builders read this offset (IDS NV id 0x113E); no lookup of that id was found in IA32 code.",
@@ -110,11 +206,34 @@
    "varstore": "AmdSetup",
    "offset": 790,
    "prompt": "Memory Clock Speed",
+   "registry_edges": [
+    "setup",
+    "cbs-memory"
+   ],
    "claimed_effects": [
-    {"claim": "Memory timings are applied only at boot; the effective value is the one in the APCB block at flash offset 0xAB1000, and the stock value corresponds to 1750 MHz.", "grade": "source_claimed", "citations": [{"source_id": "mtsistemi-bios-compare", "path": "cards/en.json", "lines": "11"}]}
+    {
+     "claim": "Memory timings are applied only at boot; the effective value is the one in the APCB block at flash offset 0xAB1000, and the stock value corresponds to 1750 MHz.",
+     "grade": "source_claimed",
+     "citations": [
+      {
+       "source_id": "mtsistemi-bios-compare",
+       "path": "cards/en.json",
+       "lines": "11"
+      }
+     ]
+    }
    ],
    "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 790, "reported_value": 255, "grade": "source_claimed", "note": "Written as 0x316; width not stated. 0xFF (Auto) read from the running board's variable."}
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-261",
+     "varstore": "AmdSetup",
+     "offset": 790,
+     "reported_value": 255,
+     "grade": "source_claimed",
+     "note": "Written as 0x316; width not stated. 0xFF (Auto) read from the running board's variable."
+    }
    ],
    "unknowns": [
     "Option labels (125MHz to 750MHz) do not read as GDDR6 data rates; their encoding is not decoded.",
@@ -125,33 +244,94 @@
    "varstore": "AmdSetup",
    "offset": 4,
    "prompt": "Core Performance Boost",
+   "registry_edges": [
+    "setup"
+   ],
    "claimed_effects": [],
    "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 4, "reported_value": 1, "grade": "source_claimed", "note": "Written as CPB 0x004."}
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-261",
+     "varstore": "AmdSetup",
+     "offset": 4,
+     "reported_value": 1,
+     "grade": "source_claimed",
+     "note": "Written as CPB 0x004."
+    }
    ],
-   "unknowns": ["Meaning of PCD token 0xDC inside AmdCcxVhAriDxe is not decoded."]
+   "unknowns": [
+    "Meaning of PCD token 0xDC inside AmdCcxVhAriDxe is not decoded."
+   ]
   },
   {
    "varstore": "AmdSetup",
    "offset": 7,
    "prompt": "Downcore control",
-   "claimed_effects": [],
-   "offset_comparisons": [
-    {"source_id": "mtsistemi-bios-compare", "path": "README.md", "lines": "258-261", "varstore": "AmdSetup", "offset": 7, "reported_value": 0, "grade": "source_claimed", "note": "Written as Downcore 0x007."}
+   "registry_edges": [
+    "setup",
+    "ccx-policy",
+    "pei-reset-enumeration"
    ],
-   "unknowns": ["Consumer of PCD token 0x93 not found by this method."]
+   "claimed_effects": [
+    {
+     "claim": "A one-byte change in AmdCcxVhAriPei's OPN-to-downcore-token conversion stops CCX applying core gating; with an inserted PEIM that sets core presence through the SMU and one automatic PEI reset, the author's board boots 8C/16T.",
+     "grade": "source_claimed",
+     "citations": [
+      {
+       "source_id": "coderredlab-8core-unlock",
+       "path": "README.md",
+       "lines": "176-177"
+      },
+      {
+       "source_id": "coderredlab-8core-unlock",
+       "path": "README.md",
+       "lines": "132-135"
+      }
+     ],
+     "note": "Single modified board; derivative of the chipset-menu image with an unresolved base identity. It concerns the CCX consumer of the downcore token, not this menu question directly."
+    }
+   ],
+   "offset_comparisons": [
+    {
+     "source_id": "mtsistemi-bios-compare",
+     "path": "README.md",
+     "lines": "258-261",
+     "varstore": "AmdSetup",
+     "offset": 7,
+     "reported_value": 0,
+     "grade": "source_claimed",
+     "note": "Written as Downcore 0x007."
+    }
+   ],
+   "unknowns": [
+    "AmdCcxVhAriPei both reads (PCD_PPI Get8) and writes (Set8) token 0x93; the order of its write relative to the CBS hook's Set8 is not established.",
+    "Whether this question's value survives AmdCcxVhAriPei's OPN conversion is not traced."
+   ]
   },
   {
    "varstore": "Setup",
    "offset": 176,
    "prompt": "SVM Mode",
+   "registry_edges": [
+    "setup",
+    "iommu"
+   ],
    "claimed_effects": [
     {
      "claim": "Enabling SVM Mode together with IOMMU under Advanced > CPU Configuration makes KVM virtualization available and, with IOMMU, publishes IVRS and the IOMMU at PCI 00:00.2.",
      "grade": "source_claimed",
      "citations": [
-      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "23-26"},
-      {"source_id": "lorek123-bc250-notes", "path": "README.md", "lines": "21-22"}
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "iommu-result.md",
+       "lines": "23-26"
+      },
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "README.md",
+       "lines": "21-22"
+      }
      ],
      "note": "Reported on a modded P3.00; SVM and IOMMU were only ever toggled together."
     }
@@ -166,13 +346,25 @@
    "varstore": "Setup",
    "offset": 210,
    "prompt": "IOMMU",
+   "registry_edges": [
+    "setup",
+    "iommu"
+   ],
    "claimed_effects": [
     {
      "claim": "Enabling IOMMU (with SVM Mode) under Advanced > CPU Configuration publishes a 208-byte IVRS table and an IOMMU PCI function at 00:00.2 (1022:13e1); with it disabled AGESA never initializes the IOMMU.",
      "grade": "source_claimed",
      "citations": [
-      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "39-40"},
-      {"source_id": "lorek123-bc250-notes", "path": "iommu-result.md", "lines": "83-90"}
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "iommu-result.md",
+       "lines": "39-40"
+      },
+      {
+       "source_id": "lorek123-bc250-notes",
+       "path": "iommu-result.md",
+       "lines": "83-90"
+      }
      ],
      "note": "Reported on a modded P3.00 (README.md line 71); stock P3.00 is reported untested."
     }
@@ -187,11 +379,22 @@
    "varstore": "Setup",
    "offset": 215,
    "prompt": "Memory Clock",
+   "registry_edges": [
+    "setup",
+    "cbs-memory"
+   ],
    "claimed_effects": [
-    {"claim": "PeiRamBootPei reads it to decide whether a saved memory-training result can be reused.", "grade": "hypothesis", "citations": [], "note": "Inferred from the module name; only a copy into field +4 of a local structure is code-found."}
+    {
+     "claim": "PeiRamBootPei reads it to decide whether a saved memory-training result can be reused.",
+     "grade": "hypothesis",
+     "citations": [],
+     "note": "Inferred from the module name; only a copy into field +4 of a local structure is code-found."
+    }
    ],
    "offset_comparisons": [],
-   "unknowns": ["No consumer that programs memory clocks was found for this Setup question."]
+   "unknowns": [
+    "No consumer that programs memory clocks was found for this Setup question."
+   ]
   }
  ]
 }

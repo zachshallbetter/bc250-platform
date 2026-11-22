@@ -604,9 +604,22 @@ def pcd_token_consumers(modules, tokens):
                                                                "member_offset": k, "member": name}))
         elif mod.arch == "ia32" and uuid.UUID(PCD_PPI_GUID).bytes_le in mod.data:
             insns, _ = sweep(mod)
-            thunks = {}
+            thunks, getters = {}, {}
             for i, ins in enumerate(insns):
                 if ins.op not in (0x68, 0x6A) or ins.imm not in tokens:
+                    continue
+                direct = next((n for n in insns[i + 1:i + 3] if n.op == 0xFF and (n.reg & 7) == 2 and n.mem
+                               and n.mem["base"] == 0 and n.mem["index"] is None), None)
+                getter = next((n for n in reversed(insns[max(0, i - 3):i]) if n.op == 0xE8), None)
+                if direct is not None and getter is not None and getter.target is not None:
+                    # call F (returns PCD_PPI); push token; call [eax+K]
+                    if getter.target not in getters:
+                        getters[getter.target] = PCD_PPI_GUID in _ppi_guids(mod, getter.target)
+                    if getters[getter.target]:
+                        k = direct.mem["disp"]
+                        name = PCD_PPI_MEMBERS[k // 4] if k % 4 == 0 and k // 4 < len(PCD_PPI_MEMBERS) else None
+                        out.setdefault(ins.imm, []).append((mod, ins, {"ppi_guid": PCD_PPI_GUID,
+                                                                       "member_offset": k, "member": name}))
                     continue
                 call = next((n for n in insns[i + 1:i + 4] if n.op == 0xE8), None)
                 if call is None or call.target is None:
@@ -1029,7 +1042,8 @@ def objdump_check(objdump, mod, sites):
 # --------------------------------------------------------------------------- records
 def _loc(mod, off):
     va = mod.off_to_va(off)
-    return {"payload_offset": off, "virtual_address": va}
+    return {"payload_offset": off, "virtual_address": va,
+            "rva": va - mod.image_base if va is not None else None}
 
 
 def _consumer(mod, acc, ids_reader=None):
@@ -1253,7 +1267,7 @@ def _record(prof, q, qs, key, consumers, ids, claims, x64_readers=()):
     unknowns = list(claim.get("unknowns", []))
     if claim and claim.get("prompt") != q["prompt"]:
         unknowns.append(f"Claims entry names prompt {claim.get('prompt')!r}; this image has {q['prompt']!r} here.")
-        claim = {"unknowns": claim.get("unknowns", [])}
+        claim = {"unknowns": claim.get("unknowns", []), "registry_edges": claim.get("registry_edges", [])}
     if not consumers:
         unknowns.append("No consuming instruction found by this method.")
     if x64_readers:
@@ -1278,6 +1292,7 @@ def _record(prof, q, qs, key, consumers, ids, claims, x64_readers=()):
                     "stored_value": stored,
                     "grade": "code_found", "method": "IFR question decode (tools/bios_profile.py)"},
         "ids_nv_ids": ids,
+        "registry_edges": list(claim.get("registry_edges", [])),
         "consumers": consumers,
         "claimed_effects": effects,
         "offset_comparisons": comparisons,
