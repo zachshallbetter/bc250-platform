@@ -438,8 +438,8 @@
         "BIOS_A1"
       ],
       "category": "embedded_executable_and_board_config",
-      "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 backup region is erased (all FF). AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors.",
-      "limitations": "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved.",
+      "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 backup region is erased (all FF). AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors. Three code paths request BHD type 0x60. DXE implements group/type/selector record lookup, and 15 record headers are bounded in the primary APCB.",
+      "limitations": "APCB consumer routines and CBS field serialization are evidenced. Active PEI consumers of specific MEMG records, AMI Setup field consumers and actual hardware effects remain open.",
       "readiness": {
         "current": "L1 format evidence; no AGESA execution",
         "next": "Validate APCB section boundaries and schemas before attributing data to a controller."
@@ -463,7 +463,7 @@
         "J4003"
       ],
       "category": "separate_executable_candidate",
-      "finding": "NCT6686D(B) on distinct SIO SPI nets. Both flash candidates are 4 Mbit. Host BIOS has SioDxeInit while vendor architecture supports external EC program storage.",
+      "finding": "NCT6686D(B) on distinct SIO SPI nets. Both flash candidates are 4 Mbit. Host BIOS has SioDxeInit while vendor architecture supports external EC program storage. Static trace verifies host init tables and PEI fan Setup field consumption. The scoped local search did not identify a separate EC image.",
       "limitations": "Matching EC binary, versions, fan map and watchdog policy absent. Do not assume stock hwmon probe is observational.",
       "readiness": {
         "current": "L0 placeholder",
@@ -573,7 +573,7 @@
         "U25"
       ],
       "category": "dram_and_controller_training",
-      "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei and PlatformMemoryConfigurationPei are present.",
+      "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei is present. PlatformMemoryConfigurationPei is an immediate-success stub in these images.",
       "limitations": "No independent GDDR6 ROM expected. Channel/lane map, modes, controller tables, active clocks, temperature observability and training sequence open.",
       "readiness": {
         "current": "L0 training event; L1 device claims",
@@ -2229,26 +2229,26 @@
       "verification": "hypothesis",
       "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
       "firmware_scope": "stock P3.00",
-      "limitations": "Module and menu existence do not prove reads or effects.",
+      "limitations": "CbsBasePei serializes AmdSetup memory clock at 0x316 into $INV. PlatformMemoryConfigurationPei is an immediate-success stub. The endpoint in actual training is untraced.",
       "sources": [
         "bios-profile"
       ],
-      "unresolved_dependency": "Variable-GUID/offset trace and cold-boot observation"
+      "unresolved_dependency": "Identify the downstream record consumer, MEMG selection and physical cold-boot effects."
     },
     {
       "id": "apcb-boot",
       "source_node": "BIOS_A1 BHD 0x60",
-      "target_node": "APCB consumer / memory controller",
-      "relationship": "Directory references a populated platform config region",
+      "target_node": "AmdApcbObrDxe / AmdApcbObrSmm / AmiApcbLibInterface",
+      "relationship": "Static readers request type 0x60. DXE walks APCB group/type records.",
       "verification": "private_artifact_reproduced",
       "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
       "firmware_scope": "P3.00 pair",
-      "limitations": "No token semantics or training order inferred.",
+      "limitations": "Lookup code does not establish the active PEI memory training path.",
       "sources": [
         "bios-profile",
         "coreboot"
       ],
-      "unresolved_dependency": "Trace consumers and profile selection"
+      "unresolved_dependency": "Identify callers and active record selection for training."
     },
     {
       "id": "psp-smu",
@@ -2403,7 +2403,7 @@
       "verification": "upstream_source",
       "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
       "firmware_scope": "EC version unknown",
-      "limitations": "Source fan-numbering variants remain open.",
+      "limitations": "FanTuningPei and FanTuningDxe are static Setup readers. Physical labels, board telemetry, channel mapping and EC behavior remain unverified.",
       "sources": [
         "cad",
         "variants",
@@ -2794,6 +2794,11 @@
         "psptool_signed_payload_bytes": 16
       },
       "signature_scope": "PSPTool verified selected wrappers against its parsed ROM key relationships. No independent factory trust anchor or hardware execution established."
+    },
+    "p3_consumer_evidence": {
+      "path": "p3-consumer-evidence.json",
+      "report": "P3-CONSUMER-TRACE.md",
+      "scope": "Static module cross-reference and local flash inventory. Physical execution unverified."
     }
   },
   "$schema": "../../schemas/firmware-research.schema.json",
@@ -2841,7 +2846,7 @@
         "agesa-apcb",
         "gddr6"
       ],
-      "completion": "Trace CBS variables and APCB groups to named firmware readers, preserving unknown tokens and behavior."
+      "completion": "Continue from verified APCB directory lookups and CBS serialization. Identify downstream record readers, selected MEMG types and exact AMI Setup SVM/IOMMU/memory-clock consumers."
     },
     {
       "id": "package-inventory",
@@ -2921,7 +2926,7 @@
       "subsystems": [
         "sio"
       ],
-      "completion": "Obtain OEM reference or separately assess authorized read-only acquisition with repeatable hash and known population."
+      "completion": "No SIO image identified in the local archive or bounded host section review. Obtain an OEM reference or assess an authorized read-only acquisition with known population and repeatable hashes."
     },
     {
       "id": "memory-observation",

@@ -64,6 +64,54 @@ class FirmwareResearchTests(unittest.TestCase):
             offset += group["bytes"]
         self.assertEqual(offset, apcb["declared_bytes"])
 
+    def test_p3_consumer_trace_keeps_images_settings_and_records_in_scope(self):
+        observation = self.registry["local_observations"]["p3_consumer_evidence"]
+        self.assertTrue((ROOT / "research/firmware" / observation["report"]).is_file())
+        evidence = read_json("research/firmware/" + observation["path"])
+        self.assertEqual(evidence["risk_level"], "L0")
+        self.assertFalse(evidence["board_execution_verified"])
+        self.assertEqual(evidence["sio_search"]["status"], "not_found_in_reviewed_local_sources")
+        self.assertEqual(evidence["sio_search"]["exact_capacity_payloads"], 0)
+        self.assertEqual(
+            {image["sha256"] for image in evidence["input_images"]},
+            {
+                row["artifact_sha256"] for row in self.registry["artifacts"]
+                if row["acquisition_status"] == "acquired_private"
+            },
+        )
+        for module in evidence["modules"].values():
+            self.assertRegex(module["section_sha256"], r"^[0-9a-f]{64}$")
+            self.assertTrue(module["same_in_p3_pair"])
+
+        questions = {(item["variable"], item["question_id"]): item for item in evidence["settings"]}
+        self.assertEqual(len(questions), len(evidence["settings"]))
+        settings_by_id = {item["question_id"]: item for item in evidence["settings"]}
+        self.assertEqual(len(settings_by_id), len(questions))
+        traced_questions = set()
+        for trace in evidence["traces"]:
+            self.assertIn(trace["module"], evidence["modules"])
+            self.assertTrue(trace["rvas"])
+            traced_questions.update(trace["questions"])
+        unresolved = set(evidence["unresolved_setup_question_ids"])
+        self.assertFalse(traced_questions & unresolved)
+        self.assertEqual(traced_questions | unresolved, set(settings_by_id))
+        for entry in evidence["emitted_cbs_records"]:
+            self.assertIn(("AmdSetup", entry["question_id"]), questions)
+            self.assertIn(entry["question_id"], traced_questions)
+
+        summary = self.registry["local_observations"]["apcb_structure"]
+        groups = {group["id"]: group for group in summary["groups"]}
+        self.assertEqual(evidence["apcb"]["declared_bytes"], summary["declared_bytes"])
+        self.assertEqual({group["id"] for group in evidence["apcb"]["group_records"]}, set(groups))
+        for item in evidence["apcb"]["group_records"]:
+            group = groups[item["id"]]
+            offset = group["offset"] + 16
+            for record in item["records"]:
+                self.assertEqual(record["offset"], offset)
+                self.assertGreaterEqual(record["bytes"], 16)
+                offset = (offset + record["bytes"] + 3) & ~3
+            self.assertEqual(offset, group["offset"] + group["bytes"])
+
     def test_rejects_candidate_promoted_to_acquired_hash(self):
         registry = copy.deepcopy(self.registry)
         candidate = next(row for row in registry["artifacts"] if row["acquisition_status"] == "located_not_acquired")
