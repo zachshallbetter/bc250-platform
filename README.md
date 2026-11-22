@@ -1,3 +1,9 @@
+## Cloud workbench (Python-first)
+
+The first **synthetic, browser-accessible engineering workbench** is deployed on Railway: [Open BC-250 workbench](https://bc250-cloud-production.up.railway.app/). It exposes six bounded virtual scenarios, source-variant inspection, traces, and a mock console-scene replay. This is L0 **MODEL_ONLY**; no real BC-250, firmware, GPU, media, or unsafe operations are connected. Railway reports successful deployment and eight passing Docker build tests; browser accessibility is not independently verified from this environment.
+
+**Language choice:** Python is the active cloud runtime and Docker build; Rust remains paused and is not in the cloud/CI build path. See [cloud workbench operations](docs/CLOUD-WORKBENCH.md).
+
 <div align="center">
 
 # BC-250 Platform Enablement
