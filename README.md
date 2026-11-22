@@ -9,9 +9,9 @@ A safety-first Linux platform and autonomous engineering research program for re
 ![BC-250 project architecture](docs/assets/platform-overview.svg)
 
 [![Status: early research](https://img.shields.io/badge/status-early%20research-386b7c)](docs/OVERVIEW.md)
-[![Backlog: 143](https://img.shields.io/badge/backlog-155-44546b)](backlog/issues.json)
+[![Backlog: 155](https://img.shields.io/badge/backlog-155-44546b)](backlog/issues.json)
 [![Hardware: unverified](https://img.shields.io/badge/hardware-unverified-a87934)](docs/SAFETY.md)
-[![Simulator: planning](https://img.shields.io/badge/digital%20twin-planning-536e8d)](docs/SIMULATION.md)
+[![Simulator: synthetic prototype](https://img.shields.io/badge/digital%20twin-planning-536e8d)](docs/SIMULATION.md)
 
 [**Overview**](docs/OVERVIEW.md) · [**Digital twin**](docs/SIMULATION.md) · [**Architecture**](docs/ARCHITECTURE.md) · [**Roadmap**](docs/ROADMAP.md) · [**Backlog**](backlog/issues.json) · [**Safety**](docs/SAFETY.md)
 
