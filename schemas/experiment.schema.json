@@ -82,6 +82,24 @@
         "fan_tach_loss",
         "power_good_timeout"
       ]
+    },
+    "simulation_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fault": {
+          "enum": [
+            "none",
+            "fan_tach_loss",
+            "power_good_timeout"
+          ]
+        },
+        "fault_tick": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      }
     }
   }
 }
