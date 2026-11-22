@@ -1,6 +1,6 @@
 # BC-250 audit remediation register — 2026-11-21
 
-> **Scope:** This register describes what changed in response to the full gap audit. Source-code presence is not evidence of a working physical BC-250, an authenticated controller, an active GUI or a released console. The 172 canonical backlog tasks remain planned unless their **entire** acceptance contract is demonstrated. No GitHub Projects were created.
+> **Scope:** This register describes what changed in response to the full gap audit. Source-code presence is not evidence of a working physical BC-250, an authenticated controller, an active GUI or a released console. The 174 canonical backlog tasks remain planned unless their **entire** acceptance contract is demonstrated. No GitHub Projects were created.
 
 ## Remediation outcomes
 
