@@ -70,12 +70,12 @@ This matches the patch bytes published in the community `CHIPSETMENU.md` exactly
 Reported by maintainer-supplied research; revisions not pinned and claims not checked by this project:
 
 - An SMU reverse-engineering effort reports extracting `SMU_OFFCHIP_FW` entries from BC-250 BIOS images and identifying Xtensa code, version 88.6.0. Location, version bytes (`0.58.6.0`) and the bytes of entry `0x08` now agree by hash at a pinned revision; the Xtensa claim is still unchecked ([PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md#smu-cross-check-against-the-community-project), CAP-017).
-- A BIOS comparison project reports matching CBS `AmdSetup` offsets for IOMMU, UMA and memory clock against NVRAM read from a real board, which would be an independent check of the decoding above (CAP-018).
-- Board notes report that enabling SVM and IOMMU makes AGESA create an IVRS ACPI table and an IOMMU at PCI `00:00.2` (CAP-018, FW-004).
+- A BIOS comparison project reports matching CBS `AmdSetup` offsets for IOMMU, UMA and memory clock against NVRAM read from a real board, which would be an independent check of the decoding above. Pinned and compared in [setting dependencies](SETTING-DEPENDENCIES.md#comparison-with-community-findings): all six reported offsets agree (CAP-018).
+- Board notes report that enabling SVM and IOMMU makes AGESA create an IVRS ACPI table and an IOMMU at PCI `00:00.2` (CAP-018, FW-004). Pinned in [setting dependencies](SETTING-DEPENDENCIES.md); still source-claimed.
 - P2.00 (`ee6150dfed33…`) and P5.00 (`0d6f136cb120…`) images are reported with published hashes; neither has been profiled; blocked until the images are available (CAP-017).
 
 ## Limits
 
 - Derived from image files; not evidence that either image is installed on any board.
 - No firmware is executed or emulated. PSP/SMU entries are located, hashed and their headers read; the profiler does not decode, decompress or signature-check them. A read-only PSPTool run checked signatures; see [PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md#second-parser-psptool-run).
-- The workbench applies menu rules to an ephemeral copy of the variables; which code consumes a stored value, and its hardware effect, are unmodeled (CAP-018).
+- The workbench applies menu rules to an ephemeral copy of the variables; which code consumes a stored value is traced for selected questions in [setting dependencies](SETTING-DEPENDENCIES.md) (CAP-018), and the hardware effect stays unmodeled.
