@@ -4143,5 +4143,363 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ]
+  },
+  {
+    "id": "PLAT-010",
+    "title": "Establish Rust workspace and renderer-neutral application contracts",
+    "priority": "P0",
+    "workstream": "PLAT",
+    "status": "planned",
+    "body": "## Objective\nCreate a Rust-first Cargo workspace and typed headless API contracts shared by simulator, workbench, console presentation, CLI and future physical adapters without embedding UI toolkit state in the domain model.\n\n## Scope boundary\nShared Rust crate layout, typed scene/action identifiers, domain/error contracts and adapter traits; LAB owns permission enforcement, SDK-009 owns one-command contributor harness, and no current Python tool is removed until parity tests pass.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Clean Linux host build and unit tests using Cargo, without physical BC-250 or privileged access\n- Versioned serializable typed API for scenes/actions/state and explicit simulation-versus-physical evidence origin\n- Headless adapter/fixture example reproduces a defined state transition without loading a GUI renderer\n- Document Python-to-Rust migration gates and retain current GenCAD/simulation fixture behavior\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Shared Rust crate layout, typed scene/action identifiers, domain/error contracts and adapter traits; LAB owns permission enforcement, SDK-009 owns one-command contributor harness, and no current Python tool is removed until parity tests pass.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Clean Linux host build and unit tests using Cargo, without physical BC-250 or privileged access",
+      "Versioned serializable typed API for scenes/actions/state and explicit simulation-versus-physical evidence origin",
+      "Headless adapter/fixture example reproduces a defined state transition without loading a GUI renderer",
+      "Document Python-to-Rust migration gates and retain current GenCAD/simulation fixture behavior"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-010",
+    "title": "Evaluate egui, wgpu and alternative Rust UI strategies for lab and TV",
+    "priority": "P0",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nChoose the engineering UI and TV scene rendering approach based on prototypes, not on toolkit preference alone.\n\n## Scope boundary\nUI toolkit and scene-composition evaluation; not game launcher or media codec implementation. Compare egui/eframe+wGPU against at least one viable Rust-native alternative with renderer-neutral contracts.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Two reproducible host-only prototypes render the same original TV scene both as an embedded lab preview and as standalone fullscreen\n- Compare controller/focus, text scaling, overlay composition, media texture placeholder, Wayland/desktop behavior, accessibility and developer complexity\n- Record CPU/GPU/frame-timing and memory observations with host configuration and caveats; BC-250 driver performance remains unverified\n- Publish decision record recommending toolkit boundary and rejection reasons without rewriting upstream drivers or codecs\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "PLAT-010"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "UI toolkit and scene-composition evaluation; not game launcher or media codec implementation. Compare egui/eframe+wGPU against at least one viable Rust-native alternative with renderer-neutral contracts.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Two reproducible host-only prototypes render the same original TV scene both as an embedded lab preview and as standalone fullscreen",
+      "Compare controller/focus, text scaling, overlay composition, media texture placeholder, Wayland/desktop behavior, accessibility and developer complexity",
+      "Record CPU/GPU/frame-timing and memory observations with host configuration and caveats; BC-250 driver performance remains unverified",
+      "Publish decision record recommending toolkit boundary and rejection reasons without rewriting upstream drivers or codecs"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-011",
+    "title": "Define instrumentable scenes, widgets, state and event provenance",
+    "priority": "P0",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nSpecify and implement renderer-independent Rust scene/component contracts for identity, inspectable state, semantic actions, versioned events and evidence grades.\n\n## Scope boundary\nUX owns inspectable scene and product component contracts; LAB owns authoritative experiment/evidence storage; CAP owns capability/source grades.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Stable component/scene IDs and typed actions survive serialization and deterministic fixture replay\n- Component instrumentation reports state transitions, errors, focus, origin backend and MODEL_ONLY versus source/observed evidence semantics\n- Renderer or inspector detachment does not change the underlying scene action/state hashes for identical fixtures\n- Unit tests distinguish unknown, mock and observed values; no physical hardware capability is inferred from the UI\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "PLAT-010"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "UX owns inspectable scene and product component contracts; LAB owns authoritative experiment/evidence storage; CAP owns capability/source grades.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Stable component/scene IDs and typed actions survive serialization and deterministic fixture replay",
+      "Component instrumentation reports state transitions, errors, focus, origin backend and MODEL_ONLY versus source/observed evidence semantics",
+      "Renderer or inspector detachment does not change the underlying scene action/state hashes for identical fixtures",
+      "Unit tests distinguish unknown, mock and observed values; no physical hardware capability is inferred from the UI"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-012",
+    "title": "Embed the real console scene inside the engineering workbench",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nMount a shared original console/home scene inside a live inspection surface and also render it standalone without a duplicate scene implementation.\n\n## Scope boundary\nEmbedding and lifecycle only; CONSOLE-008 owns original launcher/product content and UX-001 owns stock Steam Big Picture baseline.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- An original placeholder home/settings/game-media scene renders in both embedded preview and standalone test mode using one state/component implementation\n- Scene inspector can select by stable component ID and display state, focus and error transitions without mutating authoritative backend state\n- Resize, detach/attach, renderer loss, missing media frame and simulated controller disconnect have reproducible fixture outcomes\n- No BC-250 required; no claim that placeholder scenes launch games or play real media\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-010",
+      "UX-011"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Embedding and lifecycle only; CONSOLE-008 owns original launcher/product content and UX-001 owns stock Steam Big Picture baseline.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "An original placeholder home/settings/game-media scene renders in both embedded preview and standalone test mode using one state/component implementation",
+      "Scene inspector can select by stable component ID and display state, focus and error transitions without mutating authoritative backend state",
+      "Resize, detach/attach, renderer loss, missing media frame and simulated controller disconnect have reproducible fixture outcomes",
+      "No BC-250 required; no claim that placeholder scenes launch games or play real media"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-013",
+    "title": "Build native engineering workbench shell and panel framework",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nProvide a reusable native workbench host for hardware explorer, experiment studio, telemetry, trace replay, inspector and embedded preview panels.\n\n## Scope boundary\nLayout/panel lifecycle/notifications/preferences and navigation only; LAB-012 owns remote dashboard and service-level conversational interface.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Panels can open, dock, hide and restore without losing canonical scene state or experiment artifacts\n- Mock-only offline launch exposes source-graded sample telemetry and a labeled SIMULATION backend\n- Key state, layout and panel attachment/detachment behaviors covered by host tests\n- Workbenches cannot directly call raw MMIO, flashing, SMU, PMBus or privileged shell adapters\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-010",
+      "UX-011"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Layout/panel lifecycle/notifications/preferences and navigation only; LAB-012 owns remote dashboard and service-level conversational interface.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Panels can open, dock, hide and restore without losing canonical scene state or experiment artifacts",
+      "Mock-only offline launch exposes source-graded sample telemetry and a labeled SIMULATION backend",
+      "Key state, layout and panel attachment/detachment behaviors covered by host tests",
+      "Workbenches cannot directly call raw MMIO, flashing, SMU, PMBus or privileged shell adapters"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-014",
+    "title": "Create hardware graph and source-variant explorer panel",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nPresent the parsed GenCAD component/net graph, chip dossiers, conflicting community part claims and planned board fingerprints in an inspectable UI panel.\n\n## Scope boundary\nRead-only UX projection of CAP/PLAT source data; does not create another hardware model, approve wiring or replace PWR-001 commissioning.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Select component/pin/net and navigate to matching connections from synthetic and existing source-provenance fixtures\n- Show both BIOS_A1 and SIO1_R GenCAD/community candidates, J2001 PWR_SW versus PGD conflict, source hashes and unresolved status\n- Explicitly distinguish NC, missing signal, source claim and physically observed evidence; never auto-assert safe rail voltage or pin orientation\n- Tests verify conflicting records remain distinct when filters/search/revisions change\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-013",
+      "CAP-001"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Read-only UX projection of CAP/PLAT source data; does not create another hardware model, approve wiring or replace PWR-001 commissioning.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Select component/pin/net and navigate to matching connections from synthetic and existing source-provenance fixtures",
+      "Show both BIOS_A1 and SIO1_R GenCAD/community candidates, J2001 PWR_SW versus PGD conflict, source hashes and unresolved status",
+      "Explicitly distinguish NC, missing signal, source claim and physically observed evidence; never auto-assert safe rail voltage or pin orientation",
+      "Tests verify conflicting records remain distinct when filters/search/revisions change"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-015",
+    "title": "Build simulation-first experiment studio client and safety display",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nProvide UI composition, validation feedback and review of existing synthetic manifests without reimplementing LAB authorization or execution rules.\n\n## Scope boundary\nClient/editor of LAB schemas, simulation fixtures and run status; LAB-003/005/006 own manifests, roles, policy enforcement and approvals.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Compose and validate three existing synthetic scenarios; present exact manifest, source hashes, assertions and output evidence\n- Reject/disable mock UI attempts to request physical target, unrecognized scenario, fake approvals or permission >L0, while server independently rejects them\n- Display MODEL_ONLY prominently and never claim physical fan, PSU or SMU tests passed from simulation\n- UI disconnection does not cancel or silently alter authoritative LAB run state and evidence\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-013",
+      "LAB-003",
+      "LAB-005"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Client/editor of LAB schemas, simulation fixtures and run status; LAB-003/005/006 own manifests, roles, policy enforcement and approvals.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Compose and validate three existing synthetic scenarios; present exact manifest, source hashes, assertions and output evidence",
+      "Reject/disable mock UI attempts to request physical target, unrecognized scenario, fake approvals or permission >L0, while server independently rejects them",
+      "Display MODEL_ONLY prominently and never claim physical fan, PSU or SMU tests passed from simulation",
+      "UI disconnection does not cancel or silently alter authoritative LAB run state and evidence"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-016",
+    "title": "Build trace timeline, differential run viewer and replay controls",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nCompare and replay normalized synthetic scene, experiment and media-placeholder events across versions and injected faults.\n\n## Scope boundary\nUX timeline, diff and playback controls; LAB-004 stores authoritative artifacts, LAB-007 generic experiment correctness harness remains separate.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Load and compare two synthetic runs showing event ordering, schema version, hash, assertions, anomalies and exact source mode\n- Seek/step/replay recorded logical events deterministically with explicit seed and version handling\n- Show differences between simulated outcome and claimed/observed outcome without treating them as interchangeable\n- Offline tests for missing events, out-of-order events, incompatible schema, redacted data and failed assertions\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-013",
+      "LAB-004"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "UX timeline, diff and playback controls; LAB-004 stores authoritative artifacts, LAB-007 generic experiment correctness harness remains separate.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Load and compare two synthetic runs showing event ordering, schema version, hash, assertions, anomalies and exact source mode",
+      "Seek/step/replay recorded logical events deterministically with explicit seed and version handling",
+      "Show differences between simulated outcome and claimed/observed outcome without treating them as interchangeable",
+      "Offline tests for missing events, out-of-order events, incompatible schema, redacted data and failed assertions"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-017",
+    "title": "Unify semantic controller, keyboard, pointer and focus navigation",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nCreate a shared Rust semantic input/focus layer for laboratory scenes and ten-foot entertainment presentation.\n\n## Scope boundary\nInput routing and focus contracts; UX-001 owns real Steam/controller integration, CONSOLE-008 original launcher presentation.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Gamepad, keyboard and pointer map to confirm/back/navigate/context actions with stable semantic scene targets\n- Controller-only focus traversal, modal dismissal, lost/reconnected device, remapping, key-repeat and focus restore tested with fixtures\n- Keyboard/pointer parity, accessible focus indicators and TV-scaled labels reviewed in both lab preview and standalone scene\n- No controller-specific command changes experimental security permissions or service authority\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-011"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "Input routing and focus contracts; UX-001 owns real Steam/controller integration, CONSOLE-008 original launcher presentation.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Gamepad, keyboard and pointer map to confirm/back/navigate/context actions with stable semantic scene targets",
+      "Controller-only focus traversal, modal dismissal, lost/reconnected device, remapping, key-repeat and focus restore tested with fixtures",
+      "Keyboard/pointer parity, accessible focus indicators and TV-scaled labels reviewed in both lab preview and standalone scene",
+      "No controller-specific command changes experimental security permissions or service authority"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-018",
+    "title": "Automate UI event replay, golden scenes and accessibility regressions",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nEstablish automated headless and rendered tests proving console scenes preserve action/state semantics across workbench and product presentations.\n\n## Scope boundary\nUI correctness and accessibility harness; SDK-009 owns general contributor simulation toolchain, MEDIA2-009 owns media codec/timing golden tests.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Record and replay deterministic navigation scenarios headlessly and in instrumented preview with equivalent action/state hashes\n- Screenshot/golden diffs document renderer/platform tolerances instead of assuming pixel-perfect cross-GPU identity\n- Test focus loops, no-mouse controller path, text scale, contrast, dynamic resize, missing backend, app crash and reconnect\n- CI can run source/synthetic checks without GPU hardware access, protected media, secrets or approval bypass\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-012",
+      "UX-013",
+      "UX-017"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline-only L0 design, synthetic fixtures, source analysis and compilation; no direct hardware operations, physical safety assertions or implicit approvals.",
+    "execution_stage": "prehardware",
+    "stage_description": "Offline architecture, headless and synthetic UI development",
+    "scope_note": "UI correctness and accessibility harness; SDK-009 owns general contributor simulation toolchain, MEDIA2-009 owns media codec/timing golden tests.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Record and replay deterministic navigation scenarios headlessly and in instrumented preview with equivalent action/state hashes",
+      "Screenshot/golden diffs document renderer/platform tolerances instead of assuming pixel-perfect cross-GPU identity",
+      "Test focus loops, no-mouse controller path, text scale, contrast, dynamic resize, missing backend, app crash and reconnect",
+      "CI can run source/synthetic checks without GPU hardware access, protected media, secrets or approval bypass"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-019",
+    "title": "Promote instrumented scenes to controller-first TV presentation",
+    "priority": "P1",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nRender the same tested scenes and shared state as a distraction-free TV experience, preserving headless testing and low-resource operation.\n\n## Scope boundary\nPresentation mode, overlays, scene lifecycle and resource budgets; CONSOLE-008 owns original launcher content and UX-001 stock Steam baseline.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Same original scene/components present in embedded workbench and fullscreen TV without a fork of state/action logic\n- Engineering overlays can be detached without granting or revoking LAB service permissions; no hidden UI controls as security boundary\n- Controller-first flows, error/recovery messaging and performance-overlay toggles exercised with mock and real-when-authorized backends\n- Report frame pacing, input latency, memory overhead and media-interference metrics on exact hardware before claiming finished-console performance\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-012",
+      "UX-017",
+      "CONSOLE-008"
+    ],
+    "risk_level": "L1",
+    "safety_gate": "Host-side synthetic tests first; supervised target integration only after PWR-001, stock OS readiness and LAB policy gates. No privileged hardware actions from UI.",
+    "execution_stage": "integrate",
+    "stage_description": "After approved stock baseline, stable services and validated integration paths",
+    "scope_note": "Presentation mode, overlays, scene lifecycle and resource budgets; CONSOLE-008 owns original launcher content and UX-001 stock Steam baseline.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Same original scene/components present in embedded workbench and fullscreen TV without a fork of state/action logic",
+      "Engineering overlays can be detached without granting or revoking LAB service permissions; no hidden UI controls as security boundary",
+      "Controller-first flows, error/recovery messaging and performance-overlay toggles exercised with mock and real-when-authorized backends",
+      "Report frame pacing, input latency, memory overhead and media-interference metrics on exact hardware before claiming finished-console performance"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
+  },
+  {
+    "id": "UX-020",
+    "title": "Host game/media components with optional engineering instrumentation",
+    "priority": "P2",
+    "workstream": "UX",
+    "status": "planned",
+    "body": "## Objective\nUse common scene hosts to integrate existing Steam/game launching and tested media playback/streaming services, enabling optional inspection and trace capture.\n\n## Scope boundary\nUI host/adapters and instrumentation only; MEDIA2 owns codecs, video playback/capture/streaming and validation, UX-007 game profiles, UX-001 Steam baseline.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- An original mock game tile and reference media placeholder use the same scene/state interfaces in lab and TV mode\n- When real backends are validated, UI shows codec/software fallback, frame drops, A/V state, launcher errors and capability grades without claiming unsupported VCN acceleration\n- Replay and compare synthetic game-launch/media-error events while preserving privacy and protected-content restrictions\n- No custom decoder, invasive graphics stack or media pipeline is introduced solely to host the UI\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
+    "depends_on": [
+      "UX-019",
+      "MEDIA2-008",
+      "UX-001"
+    ],
+    "risk_level": "L1",
+    "safety_gate": "Host-side synthetic tests first; supervised target integration only after PWR-001, stock OS readiness and LAB policy gates. No privileged hardware actions from UI.",
+    "execution_stage": "integrate",
+    "stage_description": "After approved stock baseline, stable services and validated integration paths",
+    "scope_note": "UI host/adapters and instrumentation only; MEDIA2 owns codecs, video playback/capture/streaming and validation, UX-007 game profiles, UX-001 Steam baseline.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "An original mock game tile and reference media placeholder use the same scene/state interfaces in lab and TV mode",
+      "When real backends are validated, UI shows codec/software fallback, frame drops, A/V state, launcher errors and capability grades without claiming unsupported VCN acceleration",
+      "Replay and compare synthetic game-launch/media-error events while preserving privacy and protected-content restrictions",
+      "No custom decoder, invasive graphics stack or media pipeline is introduced solely to host the UI"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests or authorized physical measurements, with hashes/version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "Security, privacy, accessibility and rollback/failure scenarios reviewed",
+      "No physical capability or safe hardware control claimed without separately validated evidence"
+    ]
   }
 ]
