@@ -12,7 +12,7 @@ Most engineering work should not require manipulating the actual board. A digita
 
 | Layer | Starting fidelity | What it can demonstrate | What it cannot demonstrate |
 |:--|:--|:--|:--|
-| Data/reference model | Real component placements, partial metadata | Geometry and provenance handling | Net continuity absent from uploaded export |
+| Data/reference model | Complete uploaded GenCAD source graph, internally validated | Source-level geometry and 1,446 nets / 9,617 node memberships | Voltage, function, power sequencing and actual PCB match unverified |
 | Control states | Synthetic deterministic finite-state machines | Software correctness under designed failures | Actual voltage/timing/power sequence |
 | Platform interface | Synthetic ACPI/SMU/PCI fixtures, eventual QEMU | OS/client contract and timeout handling | Real PSP, SMU or AMDGPU semantics |
 | GPU/VCN model | Future selected trace/command models | Limited algorithmic behavior | Hardware decode or shader execution correctness |
@@ -56,14 +56,14 @@ These are design targets, **not** implemented components. A power-good failure o
 - [Importer unit tests](../tests/test_gencad.py)
 - [Hardware source manifest](../research/board/sources.json)
 
-The importer currently reports section inventory, source hash, geometry/shape/component counts and incomplete-file errors. It **does not yet** implement a complete connectivity graph or QEMU virtual device.
+The importer now validates a read-only source-level component/pin/net connectivity graph, including orphan and duplicate checks, and handles the complete privately archived export. It **does not** provide electrically validated wiring, a calibrated state model, or a QEMU virtual device.
 
 ### Validation gates
 
 | Gate | Success condition |
 |:--|:--|
 | Ingestion | Exact SHA-256, file size, section presence and parse anomalies recorded |
-| Completeness | Missing `$SIGNALS` and EOF truncation reported as blockers |
+| Completeness | Missing `$SIGNALS`, malformed node references and EOF truncation reported as blockers (original partial upload remains an intentionally failing specimen) |
 | Synthetic correctness | Known fixture parses and malformed fixture is rejected |
 | Electrical evidence | Only net relationships from a verified complete file plus board revision checks |
 | Runtime safety | Model tests cannot trigger real MMIO, SMBus, flashing or power adjustments |
