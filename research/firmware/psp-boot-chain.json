@@ -989,13 +989,37 @@
         "EFS at 0x820000",
         "$PSP directory at 0x8e0000"
       ],
-      "host_modules": [],
       "summary": "Locates the EFS by signature and the PSP directory, then loads the off-chip boot loader. Its code is on-die and not in the image.",
       "predecessors": [],
       "successors": [
         "psp-bootloader"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "on_die_rom",
+          "ref": "PSP on-chip boot ROM",
+          "in_image": false,
+          "source": "coreboot-psp-doc",
+          "lines": "24-32, 140-145"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "SPI flash read at fixed EFS probe addresses",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "24-32"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "psp-bootloader",
@@ -1019,7 +1043,6 @@
       "structures": [
         "$BHD directory at 0xab0000"
       ],
-      "host_modules": [],
       "summary": "Second-stage loader. Which later stages it dispatches, and in what order, is not stated by the pinned sources.",
       "predecessors": [
         "onchip-bootrom"
@@ -1029,7 +1052,37 @@
         "psp-secure-os",
         "smu-firmware-load"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x01",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x50",
+          "in_image": true,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "PSP SRAM as load target",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "147-149"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "psp-secure-os",
@@ -1069,7 +1122,6 @@
         }
       ],
       "structures": [],
-      "host_modules": [],
       "summary": "Replaces the boot loader in PSP SRAM and sets up the CPU/BIOS-PSP interface.",
       "predecessors": [
         "psp-bootloader"
@@ -1077,7 +1129,55 @@
       "successors": [
         "host-agesa-pei"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x02",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x28",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x45",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x51",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x24",
+          "in_image": true,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "CPU/BIOS-PSP interface registers",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "153"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "smu-firmware-load",
@@ -1099,7 +1199,6 @@
         }
       ],
       "structures": [],
-      "host_modules": [],
       "summary": "SMU power-management firmware becomes available. Loader, timing and the selected entry are UNKNOWN; SMU behavior belongs to CAP-020.",
       "predecessors": [
         "psp-bootloader"
@@ -1107,7 +1206,37 @@
       "successors": [
         "host-agesa-pei"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x08",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x12",
+          "in_image": true,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "SMU firmware load path into the SMU",
+          "grade": "hypothesis",
+          "source": "coreboot-psp-doc",
+          "lines": "162-165"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "abl-silicon-init",
@@ -1165,7 +1294,6 @@
         }
       ],
       "structures": [],
-      "host_modules": [],
       "summary": "PSP-executed AGESA stages that initialize APU silicon and memory before the x86 cores leave reset.",
       "predecessors": [
         "psp-bootloader"
@@ -1174,7 +1302,73 @@
         "apob-handoff",
         "x86-reset-release"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x30",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x31",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x32",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x33",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x34",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "psp-0x4f",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x60",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x63",
+          "in_image": true,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "APU memory interface (DRAM controller and PHY)",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "201-205"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "apob-handoff",
@@ -1190,7 +1384,6 @@
         }
       ],
       "structures": [],
-      "host_modules": [],
       "summary": "Output block left for host firmware. That the ABLs write it is inferred from its name.",
       "predecessors": [
         "abl-silicon-init"
@@ -1198,7 +1391,38 @@
       "successors": [
         "host-agesa-pei"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "runtime_buffer",
+          "ref": "APOB in DRAM (bhd-0x61 destination)",
+          "in_image": false,
+          "source": "coreboot-psp-doc",
+          "lines": "349-350"
+        },
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x61",
+          "in_image": false,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "APOB buffer in DRAM",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "349-350"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "x86-reset-release",
@@ -1216,7 +1440,6 @@
       "structures": [
         "PEI/recovery volume at 0xe00000"
       ],
-      "host_modules": [],
       "summary": "The x86 cores begin executing the reset image (SEC and PEI core on this image).",
       "predecessors": [
         "abl-silicon-init"
@@ -1224,7 +1447,38 @@
       "successors": [
         "host-agesa-pei"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x62",
+          "in_image": true,
+          "source": "cap017-directory"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "Reset image in DRAM at the x86 start address (CAP-017 records destination 0x9e02000)",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "352-354, 383-384"
+        },
+        {
+          "name": "x86 core reset release by the PSP",
+          "grade": "documented",
+          "source": "coreboot-psp-doc",
+          "lines": "201-205"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "board_boot_log",
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "host-agesa-pei",
@@ -1233,13 +1487,6 @@
       "location": "flash",
       "entries": [],
       "structures": [],
-      "host_modules": [
-        "AmiAgesaPei",
-        "AmdPspPeiV2",
-        "AmdMemAm4Pei",
-        "AmdNbioSmuV10Pei",
-        "CbsBasePei"
-      ],
       "summary": "Host PEI modules named for AGESA, PSP, memory and SMU. Their APOB and SMU dependencies are untraced.",
       "predecessors": [
         "apob-handoff",
@@ -1250,7 +1497,60 @@
       "successors": [
         "host-agesa-dxe"
       ],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "uefi_module",
+          "ref": "AmiAgesaPei",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspPeiV2",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdMemAm4Pei",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdNbioSmuV10Pei",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "CbsBasePei",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "CPU/BIOS-PSP interface, host side (AmdPspPeiV2)",
+          "grade": "hypothesis",
+          "source": "bios-p3-findings"
+        },
+        {
+          "name": "SMU service interface, host side (AmdNbioSmuV10Pei)",
+          "grade": "hypothesis",
+          "source": "bios-p3-findings"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "board_boot_log",
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     },
     {
       "id": "host-agesa-dxe",
@@ -1268,22 +1568,90 @@
       "structures": [
         "DXE volume at 0xae0000"
       ],
-      "host_modules": [
-        "AmiAgesaDxe",
-        "AmdPspDxeV2",
-        "AmdPspSmmV2",
-        "AmdPspP2CmboxV2",
-        "AmdNbioSmuV10Dxe",
-        "AmdApcbObrDxe",
-        "AmdApcbObrSmm",
-        "AmiApcbLibInterface"
-      ],
       "summary": "DXE and SMM modules, including code that reads the APCB. Code presence does not show it runs on a board.",
       "predecessors": [
         "host-agesa-pei"
       ],
       "successors": [],
-      "status": "modeled_unverified"
+      "status": "modeled_unverified",
+      "artifacts": [
+        {
+          "kind": "directory_entry",
+          "ref": "bhd-0x60",
+          "in_image": true,
+          "source": "cap017-directory"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmiAgesaDxe",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspDxeV2",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspSmmV2",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdPspP2CmboxV2",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdNbioSmuV10Dxe",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdApcbObrDxe",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmdApcbObrSmm",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        },
+        {
+          "kind": "uefi_module",
+          "ref": "AmiApcbLibInterface",
+          "in_image": true,
+          "source": "bios-p3-findings"
+        }
+      ],
+      "interfaces": [
+        {
+          "name": "SPI flash APCB read through BHD type 0x60 lookup",
+          "grade": "code_found",
+          "source": "pr96-consumer-trace",
+          "id": "apcb-dxe"
+        },
+        {
+          "name": "PSP-to-x86 mailbox, host side (AmdPspP2CmboxV2)",
+          "grade": "hypothesis",
+          "source": "bios-p3-findings"
+        }
+      ],
+      "authentic_gate": {
+        "required_evidence": [
+          "board_boot_log",
+          "instruction_level_trace"
+        ],
+        "current_basis": "parsed_image_metadata_and_documentation",
+        "satisfied": false,
+        "observations": []
+      }
     }
   ],
   "edges": [
@@ -1460,6 +1828,53 @@
         }
       ],
       "claim": "PI firmware hands off from PEI to DXE; the image has separate PEI and DXE volumes."
+    }
+  ],
+  "unknown_edges": [
+    {
+      "id": "unknown-secure-os-vs-abl",
+      "stages": [
+        "psp-secure-os",
+        "abl-silicon-init"
+      ],
+      "question": "Does the secure OS start before, after or independently of the ABLs?",
+      "discrepancy": "boot-order-siblings"
+    },
+    {
+      "id": "unknown-secure-os-vs-smu",
+      "stages": [
+        "psp-secure-os",
+        "smu-firmware-load"
+      ],
+      "question": "Is SMU firmware loaded by the boot loader or by the secure OS, and in which order?",
+      "discrepancy": "boot-order-siblings"
+    },
+    {
+      "id": "unknown-smu-vs-abl",
+      "stages": [
+        "smu-firmware-load",
+        "abl-silicon-init"
+      ],
+      "question": "Do the ABLs need a running SMU (for example for clocks during memory training)?",
+      "discrepancy": "boot-order-siblings"
+    },
+    {
+      "id": "unknown-smu-entry-selection",
+      "stages": [
+        "psp-bootloader",
+        "smu-firmware-load"
+      ],
+      "question": "Which of psp-0x08 and psp-0x12 is loaded, and is either one verified first?",
+      "discrepancy": "smu-pair"
+    },
+    {
+      "id": "unknown-bootloader-verification",
+      "stages": [
+        "onchip-bootrom",
+        "psp-bootloader"
+      ],
+      "question": "Which key verifies psp-0x01 when the image has no type 0x00 entry?",
+      "discrepancy": "bootloader-key"
     }
   ],
   "unassigned_entries": [
