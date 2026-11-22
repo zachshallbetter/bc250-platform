@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 provenance-graded virtual-device contract v0.1",
+  "description": "Per-field device contract for a BC-250 component. Each field records its value, every source claim with URI/revision locator, evidence level and applicability, and the physical observation still missing. A schema validates structure only; it cannot establish that any value holds on a board.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_kind", "contract_id", "contract_version", "issue", "as_of", "synthetic_fixture", "target", "classification", "physical_silicon_verified", "bios_version_verified", "fuse_state_verified", "evidence_levels", "conflict_resolution", "sources", "fields", "qemu_reconciliation", "minimum_viable_device_surface", "limitations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": "0.1"},
+    "contract_kind": {"const": "bc250_virtual_device_contract"},
+    "contract_id": {"$ref": "#/$defs/id"},
+    "contract_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "issue": {"type": "string", "pattern": "^[A-Z]+-[0-9]{3}$"},
+    "as_of": {"type": "string", "format": "date"},
+    "synthetic_fixture": {"type": "boolean", "description": "true only for test fixtures; then every field must be synthetic_test_only."},
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["designator", "board_part", "marking_claim", "gencad_sha256"],
+      "properties": {
+        "designator": {"type": "string", "minLength": 1},
+        "board_part": {"type": "string", "minLength": 1},
+        "marking_claim": {"type": ["string", "null"]},
+        "gencad_sha256": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+      }
+    },
+    "classification": {
+      "description": "Evidence-contract axes (docs/EVIDENCE-CONTRACT.md). A contract is never physical proof.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {
+        "origin": {"enum": ["derived_analysis", "synthetic_model"]},
+        "verification": {"const": "unverified"},
+        "availability": {"const": "not_assessed"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "physical_silicon_verified": {"const": false},
+    "bios_version_verified": {"const": false},
+    "fuse_state_verified": {"const": false},
+    "evidence_levels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_physical_observation", "project_reproduced", "upstream_source", "community_observation", "cad_source_claim", "inferred", "unknown"],
+      "properties": {
+        "project_physical_observation": {"type": "string"},
+        "project_reproduced": {"type": "string"},
+        "upstream_source": {"type": "string"},
+        "community_observation": {"type": "string"},
+        "cad_source_claim": {"type": "string"},
+        "inferred": {"type": "string"},
+        "unknown": {"type": "string"}
+      }
+    },
+    "conflict_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "precedence_for_display", "precedence_note"],
+      "properties": {
+        "rule": {"type": "string", "minLength": 1},
+        "precedence_for_display": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/evidence_level"}},
+        "precedence_note": {"type": "string", "minLength": 1}
+      }
+    },
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/source"}
+    },
+    "fields": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/field"}},
+    "qemu_reconciliation": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/reconciliation"}},
+    "minimum_viable_device_surface": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "why"],
+        "properties": {"field": {"$ref": "#/$defs/id"}, "why": {"type": "string", "minLength": 1}}
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"synthetic_fixture": {"const": false}}},
+      "then": {"properties": {"fields": {"items": {"properties": {"synthetic_test_only": {"const": false}}}}}}
+    },
+    {
+      "if": {"properties": {"synthetic_fixture": {"const": true}}},
+      "then": {"properties": {"fields": {"items": {"properties": {"synthetic_test_only": {"const": true}}}}}}
+    }
+  ],
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evidence_level": {"enum": ["project_physical_observation", "project_reproduced", "upstream_source", "community_observation", "cad_source_claim", "inferred", "unknown"]},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "url", "revision", "inspection", "scope"],
+      "properties": {
+        "kind": {"enum": ["upstream_code", "upstream_documentation", "community_observation", "project_reproduced", "project_unmerged", "synthetic_fixture"]},
+        "url": {"type": "string", "pattern": "^https://"},
+        "revision": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "inspection": {"enum": ["fetched_and_read", "git_tree_listed", "synthetic"]},
+        "scope": {"type": "string", "minLength": 1}
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "condition"],
+      "properties": {
+        "scope": {"$ref": "#/$defs/id"},
+        "condition": {"type": ["string", "null"]}
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "source", "locator", "evidence_level", "applicability"],
+      "properties": {
+        "value": {},
+        "source": {"$ref": "#/$defs/id"},
+        "locator": {"type": "string", "minLength": 1},
+        "evidence_level": {"$ref": "#/$defs/evidence_level"},
+        "applicability": {"$ref": "#/$defs/applicability"}
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "group", "name", "value", "evidence_level", "status", "applicability", "claims", "missing_observation", "is_identifier", "synthetic_test_only"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "group": {"enum": ["silicon", "cpu", "pci", "memory_map", "interrupts", "iommu", "gpu_ip", "firmware", "acpi"]},
+        "name": {"type": "string", "minLength": 1},
+        "value": {},
+        "evidence_level": {"$ref": "#/$defs/evidence_level"},
+        "status": {"enum": ["single_source", "agreeing_sources", "conflict", "unknown"]},
+        "applicability": {"$ref": "#/$defs/applicability"},
+        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+        "missing_observation": {"type": ["string", "null"], "minLength": 1},
+        "is_identifier": {"type": "boolean", "description": "IDs and addresses: a non-null value must be cited by at least one claim, unless the field is synthetic_test_only."},
+        "synthetic_test_only": {"type": "boolean"},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["unknown", "conflict"]}}},
+          "then": {"properties": {"value": {"const": null}}}
+        },
+        {
+          "if": {"properties": {"status": {"const": "conflict"}}},
+          "then": {"properties": {"claims": {"minItems": 2}}}
+        },
+        {
+          "if": {"properties": {"status": {"enum": ["single_source", "agreeing_sources"]}}},
+          "then": {"properties": {"claims": {"minItems": 1}, "value": {"not": {"const": null}}}}
+        },
+        {
+          "if": {"properties": {"evidence_level": {"not": {"const": "project_physical_observation"}}}},
+          "then": {"properties": {"missing_observation": {"type": "string"}}}
+        },
+        {
+          "if": {"properties": {"is_identifier": {"const": true}, "synthetic_test_only": {"const": false}, "value": {"not": {"const": null}}}},
+          "then": {"properties": {"claims": {"minItems": 1}}}
+        }
+      ]
+    },
+    "reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "surface", "field_refs", "qemu_status", "qemu_refs", "needs_physical_capture", "notes"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "surface": {"type": "string", "minLength": 1},
+        "field_refs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}},
+        "qemu_status": {"enum": ["stock_model_matches", "stock_model_differs", "custom_device_required", "physical_capture_required", "out_of_scope"]},
+        "qemu_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "locator"],
+            "properties": {"source": {"$ref": "#/$defs/id"}, "locator": {"type": "string", "minLength": 1}}
+          }
+        },
+        "needs_physical_capture": {"type": "boolean"},
+        "notes": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"qemu_status": {"enum": ["stock_model_matches", "stock_model_differs", "custom_device_required"]}}},
+          "then": {"properties": {"qemu_refs": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}

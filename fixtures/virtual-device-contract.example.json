@@ -1,0 +1,53 @@
+{
+  "$schema": "../schemas/virtual-device-contract.schema.json",
+  "schema_version": "0.1",
+  "contract_kind": "bc250_virtual_device_contract",
+  "contract_id": "synthetic-example",
+  "contract_version": "0.0.1",
+  "issue": "VIRT-002",
+  "as_of": "2026-11-21",
+  "synthetic_fixture": true,
+  "target": {"designator": "UX1", "board_part": "SYNTHETIC-PART", "marking_claim": null, "gencad_sha256": null},
+  "classification": {"origin": "synthetic_model", "verification": "unverified", "availability": "not_assessed", "risk_level": "L0"},
+  "physical_silicon_verified": false,
+  "bios_version_verified": false,
+  "fuse_state_verified": false,
+  "evidence_levels": {
+    "project_physical_observation": "Synthetic fixture definition.",
+    "project_reproduced": "Synthetic fixture definition.",
+    "upstream_source": "Synthetic fixture definition.",
+    "community_observation": "Synthetic fixture definition.",
+    "cad_source_claim": "Synthetic fixture definition.",
+    "inferred": "Synthetic fixture definition.",
+    "unknown": "Synthetic fixture definition."
+  },
+  "conflict_resolution": {
+    "rule": "Synthetic fixture: claims are kept; disagreeing claims leave the value null.",
+    "precedence_for_display": ["project_physical_observation", "upstream_source"],
+    "precedence_note": "Display order only."
+  },
+  "sources": {
+    "fixture-source": {"kind": "synthetic_fixture", "url": "https://example.invalid/fixture", "revision": "0", "inspection": "synthetic", "scope": "Invented test values; not BC-250 data."}
+  },
+  "fields": [
+    {"id": "pci.example_device", "group": "pci", "name": "Example PCI function", "value": {"bdf": "00:1f.7", "vendor": "0xffff", "device": "0xfffe"},
+     "evidence_level": "upstream_source", "status": "single_source", "applicability": {"scope": "synthetic", "condition": null},
+     "claims": [{"value": {"bdf": "00:1f.7", "vendor": "0xffff", "device": "0xfffe"}, "source": "fixture-source", "locator": "fixture", "evidence_level": "upstream_source", "applicability": {"scope": "synthetic", "condition": null}}],
+     "missing_observation": "Synthetic: no observation applies.", "is_identifier": true, "synthetic_test_only": true},
+    {"id": "memory_map.example_base", "group": "memory_map", "name": "Example uncited address", "value": null,
+     "evidence_level": "unknown", "status": "unknown", "applicability": {"scope": "synthetic", "condition": null},
+     "claims": [], "missing_observation": "Synthetic: no observation applies.", "is_identifier": true, "synthetic_test_only": true},
+    {"id": "silicon.example_conflict", "group": "silicon", "name": "Example conflict", "value": null,
+     "evidence_level": "unknown", "status": "conflict", "applicability": {"scope": "synthetic", "condition": null},
+     "claims": [
+       {"value": "A", "source": "fixture-source", "locator": "fixture", "evidence_level": "community_observation", "applicability": {"scope": "synthetic", "condition": null}},
+       {"value": "B", "source": "fixture-source", "locator": "fixture", "evidence_level": "cad_source_claim", "applicability": {"scope": "synthetic", "condition": null}}
+     ],
+     "missing_observation": "Synthetic: no observation applies.", "is_identifier": false, "synthetic_test_only": true}
+  ],
+  "qemu_reconciliation": [
+    {"id": "recon.example", "surface": "Example device", "field_refs": ["pci.example_device"], "qemu_status": "physical_capture_required", "qemu_refs": [], "needs_physical_capture": true, "notes": "Synthetic."}
+  ],
+  "minimum_viable_device_surface": [{"field": "pci.example_device", "why": "Synthetic."}],
+  "limitations": ["Synthetic fixture for schema tests only."]
+}
