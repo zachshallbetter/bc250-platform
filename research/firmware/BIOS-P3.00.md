@@ -1,6 +1,6 @@
 # BC-250 BIOS P3.00: offline image findings
 
-**Status:** reproduced offline from two image files with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.1). Nothing here has been checked on a physical board: no image was read from or written to a BC-250, and no setting has been observed to change hardware. Ticket: [CAP-016](https://github.com/zachshallbetter/bc250-platform/issues/92). Follow-ups: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93) PSP/SMU/APCB inventory, [CAP-018](https://github.com/zachshallbetter/bc250-platform/issues/94) setting-to-consumer evidence, [CAP-019](https://github.com/zachshallbetter/bc250-platform/issues/95) NCT6686D initialization.
+**Status:** reproduced offline from two image files with [`tools/bios_profile.py`](../../tools/bios_profile.py) (extractor 0.1). Nothing here has been checked on a physical board: no image was read from or written to a BC-250, and no setting has been observed to change hardware. Ticket: [CAP-016](https://github.com/zachshallbetter/bc250-platform/issues/92). Follow-ups: [CAP-017](https://github.com/zachshallbetter/bc250-platform/issues/93) PSP/SMU/APCB inventory, [CAP-018](https://github.com/zachshallbetter/bc250-platform/issues/94) setting-to-consumer evidence, [CAP-019](https://github.com/zachshallbetter/bc250-platform/issues/95) NCT6686D initialization, [CAP-020](https://github.com/zachshallbetter/bc250-platform/issues/108) SMU behavior model, [CAP-021](https://github.com/zachshallbetter/bc250-platform/issues/109) PSP boot-chain model.
 
 ## Sources
 

@@ -2,7 +2,7 @@
 
 ![Three-part BC-250 engineering platform](assets/platform-overview.svg)
 
-> **As of November 21, 2026:** early code and source research are underway. The 159-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or PS5-compatible game has been validated on our reference hardware.
+> **As of November 21, 2026:** early code and source research are underway. The 161-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or PS5-compatible game has been validated on our reference hardware.
 
 ## Mission
 
@@ -14,7 +14,7 @@ The research goal is to **recover practical capability**, not assume that shared
 
 | Metric | Current verified planning state | What it does not mean |
 |:--|--:|:--|
-| Canonical backlog | **159** tasks | 159 implemented features |
+| Canonical backlog | **161** tasks | 161 implemented features |
 | Engineering workstreams | **12** classifications | 12 separate GitHub Projects |
 | Open GitHub issues | **89** filed | All backlog tasks filed |
 | Backlog-only tasks | **66** | Work has been abandoned |
@@ -93,7 +93,7 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 | Deliverable | State | Current proof |
 |:--|:--|:--|
 | Program charter, architecture, roadmap, safety | Documented | Versioned repository documentation |
-| Dependency graph and work ownership | Reviewed | 159 unique IDs, no known dependency cycles |
+| Dependency graph and work ownership | Reviewed | 161 unique IDs, no known dependency cycles |
 | Experiment manifest schema and basic scaffold tests | Initial code | [Schemas and tests](../tests/) |
 | GenCAD inventory parser | Initial code | [Read-only parser](../tools/gencad.py), synthetic fixture/test |
 | Source provenance | Cataloged | Pinned upstream GitHub blob SHAs where known |
@@ -125,4 +125,4 @@ A Rust-first [instrumented UI platform](UI-PLATFORM.md) is now specified, with [
 
 ## Latest audit remediation
 
-[Audit remediation and unresolved gates](AUDIT-REMEDIATION.md) · [canonical evidence contract](EVIDENCE-CONTRACT.md) · [Rust workspace](../Cargo.toml). The backlog has 159 distinct tasks; previous 82 generic acceptance sets were rewritten as domain-specific observable success/failure criteria. **No tickets are treated as completed solely by this remediation.** Rust compilation and full repository CI remain unverified in this environment.
+[Audit remediation and unresolved gates](AUDIT-REMEDIATION.md) · [canonical evidence contract](EVIDENCE-CONTRACT.md) · [Rust workspace](../Cargo.toml). The backlog has 161 distinct tasks; previous 82 generic acceptance sets were rewritten as domain-specific observable success/failure criteria. **No tickets are treated as completed solely by this remediation.** Rust compilation and full repository CI remain unverified in this environment.
