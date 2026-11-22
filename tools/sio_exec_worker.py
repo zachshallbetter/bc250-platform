@@ -17,9 +17,17 @@ Execution environment (versions in ENVIRONMENT, recorded in every trace):
   its non-executable sections.
 - A 64 KiB stack, a read-only PEI services table whose every function pointer is
   a trap, and a return trap. Calling a service listed in SUPPORTED_SERVICES runs
-  its stub; calling any other stops the run (``unsupported_service``).
-- Port I/O: 0x2E/0x2F go to the NCT6686D configuration model. Any other port
-  stops the run (``unexpected_io``).
+  its stub; calling any other stops the run (``unsupported_service``). NotifyPpi
+  records notify descriptors; after the entry point returns, each notify whose
+  PPI is installed is called in order, as a PEI core would. LocatePpi answers
+  only for installed PPIs (``unsupported_ppi`` otherwise). ReadOnlyVariable2 is
+  installed only when the job supplies a Setup fixture, and GetVariable stops on
+  a variable the fixture lacks (``missing_variable``). A job may also declare
+  marker PPIs: installed, with an unmapped interface pointer.
+- Port I/O: 0x2E/0x2F go to the NCT6686D configuration model; the EC window
+  (page/index/data) decodes at the LDN 0x0B base only while that LDN is active;
+  the ACPI PM timer at 0x408 advances in virtual time. Any other port stops the
+  run (``unexpected_io``).
 - MMIO: only the registers in ECAM_MODEL are modeled; another offset inside a
   modeled page, or any access to unmapped memory, stops the run.
 - Instructions that touch machine state the model does not provide (MSRs, CPUID,
@@ -37,10 +45,12 @@ import os
 import struct
 import sys
 
-WORKER_VERSION = "0.1"
+WORKER_VERSION = "0.2"
 ENVIRONMENT = {
-    "pei_services": "0.1",   # table layout, trap addresses, SUPPORTED_SERVICES
+    "pei_services": "0.2",   # table layout, trap addresses, SUPPORTED_SERVICES, notify dispatch
     "sio_model": "nct6686d-config-0.1",
+    "ec_model": "nct6686d-ec-window-0.1",
+    "pm_timer_model": "acpi-pm-timer-0x408-0.1",
     "ecam_model": "fch-lpc-d14f3-0.1",
     "cpu_environment": "ia32-flat-0.1",
 }
@@ -65,7 +75,28 @@ CPU_IO_PPI = ("Mem.Read", "Mem.Write", "Io.Read", "Io.Write",
               "MemRead8", "MemRead16", "MemRead32", "MemRead64",
               "MemWrite8", "MemWrite16", "MemWrite32", "MemWrite64")
 PCI_CFG2_PPI = ("Read", "Write", "Modify")
-SUPPORTED_SERVICES = ()  # none: NCT6686DPeiInit calls no PEI service on the path it takes
+READ_ONLY_VARIABLE2_PPI = ("GetVariable", "NextVariableName")
+# Stubbed services (pei_services 0.2). Every other table or PPI slot stops the run.
+SUPPORTED_SERVICES = ("NotifyPpi", "LocatePpi", "ReadOnlyVariable2.GetVariable")
+PPI_NAMES = {
+    "2ab86ef5-ecb5-4134-b556-3854ca1fe1b4": "ReadOnlyVariable2",
+    "f894643d-c449-42d1-8ea8-85bdd8c65bde": "MemoryDiscovered",
+    "605ea650-c65c-42e1-ba80-91a52ab618c6": "EndOfPei",
+}
+# Marker PPIs: a job may declare a PPI installed without modeling its interface, so notify
+# callbacks registered on it are dispatched. The interface pointer is an unmapped guard address:
+# any dereference stops the run (unmapped_memory) instead of returning invented contents.
+MARKER_INTERFACE = 0x00300000
+EFI_SUCCESS, EFI_BUFFER_TOO_SMALL = 0, 0x80000005
+PPI_TERMINATE, PPI_NOTIFY_MASK = 0x80000000, 0x60   # EFI_PEI_PPI_DESCRIPTOR_TERMINATE_LIST, NOTIFY_*
+MAX_NOTIFY_DESCRIPTORS = 16
+
+# NCT6686D EC window (Linux nct6683 driver: page, index, data at base+0..2; page 0xFF closes).
+# It decodes only while LDN 0x0B is active and its base registers are written.
+EC_PAGE, EC_INDEX, EC_DATA = 0, 1, 2
+# ACPI PM timer at I/O 0x408 (24-bit, 3.579545 MHz). Virtual time: each read advances the
+# counter by PM_TIMER_STEP ticks (about 100 us), so delay loops end deterministically.
+PM_TIMER_PORT, PM_TIMER_STEP = 0x408, 358
 
 SIO_INDEX, SIO_DATA = 0x2E, 0x2F
 SIO_KEY, SIO_EXIT = 0x87, 0xAA
@@ -185,11 +216,61 @@ class SioModel:
             return bank[r], dict(note, value_source="model_written")
         return self.read_default, dict(note, value_source="model_read_default")
 
+    def ec_base(self):
+        """EC window base while LDN 0x0B is active with both base registers written, else None."""
+        bank = self.ldns.get(0x0B, {})
+        if bank.get(0x30, 0) & 1 and 0x60 in bank and 0x61 in bank:
+            return bank[0x60] << 8 | bank[0x61]
+        return None
+
     def state(self):
         return {"unlocked": self.unlocked,
                 "globals": {f"{k:#04x}": v for k, v in sorted(self.globals.items())},
                 "ldns": {f"{l:#04x}" if l is not None else "none": {f"{k:#04x}": v for k, v in sorted(b.items())}
                          for l, b in sorted(self.ldns.items(), key=lambda kv: -1 if kv[0] is None else kv[0])}}
+
+
+class EcModel:
+    """Register file behind the EC page/index/data window; reads of unwritten registers are assumptions."""
+
+    def __init__(self, read_default):
+        self.read_default = read_default
+        self.page, self.index, self.regs = 0xFF, 0, {}
+
+    def write(self, off, value):
+        if off == EC_PAGE:
+            self.page = value
+            return {"reg": "page", "closed": value == 0xFF}
+        if off == EC_INDEX:
+            self.index = value
+            return {"reg": "index", "page": self.page}
+        self.regs[(self.page, self.index)] = value
+        return {"reg": "data", "page": self.page, "index": self.index, "closed": self.page == 0xFF}
+
+    def read(self, off):
+        if off == EC_PAGE:
+            return self.page, {"reg": "page", "value_source": "model_latch"}
+        if off == EC_INDEX:
+            return self.index, {"reg": "index", "value_source": "model_latch"}
+        note = {"reg": "data", "page": self.page, "index": self.index, "closed": self.page == 0xFF}
+        if (self.page, self.index) in self.regs:
+            return self.regs[(self.page, self.index)], dict(note, value_source="model_written")
+        return self.read_default, dict(note, value_source="model_read_default")
+
+    def state(self):
+        return {f"{p:02x}:{i:02x}": v for (p, i), v in sorted(self.regs.items())}
+
+
+def guid_text(raw):
+    a, b, c = struct.unpack_from("<IHH", raw)
+    d = raw[8:]
+    return f"{a:08x}-{b:04x}-{c:04x}-{d[:2].hex()}-{d[2:].hex()}"
+
+
+def guid_bytes(text):
+    h = text.replace("-", "")
+    a, b, c = int(h[:8], 16), int(h[8:12], 16), int(h[12:16], 16)
+    return struct.pack("<IHH", a, b, c) + bytes.fromhex(h[16:])
 
 
 class Run:
@@ -200,6 +281,14 @@ class Run:
         self.limits = job["limits"]
         self.seq, self.instructions, self.stop = 0, 0, None
         self.sio = SioModel(job["model"]["read_default"])
+        self.ec = EcModel(job["model"].get("ec_read_default", job["model"]["read_default"]))
+        self.pm_ticks = 0
+        self.notifies, self.phase = [], "entry"
+        self.variables = {}
+        for var in (job.get("ppis") or {}).get("ReadOnlyVariable2", {}).get("variables", []):
+            self.variables[(var["name"], var["guid"])] = (var["attributes"], bytes.fromhex(var["data_hex"]))
+        self.installed = {}  # PPI GUID -> (descriptor address, interface address)
+        self.markers = list(job.get("marker_ppis") or [])
         self.ecam = {page: {} for page in ECAM_MODEL}
         self.mapped = 0
         payload = base64.b64decode(job["payload_b64"])
@@ -258,6 +347,18 @@ class Run:
         self.file_handle = TABLE_BASE + 0x100    # opaque handle the PEIM receives
         uc.mem_write(self.services_table, table)
         uc.mem_write(self.services_ptr, struct.pack("<I", self.services_table))
+        if self.variables:  # ReadOnlyVariable2 is installed only when the job supplies a fixture
+            guid = "2ab86ef5-ecb5-4134-b556-3854ca1fe1b4"
+            iface, desc, gaddr = TABLE_BASE + 0x400, TABLE_BASE + 0x420, TABLE_BASE + 0x440
+            uc.mem_write(iface, struct.pack("<2I", *[trap("ReadOnlyVariable2." + n) for n in READ_ONLY_VARIABLE2_PPI]))
+            uc.mem_write(gaddr, guid_bytes(guid))
+            uc.mem_write(desc, struct.pack("<III", PPI_TERMINATE | 0x10, gaddr, iface))
+            self.installed[guid] = (desc, iface)
+        for k, guid in enumerate(self.markers[:8]):
+            desc, gaddr = TABLE_BASE + 0x480 + 0x20 * k, TABLE_BASE + 0x490 + 0x20 * k
+            uc.mem_write(gaddr, guid_bytes(guid))
+            uc.mem_write(desc, struct.pack("<III", PPI_TERMINATE | 0x10, gaddr, MARKER_INTERFACE))
+            self.installed[guid] = (desc, MARKER_INTERFACE)
         uc.mem_write(cpu_io, struct.pack(f"<{len(CPU_IO_PPI)}I", *[trap("CpuIo." + n) for n in CPU_IO_PPI]))
         uc.mem_write(pci_cfg, struct.pack("<3IH", *[trap("PciCfg." + n) for n in PCI_CFG2_PPI], 0))
 
@@ -275,6 +376,93 @@ class Run:
     def eip(self):
         return self.uc.reg_read(self.X.UC_X86_REG_EIP)
 
+    # ------------------------------------------------------------------ PEI service stubs
+    def _u32(self, addr):
+        return struct.unpack("<I", bytes(self.uc.mem_read(addr, 4)))[0]
+
+    def _guid_at(self, addr):
+        return guid_text(bytes(self.uc.mem_read(addr, 16)))
+
+    def _is_writable(self, addr, n):
+        ranges = [(STACK_BASE, STACK_BASE + STACK_SIZE)] + list(self.writable)
+        return any(a <= addr and addr + n <= b for a, b in ranges)
+
+    def _out_write(self, service, addr, data):
+        """Write a service's output into guest memory, only where the PEIM may write itself."""
+        if not self._is_writable(addr, len(data)):
+            self.halt("unwritable_service_output", f"{service} output at {addr:#x} is not writable memory",
+                      address=addr)
+            return False
+        self.uc.mem_write(addr, data)
+        return True
+
+    def _svc_NotifyPpi(self, args):
+        _, lst = args(2)
+        regs = []
+        for k in range(MAX_NOTIFY_DESCRIPTORS):
+            flags, gptr, fn = struct.unpack("<III", bytes(self.uc.mem_read(lst + 12 * k, 12)))
+            guid = self._guid_at(gptr)
+            if not flags & PPI_NOTIFY_MASK:
+                self.event("pei_service", name="NotifyPpi", supported=True, notifies=regs)
+                self.halt("bad_notify_list", f"descriptor {k} flags {flags:#x} are not a notify type")
+                return None
+            regs.append({"guid": guid, "ppi": PPI_NAMES.get(guid), "flags": flags})
+            self.notifies.append({"guid": guid, "flags": flags, "notify": fn, "descriptor": lst + 12 * k})
+            if flags & PPI_TERMINATE:
+                self.event("pei_service", name="NotifyPpi", supported=True, notifies=regs, status=EFI_SUCCESS)
+                return EFI_SUCCESS
+        self.halt("bad_notify_list", f"no terminator in {MAX_NOTIFY_DESCRIPTORS} notify descriptors")
+        return None
+
+    def _svc_LocatePpi(self, args):
+        _, gptr, instance, descpp, ppipp = args(5)
+        guid = self._guid_at(gptr)
+        if guid not in self.installed or instance != 0:
+            self.event("pei_service", name="LocatePpi", supported=True, guid=guid, ppi=PPI_NAMES.get(guid),
+                       instance=instance)
+            self.halt("unsupported_ppi", f"LocatePpi for {guid} instance {instance}: not provided by the model",
+                      guid=guid)
+            return None
+        desc, iface = self.installed[guid]
+        if descpp and not self._out_write("LocatePpi", descpp, struct.pack("<I", desc)):
+            return None
+        if not self._out_write("LocatePpi", ppipp, struct.pack("<I", iface)):
+            return None
+        self.event("pei_service", name="LocatePpi", supported=True, guid=guid, ppi=PPI_NAMES.get(guid),
+                   instance=instance, status=EFI_SUCCESS)
+        return EFI_SUCCESS
+
+    def _svc_ReadOnlyVariable2_GetVariable(self, args):
+        _, nptr, gptr, attrp, sizep, datap = args(6)
+        raw = bytes(self.uc.mem_read(nptr, 256))
+        name = ""
+        for k in range(0, len(raw), 2):
+            ch = raw[k] | raw[k + 1] << 8
+            if ch == 0:
+                break
+            name += chr(ch)
+        guid = self._guid_at(gptr)
+        size = self._u32(sizep)
+        fields = {"name": "ReadOnlyVariable2.GetVariable", "supported": True, "variable": name, "guid": guid,
+                  "requested_size": size}
+        if (name, guid) not in self.variables:
+            self.event("pei_service", **fields)
+            self.halt("missing_variable", f"variable {name} {guid} is not in the fixture", variable=name)
+            return None
+        attrs, data = self.variables[(name, guid)]
+        if size < len(data):
+            if not self._out_write("GetVariable", sizep, struct.pack("<I", len(data))):
+                return None
+            self.event("pei_service", **fields, returned_size=len(data), status=EFI_BUFFER_TOO_SMALL)
+            return EFI_BUFFER_TOO_SMALL
+        if not (self._out_write("GetVariable", datap, data)
+                and self._out_write("GetVariable", sizep, struct.pack("<I", len(data)))
+                and (not attrp or self._out_write("GetVariable", attrp, struct.pack("<I", attrs)))):
+            return None
+        self.event("pei_service", **fields, returned_size=len(data), status=EFI_SUCCESS,
+                   data_sha256=hashlib.sha256(data).hexdigest())
+        return EFI_SUCCESS
+
     # ------------------------------------------------------------------ hooks
     def _code(self, uc, address, size, _):
         if self.stop is not None:
@@ -286,8 +474,20 @@ class Run:
             return
         if address in self.traps:
             name = self.traps[address]
-            self.event("pei_service", name=name, supported=name in SUPPORTED_SERVICES)
-            self.halt("unsupported_service", f"PEI service {name} is not stubbed", service=name)
+            if name not in SUPPORTED_SERVICES:
+                self.event("pei_service", name=name, supported=False)
+                self.halt("unsupported_service", f"PEI service {name} is not stubbed", service=name)
+                return
+            handler = getattr(self, "_svc_" + name.replace(".", "_"))
+            esp = uc.reg_read(self.X.UC_X86_REG_ESP)
+            try:
+                status = handler(lambda n: struct.unpack("<%dI" % n, bytes(uc.mem_read(esp + 4, 4 * n))))
+            except self.U.UcError as exc:  # a service argument points at unmapped memory
+                self.event("pei_service", name=name, supported=True, fault=str(exc))
+                self.halt("unmapped_memory", f"{name}: argument points at unmapped memory ({exc})", service=name)
+                return
+            if status is not None:
+                uc.reg_write(self.X.UC_X86_REG_EAX, status)
             return
         self.instructions += 1
         if self.instructions > self.limits["max_instructions"]:
@@ -316,6 +516,16 @@ class Run:
             self.event("io", dir="in", port=port, size=size, value=value, eip=self.eip(), device="sio_config",
                        sio=note)
             return value
+        base = self.sio.ec_base()
+        if base is not None and base <= port <= base + EC_DATA and size == 1:
+            value, note = self.ec.read(port - base)
+            self.event("io", dir="in", port=port, size=size, value=value, eip=self.eip(), device="ec_window", ec=note)
+            return value
+        if port == PM_TIMER_PORT and size == 4:
+            self.pm_ticks += PM_TIMER_STEP
+            value = self.pm_ticks & 0xFFFFFF
+            self.event("io", dir="in", port=port, size=size, value=value, eip=self.eip(), device="acpi_pm_timer")
+            return value
         self.event("io", dir="in", port=port, size=size, value=None, eip=self.eip(), device=None)
         self.halt("unexpected_io", f"IN from unmodeled port {port:#06x} size {size}", port=port)
         return 0
@@ -327,6 +537,11 @@ class Run:
             note = self.sio.write(port, value)
             self.event("io", dir="out", port=port, size=size, value=value, eip=self.eip(), device="sio_config",
                        sio=note)
+            return
+        base = self.sio.ec_base()
+        if base is not None and base <= port <= base + EC_DATA and size == 1:
+            note = self.ec.write(port - base, value)
+            self.event("io", dir="out", port=port, size=size, value=value, eip=self.eip(), device="ec_window", ec=note)
             return
         self.event("io", dir="out", port=port, size=size, value=value, eip=self.eip(), device=None)
         self.halt("unexpected_io", f"OUT to unmodeled port {port:#06x} size {size}", port=port)
@@ -398,30 +613,58 @@ class Run:
                       address=address)
 
     # ------------------------------------------------------------------ run
-    def run(self):
+    def _call(self, address, args):
+        """Call `address` (EFIAPI/cdecl) with the return trap; True when it returned."""
         U, X, uc = self.U, self.X, self.uc
+        self.stop = None
         esp = STACK_BASE + STACK_SIZE - 0x100
-        # EFIAPI (cdecl) entry: (EFI_PEI_FILE_HANDLE FileHandle, const EFI_PEI_SERVICES **PeiServices)
-        uc.mem_write(esp, struct.pack("<III", self.return_trap, self.file_handle, self.services_ptr))
+        uc.mem_write(esp, struct.pack(f"<{1 + len(args)}I", self.return_trap, *args))
         uc.reg_write(X.UC_X86_REG_ESP, esp)
+        remaining = self.limits["max_instructions"] - self.instructions
         try:
-            uc.emu_start(self.entry, 0xFFFFFFFF, count=self.limits["max_instructions"] + 2)
+            uc.emu_start(address, 0xFFFFFFFF, count=max(remaining, 0) + 2)
         except U.UcError as exc:
             if self.stop is None:
                 self.stop = {"reason": "emulator_error", "detail": str(exc), "eip": self.eip()}
         if self.stop is None:
             self.stop = {"reason": "instruction_limit", "detail": "emulator instruction count exhausted",
                          "eip": self.eip()}
-        returned = self.stop["reason"] == "returned"
-        return {"status": "returned" if returned else "stopped",
-                "stop": None if returned else self.stop,
-                "return_status": uc.reg_read(X.UC_X86_REG_EAX) if returned else None,
+        return self.stop["reason"] == "returned"
+
+    def run(self):
+        U, X, uc = self.U, self.X, self.uc
+        phases = []
+        # EFIAPI entry: (EFI_PEI_FILE_HANDLE FileHandle, const EFI_PEI_SERVICES **PeiServices)
+        ok = self._call(self.entry, [self.file_handle, self.services_ptr])
+        phases.append({"phase": "entry", "returned": ok,
+                       "return_status": uc.reg_read(X.UC_X86_REG_EAX) if ok else None})
+        # Then, as a PEI core would, call each registered notify whose PPI is installed, in order.
+        done = 0
+        while ok and done < len(self.notifies):
+            n = self.notifies[done]
+            done += 1
+            if n["guid"] not in self.installed:
+                continue
+            self.event("notify_dispatch", guid=n["guid"], ppi=PPI_NAMES.get(n["guid"]),
+                       marker=n["guid"] in self.markers)
+            ok = self._call(n["notify"], [self.services_ptr, n["descriptor"], self.installed[n["guid"]][1]])
+            phases.append({"phase": "notify", "guid": n["guid"], "returned": ok,
+                           "return_status": uc.reg_read(X.UC_X86_REG_EAX) if ok else None})
+        pending = [{"guid": n["guid"], "ppi": PPI_NAMES.get(n["guid"])} for n in self.notifies
+                   if n["guid"] not in self.installed]
+        return {"status": "returned" if ok else "stopped",
+                "stop": None if ok else self.stop,
+                "return_status": phases[-1]["return_status"],
+                "phases": phases,
+                "pending_notifies": pending,
                 "instructions": self.instructions,
                 "emulator": {"name": "unicorn", "binding_version": U.__version__,
                              "core_version": "{}.{}.{}".format(*U.uc_version()[2].to_bytes(4, "big")[:3])},
                 "guest_mapped_bytes": self.mapped,
                 "load_address": self.load, "entry": self.entry, "image_base": self.base,
                 "sio_state": self.sio.state(),
+                "ec_state": self.ec.state(),
+                "pm_timer_ticks": self.pm_ticks,
                 "ecam_state": {f"{p + o:#x}": v for p, regs in sorted(self.ecam.items())
                                for o, v in sorted(regs.items())}}
 
