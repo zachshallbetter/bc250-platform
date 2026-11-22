@@ -26,6 +26,8 @@ Each linked reference has four standardized sections: **part identification**, *
 
 ## Firmware and documentation acquisition
 
+The [subsystem research registry](../firmware/README.md) records the verified local P3.00 pair, AMD firmware ranges, upstream driver firmware and remaining acquisition gaps. The physical flash variant claims below remain open.
+
 | Category | What to obtain | Where / method | Availability or restriction |
 |---|---|---|---|
 | Main BIOS flash | Chip datasheet, physical marking/JEDEC ID, legally acquired platform firmware reference | [Macronix file](macronix-mx25l12872f.md), BIOS vendor or original machine backup via separately approved read-only method | Board contents not archived in this repository; community P3.00 images are profiled offline in [BIOS P3.00 findings](../firmware/BIOS-P3.00.md), which says nothing about what a given board holds |

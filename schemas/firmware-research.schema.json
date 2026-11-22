@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 firmware and subsystem research registry",
+  "type": "object",
+  "required": ["schema_version", "as_of", "repository_base", "bios_profile_head", "board_physically_validated", "sources", "subsystems", "artifacts", "dependency_edges", "local_observations", "issue_map", "acquisition_gaps"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "schema_version": {"const": 1},
+    "as_of": {"type": "string", "format": "date"},
+    "repository_base": {"$ref": "#/$defs/git_sha"},
+    "bios_profile_head": {"$ref": "#/$defs/git_sha"},
+    "board_physically_validated": {"type": "boolean"},
+    "sources": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/source"}},
+    "subsystems": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/subsystem"}},
+    "artifacts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/artifact"}},
+    "dependency_edges": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/edge"}},
+    "local_observations": {"type": "object"},
+    "issue_map": {"type": "object", "minProperties": 1, "propertyNames": {"pattern": "^[1-9][0-9]*$"}, "additionalProperties": {"type": "string"}},
+    "acquisition_gaps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "priority", "access", "tickets", "subsystems", "completion"],
+        "properties": {
+          "id": {"type": "string"},
+          "priority": {"enum": ["P0", "P1"]},
+          "access": {"enum": ["offline", "commissioned_observation", "separate_acquisition_review"]},
+          "tickets": {"$ref": "#/$defs/tickets"},
+          "subsystems": {"$ref": "#/$defs/list"},
+          "completion": {"type": "string"}
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "list": {"type": "array", "minItems": 1, "items": {"type": "string"}, "uniqueItems": true},
+    "tickets": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "integer", "minimum": 1}},
+    "git_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "optional_sha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "optional_text": {"type": ["string", "null"]},
+    "source": {
+      "type": "object",
+      "required": ["url", "revision", "inspection", "license_status", "scope"],
+      "properties": {
+        "url": {"type": "string", "format": "uri"},
+        "revision": {"$ref": "#/$defs/optional_text"},
+        "inspection": {"type": "string"},
+        "license_status": {"type": "string"},
+        "scope": {"type": "string"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1}
+      },
+      "dependentRequired": {"sha256": ["bytes"], "bytes": ["sha256"]}
+    },
+    "subsystem": {
+      "type": "object",
+      "required": ["component_designators", "category", "finding", "limitations", "readiness", "tickets", "sources"],
+      "properties": {
+        "component_designators": {"$ref": "#/$defs/list"},
+        "category": {"type": "string"},
+        "finding": {"type": "string"},
+        "limitations": {"type": "string"},
+        "readiness": {
+          "type": "object",
+          "required": ["current", "next"],
+          "properties": {"current": {"type": "string"}, "next": {"type": "string"}}
+        },
+        "tickets": {"$ref": "#/$defs/tickets"},
+        "sources": {"$ref": "#/$defs/list"}
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["artifact_id", "subsystem", "component_designators", "artifact_type", "firmware_name", "firmware_version", "parent_image_sha256", "artifact_sha256", "source_reported_sha256", "git_blob_sha1", "source_url", "source_revision", "license_status", "acquisition_status", "extraction_method", "extraction_verified", "hardware_execution_verified", "board_revision_scope", "simulator_implementation", "known_limitations", "unresolved_questions", "bytes", "sources"],
+      "properties": {
+        "artifact_id": {"type": "string"},
+        "subsystem": {"type": "string"},
+        "component_designators": {"$ref": "#/$defs/list"},
+        "artifact_type": {"type": "string"},
+        "firmware_name": {"$ref": "#/$defs/optional_text"},
+        "firmware_version": {"$ref": "#/$defs/optional_text"},
+        "parent_image_sha256": {"$ref": "#/$defs/optional_sha256"},
+        "artifact_sha256": {"$ref": "#/$defs/optional_sha256"},
+        "source_reported_sha256": {"$ref": "#/$defs/optional_sha256"},
+        "git_blob_sha1": {"anyOf": [{"$ref": "#/$defs/git_sha"}, {"type": "null"}]},
+        "source_url": {"type": "string", "format": "uri"},
+        "download_url": {"type": "string", "format": "uri"},
+        "source_revision": {"$ref": "#/$defs/optional_text"},
+        "license_status": {"type": "string"},
+        "acquisition_status": {"enum": ["acquired_private", "embedded_range_hashed", "located_not_acquired", "driver_reference_only", "not_found", "requires_board", "no_executable_expected"]},
+        "extraction_method": {"$ref": "#/$defs/optional_text"},
+        "extraction_verified": {"type": "boolean"},
+        "hardware_execution_verified": {"type": "boolean"},
+        "board_revision_scope": {"type": "string"},
+        "simulator_implementation": {"type": "string"},
+        "known_limitations": {"$ref": "#/$defs/list"},
+        "unresolved_questions": {"$ref": "#/$defs/list"},
+        "bytes": {"type": ["integer", "null"], "minimum": 1},
+        "sources": {"$ref": "#/$defs/list"},
+        "directory": {"enum": ["$PSP", "$BHD"]},
+        "entry_type": {"type": "string", "pattern": "^0x[0-9a-f]{2}$"},
+        "offset": {"type": "integer", "minimum": 0},
+        "subprogram": {"type": "integer", "minimum": 0},
+        "matches_modified_image": {"type": "boolean"}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"acquisition_status": {"const": "embedded_range_hashed"}}},
+          "then": {
+            "required": ["offset", "directory", "entry_type", "subprogram", "matches_modified_image"],
+            "properties": {
+              "artifact_sha256": {"$ref": "#/$defs/sha256"},
+              "parent_image_sha256": {"$ref": "#/$defs/sha256"},
+              "bytes": {"type": "integer"},
+              "extraction_method": {"type": "string"},
+              "extraction_verified": {"const": true}
+            }
+          },
+          "else": {"properties": {"extraction_verified": {"const": false}}}
+        },
+        {
+          "if": {"properties": {"acquisition_status": {"const": "acquired_private"}}},
+          "then": {"properties": {"artifact_sha256": {"$ref": "#/$defs/sha256"}, "bytes": {"type": "integer"}}}
+        },
+        {
+          "if": {"properties": {"acquisition_status": {"not": {"enum": ["acquired_private", "embedded_range_hashed"]}}}},
+          "then": {"properties": {"artifact_sha256": {"type": "null"}}}
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "required": ["id", "source_node", "target_node", "relationship", "verification", "board_scope", "firmware_scope", "limitations", "sources", "unresolved_dependency"],
+      "properties": {
+        "id": {"type": "string"},
+        "source_node": {"type": "string"},
+        "target_node": {"type": "string"},
+        "relationship": {"type": "string"},
+        "verification": {"enum": ["private_artifact_reproduced", "cad_reproduced", "upstream_source", "community_report", "hypothesis"]},
+        "board_scope": {"type": "string"},
+        "firmware_scope": {"type": "string"},
+        "limitations": {"type": "string"},
+        "sources": {"$ref": "#/$defs/list"},
+        "unresolved_dependency": {"type": "string"}
+      }
+    }
+  }
+}

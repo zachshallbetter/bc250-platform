@@ -1,0 +1,2850 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-21",
+  "repository_base": "2173ff900842adef3b9cf6ea34b29f6eccc69bbc",
+  "bios_profile_head": "0477793eae2611c202d0e464c11cecff0a920b06",
+  "board_physically_validated": false,
+  "sources": {
+    "cad": {
+      "url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "revision": "filename r1.00, HEADER REVISION NA",
+      "inspection": "bytes_parsed",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "scope": "Strict structural parse and observed SHA-256, board match pending.",
+      "sha256": "decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8",
+      "bytes": 1923019
+    },
+    "variants": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/2173ff900842adef3b9cf6ea34b29f6eccc69bbc/research/chips/VARIANTS.md",
+      "revision": "2173ff900842adef3b9cf6ea34b29f6eccc69bbc",
+      "inspection": "source_inspected",
+      "license_status": "Private project research",
+      "scope": "Preserves component and net disagreements."
+    },
+    "bios-profile": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "inspection": "source_and_private_artifacts_inspected",
+      "license_status": "Private project code and restricted firmware-derived material.",
+      "scope": "Extractor 0.1, PR #91. Private P3.00 profiles, bounded entry hashing and module manifest inspection."
+    },
+    "bios-release": {
+      "url": "https://gitlab.com/TuxThePenguin0/bc250-bios/-/blob/309a13b6ec8a1da79499f7305dc5519f570463ec/BC250_3.00.ROM",
+      "revision": "309a13b6ec8a1da79499f7305dc5519f570463ec",
+      "inspection": "download_reference",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "Community provenance. Local copies hashed independently, remote bytes and vendor chain of custody unverified."
+    },
+    "bios-checksums": {
+      "url": "https://github.com/elektricM/amd-bc250-docs/blob/954b706f0f2a426385229507c1acba00cc812f66/docs/bios/flashing.md",
+      "revision": "954b706f0f2a426385229507c1acba00cc812f66",
+      "inspection": "source_inspected",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "Checksum table and source links only.",
+      "sha256": "c6b6542f84e5306d254c7b98f5db2f9a78b87e1c46de30cc8951ec53c53f3732",
+      "bytes": 26739
+    },
+    "smu-re": {
+      "url": "https://github.com/bc250-collective/amd_smu_reverse_engineering/blob/3f47768eace8ad8ad86c480a55637d14467cffcd/README.md",
+      "revision": "3f47768eace8ad8ad86c480a55637d14467cffcd",
+      "inspection": "source_inspected",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "BC-250 BIOS 3.0 extraction and Xtensa queue/dispatch research.",
+      "sha256": "bdaf22fd45a0443cec9f040ef31849ca3daa4033c64d2db6c1bee4fd1023316d",
+      "bytes": 7578
+    },
+    "acpi-re": {
+      "url": "https://github.com/lorek123/bc250-notes/blob/84ebdf732e7215a1d7a7c847aa12a8a7842618cc/README.md",
+      "revision": "84ebdf732e7215a1d7a7c847aa12a8a7842618cc",
+      "inspection": "source_inspected",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "Community IVRS report and explicitly injected SSDT-PST.",
+      "sha256": "f04ee8d7e196624647540508fb1e976c893fa96e41f55703da44771fcd40c035",
+      "bytes": 7030
+    },
+    "vcn-re": {
+      "url": "https://github.com/thelamer/bc250-vcn/blob/e53aa40d8a51c11a1a0fa939928164938924c4b0/README.md",
+      "revision": "e53aa40d8a51c11a1a0fa939928164938924c4b0",
+      "inspection": "source_inspected",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "Community VCN bring-up observations; experiments partial.",
+      "sha256": "ecd9ac357a0cec3e30e3727d3e9b7b0f9690b75fd88cda33dae0d99117191ee9",
+      "bytes": 9013
+    },
+    "vcn-re-alt": {
+      "url": "https://github.com/Shalasere/bc250-vcn-research/blob/4a91ceb86275fbceeaf1fb3062f2f086e7f780c5/README.md",
+      "revision": "4a91ceb86275fbceeaf1fb3062f2f086e7f780c5",
+      "inspection": "source_inspected",
+      "license_status": "Repository text referenced. Firmware and derived artifacts require separate rights review.",
+      "scope": "Competing firmware-interface interpretation, no verified local codec output.",
+      "sha256": "946d4614e72c98b9cb6ee0753d159a48eb0960729978e42446f14b084c60fbb9",
+      "bytes": 17050
+    },
+    "psptool": {
+      "url": "https://github.com/PSPReverse/PSPTool/blob/bf7f6bde711f51d1c2d4716bb6de10ad83bc865f/psptool/directory.py",
+      "revision": "bf7f6bde711f51d1c2d4716bb6de10ad83bc865f",
+      "inspection": "source_and_private_artifacts_inspected",
+      "license_status": "GPL-3.0-or-later per file header. Tool license does not license firmware inputs.",
+      "scope": "Independent read-only entry listing of both P3.00 images. Bootloader parse warning retained. No external trust anchor.",
+      "sha256": "0d5e3d683dd74aa156f809eadfe424687594ea7be18d52cd628f1d18f4266293",
+      "bytes": 15191
+    },
+    "coreboot": {
+      "url": "https://doc.coreboot.org/soc/amd/psp_integration.html",
+      "revision": "26.09-762-geb7bb81e772 (observed rendered docs)",
+      "inspection": "source_inspected",
+      "license_status": "Coreboot docs and tool code under upstream terms.",
+      "scope": "EFS, AMD directory tables, APCB and BIOS reset image. Format reference across AMD families."
+    },
+    "apcb-format": {
+      "url": "https://github.com/coreboot/coreboot/tree/962344e61a08b9eae8f485e5445fa6c4a3796576/util/apcb",
+      "revision": "962344e61a08b9eae8f485e5445fa6c4a3796576",
+      "inspection": "source_inspected",
+      "license_status": "See upstream SPDX notices.",
+      "scope": "SPD editing formats are examples, not a Robin token dictionary."
+    },
+    "nuvoton": {
+      "url": "https://www.nuvoton.com/resource-files/NCT6686D_HW_Datasheet_V0_5.pdf",
+      "revision": "0.5 (2017-04-21), \u00a74.8 MCU SPI and \u00a74.11 ACPI",
+      "inspection": "source_inspected",
+      "license_status": "Vendor-hosted reference marked confidential. Link and summarize only.",
+      "scope": "8051-family EC, external SPI and SIO host interface."
+    },
+    "renesas95712": {
+      "url": "https://www.renesas.com/en/document/dst/isl95712-datasheet",
+      "revision": "FN8566 Rev. 1.00 (2015-11-02)",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "SVI2 dual-output controller, PMBus/telemetry and configuration."
+    },
+    "renesas99360": {
+      "url": "https://www.renesas.com/en/document/sds/isl99360-isl99360b-short-form-datasheet?r=1393596",
+      "revision": "ISL99360/ISL99360B short-form datasheet",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "PWM input, current and temperature reporting for integrated power stage."
+    },
+    "micron": {
+      "url": "https://www.micron.com/products/memory/graphics-memory/gddr6/part-catalog/part-detail/mt61k512m32kpa-14-c",
+      "revision": "MT61K512M32KPA-14:C catalog",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "Micron catalog lists 16 Gb, x32, two channels, 14 GT/s. Exact order-code datasheet still needed."
+    },
+    "bolton": {
+      "url": "https://www.amd.com/content/dam/amd/en/documents/archived-tech-docs/datasheets/Bolton_D2-D2H-D3-D4_Databook.pdf",
+      "revision": "AMD 51451 Rev. 3.02 (January 2015)",
+      "inspection": "source_inspected",
+      "license_status": "Vendor-hosted archived reference marked confidential. Link and summarize only.",
+      "scope": "D2H family feature list includes PCIe 2.0 and two USB 3.0 ports. Match functions to target PCI IDs."
+    },
+    "realtek": {
+      "url": "https://www.realtek.com/Product/Index?cate_id=194&id=3959&menu_id=391",
+      "revision": "RTL8111H(S)-CG",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "PCIe 1.1 GbE MAC/PHY with embedded memory. Product page does not identify BC-250 provisioning."
+    },
+    "nxp": {
+      "url": "https://www.nxp.com/docs/en/data-sheet/CBTL04083A_CBTL04083B.pdf",
+      "revision": "4.1 (2020-07-27)",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "Four differential paths, S/SHDN truth table (Table 4), PCIe and SATA application examples.",
+      "sha256": "168c172a8b38bd607d341fe2dcc1f5efec5969b0eb79801fdd7063a4308578ab",
+      "bytes": 245492
+    },
+    "acpi": {
+      "url": "https://uefi.org/specs/ACPI/6.6/",
+      "revision": "6.6",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "RSDP/XSDT, FADT, AML and device objects. Reference version, independent of target's implemented table revisions."
+    },
+    "smbios": {
+      "url": "https://www.dmtf.org/sites/default/files/standards/documents/DSP0134_3.9.0.pdf",
+      "revision": "DSP0134 3.9.0",
+      "inspection": "source_inspected",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "Structure definitions and versioned entry point."
+    },
+    "linux-dev": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Cyan Skillfish2 flag for 13FE/143F. Optional GPU info when discovery data is absent.",
+      "sha256": "05766760254ccf26965a7dd2f1d203fcd2992539ee824a7c022d98a4ca506e04",
+      "bytes": 189952
+    },
+    "linux-pci": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_drv.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "1002:13fe PCI family mapping.",
+      "sha256": "69f25130aec0055ab4bd7e69053804e40752c1716caa522d7653329fe35066d2",
+      "bytes": 106711
+    },
+    "linux-ip": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Skillfish2 IP discovery and UVD 2.0.3 VCN switch.",
+      "sha256": "8310142d5c51019736e425afb0bfc9a47f011e7b3458d5a46e1f7967712af7e4",
+      "bytes": 122488
+    },
+    "linux-gfx": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/gfx_v10_0.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Cyan Skillfish2 GC command processor and RLC firmware declarations.",
+      "sha256": "e1ad502009074168132ee3a16a50b646f53bd2a4840b6f57e5353827dc76fced",
+      "bytes": 462509
+    },
+    "linux-sdma": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/sdma_v5_0.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Two Cyan Skillfish2 SDMA firmware declarations.",
+      "sha256": "a46d7066ef7768b45c97d30bf4495879182dbadb00d2e9501be407d2543ec3f2",
+      "bytes": 66262
+    },
+    "linux-psp": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_psp.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "GPU-side MP0/PSP handling, distinct from host PSP boot chain.",
+      "sha256": "39c9371cdd3e7ec2164106703710f3d044c6873fbb77ae9f5795915eb4f44a8f",
+      "bytes": 154905
+    },
+    "linux-smu": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/pm/swsmu/smu11/cyan_skillfish_ppt.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "AMDGPU SMU message/table maps and metrics translation.",
+      "sha256": "9259ad3ff6f660fe97ca7ea68f9b7e5f5d185982f0d3341180bd880442f030f1",
+      "bytes": 17680
+    },
+    "linux-sio": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/hwmon/nct6683.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "NCT6686D ID 0xd440, customer-ID gate and possible configuration writes.",
+      "sha256": "3c2e5f83143bcca4ee3a8ec8c9994e154bb4d6942392f1de800c1e92adf8900f",
+      "bytes": 38622
+    },
+    "linux-vrm": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/hwmon/pmbus/isl68137.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "ISL69247 mapped to raa_dmpvr2_2rail, not an OEM C51 profile.",
+      "sha256": "4b5b62cd64f5e204d5b2839767d0b38aa17521fe61684dfdd9fba9eb145faaa5",
+      "bytes": 17681
+    },
+    "linux-nic": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/net/ethernet/realtek/r8169_main.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "10ec:8168 PCI family and MAC-version-selected 8168H-2 patch.",
+      "sha256": "69f7454ee22173358582c097ba9cf162b8a44cf49af7d1b0789959a371c5ce1a",
+      "bytes": 187603
+    },
+    "linux-ahci": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/ata/ahci.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "AMD Hudson family PCI IDs including 1022:7801.",
+      "sha256": "7d6dccd692536f863e873159ef449a4107c5c18873fe2fd402144451ec35d299",
+      "bytes": 80802
+    },
+    "linux-nvme": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/nvme/host/pci.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Standard PCI NVMe host driver; drive firmware is drive-vendor-specific.",
+      "sha256": "f644c53a61b03958961909c2aa326a4e301c5dbbd9578bc31e9e8bd32ad05f92",
+      "bytes": 125969
+    },
+    "linux-usb": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/usb/host/xhci-pci.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "PCI xHCI handling and quirks. Confirm actual xHCI/EHCI/OHCI functions on the board.",
+      "sha256": "35eef12b2da54188e2425df3d360b33a97be34ff0d22c6c7e6c8f0928af37f81",
+      "bytes": 31893
+    },
+    "linux-audio": {
+      "url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/sound/hda/controllers/intel.c",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "source_inspected",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "scope": "Hudson HD Audio PCI ID 1022:780d, with no implied installed codec.",
+      "sha256": "f6a2d0941822b85b8ebd13f4b1fc820648bf18a48e8e632c5cb7cf30cb64d650",
+      "bytes": 87878
+    },
+    "linux-firmware": {
+      "url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/WHENCE",
+      "revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "inspection": "manifest_and_git_tree_inspected",
+      "license_status": "AMD LICENSE.amdgpu or Realtek LICENCE.rtlwifi_firmware.txt, per WHENCE. Outside project redistribution scope.",
+      "scope": "Enumerated paths and Git blob IDs from Nov 20 main snapshot.",
+      "sha256": "5e32c30708571f4af0f2912379f37ab02f8124ff5dc285e45abdae7a113fa310",
+      "bytes": 540253
+    },
+    "oxide-apcb": {
+      "url": "https://github.com/oxidecomputer/amd-apcb/blob/1ec66d607de2437813cdd9ffa91719a4b163b3cf/DESIGN.md",
+      "revision": "1ec66d607de2437813cdd9ffa91719a4b163b3cf",
+      "inspection": "source_inspected",
+      "license_status": "MPL-2.0",
+      "scope": "APCB V3 structural reference. Do not import V3 token meanings into Robin V2."
+    },
+    "amd-psp-types": {
+      "url": "https://github.com/coreboot/coreboot/blob/962344e61a08b9eae8f485e5445fa6c4a3796576/src/vendorcode/amd/psp/psp_directory.h",
+      "revision": "962344e61a08b9eae8f485e5445fa6c4a3796576",
+      "inspection": "source_inspected",
+      "license_status": "See upstream file header.",
+      "scope": "Independent numeric directory type reference.",
+      "sha256": "2053a74598bee0f403edf57bff8085aa18e3fa06858877e7b2d9d85a72ca860c",
+      "bytes": 4910
+    },
+    "macronix-variants": {
+      "url": "https://www.macronix.com/Lists/ApplicationNote/Attachments/2130/AN0854V3-Comparison%20of%20Macronix%20MX25V40066%20MX25V4035F%20%20MX25V4006E%20and%20MX25L4006E.pdf",
+      "revision": "AN0854 V3",
+      "inspection": "linked_from_existing_dossier",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "scope": "4 Mbit variant comparison. No firmware contents."
+    },
+    "renesas69247": {
+      "url": "https://docs.kernel.org/hwmon/isl68137.html",
+      "revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "inspection": "documented_interface",
+      "license_status": "See upstream docs and source terms.",
+      "scope": "Manufacturer-contributed driver covers ISL69247; exact vendor C51 manual/profile not found."
+    }
+  },
+  "subsystems": {
+    "bios": {
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "category": "host_spi_executable_and_data",
+      "finding": "Two 16 MiB P3.00 inputs, 254 modules each. Module comparison flags AMITSE and Setup. Main and SIO flash buses are separate in CAD.",
+      "limitations": "Installed SPI part/ROM and physical setting effects unverified. See variant ledger.",
+      "readiness": {
+        "current": "main L0; PR #91 L2 for setup storage only",
+        "next": "Use PR #91 profile contract when merged; keep execution and storage separate."
+      },
+      "tickets": [
+        37,
+        50
+      ],
+      "sources": [
+        "cad",
+        "variants",
+        "bios-profile",
+        "bios-release",
+        "bios-checksums"
+      ]
+    },
+    "psp": {
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "category": "embedded_executable",
+      "finding": "P3.00 EFS at 0x820000, PSP directory at 0x8e0000 with 19 entries. AmdPspPeiV2 and AmdPspDxeV2 are host-side module anchors.",
+      "limitations": "On-die ROM, signature trust, selected instance, execution phases and hardware dependencies not validated.",
+      "readiness": {
+        "current": "L0 placeholder",
+        "next": "L1 directory and boot dependency inventory. Behavior needs independent parser and physical trace."
+      },
+      "tickets": [
+        37,
+        50
+      ],
+      "sources": [
+        "bios-profile",
+        "coreboot",
+        "psptool",
+        "linux-psp"
+      ]
+    },
+    "smu": {
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "category": "embedded_executable_and_os_interface",
+      "finding": "Two off-chip-family candidate regions (0x08/0x12). AMDGPU exposes a version-specific SMU metrics path. Community reports Xtensa firmware and several message queues.",
+      "limitations": "Slot selection, payload header versions, CPU vs GPU semantics, units and calibration unknown. Linux source exposes some state-changing calls too.",
+      "readiness": {
+        "current": "L0 placeholder",
+        "next": "L1 message/table metadata. Model responses only from a matching firmware revision and observed values."
+      },
+      "tickets": [
+        38,
+        50
+      ],
+      "sources": [
+        "bios-profile",
+        "smu-re",
+        "linux-smu"
+      ]
+    },
+    "agesa-apcb": {
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "category": "embedded_executable_and_board_config",
+      "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 backup region is erased (all FF). AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors.",
+      "limitations": "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved.",
+      "readiness": {
+        "current": "L1 format evidence; no AGESA execution",
+        "next": "Validate APCB section boundaries and schemas before attributing data to a controller."
+      },
+      "tickets": [
+        37,
+        41,
+        50
+      ],
+      "sources": [
+        "bios-profile",
+        "coreboot",
+        "apcb-format"
+      ]
+    },
+    "sio": {
+      "component_designators": [
+        "UIO1",
+        "SIO1_R",
+        "SIO1_R_1",
+        "J4003"
+      ],
+      "category": "separate_executable_candidate",
+      "finding": "NCT6686D(B) on distinct SIO SPI nets. Both flash candidates are 4 Mbit. Host BIOS has SioDxeInit while vendor architecture supports external EC program storage.",
+      "limitations": "Matching EC binary, versions, fan map and watchdog policy absent. Do not assume stock hwmon probe is observational.",
+      "readiness": {
+        "current": "L0 placeholder",
+        "next": "L1 pins/interfaces now; firmware-revision-matched sensor and watchdog models require missing evidence."
+      },
+      "tickets": [
+        8,
+        11,
+        50
+      ],
+      "sources": [
+        "cad",
+        "variants",
+        "nuvoton",
+        "linux-sio",
+        "bios-profile"
+      ]
+    },
+    "vrm": {
+      "component_designators": [
+        "PUA1",
+        "PUIO1",
+        "PUA11",
+        "PUA12",
+        "PUA21",
+        "PUA22",
+        "PUA23",
+        "PUA24"
+      ],
+      "category": "controller_configuration_and_power_stages",
+      "finding": "ISL69247 C51 drives two CORE and four GFX labeled PWM links in CAD. ISL95712 role conflict retained. ISL99360 stages are PWM-driven with current/temperature feedback.",
+      "limitations": "No exact C51 configuration or OEM register profile. Installed population, PUIO1 rail ownership, thresholds, timing and bus reachability open.",
+      "readiness": {
+        "current": "L1 CAD topology; L0 behavior",
+        "next": "L1 phase attribution; source-graded enable/PGOOD dependencies with unknown timing."
+      },
+      "tickets": [
+        10,
+        11,
+        38
+      ],
+      "sources": [
+        "cad",
+        "variants",
+        "linux-vrm",
+        "renesas95712",
+        "renesas99360"
+      ]
+    },
+    "gpu": {
+      "component_designators": [
+        "U25"
+      ],
+      "category": "host_driver_microcode_and_tables",
+      "finding": "Upstream identifies 1002:13fe as Cyan Skillfish2. Distinct gfx/SDMA blobs are in linux-firmware. Optional gpu_info request is separate from executable microcode.",
+      "limitations": "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path.",
+      "readiness": {
+        "current": "L0 hardware; source-structured identifiers",
+        "next": "Record driver IP graph and load outcome per artifact, including optional/absent cases."
+      },
+      "tickets": [
+        15,
+        37
+      ],
+      "sources": [
+        "bios-profile",
+        "linux-pci",
+        "linux-dev",
+        "linux-ip",
+        "linux-gfx",
+        "linux-sdma",
+        "linux-psp",
+        "linux-firmware"
+      ]
+    },
+    "vcn": {
+      "component_designators": [
+        "U25"
+      ],
+      "category": "embedded_ip_and_candidate_driver_microcode",
+      "finding": "Upstream 2.0.3 VCN switch leaves block unregistered. Navi10 VCN image is independently listed upstream for another IP path. Community investigations report partial bring-up and differing interpretations.",
+      "limitations": "No matched stock 2.0.3 binary or independently observed known-vector hardware codec output. PSP acceptance/power/reset/ring ordering unresolved.",
+      "readiness": {
+        "current": "L0 hardware; unsupported in pinned driver path",
+        "next": "Model unavailable, unknown and failure states. Gate functional model on versioned independent results."
+      },
+      "tickets": [
+        17
+      ],
+      "sources": [
+        "linux-ip",
+        "linux-firmware",
+        "vcn-re",
+        "vcn-re-alt"
+      ]
+    },
+    "gddr6": {
+      "component_designators": [
+        "U27",
+        "U29",
+        "U31",
+        "U33",
+        "U37",
+        "U39",
+        "U41",
+        "U43",
+        "U25"
+      ],
+      "category": "dram_and_controller_training",
+      "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei and PlatformMemoryConfigurationPei are present.",
+      "limitations": "No independent GDDR6 ROM expected. Channel/lane map, modes, controller tables, active clocks, temperature observability and training sequence open.",
+      "readiness": {
+        "current": "L0 training event; L1 device claims",
+        "next": "Model spec-derived organization and explicit unknown training state. Observe boot and stock UMA/GTT separately."
+      },
+      "tickets": [
+        40,
+        41
+      ],
+      "sources": [
+        "cad",
+        "micron",
+        "bios-profile",
+        "apcb-format"
+      ]
+    },
+    "acpi-smbios": {
+      "component_designators": [
+        "U25",
+        "SU1"
+      ],
+      "category": "generated_os_tables_and_aml",
+      "finding": "AmdAcpiDxe, ACPI, AmdSmbiosDxe and AmdMemSmbiosV2Dxe present. Community reports switch-dependent IVRS and a separately injected SSDT-PST.",
+      "limitations": "No reference-board table set, matching settings, AML consumer trace or validated feature behavior. SMBIOS strings need privacy review.",
+      "readiness": {
+        "current": "L0 target behavior",
+        "next": "L1 static table inventory and synthetic AML fixtures independent of target feature assertions."
+      },
+      "tickets": [
+        37,
+        44
+      ],
+      "sources": [
+        "bios-profile",
+        "acpi",
+        "smbios",
+        "acpi-re"
+      ]
+    },
+    "fch-pcie": {
+      "component_designators": [
+        "SU1",
+        "BIOS_A1",
+        "U25"
+      ],
+      "category": "chipset_logic_host_init_and_possible_embedded_payload",
+      "finding": "SU1 is Bolton-D2H(A1) 218-0844029 in CAD; SPI owner in the graph. FchPei/FchDxe/FchSmmInit and FchImcControl are P3.00 anchors.",
+      "limitations": "FchImcControl module name alone gives no standalone BC-250 IMC firmware identity. Board PCI IDs, fanout, straps, exact reset/sleep behavior remain open.",
+      "readiness": {
+        "current": "L1 CAD topology; L0 sequence",
+        "next": "Source-specific PCI tree and logical reset/clock dependency, with board behavior unknown."
+      },
+      "tickets": [
+        8,
+        37
+      ],
+      "sources": [
+        "cad",
+        "bios-profile",
+        "bolton",
+        "linux-ahci",
+        "linux-usb",
+        "linux-audio"
+      ]
+    },
+    "ethernet": {
+      "component_designators": [
+        "U30"
+      ],
+      "category": "host_uefi_driver_and_driver_loaded_phy_patch",
+      "finding": "Realtek RTL8111H-CG in CAD. P3.00 has RealtekLanDxeDxe and RealtekUefiDriver. r8169 has RTL8168H/RTL8168M MAC mappings to rtl8168h-2.fw.",
+      "limitations": "10ec:8168 is a family match. Installed MAC revision, patch request and external provisioning store unconfirmed.",
+      "readiness": {
+        "current": "L0 BC-250; generic software fixtures available",
+        "next": "Capture revision/driver/PHY then model link and wake observations. Generic NIC for service tests."
+      },
+      "tickets": [
+        8
+      ],
+      "sources": [
+        "cad",
+        "realtek",
+        "bios-profile",
+        "linux-nic",
+        "linux-firmware"
+      ]
+    },
+    "mux": {
+      "component_designators": [
+        "M2U2",
+        "M2_1"
+      ],
+      "category": "logic_switch",
+      "finding": "CBTL04083BBS shares M2_1_CFG with M2_1 and strap-network components. NXP documents hardware select and shutdown inputs.",
+      "limitations": "No executable firmware expected. Route/strap default, controlling entity and supported combinations still open.",
+      "readiness": {
+        "current": "L1 topology evidence",
+        "next": "NXP truth table plus board selector value unknown until traced."
+      },
+      "tickets": [
+        8
+      ],
+      "sources": [
+        "cad",
+        "nxp"
+      ]
+    },
+    "storage": {
+      "component_designators": [
+        "M2_1",
+        "M2U2",
+        "SU1"
+      ],
+      "category": "host_storage_drivers_and_endpoint_firmware",
+      "finding": "CAD M-key connector and mixed GPP/SATA mux nets. P3.00 Ahci and Nvme modules present.",
+      "limitations": "A connector and UEFI drivers establish plausible paths. Actual supported protocols, negotiated link width/speed, boot and drive firmware are independent evidence.",
+      "readiness": {
+        "current": "L0 BC-250; generic storage fixtures available",
+        "next": "Enumerate existing endpoint, parent bridge and active driver. Model protocols by observed path."
+      },
+      "tickets": [
+        8
+      ],
+      "sources": [
+        "cad",
+        "nxp",
+        "bolton",
+        "bios-profile",
+        "linux-ahci",
+        "linux-nvme"
+      ]
+    },
+    "usb": {
+      "component_designators": [
+        "USB1",
+        "USB2",
+        "USB_3_4",
+        "SU1",
+        "U25"
+      ],
+      "category": "host_controller_logic_and_host_drivers",
+      "finding": "CAD lists USB connectors and FCH SuperSpeed signal families. Bolton databook and P3.00 UsbPei/UsbRtDxe constrain candidates. The PSP directory contains an FW_XHCI slot. PSPTool recognizes a small signed wrapper within it.",
+      "limitations": "Controller ownership, port pairing and installed population remain unvalidated. The 0x44 slot is an embedded firmware reference, with payload use and remaining slot bytes unresolved. Device firmware belongs to endpoint vendors.",
+      "readiness": {
+        "current": "L0 BC-250",
+        "next": "Map per-port enumeration, controller identity, negotiated speed and wake separately."
+      },
+      "tickets": [
+        8
+      ],
+      "sources": [
+        "cad",
+        "bolton",
+        "bios-profile",
+        "linux-usb"
+      ]
+    },
+    "audio": {
+      "component_designators": [
+        "U25",
+        "SU1",
+        "J4002"
+      ],
+      "category": "display_audio_or_codec_path_unverified",
+      "finding": "CAD exposes DP AUX at U25. Linux supports Hudson-family HDA controller IDs. No analog codec identified in targeted CAD part-name review.",
+      "limitations": "DP audio, downstream adapter/ELD and analog codec routing remain separate hypotheses. No board codec firmware identified.",
+      "readiness": {
+        "current": "L0 BC-250",
+        "next": "Use stock sink ELD and PCM enumeration, retain unknown for missing endpoints."
+      },
+      "tickets": [
+        8
+      ],
+      "sources": [
+        "cad",
+        "bolton",
+        "linux-audio"
+      ]
+    }
+  },
+  "artifacts": [
+    {
+      "artifact_id": "stock-p3.00",
+      "subsystem": "bios",
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "artifact_type": "whole_host_image",
+      "firmware_name": "BC250_3.00.ROM",
+      "firmware_version": "P3.00",
+      "parent_image_sha256": null,
+      "artifact_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://gitlab.com/TuxThePenguin0/bc250-bios/-/blob/309a13b6ec8a1da79499f7305dc5519f570463ec/BC250_3.00.ROM",
+      "source_revision": "309a13b6ec8a1da79499f7305dc5519f570463ec",
+      "license_status": "Proprietary BIOS image. Private local storage only.",
+      "acquisition_status": "acquired_private",
+      "extraction_method": "Read local private image and hash SHA-256. Compared to community manifest.",
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "main L0; PR #91 L2 for setup storage only",
+      "known_limitations": [
+        "Local bytes match reported checksum. Board readback and ASRock chain of custody unavailable."
+      ],
+      "unresolved_questions": [
+        "Installed SPI part/ROM and physical setting effects unverified. See variant ledger."
+      ],
+      "bytes": 16777216,
+      "sources": [
+        "bios-release",
+        "bios-profile",
+        "bios-checksums"
+      ],
+      "download_url": "https://gitlab.com/TuxThePenguin0/bc250-bios/-/raw/309a13b6ec8a1da79499f7305dc5519f570463ec/BC250_3.00.ROM"
+    },
+    {
+      "artifact_id": "chipset-menu-p3.00",
+      "subsystem": "bios",
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "artifact_type": "whole_host_image",
+      "firmware_name": "BC250_3.00_CHIPSETMENU.ROM",
+      "firmware_version": "P3.00",
+      "parent_image_sha256": null,
+      "artifact_sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://gitlab.com/TuxThePenguin0/bc250-bios/-/blob/309a13b6ec8a1da79499f7305dc5519f570463ec/BC250_3.00_CHIPSETMENU.ROM",
+      "source_revision": "309a13b6ec8a1da79499f7305dc5519f570463ec",
+      "license_status": "Proprietary BIOS image. Private local storage only.",
+      "acquisition_status": "acquired_private",
+      "extraction_method": "Read local private image and hash SHA-256. Compared to community manifest.",
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "main L0; PR #91 L2 for setup storage only",
+      "known_limitations": [
+        "Local bytes match reported checksum. Board readback and ASRock chain of custody unavailable."
+      ],
+      "unresolved_questions": [
+        "Installed SPI part/ROM and physical setting effects unverified. See variant ledger."
+      ],
+      "bytes": 16777216,
+      "sources": [
+        "bios-release",
+        "bios-profile",
+        "bios-checksums"
+      ],
+      "download_url": "https://gitlab.com/TuxThePenguin0/bc250-bios/-/raw/309a13b6ec8a1da79499f7305dc5519f570463ec/BC250_3.00_CHIPSETMENU.ROM"
+    },
+    {
+      "artifact_id": "stock-p2.00",
+      "subsystem": "bios",
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "artifact_type": "whole_host_image",
+      "firmware_name": "BC250_2.00.bin",
+      "firmware_version": "P2.00",
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": "ee6150dfed33bd05ea46063a352549416fdf3f45fa0e5edac2a68ef78d71083c",
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/kenavru/BC-250",
+      "source_revision": "954b706f0f2a426385229507c1acba00cc812f66",
+      "license_status": "Proprietary BIOS image. Distribution permission unverified.",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "main L0; PR #91 L2 for setup storage only",
+      "known_limitations": [
+        "Size and hash reported by community. No local byte verification."
+      ],
+      "unresolved_questions": [
+        "Installed SPI part/ROM and physical setting effects unverified. See variant ledger."
+      ],
+      "bytes": 16777216,
+      "sources": [
+        "bios-checksums"
+      ]
+    },
+    {
+      "artifact_id": "stock-p5.00",
+      "subsystem": "bios",
+      "component_designators": [
+        "BIOS_A1"
+      ],
+      "artifact_type": "whole_host_image",
+      "firmware_name": "Robin5.00",
+      "firmware_version": "P5.00",
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": "0d6f136cb120cf3b2de26d5c4d7f255604fdbf4b9442af5ba55419b95b89aa82",
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/forgenam/BC250-Bios-Update-Guide",
+      "source_revision": "954b706f0f2a426385229507c1acba00cc812f66",
+      "license_status": "Proprietary BIOS image. Distribution permission unverified.",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "main L0; PR #91 L2 for setup storage only",
+      "known_limitations": [
+        "Size and hash reported by community. No local byte verification."
+      ],
+      "unresolved_questions": [
+        "Installed SPI part/ROM and physical setting effects unverified. See variant ledger."
+      ],
+      "bytes": 16777216,
+      "sources": [
+        "bios-checksums"
+      ]
+    },
+    {
+      "artifact_id": "psp-bootloader",
+      "subsystem": "psp",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "PSP bootloader",
+      "firmware_version": null,
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "9c428e418aed5b1b37937704e39efb587e7576a7b92340cdcf6ec75d3109e766",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "Payload directory identity. Signature and active boot stages unverified.",
+        "PSPTool omits type 0x01 after reporting an embedded header length exceeds the region."
+      ],
+      "unresolved_questions": [
+        "On-die ROM, signature trust, selected instance, execution phases and hardware dependencies not validated."
+      ],
+      "bytes": 43008,
+      "sources": [
+        "bios-profile",
+        "amd-psp-types",
+        "psptool"
+      ],
+      "directory": "$PSP",
+      "entry_type": "0x01",
+      "offset": 9307136,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "psp-trusted-os",
+      "subsystem": "psp",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "PSP secure OS",
+      "firmware_version": "0.1C.0.2",
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "fc6459ae7833c5ba2f942904ad9c5d97aa3a069267e7344aa33934dd9536d11a",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "PSP directory type interpretation. Signed payload trust and runtime state unverified.",
+        "PSPTool reports wrapper signature verified within ROM key relationships. No external trust anchor."
+      ],
+      "unresolved_questions": [
+        "On-die ROM, signature trust, selected instance, execution phases and hardware dependencies not validated."
+      ],
+      "bytes": 82768,
+      "sources": [
+        "bios-profile",
+        "amd-psp-types",
+        "psptool"
+      ],
+      "directory": "$PSP",
+      "entry_type": "0x02",
+      "offset": 9350144,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "smu-offchip-1",
+      "subsystem": "smu",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "SMU off-chip firmware",
+      "firmware_version": "0.58.6.0",
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "6a3da1ef6024c3143283fb92468fd71d628e9402a751c4a9799a20f473549ad9",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "Raw entry (wrapper and padding included). Active slot and executable/version fields unverified.",
+        "PSPTool reports wrapper signature verified within ROM key relationships. No external trust anchor."
+      ],
+      "unresolved_questions": [
+        "Slot selection, payload header versions, CPU vs GPU semantics, units and calibration unknown. Linux source exposes some state-changing calls too."
+      ],
+      "bytes": 262656,
+      "sources": [
+        "bios-profile",
+        "amd-psp-types",
+        "psptool"
+      ],
+      "directory": "$PSP",
+      "entry_type": "0x08",
+      "offset": 9433088,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "smu-offchip-2",
+      "subsystem": "smu",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "SMU off-chip firmware 2",
+      "firmware_version": "0.58.6.0",
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "dbd60a2154461ee517c70bdfd9d2f64b43fc429d42fa9cc20a9a8626be3f26fd",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "Raw entry is predominantly zero-filled (343 nonzero bytes). Do not interpret as a second independent executing processor.",
+        "PSPTool reports wrapper signature verified within ROM key relationships. No external trust anchor."
+      ],
+      "unresolved_questions": [
+        "Slot selection, payload header versions, CPU vs GPU semantics, units and calibration unknown. Linux source exposes some state-changing calls too."
+      ],
+      "bytes": 262656,
+      "sources": [
+        "bios-profile",
+        "amd-psp-types",
+        "psptool"
+      ],
+      "directory": "$PSP",
+      "entry_type": "0x12",
+      "offset": 9697024,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "apcb-primary",
+      "subsystem": "agesa-apcb",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_configuration",
+      "firmware_name": "Primary APCB",
+      "firmware_version": null,
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "616e9187575864b7b437dc24502d8e5b04c15e941384b0d3d05e18831fefb567",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 format evidence; no AGESA execution",
+      "known_limitations": [
+        "Observed APCB header and bounded group inventory. Entry digest covers complete 8192-byte region including padding."
+      ],
+      "unresolved_questions": [
+        "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved."
+      ],
+      "bytes": 8192,
+      "sources": [
+        "bios-profile",
+        "coreboot"
+      ],
+      "directory": "$BHD",
+      "entry_type": "0x60",
+      "offset": 11210752,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "bios-reset",
+      "subsystem": "psp",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "BIOS reset image range",
+      "firmware_version": null,
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "5aea760ba5d94e9ad0668603712dfc7802205306d462b2f0c7f4edb825134979",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "Raw range only. Not decompressed or executed."
+      ],
+      "unresolved_questions": [
+        "On-die ROM, signature trust, selected instance, execution phases and hardware dependencies not validated."
+      ],
+      "bytes": 2088960,
+      "sources": [
+        "bios-profile",
+        "coreboot"
+      ],
+      "directory": "$BHD",
+      "entry_type": "0x62",
+      "offset": 14688256,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "apcb-backup",
+      "subsystem": "agesa-apcb",
+      "component_designators": [
+        "U25",
+        "BIOS_A1"
+      ],
+      "artifact_type": "erased_slot",
+      "firmware_name": "APCB backup slot",
+      "firmware_version": null,
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 format evidence; no AGESA execution",
+      "known_limitations": [
+        "All 8192 bytes FF in both reference images. No backup payload in this region."
+      ],
+      "unresolved_questions": [
+        "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved."
+      ],
+      "bytes": 8192,
+      "sources": [
+        "bios-profile",
+        "coreboot"
+      ],
+      "directory": "$BHD",
+      "entry_type": "0x63",
+      "offset": 11218944,
+      "subprogram": 0,
+      "matches_modified_image": true
+    },
+    {
+      "artifact_id": "cyan_skillfish2_ce.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_ce.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "3daf4d047cab39e39df827d512eed71828af64a6",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_ce.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_ce.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_me.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_me.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "517f4793bcab4b059fb7c0911ec35fbf5f4f67bd",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_me.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_me.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_mec.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_mec.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "9615286f965fe7e27008eaa52239dd4a57f30b29",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_mec.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_mec.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_mec2.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_mec2.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "9615286f965fe7e27008eaa52239dd4a57f30b29",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_mec2.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_mec2.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_pfp.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_pfp.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "52bf494e56d261e99bc4185bf1ac55e5e75515fa",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_pfp.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_pfp.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_rlc.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_rlc.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "8ae6b12ae7a3dbdcacdc6eb91fa94fbdf735a407",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_rlc.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-gfx"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_rlc.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_sdma.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_sdma.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "c3a42f3b70b4092672d394a6f58a709b1f44c576",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_sdma.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-sdma"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_sdma.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan_skillfish2_sdma1.bin",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/cyan_skillfish2_sdma1.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "ea269391c227e1031b51812339d71c6d0ffc3200",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_sdma1.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Upstream driver-declared blob and verified tree path. Loader result and package version on reference board pending."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-sdma"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/cyan_skillfish2_sdma1.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "navi10_vcn.bin",
+      "subsystem": "vcn",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "amdgpu/navi10_vcn.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "1618c2f274b8d7819ce17d7d7c88f6486d6c708f",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/navi10_vcn.bin",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENSE.amdgpu",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; unsupported in pinned driver path",
+      "known_limitations": [
+        "Navi10 firmware candidate used in community comparisons. No stock VCN 2.0.3 binding or functional codec validation."
+      ],
+      "unresolved_questions": [
+        "No matched stock 2.0.3 binary or independently observed known-vector hardware codec output. PSP acceptance/power/reset/ring ordering unresolved."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-ip",
+        "vcn-re"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/amdgpu/navi10_vcn.bin?format=TEXT"
+    },
+    {
+      "artifact_id": "rtl8168h-1.fw",
+      "subsystem": "ethernet",
+      "component_designators": [
+        "U30"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "rtl_nic/rtl8168h-1.fw",
+      "firmware_version": "0.0.2",
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "296813ab073626b02b84a5297e91d6e35ba31b2c",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/rtl_nic/rtl8168h-1.fw",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENCE.rtlwifi_firmware.txt",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250; generic software fixtures available",
+      "known_limitations": [
+        "Also published, but -1 is not selected by the pinned Linux RTL8168H/RTL8168M entries."
+      ],
+      "unresolved_questions": [
+        "10ec:8168 is a family match. Installed MAC revision, patch request and external provisioning store unconfirmed."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-nic"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/rtl_nic/rtl8168h-1.fw?format=TEXT"
+    },
+    {
+      "artifact_id": "rtl8168h-2.fw",
+      "subsystem": "ethernet",
+      "component_designators": [
+        "U30"
+      ],
+      "artifact_type": "driver_loaded_microcode",
+      "firmware_name": "rtl_nic/rtl8168h-2.fw",
+      "firmware_version": "0.0.2",
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": "df92848abbd257c2375d0a5bc6164634d06855dd",
+      "source_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/rtl_nic/rtl8168h-2.fw",
+      "source_revision": "a1ebb5ad7eae3caca60b8b3db5792cf43339ba58",
+      "license_status": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/LICENCE.rtlwifi_firmware.txt",
+      "acquisition_status": "located_not_acquired",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250; generic software fixtures available",
+      "known_limitations": [
+        "-2 is selected for matching MAC version in pinned r8169; board match pending."
+      ],
+      "unresolved_questions": [
+        "10ec:8168 is a family match. Installed MAC revision, patch request and external provisioning store unconfirmed."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-firmware",
+        "linux-nic"
+      ],
+      "download_url": "https://kernel.googlesource.com/pub/scm/linux/kernel/git/firmware/linux-firmware/+/a1ebb5ad7eae3caca60b8b3db5792cf43339ba58/rtl_nic/rtl8168h-2.fw?format=TEXT"
+    },
+    {
+      "artifact_id": "cyan-skillfish-gpu-info",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "driver_loaded_table",
+      "firmware_name": "amdgpu/cyan_skillfish_gpu_info.bin",
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c",
+      "source_revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "acquisition_status": "driver_reference_only",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "Optional request when discovery is absent. Exact path absent from pinned WHENCE and amdgpu tree; distro-provided variants require package provenance and byte comparison."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-dev",
+        "linux-firmware"
+      ]
+    },
+    {
+      "artifact_id": "sio-oem-image",
+      "subsystem": "sio",
+      "component_designators": [
+        "UIO1",
+        "SIO1_R",
+        "SIO1_R_1",
+        "J4003"
+      ],
+      "artifact_type": "separate_ec_executable",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "source_revision": "filename r1.00, HEADER REVISION NA",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 placeholder",
+      "known_limitations": [
+        "No exact BC-250 SIO image found. 512 KiB is nominal capacity, not an observed file size."
+      ],
+      "unresolved_questions": [
+        "Matching EC binary, versions, fan map and watchdog policy absent. Do not assume stock hwmon probe is observational."
+      ],
+      "bytes": null,
+      "sources": [
+        "cad",
+        "nuvoton",
+        "macronix-variants"
+      ]
+    },
+    {
+      "artifact_id": "renesas-c51",
+      "subsystem": "vrm",
+      "component_designators": [
+        "PUA1",
+        "PUIO1",
+        "PUA11",
+        "PUA12",
+        "PUA21",
+        "PUA22",
+        "PUA23",
+        "PUA24"
+      ],
+      "artifact_type": "controller_configuration",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "source_revision": "filename r1.00, HEADER REVISION NA",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 CAD topology; L0 behavior",
+      "known_limitations": [
+        "Exact C51 programming/telemetry profile missing."
+      ],
+      "unresolved_questions": [
+        "No exact C51 configuration or OEM register profile. Installed population, PUIO1 rail ownership, thresholds, timing and bus reachability open."
+      ],
+      "bytes": null,
+      "sources": [
+        "cad",
+        "renesas69247"
+      ]
+    },
+    {
+      "artifact_id": "renesas-vmemio",
+      "subsystem": "vrm",
+      "component_designators": [
+        "PUA1",
+        "PUIO1",
+        "PUA11",
+        "PUA12",
+        "PUA21",
+        "PUA22",
+        "PUA23",
+        "PUA24"
+      ],
+      "artifact_type": "controller_configuration",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "source_revision": "filename r1.00, HEADER REVISION NA",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 CAD topology; L0 behavior",
+      "known_limitations": [
+        "OEM ISL95712 programmed defaults and installed rail function unknown."
+      ],
+      "unresolved_questions": [
+        "No exact C51 configuration or OEM register profile. Installed population, PUIO1 rail ownership, thresholds, timing and bus reachability open."
+      ],
+      "bytes": null,
+      "sources": [
+        "cad",
+        "renesas95712",
+        "variants"
+      ]
+    },
+    {
+      "artifact_id": "smart-stages",
+      "subsystem": "vrm",
+      "component_designators": [
+        "PUA1",
+        "PUIO1",
+        "PUA11",
+        "PUA12",
+        "PUA21",
+        "PUA22",
+        "PUA23",
+        "PUA24"
+      ],
+      "artifact_type": "hardware_interface",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "source_revision": "filename r1.00, HEADER REVISION NA",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "acquisition_status": "no_executable_expected",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 CAD topology; L0 behavior",
+      "known_limitations": [
+        "Integrated PWM stages. Recover circuit and feedback evidence, not flash."
+      ],
+      "unresolved_questions": [
+        "No exact C51 configuration or OEM register profile. Installed population, PUIO1 rail ownership, thresholds, timing and bus reachability open."
+      ],
+      "bytes": null,
+      "sources": [
+        "cad",
+        "renesas99360"
+      ]
+    },
+    {
+      "artifact_id": "gddr6-training",
+      "subsystem": "gddr6",
+      "component_designators": [
+        "U27",
+        "U29",
+        "U31",
+        "U33",
+        "U37",
+        "U39",
+        "U41",
+        "U43",
+        "U25"
+      ],
+      "artifact_type": "unidentified_embedded_configuration",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Private project code and restricted firmware-derived material.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 training event; L1 device claims",
+      "known_limitations": [
+        "No standalone DRAM firmware. Exact Robin training tables and consumers unresolved."
+      ],
+      "unresolved_questions": [
+        "No independent GDDR6 ROM expected. Channel/lane map, modes, controller tables, active clocks, temperature observability and training sequence open."
+      ],
+      "bytes": null,
+      "sources": [
+        "bios-profile",
+        "micron",
+        "apcb-format"
+      ]
+    },
+    {
+      "artifact_id": "stock-acpi-smbios",
+      "subsystem": "acpi-smbios",
+      "component_designators": [
+        "U25",
+        "SU1"
+      ],
+      "artifact_type": "generated_tables",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://uefi.org/specs/ACPI/6.6/",
+      "source_revision": "6.6",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "acquisition_status": "requires_board",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 target behavior",
+      "known_limitations": [
+        "Community files are a separate board and include an injected test SSDT."
+      ],
+      "unresolved_questions": [
+        "No reference-board table set, matching settings, AML consumer trace or validated feature behavior. SMBIOS strings need privacy review."
+      ],
+      "bytes": null,
+      "sources": [
+        "acpi",
+        "smbios",
+        "acpi-re"
+      ]
+    },
+    {
+      "artifact_id": "fch-imc-payload",
+      "subsystem": "fch-pcie",
+      "component_designators": [
+        "SU1",
+        "BIOS_A1",
+        "U25"
+      ],
+      "artifact_type": "possible_embedded_executable",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Private project code and restricted firmware-derived material.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 CAD topology; L0 sequence",
+      "known_limitations": [
+        "FchImcControl is a UEFI module. No independently identified native IMC range or enabled configuration."
+      ],
+      "unresolved_questions": [
+        "FchImcControl module name alone gives no standalone BC-250 IMC firmware identity. Board PCI IDs, fanout, straps, exact reset/sleep behavior remain open."
+      ],
+      "bytes": null,
+      "sources": [
+        "bios-profile",
+        "bolton"
+      ]
+    },
+    {
+      "artifact_id": "stock-vcn-203",
+      "subsystem": "vcn",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "possible_compatible_executable",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c",
+      "source_revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; unsupported in pinned driver path",
+      "known_limitations": [
+        "No stock binding or dedicated BC-250 VCN 2.0.3 download confirmed."
+      ],
+      "unresolved_questions": [
+        "No matched stock 2.0.3 binary or independently observed known-vector hardware codec output. PSP acceptance/power/reset/ring ordering unresolved."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-ip",
+        "linux-firmware",
+        "vcn-re"
+      ]
+    },
+    {
+      "artifact_id": "vbios-atom-gop",
+      "subsystem": "gpu",
+      "component_designators": [
+        "U25"
+      ],
+      "artifact_type": "uefi_driver_and_graphics_tables",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Private project code and restricted firmware-derived material.",
+      "acquisition_status": "not_found",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 hardware; source-structured identifiers",
+      "known_limitations": [
+        "No independently validated matching board VBIOS/ATOM/GOP instance. Check typed option ROM and graphics-table references offline."
+      ],
+      "unresolved_questions": [
+        "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path."
+      ],
+      "bytes": null,
+      "sources": [
+        "bios-profile",
+        "linux-dev"
+      ]
+    },
+    {
+      "artifact_id": "nic-provisioning",
+      "subsystem": "ethernet",
+      "component_designators": [
+        "U30"
+      ],
+      "artifact_type": "possible_nv_configuration",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://bc-250.com/public/cad/ASRock_AMD_BC-250_ISL_X5R_r1.00.cad",
+      "source_revision": "filename r1.00, HEADER REVISION NA",
+      "license_status": "Third-party CAD, redistribution unverified.",
+      "acquisition_status": "requires_board",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250; generic software fixtures available",
+      "known_limitations": [
+        "External provisioning/EEPROM remains unconfirmed."
+      ],
+      "unresolved_questions": [
+        "10ec:8168 is a family match. Installed MAC revision, patch request and external provisioning store unconfirmed."
+      ],
+      "bytes": null,
+      "sources": [
+        "cad",
+        "realtek",
+        "linux-nic"
+      ]
+    },
+    {
+      "artifact_id": "mux-selector",
+      "subsystem": "mux",
+      "component_designators": [
+        "M2U2",
+        "M2_1"
+      ],
+      "artifact_type": "hardware_interface",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://www.nxp.com/docs/en/data-sheet/CBTL04083A_CBTL04083B.pdf",
+      "source_revision": "4.1 (2020-07-27)",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "acquisition_status": "no_executable_expected",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L1 topology evidence",
+      "known_limitations": [
+        "Digital select/shutdown truth table; PCB routing and realized logic levels require evidence."
+      ],
+      "unresolved_questions": [
+        "No executable firmware expected. Route/strap default, controlling entity and supported combinations still open."
+      ],
+      "bytes": null,
+      "sources": [
+        "nxp",
+        "cad"
+      ]
+    },
+    {
+      "artifact_id": "drive-firmware",
+      "subsystem": "storage",
+      "component_designators": [
+        "M2_1",
+        "M2U2",
+        "SU1"
+      ],
+      "artifact_type": "device_specific_firmware",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/nvme/host/pci.c",
+      "source_revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "acquisition_status": "requires_board",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250; generic storage fixtures available",
+      "known_limitations": [
+        "Identify installed endpoint and vendor revision before seeking firmware."
+      ],
+      "unresolved_questions": [
+        "A connector and UEFI drivers establish plausible paths. Actual supported protocols, negotiated link width/speed, boot and drive firmware are independent evidence."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-nvme",
+        "linux-ahci"
+      ]
+    },
+    {
+      "artifact_id": "usb-port-map",
+      "subsystem": "usb",
+      "component_designators": [
+        "USB1",
+        "USB2",
+        "USB_3_4",
+        "SU1",
+        "U25"
+      ],
+      "artifact_type": "hardware_interface",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://www.amd.com/content/dam/amd/en/documents/archived-tech-docs/datasheets/Bolton_D2-D2H-D3-D4_Databook.pdf",
+      "source_revision": "Bolton-D2/D2H/D3/D4 FCH Databook",
+      "license_status": "Copyrighted vendor reference. Link and summarize.",
+      "acquisition_status": "requires_board",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250",
+      "known_limitations": [
+        "Port ownership and device class enumeration missing."
+      ],
+      "unresolved_questions": [
+        "Controller ownership/port pairing and installed population not validated; no BC-250 USB binary identified. Device firmware belongs to endpoint vendors."
+      ],
+      "bytes": null,
+      "sources": [
+        "bolton",
+        "linux-usb",
+        "cad"
+      ]
+    },
+    {
+      "artifact_id": "codec-path",
+      "subsystem": "audio",
+      "component_designators": [
+        "U25",
+        "SU1",
+        "J4002"
+      ],
+      "artifact_type": "hardware_interface",
+      "firmware_name": null,
+      "firmware_version": null,
+      "parent_image_sha256": null,
+      "artifact_sha256": null,
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/sound/hda/controllers/intel.c",
+      "source_revision": "4843f6873f7c4835e62f2c73ba0fd538e57a2f22",
+      "license_status": "Use each file's upstream license and SPDX notice. Link only.",
+      "acquisition_status": "requires_board",
+      "extraction_method": null,
+      "extraction_verified": false,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250",
+      "known_limitations": [
+        "No analog codec established. Stock DP audio requires sink and controller evidence."
+      ],
+      "unresolved_questions": [
+        "DP audio, downstream adapter/ELD and analog codec routing remain separate hypotheses. No board codec firmware identified."
+      ],
+      "bytes": null,
+      "sources": [
+        "linux-audio",
+        "cad"
+      ]
+    },
+    {
+      "artifact_id": "fch-xhci-slot",
+      "subsystem": "usb",
+      "component_designators": [
+        "SU1",
+        "BIOS_A1"
+      ],
+      "artifact_type": "embedded_payload",
+      "firmware_name": "FW_XHCI directory slot",
+      "firmware_version": "0.0.0.1",
+      "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "artifact_sha256": "4d8b8d271acc4bd9bb98992a6dafc823066e8b014cfb86d272281a8212fec9f0",
+      "source_reported_sha256": null,
+      "git_blob_sha1": null,
+      "source_url": "https://github.com/zachshallbetter/bc250-platform/blob/0477793eae2611c202d0e464c11cecff0a920b06/tools/bios_profile.py",
+      "source_revision": "0477793eae2611c202d0e464c11cecff0a920b06",
+      "license_status": "Embedded proprietary firmware or configuration. Metadata only.",
+      "acquisition_status": "embedded_range_hashed",
+      "extraction_method": "Stock P3.00 directory offset and size from extractor 0.1; SHA-256 of bounded byte range; compared to same range in modified P3.00.",
+      "extraction_verified": true,
+      "hardware_execution_verified": false,
+      "board_revision_scope": "reference PCB unverified",
+      "simulator_implementation": "L0 BC-250",
+      "known_limitations": [
+        "The directory slot spans 26,128 bytes. PSPTool recognizes a 528-byte signed wrapper with a 16-byte payload. Full slot purpose and runtime use unresolved. No standalone xHCI image identified."
+      ],
+      "unresolved_questions": [
+        "Explain raw slot versus wrapper size, and establish whether target xHCI uses any part of this slot."
+      ],
+      "bytes": 26128,
+      "sources": [
+        "bios-profile",
+        "psptool",
+        "bolton"
+      ],
+      "directory": "$PSP",
+      "entry_type": "0x44",
+      "offset": 10239232,
+      "subprogram": 0,
+      "matches_modified_image": true
+    }
+  ],
+  "dependency_edges": [
+    {
+      "id": "setup",
+      "source_node": "UEFI IFR",
+      "target_node": "AmdSetup/Setup",
+      "relationship": "Defines visibility and storage offsets",
+      "verification": "private_artifact_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "P3.00 pair",
+      "limitations": "Byte-level defaults tested.",
+      "sources": [
+        "bios-profile"
+      ],
+      "unresolved_dependency": "Read-side consumers"
+    },
+    {
+      "id": "cbs-memory",
+      "source_node": "AmdSetup memory options",
+      "target_node": "PlatformMemoryConfigurationPei / memory training",
+      "relationship": "Candidate config consumer and hardware path",
+      "verification": "hypothesis",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "stock P3.00",
+      "limitations": "Module and menu existence do not prove reads or effects.",
+      "sources": [
+        "bios-profile"
+      ],
+      "unresolved_dependency": "Variable-GUID/offset trace and cold-boot observation"
+    },
+    {
+      "id": "apcb-boot",
+      "source_node": "BIOS_A1 BHD 0x60",
+      "target_node": "APCB consumer / memory controller",
+      "relationship": "Directory references a populated platform config region",
+      "verification": "private_artifact_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "P3.00 pair",
+      "limitations": "No token semantics or training order inferred.",
+      "sources": [
+        "bios-profile",
+        "coreboot"
+      ],
+      "unresolved_dependency": "Trace consumers and profile selection"
+    },
+    {
+      "id": "psp-smu",
+      "source_node": "BIOS_A1 PSP directory",
+      "target_node": "PSP boot and SMU payload candidates",
+      "relationship": "Directory contains type/offset/size references",
+      "verification": "private_artifact_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "P3.00 pair",
+      "limitations": "Active slot and ordering unknown.",
+      "sources": [
+        "bios-profile",
+        "amd-psp-types",
+        "smu-re"
+      ],
+      "unresolved_dependency": "Boot logs and independent parser"
+    },
+    {
+      "id": "smu-metrics",
+      "source_node": "Linux AMDGPU",
+      "target_node": "SMU metrics and clocks",
+      "relationship": "Pinned driver maps a family-specific metrics interface",
+      "verification": "upstream_source",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Pinned Linux",
+      "limitations": "Physical units and runtime behavior not validated.",
+      "sources": [
+        "linux-smu"
+      ],
+      "unresolved_dependency": "Firmware version and normal OS-visible telemetry"
+    },
+    {
+      "id": "smu-vrm",
+      "source_node": "SMU power policy",
+      "target_node": "PUA1/PUIO1 control inputs",
+      "relationship": "Board-specific regulator-policy ownership is a candidate",
+      "verification": "hypothesis",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "unknown",
+      "limitations": "Topology does not establish software writes or rail timing.",
+      "sources": [
+        "linux-smu",
+        "cad",
+        "variants"
+      ],
+      "unresolved_dependency": "OEM config and safe observed power-domain correlation"
+    },
+    {
+      "id": "PUA11",
+      "source_node": "PUA1",
+      "target_node": "PUA11",
+      "relationship": "Both nodes share +VDDCR_CORE_PWM1",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "PUA12",
+      "source_node": "PUA1",
+      "target_node": "PUA12",
+      "relationship": "Both nodes share +VDDCR_CORE_PWM2",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "PUA21",
+      "source_node": "PUA1",
+      "target_node": "PUA21",
+      "relationship": "Both nodes share +VDDCR_GFX_PWM1",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "PUA22",
+      "source_node": "PUA1",
+      "target_node": "PUA22",
+      "relationship": "Both nodes share +VDDCR_GFX_PWM2",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "PUA23",
+      "source_node": "PUA1",
+      "target_node": "PUA23",
+      "relationship": "Both nodes share +VDDCR_GFX_PWM3",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "PUA24",
+      "source_node": "PUA1",
+      "target_node": "PUA24",
+      "relationship": "Both nodes share +VDDCR_GFX_PWM4",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "PWM net membership, not physical population or active phases.",
+      "sources": [
+        "cad"
+      ],
+      "unresolved_dependency": "PCB markings and approved observation"
+    },
+    {
+      "id": "sio-flash",
+      "source_node": "SIO1_R / SIO1_R_1 footprints",
+      "target_node": "ORN3 / UIO1",
+      "relationship": "Distinct SPI nets on each side of resistor array; 8051 EC storage candidate",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "EC version unknown",
+      "limitations": "SIO1_R_1 has generic SOIC footprint claim; population and exact mapping unverified.",
+      "sources": [
+        "cad",
+        "nuvoton"
+      ],
+      "unresolved_dependency": "Board marking and independent authorization for any image acquisition"
+    },
+    {
+      "id": "sio-fans",
+      "source_node": "UIO1",
+      "target_node": "J4003 / Linux hwmon",
+      "relationship": "Fan labels, EC interface and customer-specific driver behavior",
+      "verification": "upstream_source",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "EC version unknown",
+      "limitations": "Source fan-numbering variants remain open.",
+      "sources": [
+        "cad",
+        "variants",
+        "linux-sio"
+      ],
+      "unresolved_dependency": "Photographs and existing stock hwmon readings"
+    },
+    {
+      "id": "fch-flash",
+      "source_node": "SU1",
+      "target_node": "BIOS_A1",
+      "relationship": "FCH and host SPI flash share clock/data/select net families",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "J4004 and separate EC bus are documented independently.",
+      "sources": [
+        "cad",
+        "variants"
+      ],
+      "unresolved_dependency": "Installed board identity"
+    },
+    {
+      "id": "mux-select",
+      "source_node": "M2_1_CFG",
+      "target_node": "M2U2 / M2_1",
+      "relationship": "Shared select net and vendor input semantics",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "No default level or route assigned.",
+      "sources": [
+        "cad",
+        "nxp"
+      ],
+      "unresolved_dependency": "Physical selector source and target link enumeration"
+    },
+    {
+      "id": "usb-superspeed",
+      "source_node": "SU1",
+      "target_node": "USB_3_4",
+      "relationship": "Two SuperSpeed RX pairs share nets between FCH and connector",
+      "verification": "cad_reproduced",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "not applicable",
+      "limitations": "Logical port/controller identity unverified.",
+      "sources": [
+        "cad",
+        "bolton"
+      ],
+      "unresolved_dependency": "Stock USB topology"
+    },
+    {
+      "id": "iommu",
+      "source_node": "SVM/IOMMU setup",
+      "target_node": "AGESA, IVRS, Linux IOMMU groups",
+      "relationship": "Community reports correlated output on its own board",
+      "verification": "community_report",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Community tested configuration only",
+      "limitations": "Does not demonstrate reference unit translation or security.",
+      "sources": [
+        "acpi-re",
+        "acpi"
+      ],
+      "unresolved_dependency": "Native table set, exact settings and independent capability testing"
+    },
+    {
+      "id": "pst",
+      "source_node": "UEFI ACPI construction",
+      "target_node": "Native _PSS/_CST family and Linux CPUFreq",
+      "relationship": "OS interfaces depend on published firmware tables",
+      "verification": "hypothesis",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Stock target unknown",
+      "limitations": "Injected SSDT-PST is separate community experiment.",
+      "sources": [
+        "acpi-re",
+        "acpi",
+        "bios-profile"
+      ],
+      "unresolved_dependency": "Stock table capture and read-only policy listing"
+    },
+    {
+      "id": "gpu-load",
+      "source_node": "PCI 1002:13fe and IP discovery",
+      "target_node": "AMDGPU GC and SDMA loader",
+      "relationship": "Cyan Skillfish2 flag and firmware family are source identified",
+      "verification": "upstream_source",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Pinned Linux and linux-firmware",
+      "limitations": "Individual package and hardware loader outcome pending.",
+      "sources": [
+        "linux-pci",
+        "linux-dev",
+        "linux-ip",
+        "linux-gfx",
+        "linux-sdma",
+        "linux-firmware"
+      ],
+      "unresolved_dependency": "Stock kernel log and package hashes"
+    },
+    {
+      "id": "vcn",
+      "source_node": "UVD IP 2.0.3",
+      "target_node": "AMDGPU VCN registration and PSP/ring prerequisites",
+      "relationship": "Driver declines registration for 2.0.3",
+      "verification": "upstream_source",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Pinned Linux",
+      "limitations": "Candidate firmware, platform power, access and codec output remain separately unverified.",
+      "sources": [
+        "linux-ip",
+        "vcn-re",
+        "vcn-re-alt"
+      ],
+      "unresolved_dependency": "Matching licensed firmware and independently validated frames"
+    },
+    {
+      "id": "nic-load",
+      "source_node": "RTL8111H family in CAD",
+      "target_node": "r8169 MAC-version branch and PHY microcode",
+      "relationship": "Pinned driver ties -2 firmware to exact MAC detection",
+      "verification": "upstream_source",
+      "board_scope": "GenCAD reference design or BC-250 software family; target PCB unverified",
+      "firmware_scope": "Pinned Linux",
+      "limitations": "10ec:8168 family match alone insufficient.",
+      "sources": [
+        "cad",
+        "linux-nic",
+        "linux-firmware"
+      ],
+      "unresolved_dependency": "Runtime MAC-version/driver log and installed package version"
+    }
+  ],
+  "local_observations": {
+    "cad_counts": {
+      "components": 2163,
+      "shapes": 2163,
+      "shape_pins": 9617,
+      "pads": 9617,
+      "devices": 2163,
+      "signals": 1446,
+      "nodes": 9617
+    },
+    "p3_module_count_by_image": {
+      "stock-p3.00": 254,
+      "chipset-menu-p3.00": 254
+    },
+    "named_module_anchors": [
+      {
+        "name": "FchDxe",
+        "guid": "eba8213f-c37e-4412-a0b8-cba3988f8655",
+        "payload_sha256": "9adfd93323dfee12f87b7f6740a5ba5b51b000495155e181a86aa827f815ffe1"
+      },
+      {
+        "name": "AmdMemSmbiosV2Dxe",
+        "guid": "ea7bf2cc-f154-4cc4-a725-6382c701fbfe",
+        "payload_sha256": "6885edb4645292c62e1840be8913496d32273637bc9f018920c60a315e3222bc"
+      },
+      {
+        "name": "AmdNbioSmuV10Dxe",
+        "guid": "6f960c35-ffed-4778-99a1-4d998ce519b9",
+        "payload_sha256": "546a0689e607a3a87b8c437c7fe7191e55757f56b35792fb8d84f539844b500e"
+      },
+      {
+        "name": "AmdPspDxeV2",
+        "guid": "ed8fd9dc-2097-425e-b743-64efb99d5f0d",
+        "payload_sha256": "554e1b4bc50d38578b09d58cc2fcdb0f460ad3c164eab9009be706a551dc1c92"
+      },
+      {
+        "name": "AmdApcbObrDxe",
+        "guid": "5b2820bb-9a8a-443d-a84c-73b925c5727a",
+        "payload_sha256": "e0bc6cb786469818ac6af66d7c2d06ffd5d9026ad550b651911e45334746604c"
+      },
+      {
+        "name": "AmdAcpiDxe",
+        "guid": "729b3079-8913-4e12-afef-2ca264799469",
+        "payload_sha256": "4b87626749f193da41f714faff1e6720f6d1d6642dde6f9ab890499850803296"
+      },
+      {
+        "name": "AmdSmbiosDxe",
+        "guid": "52a9b223-fab8-4a24-aea6-461a59bd3f33",
+        "payload_sha256": "a5f9422313bb163be28e8f4c20e25b1aefa3ac67c7ac45ce1ece107a7ff19772"
+      },
+      {
+        "name": "AmiAgesaDxe",
+        "guid": "1dfb7bfa-bf8e-4d11-9766-2fb0d0442310",
+        "payload_sha256": "f1d2a369d102783c39c3283869b61d4499e3731fc6e8ffd321796ad3f6dc6191"
+      },
+      {
+        "name": "CbsSetupDxe",
+        "guid": "f639d37e-02a1-4ba8-ad17-5c6c6e5e9322",
+        "payload_sha256": "9fae1341693fe1b89e6f070f8740c94228f5161cca701ac31425bc5d438533b3"
+      },
+      {
+        "name": "ACPI",
+        "guid": "16d0a23e-c09c-407d-a14a-ad058fdd0ca1",
+        "payload_sha256": "d73a4c23e02fe16ad010b4c0f76e0b58aa369f8240482e47e8215608fb19a294"
+      },
+      {
+        "name": "SioDxeInit",
+        "guid": "4e82091e-32a1-4689-8a00-cde41ed63cdd",
+        "payload_sha256": "13ba455c441c1ea269000b5060cf03bd6f65e638743d7b8c98b661211867415c"
+      },
+      {
+        "name": "UsbRtDxe",
+        "guid": "171f43dc-c4d9-47a6-9641-65ddcdd5aa30",
+        "payload_sha256": "301513b93e0417bf39bb3f721149b874266871af194e024aeefc04d7940c4dad"
+      },
+      {
+        "name": "RealtekLanDxeDxe",
+        "guid": "8e47929c-c80e-40ce-b013-807fefc94110",
+        "payload_sha256": "adaa78018ac13551957c9ade332ffd94669c031f817ba9b3f121591575368ba5"
+      },
+      {
+        "name": "Ahci",
+        "guid": "8f5a2e02-538c-4d59-b920-c4786acbc552",
+        "payload_sha256": "cbd12c411fedb07a60501282000c9dd72aacb629b27ef99c9031acaafdce10e4"
+      },
+      {
+        "name": "Nvme",
+        "guid": "634e8db5-c432-43be-a653-9ca2922cc458",
+        "payload_sha256": "67a94f675aa8c19a5802cd72c1fdc4eb9bf2cdd8ae3cc7802e300daa7cc4eeec"
+      },
+      {
+        "name": "FchSmmInit",
+        "guid": "5e992053-6667-4a37-9aa4-3f9b31ff0506",
+        "payload_sha256": "42e781946f06aa2f96b645358e72131ec87beea8379803e3de46335f7699cb7d"
+      },
+      {
+        "name": "FchImcControl",
+        "guid": "81791caf-44ad-441f-b0a2-322ba8fc95ed",
+        "payload_sha256": "f2ed4fd07b451b8efbaebd826763ee0da1eaa7fb9165086c390cfca40d8fb31a"
+      },
+      {
+        "name": "AmdApcbObrSmm",
+        "guid": "97a03375-250d-4c59-93a8-f76796725e18",
+        "payload_sha256": "3237d2836e5d3166c2fb00133ffee23f17a38d972d051ac66b8223e37e327535"
+      },
+      {
+        "name": "RealtekUefiDriver",
+        "guid": "eb53fcad-3071-4bab-980c-6e4a379255f3",
+        "payload_sha256": "e8c6cf703a77ff1a2384ad0ae9e3fd44ba45ee0896b3a94fea78c9a46db3869f"
+      },
+      {
+        "name": "FchPei",
+        "guid": "8f32fb7e-5ec0-4988-bcf2-201f56133e88",
+        "payload_sha256": "08493ca078e74b050ffa85c9b80c50fb67b6f5fae6c467f9cb581af072f5fa08"
+      },
+      {
+        "name": "AmdMemAm4Pei",
+        "guid": "9ff8b817-d14c-4a43-9314-123da3960ad6",
+        "payload_sha256": "1ef4e7b944672a9a48b6fcb16c4d35cb6d23bb8306429dc3eb10ee1d0c7bb5f8"
+      },
+      {
+        "name": "AmdNbioPcieARIPei",
+        "guid": "2b9e5a05-686f-4e72-af0a-2d7baa61e918",
+        "payload_sha256": "62b1398c4ba9b5a03ea533306cd8200257fac323c8fa688caa057667a5871312"
+      },
+      {
+        "name": "AmdNbioSmuV10Pei",
+        "guid": "7307bd0f-8b7a-4ba5-9af6-3997d1e32786",
+        "payload_sha256": "905b8be68afd1dce5453acef8273cbf94bdae6d41823c25438ace286348e2c80"
+      },
+      {
+        "name": "AmdPspPeiV2",
+        "guid": "0c556bff-b16a-439d-a3ec-1164378e2c2a",
+        "payload_sha256": "1158720bbf95af537f3337ce8572359df84968ee465f5fabcbb036a839460d0e"
+      },
+      {
+        "name": "AmiAgesaPei",
+        "guid": "586032e3-1386-4ecc-b547-eb285e21066d",
+        "payload_sha256": "2e40ead690966912df78c79047f8e6e439070678fe5a7f0a34e8824224f4b920"
+      },
+      {
+        "name": "CbsBasePei",
+        "guid": "6cfdbb02-db4b-4c87-be13-b4e79e68ce51",
+        "payload_sha256": "6ff112922ad824645f1e3171d18c79327cbbefe8b2af67cd74a108c7334ced77"
+      },
+      {
+        "name": "PlatformMemoryConfigurationPei",
+        "guid": "ff30fa10-ee1d-455d-971f-34b97d20679c",
+        "payload_sha256": "6a1ab7fe72ad3ee0e8f9238e2ba2d166c97e44812761e6d16a725525e1817085"
+      },
+      {
+        "name": "UsbPei",
+        "guid": "39e8ca1a-7a69-4a73-834a-d06381933286",
+        "payload_sha256": "9ab79c5d64cc5478ebb1ab616d7af3cda4212f807ce744716ebca607d3720311"
+      }
+    ],
+    "p3_changed_module_names": [
+      "AMITSE",
+      "Setup"
+    ],
+    "p3_all_addressable_amd_directory_regions_equal": true,
+    "apcb_structure": {
+      "header_bytes": 32,
+      "format_field": "0x0020",
+      "declared_bytes": 2916,
+      "groups": [
+        {
+          "tag": "UNKN",
+          "id": "0x0b07",
+          "offset": 32,
+          "bytes": 124
+        },
+        {
+          "tag": "PSPG",
+          "id": "0x1701",
+          "offset": 156,
+          "bytes": 88
+        },
+        {
+          "tag": "DFG",
+          "id": "0x1703",
+          "offset": 244,
+          "bytes": 136
+        },
+        {
+          "tag": "MEMG",
+          "id": "0x1704",
+          "offset": 380,
+          "bytes": 616
+        },
+        {
+          "tag": "FCHG",
+          "id": "0x1706",
+          "offset": 996,
+          "bytes": 80
+        },
+        {
+          "tag": "CBSG",
+          "id": "0x1707",
+          "offset": 1076,
+          "bytes": 1840
+        }
+      ]
+    },
+    "independent_psp_parser": {
+      "source": "psptool",
+      "directory_counts": {
+        "$PSP": 18,
+        "$BHD": 4
+      },
+      "identical_metadata_for_p3_pair": true,
+      "bootloader_warning": "Type 0x01 raw entry retained by BIOS profile parser. PSPTool rejects the embedded header as out of bounds and omits the entry.",
+      "xhci_size_difference": {
+        "directory_slot_bytes": 26128,
+        "psptool_packed_bytes": 528,
+        "psptool_signed_payload_bytes": 16
+      },
+      "signature_scope": "PSPTool verified selected wrappers against its parsed ROM key relationships. No independent factory trust anchor or hardware execution established."
+    }
+  },
+  "$schema": "../../schemas/firmware-research.schema.json",
+  "issue_map": {
+    "8": "PLAT-001",
+    "10": "PWR-001",
+    "11": "PWR-002",
+    "15": "GPU-001",
+    "17": "MEDIA-001",
+    "37": "CAP-002",
+    "38": "CAP-003",
+    "40": "CAP-005",
+    "41": "CAP-006",
+    "44": "CAP-009",
+    "50": "CAP-015"
+  },
+  "acquisition_gaps": [
+    {
+      "id": "parse-embedded",
+      "priority": "P0",
+      "access": "offline",
+      "tickets": [
+        37,
+        38,
+        50
+      ],
+      "subsystems": [
+        "psp",
+        "smu",
+        "agesa-apcb"
+      ],
+      "completion": "Resolve type 0x01 header disagreement, type 0x44 raw slot versus packed wrapper and active slot selection after the completed dual-parser comparison."
+    },
+    {
+      "id": "trace-readers",
+      "priority": "P0",
+      "access": "offline",
+      "tickets": [
+        37,
+        41,
+        50
+      ],
+      "subsystems": [
+        "bios",
+        "agesa-apcb",
+        "gddr6"
+      ],
+      "completion": "Trace CBS variables and APCB groups to named firmware readers, preserving unknown tokens and behavior."
+    },
+    {
+      "id": "package-inventory",
+      "priority": "P0",
+      "access": "offline",
+      "tickets": [
+        15,
+        17
+      ],
+      "subsystems": [
+        "gpu",
+        "vcn",
+        "ethernet"
+      ],
+      "completion": "Match distro manifest and byte digests to pinned upstream blobs and optional GPU info request."
+    },
+    {
+      "id": "identify-population",
+      "priority": "P0",
+      "access": "commissioned_observation",
+      "tickets": [
+        8,
+        10
+      ],
+      "subsystems": [
+        "bios",
+        "sio",
+        "vrm",
+        "gddr6",
+        "fch-pcie"
+      ],
+      "completion": "Capture PCB revision, chip markings and populated footprints, then reconcile existing variants."
+    },
+    {
+      "id": "stock-enumeration",
+      "priority": "P0",
+      "access": "commissioned_observation",
+      "tickets": [
+        8,
+        37,
+        44
+      ],
+      "subsystems": [
+        "acpi-smbios",
+        "fch-pcie",
+        "ethernet",
+        "mux",
+        "storage",
+        "usb",
+        "audio"
+      ],
+      "completion": "Collect sanitized native tables, PCI and USB topology, negotiated links, active drivers and audio endpoints."
+    },
+    {
+      "id": "sio-and-rails",
+      "priority": "P0",
+      "access": "commissioned_observation",
+      "tickets": [
+        8,
+        11,
+        38
+      ],
+      "subsystems": [
+        "sio",
+        "vrm",
+        "smu"
+      ],
+      "completion": "Correlate existing OS telemetry with board channels and exact EC/SMU revisions; obtain OEM regulator role/config documentation."
+    },
+    {
+      "id": "sio-image",
+      "priority": "P1",
+      "access": "separate_acquisition_review",
+      "tickets": [
+        50
+      ],
+      "subsystems": [
+        "sio"
+      ],
+      "completion": "Obtain OEM reference or separately assess authorized read-only acquisition with repeatable hash and known population."
+    },
+    {
+      "id": "memory-observation",
+      "priority": "P1",
+      "access": "commissioned_observation",
+      "tickets": [
+        41
+      ],
+      "subsystems": [
+        "agesa-apcb",
+        "gddr6"
+      ],
+      "completion": "Gather stock cold/warm boot outcomes, memory allocation and temperature coverage with exact board scope."
+    },
+    {
+      "id": "native-codec",
+      "priority": "P1",
+      "access": "separate_acquisition_review",
+      "tickets": [
+        17
+      ],
+      "subsystems": [
+        "vcn"
+      ],
+      "completion": "Resolve rights and compatibility of 2.0.3 firmware and verify codec output against independent reference frames."
+    }
+  ]
+}
