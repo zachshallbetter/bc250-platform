@@ -4665,5 +4665,308 @@
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
     ]
+  },
+  {
+    "id": "VIRT-001",
+    "title": "Establish a pinned QEMU x86 guest baseline and reproducible Linux boot",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nProve an ordinary QEMU guest can be booted in a reproducible offline test; explicitly distinguish a generic x86 PC from virtual Robin hardware.\n\n## Scope / implementation\n\n- Choose a pinned QEMU version, a redistributable guest image, CPU configuration and architecture-neutral launch harness; document KVM versus TCG and unsupported host acceleration.\n\n- Produce an unprivileged Python-driven smoke harness that boots, captures guest CPU/PCI/ACPI inventory and shuts down without arbitrary shell execution from public inputs.\n\n- Track guest hashes, command/environment provenance, timeout limits, stdout/stderr and reproducibility. Keep firmware and device models explicit as generic QEMU defaults.\n\n## Dependencies\n\n- None: offline research/implementation may start immediately.\n\n## Acceptance criteria\n\n1. Automated smoke test shows an x86-64 Linux guest boots and shuts down, with recorded QEMU/guest-image hashes and bounded run duration.\n\n2. Guest PCI/CPUID/ACPI manifest is archived and labeled generic QEMU, not BC-250 hardware.\n\n3. Failure/timeout path exits with nonzero status, retains the trace and does not claim a pass; TCG-only environment documented.\n\n4. No authentic BC-250 ROM, passthrough, privileged device, host firmware or physical board is required.\n\n## Non-goals / safety\n\nNot a Robin CPU model, not authentic P3.00 firmware boot, no GPU emulation or external hardware passthrough.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/qemu-cpu-models.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Prove an ordinary QEMU guest can be booted in a reproducible offline test; explicitly distinguish a generic x86 PC from virtual Robin hardware. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/98",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Automated smoke test shows an x86-64 Linux guest boots and shuts down, with recorded QEMU/guest-image hashes and bounded run duration.",
+      "Guest PCI/CPUID/ACPI manifest is archived and labeled generic QEMU, not BC-250 hardware.",
+      "Failure/timeout path exits with nonzero status, retains the trace and does not claim a pass; TCG-only environment documented.",
+      "No authentic BC-250 ROM, passthrough, privileged device, host firmware or physical board is required."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-002",
+    "title": "Build a provenance-graded Robin APU virtual-device contract",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nDefine the minimal credible model of AMD Robin at U25 (GenCAD `100-000000656`, `BL5R2`) without inventing unsupported PCI/CPUID/register behavior.\n\n## Scope / implementation\n\n- Inventory expected and separately observed CPU family, CPUID/features, PCI functions/IDs, BAR sizes, MMIO/PIO ranges, interrupts, ACPI/IVRS, IOMMU, GPU IP blocks and relevant silicon/firmware revisions.\n\n- Use exact GenCAD hash and versioned Linux AMDGPU, community-board observation and firmware provenance. Unknown fields must be null/explicit unknown, not fabricated.\n\n- Define machine-readable interface schema and a conflict-resolution rule preserving CAD source claims versus physical observations. Document minimum viable device surface.\n\n## Dependencies\n\n- None: offline research/implementation may start immediately.\n\n## Acceptance criteria\n\n1. Versioned device contract records per-field value, source URI/revision, evidence level, applicability and missing observation.\n\n2. All enumerated IDs/addresses have a citation or are marked synthetic test-only; sample fixture validates against schema.\n\n3. A reconciliation matrix identifies what stock QEMU already models, what needs custom devices and what depends on physical captures.\n\n4. Physical silicon/BIOS version/fuse claims remain unverified where data is unavailable.\n\n## Non-goals / safety\n\nNo presumption that an EPYC-Rome QEMU CPU model exactly reproduces Robin; no assertion that gfx1013 LLVM support implies emulation.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/qemu-cpu-models.html\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Define the minimal credible model of AMD Robin at U25 (GenCAD `100-000000656`, `BL5R2`) without inventing unsupported PCI/CPUID/register behavior. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/99",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Versioned device contract records per-field value, source URI/revision, evidence level, applicability and missing observation.",
+      "All enumerated IDs/addresses have a citation or are marked synthetic test-only; sample fixture validates against schema.",
+      "A reconciliation matrix identifies what stock QEMU already models, what needs custom devices and what depends on physical captures.",
+      "Physical silicon/BIOS version/fuse claims remain unverified where data is unavailable."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-003",
+    "title": "Implement the smallest safe QEMU Robin-facing PCI/MMIO device spike",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nCreate an isolated device emulation proof using QEMU's native device-model interface, while Python remains the workbench orchestration language.\n\n## Scope / implementation\n\n- Use the VIRT-002 contract to create a QEMU PCI function with explicitly mapped test BARs, reset state, bounded register access, and optional IRQ behavior only where documented or explicitly synthetic.\n\n- Unsupported reads/writes, wrong widths, invalid offsets and initialization failure must expose error/unknown behavior rather than fabricated hardware success.\n\n- Include guest-side minimal enumeration and register-probe tests, with default test-only identity until reliable Robin IDs and semantics are established.\n\n## Dependencies\n\n- VIRT-001\n- VIRT-002\n\n## Acceptance criteria\n\n1. Guest enumerates a test QEMU PCI device and exercises one allowlisted reset/read/write sequence with a trace linked to the register contract.\n\n2. Unknown offsets, invalid sizes and unmapped accesses are covered by negative tests with deterministic failure reporting.\n\n3. Source-backed registers are distinguished from simulator-only fixtures in logs and API; no claim that AMDGPU recognizes a functional GPU.\n\n4. Device runs without a physical BC-250, real firmware, elevated host privileges or GPU passthrough.\n\n## Non-goals / safety\n\nNo blanket success for AMDGPU probe, no full APU implementation, no invented vendor-specific behavior.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/device-emulation.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-001",
+      "VIRT-002"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Create an isolated device emulation proof using QEMU's native device-model interface, while Python remains the workbench orchestration language. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/100",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Guest enumerates a test QEMU PCI device and exercises one allowlisted reset/read/write sequence with a trace linked to the register contract.",
+      "Unknown offsets, invalid sizes and unmapped accesses are covered by negative tests with deterministic failure reporting.",
+      "Source-backed registers are distinguished from simulator-only fixtures in logs and API; no claim that AMDGPU recognizes a functional GPU.",
+      "Device runs without a physical BC-250, real firmware, elevated host privileges or GPU passthrough."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-004",
+    "title": "Map authentic BC-250 BIOS/PSP/SMU/AGESA boot dependencies and QEMU feasibility gates",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nExplain what authentic firmware would require to execute in a virtual environment, using the BIOS agent's provenance-reviewed metadata without copying proprietary ROMs.\n\n## Scope / implementation\n\n- Inventory BIOS, PSP, SMU, APCB/AGESA, ACPI and memory initialization dependency order; distinguish UEFI module, signed/off-chip firmware, secure element and firmware-generated runtime tables.\n\n- Cross-reference CAP-016 (#92), CAP-017 (#93), CAP-018 (#94) and CAP-019 (#95), incorporating only available/pushed agent outputs after validating schema and hashes.\n\n- Build a stage-by-stage minimum hardware-interface/CPU-environment map, stopping at encrypted, authenticated, missing or undocumented interfaces. Establish criteria for a lawful, offline proof-of-execution.\n\n## Dependencies\n\n- VIRT-002\n\n## Acceptance criteria\n\n1. Dependency graph links each boot stage to an exact artifact/source and known hardware-facing interface, including explicit unknown edges.\n\n2. An offline feasibility report lists runnable, blocked and unsupported stages with reasons, hashes if acquired, legal/reproduction constraints and next evidence needed.\n\n3. Tests or fixtures distinguish a parsed ROM/menu/default from execution of firmware code; synthetic 'firmware_ready' cannot pass an authentic-boot gate.\n\n4. No claim of ROM bootability or PSP/SMU secure firmware execution absent independent instruction-level proof.\n\n## Non-goals / safety\n\nDo not publish or flash ROMs, bypass hardware security protections, or demand full secure-boot emulation as a prerequisite to other virtual research.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/PSPReverse/PSPTool\n\n- https://github.com/bc250-collective/amd_smu_reverse_engineering\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-002"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Explain what authentic firmware would require to execute in a virtual environment, using the BIOS agent's provenance-reviewed metadata without copying proprietary ROMs. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/101",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Dependency graph links each boot stage to an exact artifact/source and known hardware-facing interface, including explicit unknown edges.",
+      "An offline feasibility report lists runnable, blocked and unsupported stages with reasons, hashes if acquired, legal/reproduction constraints and next evidence needed.",
+      "Tests or fixtures distinguish a parsed ROM/menu/default from execution of firmware code; synthetic 'firmware_ready' cannot pass an authentic-boot gate.",
+      "No claim of ROM bootability or PSP/SMU secure firmware execution absent independent instruction-level proof."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-005",
+    "title": "Create deterministic QEMU bus/register tracing and negative-contract replay",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nMake custom virtual-device behavior observable and falsifiable, with fixture comparison independent of asserted expected success.\n\n## Scope / implementation\n\n- Instrument allowlisted guest MMIO/PIO/PCI config writes/reads, resets, DMA requests if implemented, IRQ edges, virtual time and device state as structured events.\n\n- Provide a Python harness for trace capture, canonical serialization/hashes, replay of approved fixture sequences and side-by-side comparison.\n\n- Pin QEMU/device/guest versions; cap trace sizes and time, reject malformed or unsafe fixtures, and use independent golden or negative assertions.\n\n## Dependencies\n\n- VIRT-003\n\n## Acceptance criteria\n\n1. Two identical pinned offline runs produce equivalent normalized traces and stable hashes for a defined deterministic fixture.\n\n2. Unsupported register request and invalid transition yield a negative result with complete diagnostic events, not a fabricated pass.\n\n3. Trace records reveal each event's synthetic/source-backed/observed status and version hashes.\n\n4. Regression suite includes reset, malformed request, timeout and missing-device cases; no real hardware interfaces invoked.\n\n## Non-goals / safety\n\nReplaying a synthetic trace is not independent hardware validation or physical time calibration.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/device-emulation.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-003"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Make custom virtual-device behavior observable and falsifiable, with fixture comparison independent of asserted expected success. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/102",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Two identical pinned offline runs produce equivalent normalized traces and stable hashes for a defined deterministic fixture.",
+      "Unsupported register request and invalid transition yield a negative result with complete diagnostic events, not a fabricated pass.",
+      "Trace records reveal each event's synthetic/source-backed/observed status and version hashes.",
+      "Regression suite includes reset, malformed request, timeout and missing-device cases; no real hardware interfaces invoked."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-006",
+    "title": "Evaluate gfx1013 ISA feasibility using LLVM and gem5 without claiming a ready-made Robin GPU",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nAssess a bounded instruction-level GPU simulator or existing-code adaptation for Cyan Skillfish/gfx1013; choose build-versus-adapt on evidence.\n\n## Scope / implementation\n\n- Inventory LLVM AMDGPU gfx1013 ISA descriptions and gem5 GPU simulation support, explicitly documenting gem5's primarily gfx9 full-system targets versus Robin's gfx1013.\n\n- Pick a minimal public-domain/original shader or compute fixture, disassemble it for gfx1013, map selected instructions to implemented/missing semantics.\n\n- Estimate GPU wavefront, registers, memory, synchronization, command-processor and driver interface gaps; document emulator versus host GPU passthrough.\n\n## Dependencies\n\n- VIRT-002\n\n## Acceptance criteria\n\n1. Published comparison matrix cites pinned LLVM/gem5 versions and exact gfx target support, highlighting unsupported gfx1013 features.\n\n2. One or more small original instruction streams decode reproducibly, with documented required semantics and an explicit unsupported-instruction result.\n\n3. Feasibility recommendation includes staged functional versus ISA versus cycle-accurate scope, engineering cost/risks and objective go/no-go criterion.\n\n4. No claim that LLVM code generation or existing gem5 gfx9 model already implements Robin/gfx1013 execution.\n\n## Non-goals / safety\n\nNo obligation to implement a whole GPU or claim 1:1 instruction/cycle fidelity.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n- https://www.gem5.org/documentation/general_docs/gpu_models/gpufs\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-002"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Assess a bounded instruction-level GPU simulator or existing-code adaptation for Cyan Skillfish/gfx1013; choose build-versus-adapt on evidence. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/103",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Published comparison matrix cites pinned LLVM/gem5 versions and exact gfx target support, highlighting unsupported gfx1013 features.",
+      "One or more small original instruction streams decode reproducibly, with documented required semantics and an explicit unsupported-instruction result.",
+      "Feasibility recommendation includes staged functional versus ISA versus cycle-accurate scope, engineering cost/risks and objective go/no-go criterion.",
+      "No claim that LLVM code generation or existing gem5 gfx9 model already implements Robin/gfx1013 execution."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-007",
+    "title": "Spike AMDGPU driver/device handshake against virtual Robin interfaces",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nDefine and test the minimum virtual device behavior that lets Linux discover a Robin-like GPU, while making failures and missing firmware obvious.\n\n## Scope / implementation\n\n- Map a pinned Linux AMDGPU initialization path including PCI IDs, BAR/MMIO, IP block discovery, firmware requests, reset, GART/IOMMU, queues/rings, interrupts and memory dependencies.\n\n- Attempt only an approved subset of driver discovery in a bounded guest; capture source-backed versus fixture-backed responses and stop when a required device semantic is unknown.\n\n- Document difference between PCI enumeration, driver probe, DRM exposure, queue submission, successful rendering and physical GPU fidelity.\n\n## Dependencies\n\n- VIRT-003\n- VIRT-006\n\n## Acceptance criteria\n\n1. An explicit staged probe matrix records last supported initialization stage, first unknown request, kernel/QEMU versions and guest logs; failed probes count as valid outcomes.\n\n2. If a probe stage passes, guest trace ties each required response to documented semantics or labels it as an artificial fixture.\n\n3. Unknown firmware or register functionality cannot be silently treated as success; hangs/timeouts are captured reproducibly.\n\n4. Rendering, VCN, Vulkan/ROCm and 1:1 compatibility remain blocked until separately evidenced by correct outputs.\n\n## Non-goals / safety\n\nThis is not a device-pass-through project, and passing Linux PCI enumeration is not a functioning Cyan Skillfish GPU.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n- https://www.kernel.org/doc/html/latest/gpu/amdgpu/index.html\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-003",
+      "VIRT-006"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Define and test the minimum virtual device behavior that lets Linux discover a Robin-like GPU, while making failures and missing firmware obvious. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/104",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "An explicit staged probe matrix records last supported initialization stage, first unknown request, kernel/QEMU versions and guest logs; failed probes count as valid outcomes.",
+      "If a probe stage passes, guest trace ties each required response to documented semantics or labels it as an artificial fixture.",
+      "Unknown firmware or register functionality cannot be silently treated as success; hangs/timeouts are captured reproducibly.",
+      "Rendering, VCN, Vulkan/ROCm and 1:1 compatibility remain blocked until separately evidenced by correct outputs."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-008",
+    "title": "Map virtual board peripherals, firmware-generated ACPI and power/SIO boundaries",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nSpecify a sourced virtual peripheral topology that distinguishes generic QEMU devices from BC-250-specific Nuvoton, Renesas, GDDR6, FCH and firmware-generated interfaces.\n\n## Scope / implementation\n\n- Inventory ACPI/SMBIOS/IVRS, PCI hierarchy, Bolton-D2H FCH, NCT6686D/independent flash, Renesas ISL69247/ISL95712/ISL99360, Micron GDDR6, RTL8111H and mux.\n\n- Classify each as executable firmware, configuration/register interface, passive hardware, or a physical/electrical system; keep seven source conflicts unresolved.\n\n- Specify the minimum viable virtual abstractions for OS tests, and keep regulator voltage/timing, firmware and physical safety claims unavailable pending evidence.\n\n## Dependencies\n\n- VIRT-002\n- VIRT-004\n\n## Acceptance criteria\n\n1. Per-device matrix links expected ID, source/revision, software interface, firmware/config requirement, known virtual substitute, physical unknowns and non-goals.\n\n2. An explicit graph documents ACPI generation, reset, interrupt, bus and power dependency edges without converting GenCAD labels into measured behaviors.\n\n3. Conflict records for J2001, SIO flash, I2C orientation, and PUIO1 role remain visible and are not silently resolved.\n\n4. At least one source-only peripheral fixture can be exercised in offline unit tests without being mislabeled calibrated/physical.\n\n## Non-goals / safety\n\nNo physical PMBus/SPI probing, fan writes, regulator control or claims of complete transistor/electrical emulation.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/VARIANTS.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-002",
+      "VIRT-004"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Specify a sourced virtual peripheral topology that distinguishes generic QEMU devices from BC-250-specific Nuvoton, Renesas, GDDR6, FCH and firmware-generated interfaces. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/105",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Per-device matrix links expected ID, source/revision, software interface, firmware/config requirement, known virtual substitute, physical unknowns and non-goals.",
+      "An explicit graph documents ACPI generation, reset, interrupt, bus and power dependency edges without converting GenCAD labels into measured behaviors.",
+      "Conflict records for J2001, SIO flash, I2C orientation, and PUIO1 role remain visible and are not silently resolved.",
+      "At least one source-only peripheral fixture can be exercised in offline unit tests without being mislabeled calibrated/physical."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-009",
+    "title": "Connect a sandboxed local QEMU experiment harness to the Python cloud workbench",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nExpose reproducible emulator experiment artifacts alongside current Python synthetic traces without turning the public Railway API into a command-execution service.\n\n## Scope / implementation\n\n- Define Python experiment adapter and explicit model backend ('synthetic_state_machine' versus 'QEMU_guest') with recorded QEMU/guest/device hashes, artifacts and failure reason.\n\n- Run QEMU only as a locally invoked, unprivileged, resource-limited allowlisted harness initially. Do not add raw shell execution, arbitrary uploaded images, privileged host devices or public remote-VM execution.\n\n- Add readable UI distinction and trace import/compare to existing experiment timeline; deployment to cloud only after authentication, isolation, resource controls, and security review.\n\n## Dependencies\n\n- VIRT-001\n- VIRT-005\n\n## Acceptance criteria\n\n1. Local Python CLI runs one allowlisted QEMU fixture and imports trace into the same report/evidence schema as the workbench without claiming physical validation.\n\n2. UI/API labels engine identity, firmware provenance, real versus synthetic events, model gaps and replay determinism.\n\n3. Threat model and tests show public Railway simulation endpoints cannot trigger QEMU, execute commands, mount host devices or access private ROMs.\n\n4. Missing QEMU or inaccessible guest results in an explicit unsupported/blocked state, never a successful synthetic substitution.\n\n## Non-goals / safety\n\nNo unauthenticated QEMU hosting, no cloud VM executor in the existing public service, no Rust rewrite.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/docs/CLOUD-WORKBENCH.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-001",
+      "VIRT-005"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Expose reproducible emulator experiment artifacts alongside current Python synthetic traces without turning the public Railway API into a command-execution service. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/106",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Local Python CLI runs one allowlisted QEMU fixture and imports trace into the same report/evidence schema as the workbench without claiming physical validation.",
+      "UI/API labels engine identity, firmware provenance, real versus synthetic events, model gaps and replay determinism.",
+      "Threat model and tests show public Railway simulation endpoints cannot trigger QEMU, execute commands, mount host devices or access private ROMs.",
+      "Missing QEMU or inaccessible guest results in an explicit unsupported/blocked state, never a successful synthetic substitution."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
+  },
+  {
+    "id": "VIRT-010",
+    "title": "Establish virtual Robin fidelity gates, comparison evidence and go/no-go milestones",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nDefine exactly what 'virtual Robin' can mean and prevent the team from reporting a 1:1 clone based on an enumerating device or a passing synthetic test.\n\n## Scope / implementation\n\n- Define separate grades for configuration decoding, interface-compatible register behavior, firmware instruction execution, OS/driver behavior, GPU output correctness, physical timing and independent board calibration.\n\n- Create trace comparison/report schema with per-claim source, fixture/version hashes, observation, tolerances (only if independently justified), unknown fields and contradictions.\n\n- Require calibration samples and separate held-out validation observations from a matching commissioned board for any hardware-fidelity promotion; source-only and synthetics remain separate.\n\n- Record stop/go criteria for broad QEMU platform, authentic BIOS stage, AMDGPU probe, GPU compute and real-frame correctness; preserve negative findings.\n\n## Dependencies\n\n- VIRT-002\n- VIRT-004\n- VIRT-005\n- VIRT-006\n\n## Acceptance criteria\n\n1. Machine-readable acceptance matrix forbids 1:1/cycle-accurate claims without independent matching evidence and maintains a valid 'not yet validated' state.\n\n2. Reports distinguish basic QEMU Linux boot, synthetic PCI emulation, authentic firmware execution, working GPU commands and independent physical validation.\n\n3. A negative/unsupported virtual-device experiment can be recorded and surfaced in workbench without downgrading trace integrity.\n\n4. Milestone go/no-go report identifies which next model is justified by existing source evidence, which requires another ROM/specification and which requires a physical board.\n\n## Non-goals / safety\n\nNo promise of 1:1 transistor/cycle/analog equivalence; do not equate a QEMU CPU model with the exact AMD Robin chip.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/docs/CAPABILITY-EVIDENCE.md\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-002",
+      "VIRT-004",
+      "VIRT-005",
+      "VIRT-006"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline simulation only; no physical hardware, firmware writes, device passthrough, unsafe host execution or unlocked cloud VM service.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Define exactly what 'virtual Robin' can mean and prevent the team from reporting a 1:1 clone based on an enumerating device or a passing synthetic test. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/107",
+    "outcome_type": "validation",
+    "acceptance": [
+      "Machine-readable acceptance matrix forbids 1:1/cycle-accurate claims without independent matching evidence and maintains a valid 'not yet validated' state.",
+      "Reports distinguish basic QEMU Linux boot, synthetic PCI emulation, authentic firmware execution, working GPU commands and independent physical validation.",
+      "A negative/unsupported virtual-device experiment can be recorded and surfaced in workbench without downgrading trace integrity.",
+      "Milestone go/no-go report identifies which next model is justified by existing source evidence, which requires another ROM/specification and which requires a physical board."
+    ],
+    "definition_of_done": [
+      "All acceptance criteria supported by reproducible source/fixture evidence and linked artifacts",
+      "Source versions, hashes, environment and unsupported behavior recorded",
+      "Synthetic, inferred and physically verified claims never conflated",
+      "Negative outcomes and explicit no-go findings preserved",
+      "No physical or privileged actions introduced"
+    ]
   }
 ]
