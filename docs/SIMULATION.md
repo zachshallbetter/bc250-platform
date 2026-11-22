@@ -91,7 +91,7 @@ See [experiment schema](../schemas/experiment.schema.json), [evidence schema](..
 
 ## Firmware configuration input
 
-The cloud workbench loads reviewed exports of real BIOS setup menus (see [Cloud workbench](CLOUD-WORKBENCH.md#firmware-setup-model) and [BIOS P3.00 findings](../research/firmware/BIOS-P3.00.md)). They give the twin authentic configuration data: questions, defaults, visibility rules and variable layout. They do not yet drive the synthetic boot model; linking a setting to firmware behavior is CAP-018.
+The cloud workbench loads reviewed exports of real BIOS setup menus (see [Cloud workbench](CLOUD-WORKBENCH.md#firmware-setup-model) and [BIOS P3.00 findings](../research/firmware/BIOS-P3.00.md)). They give the twin authentic configuration data: questions, defaults, visibility rules and variable layout. They do not yet drive the synthetic boot model. CAP-018 traces which firmware code reads selected settings ([setting dependencies](../research/firmware/SETTING-DEPENDENCIES.md)); no link is measured, so none changes simulated state.
 
 ## Inputs still missing
 
