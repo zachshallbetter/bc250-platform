@@ -16,6 +16,9 @@ Make AMD BC-250 boards safe, reproducible Linux computing platforms for gaming, 
 - CAP: Evidence-based capability discovery, BIOS/SMU/PSP and memory-controller mapping, per-board feature classification.
 - SDK: Reproducible GFX1013 kernel/Mesa/ROCm toolchains, profiler and numerical/graphics correctness fixtures.
 - MEDIA2: Compute-assisted multimedia, CPU codec fallback, capture, network streaming and performance validation.
+- VIRT: Virtual Robin device models, QEMU integration, scoped offline firmware emulation, and behavioral fidelity checks against source and hardware evidence.
+
+VIRT targets behavioral equivalence at supported firmware, register, and device interfaces, including observable failure modes. Cycle timing and electrical behavior are outside that target. [VIRT-004](https://github.com/zachshallbetter/bc250-platform/issues/101) reuses [CAP-021’s source-qualified PSP boot graph](https://github.com/zachshallbetter/bc250-platform/issues/109) as the PSP portion of its virtual boot feasibility assessment. See [work ownership](WORK-OWNERSHIP.md#virtual-robin-boundary) for the handoff.
 
 ## Scope limits
 The 16 GB physical GDDR6 and board wiring cannot be upgraded in software. Disabled silicon and VCN may be physically defective. No VCN, ROCm, console compatibility or GTA VI success is guaranteed. Do not assume other boards match the reference system. Sony's proprietary PS5 OS, game files, keys, firmware and protected libraries are not distribution targets. The project does not authorize circumventing copy protection or licensing restrictions.
