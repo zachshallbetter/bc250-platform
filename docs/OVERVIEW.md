@@ -99,6 +99,7 @@ Sources and findings: [source registry](../research/board/sources.json), [annota
 | Source provenance | Cataloged | Pinned upstream GitHub blob SHAs where known |
 | BIOS P3.00 image profiles | Initial code (CAP-016) | [Findings](../research/firmware/BIOS-P3.00.md): 1,274 menu defaults match NVRAM; stock-to-chipset-menu diff reproduced; no board check |
 | NCT6686D BIOS initialization | Initial code (CAP-019) | [Findings](../research/firmware/NCT6686D-BIOS-INIT.md): Super I/O init table, EC window at 0x0A20 and Setup-selected fan curves recovered statically; Super I/O program unknown; no board check |
+| NCT6686D BIOS init executed against a virtual Super I/O | Initial code (VIRT-011) | [Findings](../research/firmware/VIRT-011-NCT6686D-EXEC.md): `NCT6686DPeiInit` run in a sandboxed emulator against a modeled Super I/O; deterministic trace, 45/45 table entries agree with CAP-019; EC program (`SIO1_R`) not executed; no board check |
 | Physical commissioning | Not started / not verified here | None |
 | Synthetic state machine / virtual PCI device | L0 state machine implemented / PCI device planned | Python engine, Rust headless scaffold; no QEMU device |
 | SMU/VCN/GPU functional unlocks | Research only | No reproduction on our board |
