@@ -1,6 +1,6 @@
 # Instrumented UI platform — engineering workbench to console experience
 
-> **Status: architecture proposal / work planned.** This document establishes contracts and ticket boundaries; it does not claim a renderer, native desktop UI, video player, or console shell is implemented. Hardware experiments still require independent authorization. See [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md).
+> **Status: initial headless Rust types and simulation CLI committed; rendering/workbench/product interfaces remain planned.** This document establishes contracts and ticket boundaries; it does not claim a renderer, native desktop UI, video player, or console shell is implemented. Hardware experiments still require independent authorization. See [ADR-001](decisions/ADR-001-RUST-UI-PLATFORM.md).
 
 ## Product thesis
 
@@ -62,7 +62,7 @@ The mode switch is **presentation state**, never a security boundary. A compromi
                 +--------- provenance ---------+
 ```
 
-**State and evidence contract:** a component's displayed value records whether it is `MODEL_ONLY`, `SOURCE_CLAIMED`, `OBSERVED`, `REPRODUCED`, or `VERIFIED`. Visual states must never collapse those categories into a misleading pass/fail. Capture source version, device fingerprint (when legitimately available), simulated/physical backend, test inputs, artifact hashes and redaction state.
+**State and evidence contract:** UI projections use [independent evidence axes](EVIDENCE-CONTRACT.md) for origin, verification, availability and risk. Older labels such as `MODEL_ONLY`, `SOURCE_CLAIMED`, `OBSERVED`, `REPRODUCED` and `VERIFIED` are compatibility displays, **not a single comparable state enum**. Visual states must never collapse those axes into a misleading pass/fail. Capture source version, device fingerprint (when legitimately available), simulated/physical backend, test inputs, artifact hashes and redaction state.
 
 ### Shared instrumentable component contract
 
@@ -145,3 +145,8 @@ We prefer a **Rust Cargo workspace** and shared domain types. Candidates: `egui/
 [Filed implementation tickets](UI-TICKETS.md) · [Architecture](ARCHITECTURE.md) · [Simulation](SIMULATION.md) · [Hardware fingerprint](HARDWARE-CHECK.md) · [Capability evidence](CAPABILITY-EVIDENCE.md) · [Safety](SAFETY.md) · [ADR](decisions/ADR-001-RUST-UI-PLATFORM.md) · [Canonical backlog](../backlog/issues.json)
 
 Existing tasks retained: **UX-001–009** (stock UX/TV/input/power integration), **CONSOLE-008** (optional original launcher), **LAB-003–007/012** (manifest/policy/evidence/harness/remote dashboard), **MEDIA2-003/008/009/011** (real media pipeline, capability fallback, correctness, streaming UX), **CAP-001/SDK-008** (capability classification and API). New UI-core tickets must not duplicate these owners.
+
+
+### Implemented headless seed and open renderer gate
+
+The [Rust core](../crates/bc250-core/src/lib.rs) now has source-graded types, stable original home-scene tile IDs, semantic navigation actions and deterministic headless replay. The [synthetic board](../crates/bc250-sim/src/lib.rs) exercises independently computed virtual states. No actual workbench, renderer integration, controller HID driver, product media player, or TV scene has been delivered. Verify Rust compilation and event-trace parity before advancing the toolkit comparison in UX-010. [Remediation state](AUDIT-REMEDIATION.md).
