@@ -62,7 +62,7 @@
     "priority": "P0",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nStable/experimental boot separation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nStable/experimental boot separation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Document separately bootable stable and experimental entries with partition/boot metadata and reproducible selections on the actual board after PWR-001\n- Demonstrate an interrupted or invalid experimental boot cannot silently replace the known-good stable environment; archive recovery evidence\n- Version exact bootloader, kernel and filesystem revisions, and block if independent recovery is not proven\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002"
     ],
@@ -91,7 +91,7 @@
     "priority": "P0",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nBoot health checks and rollback.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nBoot health checks and rollback.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define and test a health criterion for a known-good boot; preserve exact boot-attempt ID, last-known-good slot and recovery decision in logs\n- Inject a synthetic failed-boot case and demonstrate deterministic fallback logic before any physical disruption\n- On the reference board, demonstrate attended rollback and restore with measurements, or retain a BLOCKED result and reason\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-003",
       "PLAT-005"
@@ -121,7 +121,7 @@
     "priority": "P0",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nPersistent kernel crash and journal collection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nPersistent kernel crash and journal collection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Record a controlled synthetic failure with sequence-numbered pre-fault events and recovery artifact hashes\n- After an approved attended on-board reboot, prove the journal and kernel fault records survive and are associated with the correct software revision\n- Ensure logs redact sensitive identifiers and preserve an explicit missing-log failure result\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002"
     ],
@@ -150,7 +150,7 @@
     "priority": "P1",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nOS/kernel/firmware compatibility matrix.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nOS/kernel/firmware compatibility matrix.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Publish a version-pinned OS/kernel/firmware matrix with tested or explicitly untested configurations and source links\n- Represent an incompatible or untested combination as unknown/blocked rather than supported\n- Attach exact source/tool revisions and offline fixture outputs; no physical-board dependency or unauthorized access\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
@@ -159,16 +159,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: OS/kernel/firmware compatibility matrix",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Publish a version-pinned OS/kernel/firmware matrix with tested or explicitly untested configurations and source links",
+      "Represent an incompatible or untested combination as unknown/blocked rather than supported",
+      "Attach exact source/tool revisions and offline fixture outputs; no physical-board dependency or unauthorized access"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-007",
@@ -176,7 +177,7 @@
     "priority": "P1",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nPackage and driver version pinning.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nPackage and driver version pinning.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Install exactly pinned kernel, Mesa and driver packages in a disposable target and record the resolved package digest\n- Verify unexpected package upgrades are detected and require explicit reviewed version changes\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-006"
     ],
@@ -187,16 +188,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: Package and driver version pinning",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Install exactly pinned kernel, Mesa and driver packages in a disposable target and record the resolved package digest",
+      "Verify unexpected package upgrades are detected and require explicit reviewed version changes",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-008",
@@ -204,7 +206,7 @@
     "priority": "P1",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nInstaller and recovery image creation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nInstaller and recovery image creation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Build version-pinned installer and recovery media with reproducible manifest and integrity hashes\n- Prove a corrupt, wrong-board or unavailable recovery image fails closed before disk or boot mutation\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-004",
       "PLAT-007"
@@ -216,16 +218,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Installer and recovery image creation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Build version-pinned installer and recovery media with reproducible manifest and integrity hashes",
+      "Prove a corrupt, wrong-board or unavailable recovery image fails closed before disk or boot mutation",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PLAT-009",
@@ -233,7 +236,7 @@
     "priority": "P1",
     "workstream": "PLAT",
     "status": "planned",
-    "body": "## Objective\nReproducible release bundles with provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReproducible release bundles with provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Generate release bundle manifest containing source revisions, dependencies, integrity hashes and artifact inventory\n- Detect changed, missing or unsigned input artifact and refuse release promotion\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-007",
       "LAB-004"
@@ -245,16 +248,17 @@
     "scope_note": "Release provenance and reproducibility; SDK-010 artifact signing/release-channel policy",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reproducible release bundles with provenance",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Generate release bundle manifest containing source revisions, dependencies, integrity hashes and artifact inventory",
+      "Detect changed, missing or unsigned input artifact and refuse release promotion",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-001",
@@ -262,7 +266,7 @@
     "priority": "P0",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nStock RADV/Vulkan baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nStock RADV/Vulkan baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Record exact board fingerprint, kernel, Mesa, RADV and Vulkan API/device enumeration for stock configuration\n- Render a licensed synthetic reference scene and run a deterministic shader/compute fixture; compare output hashes and errors to expected results\n- Capture crash/fallback behavior and explicitly classify unsupported Vulkan paths rather than counting successful enumeration as GPU correctness\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002",
       "PWR-003"
@@ -292,7 +296,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nDXVK and VKD3D compatibility suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nDXVK and VKD3D compatibility suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run a selected licensed DXVK and VKD3D fixture suite at pinned driver/game/runtime revisions and compare image output and errors\n- Distinguish missing extensions, shader errors and GPU hangs; report fallback rather than generic compatibility\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-001"
     ],
@@ -303,16 +307,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: DXVK and VKD3D compatibility suite",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run a selected licensed DXVK and VKD3D fixture suite at pinned driver/game/runtime revisions and compare image output and errors",
+      "Distinguish missing extensions, shader errors and GPU hangs; report fallback rather than generic compatibility",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-003",
@@ -320,7 +325,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nShader and compute queue regression testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nShader and compute queue regression testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run deterministic Vulkan graphics/compute queue and shader fixtures against independent image/numerical reference outputs\n- Inject an unsupported extension or shader failure and ensure regression is surfaced rather than hidden\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-001"
     ],
@@ -331,16 +336,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Shader and compute queue regression testing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run deterministic Vulkan graphics/compute queue and shader fixtures against independent image/numerical reference outputs",
+      "Inject an unsupported extension or shader failure and ensure regression is surfaced rather than hidden",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-004",
@@ -348,7 +354,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nGPU memory reporting and allocation analysis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGPU memory reporting and allocation analysis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Measure Vulkan memory heaps, allocatable limits and workload allocation/eviction on a pinned stock board configuration\n- Compare reported sizes with real allocation behavior and preserve OOM/mismatch evidence\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-001"
     ],
@@ -359,16 +365,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: GPU memory reporting and allocation analysis",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Measure Vulkan memory heaps, allocatable limits and workload allocation/eviction on a pinned stock board configuration",
+      "Compare reported sizes with real allocation behavior and preserve OOM/mismatch evidence",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-005",
@@ -376,7 +383,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nGPU reset/hang recovery investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGPU reset/hang recovery investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Record a revision-pinned GPU fault-signature taxonomy, bounded detection and independent recovery preconditions\n- Do not inject physical hangs until L2 approval and verified independent recovery; missing recovery yields BLOCKED\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-004",
       "GPU-001",
@@ -389,16 +396,17 @@
     "scope_note": "AMDGPU reset implementation; CAP-011 firmware root cause; SDK-005 captures faults; COMP-005 ROCm-specific symptoms",
     "outcome_type": "research-finding",
     "acceptance": [
-      "Produce a reproducible evidence-backed finding for: GPU reset/hang recovery investigation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record a revision-pinned GPU fault-signature taxonomy, bounded detection and independent recovery preconditions",
+      "Do not inject physical hangs until L2 approval and verified independent recovery; missing recovery yields BLOCKED",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-006",
@@ -406,7 +414,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\n24–40 CU capability discovery and stability tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\n24–40 CU capability discovery and stability tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Compare stock and candidate harvested-CU configurations through permitted source analysis, followed by separately approved correctness and stability tests\n- Reject unlocked CU claims lacking validated shader output, thermal margins and demonstrated recovery\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-001",
       "PWR-007",
@@ -420,16 +428,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: 24–40 CU capability discovery and stability tests",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Compare stock and candidate harvested-CU configurations through permitted source analysis, followed by separately approved correctness and stability tests",
+      "Reject unlocked CU claims lacking validated shader output, thermal margins and demonstrated recovery",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-007",
@@ -437,7 +446,7 @@
     "priority": "P1",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nDisplayPort link, modes, audio and hotplug.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nDisplayPort link, modes, audio and hotplug.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Inventory actual DisplayPort adapter, display EDID and audio chain and test selected advertised modes and hotplug paths\n- Record unsupported mode, lost link or audio fallback with exact cable/adapter and driver revisions\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002"
     ],
@@ -448,16 +457,17 @@
     "scope_note": "Driver-level display signal/link; CAP-010 end-to-end adapter feature matrix; UX-002 TV configuration",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: DisplayPort link, modes, audio and hotplug",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Inventory actual DisplayPort adapter, display EDID and audio chain and test selected advertised modes and hotplug paths",
+      "Record unsupported mode, lost link or audio fallback with exact cable/adapter and driver revisions",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-008",
@@ -465,7 +475,7 @@
     "priority": "P2",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nFrame pacing and shader compilation profiling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nFrame pacing and shader compilation profiling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Record frame-time distribution, shader compilation stalls and driver versions for repeatable original workloads\n- Identify compilation/jitter regressions under controlled repeated runs; no average-FPS-only success claim\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-002",
       "PWR-004"
@@ -477,16 +487,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Frame pacing and shader compilation profiling",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Record frame-time distribution, shader compilation stalls and driver versions for repeatable original workloads",
+      "Identify compilation/jitter regressions under controlled repeated runs; no average-FPS-only success claim",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-009",
@@ -494,7 +505,7 @@
     "priority": "P2",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nUpscaling/advanced graphics compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nUpscaling/advanced graphics compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evaluate original upscaling and graphics fixtures for functional output, image similarity and GPU cost\n- Disable unsupported advanced features and document visual artifacts or driver errors\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-003"
     ],
@@ -505,16 +516,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Upscaling/advanced graphics compatibility",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Evaluate original upscaling and graphics fixtures for functional output, image similarity and GPU cost",
+      "Disable unsupported advanced features and document visual artifacts or driver errors",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "GPU-010",
@@ -522,7 +534,7 @@
     "priority": "P2",
     "workstream": "GPU",
     "status": "planned",
-    "body": "## Objective\nKernel/Mesa patch upstreaming.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nKernel/Mesa patch upstreaming.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Submit a reviewable minimized kernel/Mesa patch with commit ancestry, license compatibility and applicable tests\n- Prove upstream CI or explicit negative review is captured; no undocumented vendor-only modifications\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-003",
       "LAB-009"
@@ -534,16 +546,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Kernel/Mesa patch upstreaming",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Submit a reviewable minimized kernel/Mesa patch with commit ancestry, license compatibility and applicable tests",
+      "Prove upstream CI or explicit negative review is captured; no undocumented vendor-only modifications",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-001",
@@ -551,7 +564,7 @@
     "priority": "P0",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nReview and reproduce existing VCN findings.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReview and reproduce existing VCN findings.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Create revision-pinned primary-source references for each reported VCN initialization/decode attempt, including license and firmware prerequisites\n- Separate static source claims, runnable reproduction procedures, verified decoded frames and missing prerequisites in a confidence table\n- Record a reproducible no-go or evidence gap if upstream claims cannot be lawfully tested; do not assert VCN functionality\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-001"
     ],
@@ -580,7 +593,7 @@
     "priority": "P0",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nRecord board-specific media IP and harvest state.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRecord board-specific media IP and harvest state.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Record a source-graded board fingerprint and available stock PCI/media/firmware identifiers from a safe approved inventory\n- Contrast board-reported information with GenCAD/community claims and capture ambiguous or harvested capabilities as unresolved\n- Do not mark VCN decode/encode supported without an independently validated output fixture\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-001"
     ],
@@ -609,7 +622,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nEstablish safe VCN register tracing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nEstablish safe VCN register tracing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Document exact VCN register/source interfaces and a safe off-device trace-parser fixture before any actual register access\n- Reject privileged trace collection without L2 approval, signed scope and independent recovery\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-001",
       "MEDIA-002",
@@ -623,16 +636,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: Establish safe VCN register tracing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Document exact VCN register/source interfaces and a safe off-device trace-parser fixture before any actual register access",
+      "Reject privileged trace collection without L2 approval, signed scope and independent recovery",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-004",
@@ -640,7 +654,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nMap SMU power/clock/reset dependencies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nMap SMU power/clock/reset dependencies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Create a source-graded map of SMU, VCN, power, clock and reset prerequisites, tagged as verified or hypothetical\n- Demonstrate unknown command/clock descriptions cannot become allowed physical writes\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-001",
       "CAP-003"
@@ -652,16 +666,17 @@
     "scope_note": null,
     "outcome_type": "research-finding",
     "acceptance": [
-      "Produce a reproducible evidence-backed finding for: Map SMU power/clock/reset dependencies",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Create a source-graded map of SMU, VCN, power, clock and reset prerequisites, tagged as verified or hypothetical",
+      "Demonstrate unknown command/clock descriptions cannot become allowed physical writes",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-005",
@@ -669,7 +684,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nInvestigate remaining secondary gate.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nInvestigate remaining secondary gate.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Identify and test one falsifiable remaining VCN enablement gate with offline trace fixture and explicit expected response\n- Record a negative result if the gate is absent or undocumented; physical probing remains L2-gated\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-003",
       "MEDIA-004"
@@ -681,16 +696,17 @@
     "scope_note": null,
     "outcome_type": "research-finding",
     "acceptance": [
-      "Produce a reproducible evidence-backed finding for: Investigate remaining secondary gate",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Identify and test one falsifiable remaining VCN enablement gate with offline trace fixture and explicit expected response",
+      "Record a negative result if the gate is absent or undocumented; physical probing remains L2-gated",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-006",
@@ -698,7 +714,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nValidate firmware loading and engine initialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nValidate firmware loading and engine initialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Validate candidate VCN firmware load/initialization traces against versioned expected state transitions and source-legal inputs\n- Record missing firmware, initialization timeout or mismatched revision as blocked, not successful decode\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-005"
     ],
@@ -709,16 +725,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Validate firmware loading and engine initialization",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Validate candidate VCN firmware load/initialization traces against versioned expected state transitions and source-legal inputs",
+      "Record missing firmware, initialization timeout or mismatched revision as blocked, not successful decode",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-007",
@@ -726,7 +743,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nRing submission and response testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRing submission and response testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Build deterministic synthetic ring-command/response expectations with bounds, timeouts and output hashes\n- Reject malformed ring descriptors and escalate actual hardware submission only after verified recovery\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-006"
     ],
@@ -737,16 +754,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Ring submission and response testing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Build deterministic synthetic ring-command/response expectations with bounds, timeouts and output hashes",
+      "Reject malformed ring descriptors and escalate actual hardware submission only after verified recovery",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-008",
@@ -754,7 +772,7 @@
     "priority": "P1",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nFirst deterministic H.264 decode.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nFirst deterministic H.264 decode.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Decode an original/licensed H.264 reference bitstream and compare output frames/checksums with trusted software decoder\n- An invalid bitstream, decode error, or absent hardware engine must produce an explicit failed/blocked result\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-007"
     ],
@@ -765,16 +783,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: First deterministic H.264 decode",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Decode an original/licensed H.264 reference bitstream and compare output frames/checksums with trusted software decoder",
+      "An invalid bitstream, decode error, or absent hardware engine must produce an explicit failed/blocked result",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-009",
@@ -782,7 +801,7 @@
     "priority": "P2",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nVA-API integration and codec capability detection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nVA-API integration and codec capability detection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Expose codec/backend capabilities only after a decoded-frame reference passes and pin VA-API/FFmpeg versions\n- Unsupported or failed hardware decode must fall back without advertising VCN\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-008"
     ],
@@ -793,16 +812,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: VA-API integration and codec capability detection",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Expose codec/backend capabilities only after a decoded-frame reference passes and pin VA-API/FFmpeg versions",
+      "Unsupported or failed hardware decode must fall back without advertising VCN",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-010",
@@ -810,7 +830,7 @@
     "priority": "P2",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nVideo encoding investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nVideo encoding investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Inventory possible encode engine support and candidate paths from source and approved tests with codec/output proofs\n- An encode claim must fail absent valid encoded bitstream that decodes to expected frames\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-007"
     ],
@@ -821,16 +841,17 @@
     "scope_note": null,
     "outcome_type": "research-finding",
     "acceptance": [
-      "Produce a reproducible evidence-backed finding for: Video encoding investigation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Inventory possible encode engine support and candidate paths from source and approved tests with codec/output proofs",
+      "An encode claim must fail absent valid encoded bitstream that decodes to expected frames",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-011",
@@ -838,7 +859,7 @@
     "priority": "P2",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nFFmpeg, browser and streaming compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nFFmpeg, browser and streaming compatibility.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Exercise pinned FFmpeg, browser and streaming clients with permitted test content and record negotiated backend/codecs\n- Document mismatched codec negotiation, failed playback and software fallback without inventing acceleration\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-009"
     ],
@@ -849,16 +870,17 @@
     "scope_note": "VCN-backed application integration only; MEDIA2 owns non-VCN fallback streaming",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: FFmpeg, browser and streaming compatibility",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Exercise pinned FFmpeg, browser and streaming clients with permitted test content and record negotiated backend/codecs",
+      "Document mismatched codec negotiation, failed playback and software fallback without inventing acceleration",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "MEDIA-012",
@@ -866,7 +888,7 @@
     "priority": "P2",
     "workstream": "MEDIA",
     "status": "planned",
-    "body": "## Objective\nSustained media correctness and reliability.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSustained media correctness and reliability.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run bounded sustained licensed media fixtures logging decoded output correctness, memory, timestamps and thermal/power evidence\n- Stop and report corrupt frames, AV drift, driver hangs or sensor gaps rather than claiming sustained reliability\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "MEDIA-009",
       "PWR-007"
@@ -878,16 +900,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Sustained media correctness and reliability",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run bounded sustained licensed media fixtures logging decoded output correctness, memory, timestamps and thermal/power evidence",
+      "Stop and report corrupt frames, AV drift, driver hangs or sensor gaps rather than claiming sustained reliability",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-001",
@@ -895,7 +918,7 @@
     "priority": "P0",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nReproduce Vulkan llama.cpp inference.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReproduce Vulkan llama.cpp inference.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Pin llama.cpp source revision, Vulkan backend, model/license, prompt/seed, device configuration and runtime environment\n- Run an original or appropriately licensed deterministic inference fixture; check output consistency versus a CPU reference and record throughput/memory/thermals\n- Report errors, unsupported operations and fallback explicitly; GPU enumeration alone is not proof of functional inference\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-001"
     ],
@@ -924,7 +947,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nReproduce patched ROCm reference results.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReproduce patched ROCm reference results.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Pin ROCm patch set/toolchain/kernel and run a reference compute kernel with trusted CPU oracle on approved board\n- Treat an installed HIP runtime or successful enumeration without correct output as unverified\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "SDK-001",
       "PLAT-004"
@@ -936,16 +959,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reproduce patched ROCm reference results",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Pin ROCm patch set/toolchain/kernel and run a reference compute kernel with trusted CPU oracle on approved board",
+      "Treat an installed HIP runtime or successful enumeration without correct output as unverified",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-003",
@@ -953,7 +977,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nGPU arithmetic correctness suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGPU arithmetic correctness suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Compare original arithmetic/precision/reduction fixtures across CPU and selected GPU backends using declared tolerances\n- Preserve incorrect numeric outputs and device-loss errors instead of reporting only successful kernels\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-007"
     ],
@@ -964,16 +988,17 @@
     "scope_note": "GPU numerical test outcomes on hardware; SDK-003 owns reusable reference fixture library",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: GPU arithmetic correctness suite",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Compare original arithmetic/precision/reduction fixtures across CPU and selected GPU backends using declared tolerances",
+      "Preserve incorrect numeric outputs and device-loss errors instead of reporting only successful kernels",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-004",
@@ -981,7 +1006,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nMemory transfer and synchronization tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nMemory transfer and synchronization tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run deterministic upload/download, shared-memory and synchronization fixtures with bitwise expected data\n- Detect stale buffers, race signatures, fence timeouts and memory corruption across repeated runs\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-003"
     ],
@@ -992,16 +1017,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Memory transfer and synchronization tests",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run deterministic upload/download, shared-memory and synchronization fixtures with bitwise expected data",
+      "Detect stale buffers, race signatures, fence timeouts and memory corruption across repeated runs",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-005",
@@ -1009,7 +1035,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nROCm/AMDGPU crash and reset diagnosis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nROCm/AMDGPU crash and reset diagnosis.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Capture pinned ROCm/AMDGPU failure logs, driver identifiers and minimal reproducing inputs under independent recovery gates\n- Do not perform hang-prone probes if L2 approval or separate recovery is missing\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-002",
       "PLAT-004"
@@ -1021,16 +1047,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: ROCm/AMDGPU crash and reset diagnosis",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Capture pinned ROCm/AMDGPU failure logs, driver identifiers and minimal reproducing inputs under independent recovery gates",
+      "Do not perform hang-prone probes if L2 approval or separate recovery is missing",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-006",
@@ -1038,7 +1065,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nMemory exhaustion and recovery behavior.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nMemory exhaustion and recovery behavior.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Exercise bounded artificial memory pressure and document allocations, return codes, recovery time and post-fault correctness\n- Fail on OOM hangs, silent output corruption or inability to restore baseline\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-003"
     ],
@@ -1049,16 +1076,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Memory exhaustion and recovery behavior",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Exercise bounded artificial memory pressure and document allocations, return codes, recovery time and post-fault correctness",
+      "Fail on OOM hangs, silent output corruption or inability to restore baseline",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-007",
@@ -1066,7 +1094,7 @@
     "priority": "P1",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nQuantized LLM benchmark suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nQuantized LLM benchmark suite.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run selected licensed quantized-model fixtures with pinned weights, seed, precision, correctness oracle and memory use\n- Report numerically incorrect output, unsupported quant format or unstable thermal behavior as explicit failure\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-001",
       "COMP-003"
@@ -1078,16 +1106,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Quantized LLM benchmark suite",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run selected licensed quantized-model fixtures with pinned weights, seed, precision, correctness oracle and memory use",
+      "Report numerically incorrect output, unsupported quant format or unstable thermal behavior as explicit failure",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-008",
@@ -1095,7 +1124,7 @@
     "priority": "P2",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nHIP/PyTorch/rocBLAS integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nHIP/PyTorch/rocBLAS integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run HIP/PyTorch/rocBLAS smoke kernels under exact pinned toolchain and verified GPU capability with numeric references\n- Prove unsupported operations reject cleanly and do not silently fall back while claiming ROCm success\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-002",
       "COMP-003"
@@ -1107,16 +1136,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: HIP/PyTorch/rocBLAS integration",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run HIP/PyTorch/rocBLAS smoke kernels under exact pinned toolchain and verified GPU capability with numeric references",
+      "Prove unsupported operations reject cleanly and do not silently fall back while claiming ROCm success",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-009",
@@ -1124,7 +1154,7 @@
     "priority": "P2",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nVulkan/ROCm backend selection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nVulkan/ROCm backend selection.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Select Vulkan or ROCm backend only from versioned validated capability records and workload constraints\n- Force absent or failed backend and verify reversible fallback with no false acceleration status\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-001",
       "COMP-008"
@@ -1136,16 +1166,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Vulkan/ROCm backend selection",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Select Vulkan or ROCm backend only from versioned validated capability records and workload constraints",
+      "Force absent or failed backend and verify reversible fallback with no false acceleration status",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-010",
@@ -1153,7 +1184,7 @@
     "priority": "P2",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nNative kernel and inference optimizations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nNative kernel and inference optimizations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Benchmark one optimized original kernel against the pinned unoptimized baseline with correctness and power measurements\n- Reject performance gains that change results, violate thermal limits or require unreviewed firmware operations\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-007",
       "SDK-003"
@@ -1165,16 +1196,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Native kernel and inference optimizations",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Benchmark one optimized original kernel against the pinned unoptimized baseline with correctness and power measurements",
+      "Reject performance gains that change results, violate thermal limits or require unreviewed firmware operations",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-011",
@@ -1182,7 +1214,7 @@
     "priority": "P2",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nGPU profiler/debugger enablement.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGPU profiler/debugger enablement.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Identify profiler tools/counters actually exposed by a stock or approved driver and record overhead and provenance\n- Degrade to timestamp-based diagnosis when counters are absent instead of claiming full profiler support\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-003",
       "SDK-001"
@@ -1194,16 +1226,17 @@
     "scope_note": "Compute debugger integration; SDK-011 hardware performance-counter exploration",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: GPU profiler/debugger enablement",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Identify profiler tools/counters actually exposed by a stock or approved driver and record overhead and provenance",
+      "Degrade to timestamp-based diagnosis when counters are absent instead of claiming full profiler support",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "COMP-012",
@@ -1211,7 +1244,7 @@
     "priority": "P2",
     "workstream": "COMP",
     "status": "planned",
-    "body": "## Objective\nUpstream ROCm compatibility tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nUpstream ROCm compatibility tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Track upstream ROCm compatibility commits and produce a reproducible delta/patch lineage and license matrix\n- Document broken rebases or unsupported releases without automatically promoting experimental patches\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-002",
       "LAB-009"
@@ -1223,16 +1256,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Upstream ROCm compatibility tracking",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Track upstream ROCm compatibility commits and produce a reproducible delta/patch lineage and license matrix",
+      "Document broken rebases or unsupported releases without automatically promoting experimental patches",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-001",
@@ -1268,7 +1302,7 @@
     "priority": "P0",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nRead-only firmware backup and verification.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRead-only firmware backup and verification.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Describe a supervised non-invasive read-only firmware backup plan, exact chip alternatives and authorization before any access\n- When physical recovery and rights are established, produce two matching hashes plus acquisition metadata with no write commands; otherwise record BLOCKED\n- Store private raw images outside the public repository and demonstrate verified redacted/hash-only metadata export\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001"
     ],
@@ -1297,7 +1331,7 @@
     "priority": "P1",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nACPI CPU P-state/C-state validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nACPI CPU P-state/C-state validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Compare ACPI P-state/C-state tables and approved stock observations with expected CPU frequency/idle behavior\n- Detect incorrect state entry or wake failure with logs and restore conservative baseline\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001"
     ],
@@ -1308,16 +1342,17 @@
     "scope_note": "ACPI P/C-state validation; CAP-004 studies runtime behavior",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: ACPI CPU P-state/C-state validation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Compare ACPI P-state/C-state tables and approved stock observations with expected CPU frequency/idle behavior",
+      "Detect incorrect state entry or wake failure with logs and restore conservative baseline",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-004",
@@ -1325,7 +1360,7 @@
     "priority": "P1",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nIOMMU and SVM capability testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nIOMMU and SVM capability testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Enumerate IOMMU/SVM advertised features and validate bounded independent virtualization fixtures\n- Mark advertised-but-nonfunctional features unsupported for the tested revision\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001"
     ],
@@ -1336,16 +1371,17 @@
     "scope_note": "SVM/IOMMU low-level tests; CAP-009 capability evidence matrix",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: IOMMU and SVM capability testing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Enumerate IOMMU/SVM advertised features and validate bounded independent virtualization fixtures",
+      "Mark advertised-but-nonfunctional features unsupported for the tested revision",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-005",
@@ -1353,7 +1389,7 @@
     "priority": "P2",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nReversible CPU core-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReversible CPU core-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define the candidate CPU unlock source differences, approved exact scope and correctness/thermal comparisons versus stock\n- Never modify physical core limits without L2 clearance and independently demonstrated rollback\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001",
       "FW-010",
@@ -1367,16 +1403,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reversible CPU core-unlock testing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define the candidate CPU unlock source differences, approved exact scope and correctness/thermal comparisons versus stock",
+      "Never modify physical core limits without L2 clearance and independently demonstrated rollback",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-006",
@@ -1384,7 +1421,7 @@
     "priority": "P1",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nReversible GPU CU-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReversible GPU CU-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define the candidate GPU CU unlock source differences, approved exact scope and shader/thermal correctness comparisons versus stock\n- Reject unsafe or unstable unlocked operation and revert to verified stock configuration\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001",
       "FW-010",
@@ -1398,16 +1435,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reversible GPU CU-unlock testing",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define the candidate GPU CU unlock source differences, approved exact scope and shader/thermal correctness comparisons versus stock",
+      "Reject unsafe or unstable unlocked operation and revert to verified stock configuration",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-007",
@@ -1415,7 +1453,7 @@
     "priority": "P2",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nSleep, suspend and hibernation evaluation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSleep, suspend and hibernation evaluation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Measure sleep, suspend and resume behavior with timestamped logs and device/media restoration evidence\n- Identify stuck resume, lost audio/controller and unavailable recovery as failed—not supported—states\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-004",
       "FW-003"
@@ -1427,16 +1465,17 @@
     "scope_note": "Suspend/resume implementation validation; CAP-004 catalogs states",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Sleep, suspend and hibernation evaluation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Measure sleep, suspend and resume behavior with timestamped logs and device/media restoration evidence",
+      "Identify stuck resume, lost audio/controller and unavailable recovery as failed—not supported—states",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-008",
@@ -1444,7 +1483,7 @@
     "priority": "P2",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nACPI table correctness tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nACPI table correctness tests.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Validate ACPI table fields and checksums against versioned original expected/platform data\n- Surface malformed, absent, inconsistent or unsupported AML objects without applying unsafe firmware patches\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001"
     ],
@@ -1455,16 +1494,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: ACPI table correctness tests",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Validate ACPI table fields and checksums against versioned original expected/platform data",
+      "Surface malformed, absent, inconsistent or unsupported AML objects without applying unsafe firmware patches",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-009",
@@ -1472,7 +1512,7 @@
     "priority": "P3",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nSecure Boot and fTPM investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSecure Boot and fTPM investigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Document Secure Boot/fTPM advertised and independently working features with exact firmware revision\n- Do not infer protected identity or security properties from a menu flag or ACPI entry alone\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001"
     ],
@@ -1483,16 +1523,17 @@
     "scope_note": "Secure Boot and fTPM tests; CAP-009 evidence and policy",
     "outcome_type": "research-finding",
     "acceptance": [
-      "Produce a reproducible evidence-backed finding for: Secure Boot and fTPM investigation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Document Secure Boot/fTPM advertised and independently working features with exact firmware revision",
+      "Do not infer protected identity or security properties from a menu flag or ACPI entry alone",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-010",
@@ -1500,7 +1541,7 @@
     "priority": "P1",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nExternal SPI recovery procedure.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nExternal SPI recovery procedure.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Produce a hardware-revision-specific SPI recovery and backup plan with pin orientation, supply levels, independent apparatus and human approval\n- Do not attempt physical flash operations while chip identity, voltage, wiring or recovery prerequisites are unresolved\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-002"
     ],
@@ -1511,16 +1552,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: External SPI recovery procedure",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Produce a hardware-revision-specific SPI recovery and backup plan with pin orientation, supply levels, independent apparatus and human approval",
+      "Do not attempt physical flash operations while chip identity, voltage, wiring or recovery prerequisites are unresolved",
+      "Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "FW-011",
@@ -1528,7 +1570,7 @@
     "priority": "P3",
     "workstream": "FW",
     "status": "planned",
-    "body": "## Objective\nExperimental BIOS compatibility and provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nExperimental BIOS compatibility and provenance.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Document license-clean experimental BIOS sources, patch lineage, exact revision, recovery artifacts and L3 approval conditions\n- No unattended flash; unknown firmware ownership or missing independent backup is a hard no-go\n- Record human-operated L3 gate, board/firmware revision, rights, backup and independent physical recovery; no CI or agent execution\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-010",
       "LAB-006"
@@ -1540,16 +1582,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Experimental BIOS compatibility and provenance",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Document license-clean experimental BIOS sources, patch lineage, exact revision, recovery artifacts and L3 approval conditions",
+      "No unattended flash; unknown firmware ownership or missing independent backup is a hard no-go",
+      "Record human-operated L3 gate, board/firmware revision, rights, backup and independent physical recovery; no CI or agent execution"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-001",
@@ -1583,7 +1626,7 @@
     "priority": "P0",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nTemperature and fan sensor discovery.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nTemperature and fan sensor discovery.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Enumerate visible sensor names and values with source provenance, stock settings and current cooling configuration\n- Correlate available fan/temperature readings to verified components using safe attended tests; retain unknown mapping for unverified readings\n- If GDDR6 temperature is not observable, explicitly flag thermal coverage missing and prohibit stress assumptions\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002"
     ],
@@ -1612,7 +1655,7 @@
     "priority": "P0",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nConservative fixed-airflow safety baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nConservative fixed-airflow safety baseline.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Publish an attended fixed-airflow baseline with actual heatsink, fans, cabling, power source, and measured rail/cooling evidence\n- Define unambiguous abort conditions for fan stop, sensor loss, overtemperature or power anomalies before loaded workloads\n- Do not permit unattended stress or controller writes until the physical electrical/thermal safety gate is independently demonstrated\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-001"
     ],
@@ -1641,7 +1684,7 @@
     "priority": "P1",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nIdle and load power measurements.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nIdle and load power measurements.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Measure idle and bounded load wattage with specified instruments, calibration, fan state and thermal environment\n- Reject runs with untrusted supply readings, insufficient cooling or missing source conditions\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-002",
       "PWR-003"
@@ -1653,16 +1696,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Idle and load power measurements",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Measure idle and bounded load wattage with specified instruments, calibration, fan state and thermal environment",
+      "Reject runs with untrusted supply readings, insufficient cooling or missing source conditions",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-005",
@@ -1670,7 +1714,7 @@
     "priority": "P1",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nGPU governor integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGPU governor integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Implement a conservative measured governor candidate limited to stock documented controls and monitored guardrails\n- On any sensor loss or fault, demonstrate fallback to safe stock behavior rather than continued tuning\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-004"
     ],
@@ -1681,16 +1725,17 @@
     "scope_note": "Runtime GPU governor; CAP-008 firmware-integrated feasibility analysis",
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: GPU governor integration",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Implement a conservative measured governor candidate limited to stock documented controls and monitored guardrails",
+      "On any sensor loss or fault, demonstrate fallback to safe stock behavior rather than continued tuning",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-006",
@@ -1698,7 +1743,7 @@
     "priority": "P1",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nAdaptive fan curves with failsafe.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nAdaptive fan curves with failsafe.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Establish a board-specific fan sensor/PWM mapping and supervised fail-safe curve with known controller response\n- Reject fan write/curve changes if tach-to-output mapping or thermal coverage remains unknown\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-002",
       "PWR-003"
@@ -1710,16 +1755,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Adaptive fan curves with failsafe",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Establish a board-specific fan sensor/PWM mapping and supervised fail-safe curve with known controller response",
+      "Reject fan write/curve changes if tach-to-output mapping or thermal coverage remains unknown",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-007",
@@ -1727,7 +1773,7 @@
     "priority": "P1",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nThermal soak and throttling characterization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nThermal soak and throttling characterization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Execute an attended bounded thermal soak with calibrated sensors, explicit abort conditions and repeatable workload\n- Stop on thermal overshoot, fan failure or inaccessible GDDR6 temperature coverage and retain negative evidence\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-002",
       "PWR-003",
@@ -1740,16 +1786,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Thermal soak and throttling characterization",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Execute an attended bounded thermal soak with calibrated sensors, explicit abort conditions and repeatable workload",
+      "Stop on thermal overshoot, fan failure or inaccessible GDDR6 temperature coverage and retain negative evidence",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-008",
@@ -1757,7 +1804,7 @@
     "priority": "P2",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nStable performance-per-watt optimization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nStable performance-per-watt optimization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Compare repeatable performance-per-watt fixtures against verified stock at equal correctness/thermal conditions\n- Reject a tuning profile when gain is within noise or requires unsupported control and rollback\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-005",
       "PWR-007"
@@ -1769,16 +1816,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Stable performance-per-watt optimization",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Compare repeatable performance-per-watt fixtures against verified stock at equal correctness/thermal conditions",
+      "Reject a tuning profile when gain is within noise or requires unsupported control and rollback",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-009",
@@ -1786,7 +1834,7 @@
     "priority": "P1",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nCrash watchdog and recovery controller.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nCrash watchdog and recovery controller.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Design independent watchdog state machine with out-of-band telemetry, loss-of-heartbeat and recovery-step audit logs\n- Demonstrate synthetic failure/timeout and explicitly block unattended physical watchdog claims until hardware drill\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-004"
     ],
@@ -1797,16 +1845,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Crash watchdog and recovery controller",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Design independent watchdog state machine with out-of-band telemetry, loss-of-heartbeat and recovery-step audit logs",
+      "Demonstrate synthetic failure/timeout and explicitly block unattended physical watchdog claims until hardware drill",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "PWR-010",
@@ -1814,7 +1863,7 @@
     "priority": "P2",
     "workstream": "PWR",
     "status": "planned",
-    "body": "## Objective\nSustained overnight workload validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSustained overnight workload validation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define a supervised sustained-workload profile with verified cooling, authenticated safety telemetry and independent recovery\n- Do not permit an unattended overnight stress run without all independent recovery and sensor gates satisfied\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-007",
       "PWR-009"
@@ -1826,16 +1875,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Sustained overnight workload validation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define a supervised sustained-workload profile with verified cooling, authenticated safety telemetry and independent recovery",
+      "Do not permit an unattended overnight stress run without all independent recovery and sensor gates satisfied",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-001",
@@ -1843,7 +1893,7 @@
     "priority": "P0",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nSteam Big Picture boot and controller navigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSteam Big Picture boot and controller navigation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Boot a pinned stock Steam Big Picture environment and document Linux/session, GPU/display and controller identifiers\n- Complete a controller-only fixture covering launch, navigation, confirm/back and graceful exit, recording lost-focus and disconnect behavior\n- Show a reliable fall back to desktop/recovery if Big Picture fails; do not depend on experimental original console shell\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PLAT-002",
       "GPU-001"
@@ -1873,7 +1923,7 @@
     "priority": "P0",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nTV audio, resolution and refresh configuration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nTV audio, resolution and refresh configuration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Capture exact GPU/adapter/TV EDID chain, negotiated resolutions, refresh rates and audio sink identities\n- Test supported mode/audio selections plus hotplug/disconnect fallback with deterministic observed outputs\n- Reject unsupported HDR/VRR/DSC or refresh-rate claims without chain-level measurements\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-007"
     ],
@@ -1902,7 +1952,7 @@
     "priority": "P1",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nSafe gaming/quiet/compute profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSafe gaming/quiet/compute profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define stock-safe gaming, quiet and compute profile settings and run resource/fan regression fixtures under review\n- Show automatic fallback from unverified performance setting or sensor loss and avoid hardware writes through UI mode\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-005",
       "PWR-006",
@@ -1915,16 +1965,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Safe gaming/quiet/compute profiles",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Define stock-safe gaming, quiet and compute profile settings and run resource/fan regression fixtures under review",
+      "Show automatic fallback from unverified performance setting or sensor loss and avoid hardware writes through UI mode",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-004",
@@ -1932,7 +1983,7 @@
     "priority": "P1",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nMobile status and power controls.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nMobile status and power controls.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Render authenticated mock status, alerts and source-graded health evidence on a remote client with privacy filters\n- Reject unauthenticated power commands and avoid presenting sensor-missing telemetry as healthy\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-002",
       "PLAT-005"
@@ -1944,16 +1995,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Mobile status and power controls",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Render authenticated mock status, alerts and source-graded health evidence on a remote client with privacy filters",
+      "Reject unauthenticated power commands and avoid presenting sensor-missing telemetry as healthy",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-005",
@@ -1961,7 +2013,7 @@
     "priority": "P2",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nRemote AI inference API.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRemote AI inference API.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Expose one versioned inference request/response contract with source/permission controls and deterministic mock or approved GPU backend\n- Reject unauthorized inference jobs, missing hardware capability and resource-saturation conditions\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "COMP-001",
       "UX-004"
@@ -1973,16 +2025,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Remote AI inference API",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Expose one versioned inference request/response contract with source/permission controls and deterministic mock or approved GPU backend",
+      "Reject unauthorized inference jobs, missing hardware capability and resource-saturation conditions",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-006",
@@ -1990,7 +2043,7 @@
     "priority": "P2",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nController-first shutdown and standby.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nController-first shutdown and standby.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Exercise controller-only shutdown/standby intents against an isolated mock service and document real state gates\n- Reject unsafe shutdown during experiments or without verified service permissions and restore clear operator feedback\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "UX-001",
       "FW-007"
@@ -2002,16 +2055,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Controller-first shutdown and standby",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Exercise controller-only shutdown/standby intents against an isolated mock service and document real state gates",
+      "Reject unsafe shutdown during experiments or without verified service permissions and restore clear operator feedback",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-007",
@@ -2019,7 +2073,7 @@
     "priority": "P2",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nGame compatibility and per-title profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGame compatibility and per-title profiles.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Track a selected licensed game/fixture configuration with kernel/driver/profile/compatibility evidence and frame/error observations\n- Record game title unsupported or failing even if launch succeeds; no unsupported acceleration claim\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "GPU-002",
       "UX-001"
@@ -2031,16 +2085,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Game compatibility and per-title profiles",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Track a selected licensed game/fixture configuration with kernel/driver/profile/compatibility evidence and frame/error observations",
+      "Record game title unsupported or failing even if launch succeeds; no unsupported acceleration claim",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-008",
@@ -2048,7 +2103,7 @@
     "priority": "P1",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nExperiment interruption and resource scheduling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nExperiment interruption and resource scheduling.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Simulate concurrent experiment and foreground game/media resource requests with bounded priority/preemption rules\n- Guarantee foreground session or safe experiment cancellation on budget overrun and preserve evidence\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-002",
       "LAB-006",
@@ -2061,16 +2116,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Experiment interruption and resource scheduling",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Simulate concurrent experiment and foreground game/media resource requests with bounded priority/preemption rules",
+      "Guarantee foreground session or safe experiment cancellation on budget overrun and preserve evidence",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "UX-009",
@@ -2078,7 +2134,7 @@
     "priority": "P1",
     "workstream": "UX",
     "status": "planned",
-    "body": "## Objective\nSystem alerts and recovery messages.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSystem alerts and recovery messages.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Display source-graded fault, rollback and recovery messages using mock failure and disconnected-service fixtures\n- Do not mask unverified recovery or imply the UI independently restored hardware\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "UX-004",
       "LAB-004"
@@ -2090,16 +2146,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: System alerts and recovery messages",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Display source-graded fault, rollback and recovery messages using mock failure and disconnected-service fixtures",
+      "Do not mask unverified recovery or imply the UI independently restored hardware",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-001",
@@ -2107,7 +2164,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nOff-device agent development environment.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nOff-device agent development environment.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Provide pinned offline dev environment with clean-machine install, known tool versions, tests and no physical board dependency\n- Execute source parser, schema and synthetic simulator tests in isolated CI with no device access or firmware blobs\n- Demonstrate failure on malformed manifest/source fixture and document required developer secrets and their non-usage\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
@@ -2134,7 +2191,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nSecure on-device test worker.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nSecure on-device test worker.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Implement a headless, inert worker stub with explicit allowlisted request types and no direct shell/firmware/MMIO adapter\n- Test rejection of unknown commands, invalid/expired authorization, excessive runtime and simulation-to-hardware mode escalation\n- Keep on-board deployment blocked until a separate independently authenticated controller and physical recovery are demonstrated\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-003",
       "LAB-005"
@@ -2164,7 +2221,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nExperiment manifest schema.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nExperiment manifest schema.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Version experiment manifest schema and validate all example fixtures with JSON Schema Draft 2020-12\n- Reject unknown fields, unsupported scenarios, non-simulation targets, malformed permissions and invalid synthetic fault inputs\n- Preserve distinct expected criteria and observed/missing results for a synthetic failure instead of replaying expected success\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
@@ -2191,7 +2248,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nArtifact registry and immutable test logs.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nArtifact registry and immutable test logs.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Specify and test append-only content-addressed evidence records with source/manifest hashes, schema versions and event sequence\n- Detect tampered, duplicate, out-of-order or missing artifacts in offline negative fixtures; retain failed run history\n- Treat exclusive local file creation as a prototype only; signed/immutable remote storage remains not implemented until independently verified\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-003"
     ],
@@ -2220,7 +2277,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nAgent role and permission policies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nAgent role and permission policies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define independent actor/service scopes and operation allowlists covering L0–L3 without granting permission from a manifest field\n- Test forged approval IDs, UI mode switching, unknown operations and expired session scenarios against server-side rejection\n- No physical access until the runtime worker has least privilege, authenticated approval validation and demonstrable recovery prerequisites\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
     "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
@@ -2247,7 +2304,7 @@
     "priority": "P0",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nApproval workflow for high-risk operations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nApproval workflow for high-risk operations.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define a separate approver and manifest-binding protocol including target fingerprint, operation hash, expiry, risk and revocation\n- Use synthetic fixtures to prove replayed, forged, wrong-target, expired and self-approved requests cannot authorize sensitive operations\n- Maintain real L2/L3 execution disabled until independent recovery and physical controls are demonstrated\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-005",
       "LAB-003"
@@ -2277,7 +2334,7 @@
     "priority": "P1",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nBenchmark and correctness harness.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nBenchmark and correctness harness.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run a deterministic benchmark/correctness fixture with expected output hashes, tolerances and captured failure artifacts\n- Report false success on altered expected output or missing artifact as a test failure\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-003"
     ],
@@ -2288,16 +2345,17 @@
     "scope_note": "Own generic experiment correctness/benchmark harness; UX-018 covers UI semantic replay, snapshots, focus/accessibility fixtures, and UX-016 covers evidence visualization.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Benchmark and correctness harness",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Run a deterministic benchmark/correctness fixture with expected output hashes, tolerances and captured failure artifacts",
+      "Report false success on altered expected output or missing artifact as a test failure",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-008",
@@ -2305,7 +2363,7 @@
     "priority": "P1",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nAutonomous hypothesis/experiment cycle.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nAutonomous hypothesis/experiment cycle.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Execute an entirely synthetic agent hypothesis/manifest/proposed run/evaluation loop with complete review logs\n- Demonstrate the agent cannot self-approve privileged experiments or suppress failed outcomes\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-002",
       "LAB-004",
@@ -2318,16 +2376,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Autonomous hypothesis/experiment cycle",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Execute an entirely synthetic agent hypothesis/manifest/proposed run/evaluation loop with complete review logs",
+      "Demonstrate the agent cannot self-approve privileged experiments or suppress failed outcomes",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-009",
@@ -2335,7 +2394,7 @@
     "priority": "P1",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nGitHub issue, PR and upstream tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nGitHub issue, PR and upstream tracking.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Attach a reproducible source-pinned finding to the correct issue/PR and track upstream revision/decision\n- Reject duplicate, stale or unverified upstream claims without losing source provenance\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-001"
     ],
@@ -2346,16 +2405,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: GitHub issue, PR and upstream tracking",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Attach a reproducible source-pinned finding to the correct issue/PR and track upstream revision/decision",
+      "Reject duplicate, stale or unverified upstream claims without losing source provenance",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-010",
@@ -2363,7 +2423,7 @@
     "priority": "P1",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nRecovery watchdog integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRecovery watchdog integration.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Model watchdog loss, out-of-band recovery and timeout as independently logged state transitions\n- Do not claim successful physical recovery until separately attended drill and evidence are complete\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-002",
       "PLAT-004",
@@ -2376,16 +2436,17 @@
     "scope_note": null,
     "outcome_type": "implementation",
     "acceptance": [
-      "Produce a reproducible implementation with verification for: Recovery watchdog integration",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Model watchdog loss, out-of-band recovery and timeout as independently logged state transitions",
+      "Do not claim successful physical recovery until separately attended drill and evidence are complete",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-011",
@@ -2393,7 +2454,7 @@
     "priority": "P2",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nMulti-agent specialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nMulti-agent specialization.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Route independent synthetic tasks to specialized agents under least-privilege scopes and reproducible handoff artifacts\n- Reject unexpected tool access and preserve every agent decision and negative outcome\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-008"
     ],
@@ -2404,16 +2465,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Multi-agent specialization",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Route independent synthetic tasks to specialized agents under least-privilege scopes and reproducible handoff artifacts",
+      "Reject unexpected tool access and preserve every agent decision and negative outcome",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-012",
@@ -2421,7 +2483,7 @@
     "priority": "P2",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nRemote dashboard and conversational interface.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nRemote dashboard and conversational interface.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Show read-only synthetic run history and an authenticated mock conversational query across shared evidence API\n- Reject remote unauthorized mutation and guarantee reports preserve synthetic/physical origin labels\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-004",
       "LAB-008"
@@ -2433,16 +2495,17 @@
     "scope_note": "Remote dashboard/conversational client reuses PLAT-010 shared Rust API contracts and authoritative LAB experiment/evidence state. Do not duplicate the local workbench or policy engine; remote access remains separately authenticated.",
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Remote dashboard and conversational interface",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Show read-only synthetic run history and an authenticated mock conversational query across shared evidence API",
+      "Reject remote unauthorized mutation and guarantee reports preserve synthetic/physical origin labels",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "LAB-013",
@@ -2450,7 +2513,7 @@
     "priority": "P2",
     "workstream": "LAB",
     "status": "planned",
-    "body": "## Objective\nReproducibility reports and release automation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
+    "body": "## Objective\nReproducibility reports and release automation.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Generate a signed/provenance-ready reproducibility report and deterministic release decision from pinned mock artifacts\n- Reject promotion on missing tests, mismatched hashes, insufficient authorization or absent license review\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-004",
       "PLAT-009"
@@ -2462,16 +2525,17 @@
     "scope_note": null,
     "outcome_type": "validation",
     "acceptance": [
-      "Produce a reproducible test result for: Reproducibility reports and release automation",
-      "Record exact source/device revisions, observed results and limitations",
-      "Document regression, fallback or justified no-go decision where applicable"
+      "Generate a signed/provenance-ready reproducibility report and deterministic release decision from pinned mock artifacts",
+      "Reject promotion on missing tests, mismatched hashes, insufficient authorization or absent license review",
+      "Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet"
     ],
     "definition_of_done": [
       "Acceptance criteria evidenced by linked reproducible test or research report",
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "acceptance_revision": "2026-11-21 evidence-specific v1"
   },
   {
     "id": "CONSOLE-001",
