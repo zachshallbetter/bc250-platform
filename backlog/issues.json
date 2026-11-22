@@ -4968,5 +4968,125 @@
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
     ]
+  },
+  {
+    "id": "CAP-016",
+    "title": "Profile BIOS images offline: flash layout, setup menus and NVRAM decoding",
+    "priority": "P0",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-001"
+    ],
+    "objective": "Derive a schema-validated firmware profile from each BC-250 SPI image (AMD directories, UEFI modules, HII setup menus, setup-variable NVRAM, stock-to-modified diff) and serve a reviewed export in the synthetic workbench.",
+    "acceptance": [
+      "Profile stock and chipset-menu P3.00 images with exact SHA-256, extractor version and schema validation; every IFR default compared with stored NVRAM and mismatches reported, not hidden",
+      "Reproduce the published chipset-menu patch from the diff alone (AMITSE tab and Chipset REF3 to AMD CBS NBIO Common Options) and record unexplained structures such as unresolved StdDefaults GUID indices",
+      "Keep ROMs and complete profiles private; commit only exports without image NVRAM bytes, enforced by tests, and label the workbench panel as authentic configuration with hardware behavior unverified"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nDerive a schema-validated firmware profile from each BC-250 SPI image (AMD directories, UEFI modules, HII setup menus, setup-variable NVRAM, stock-to-modified diff) and serve a reviewed export in the synthetic workbench.\n\n## Dependencies\n- `CAP-001`\n\n## Acceptance criteria\n- [ ] Profile stock and chipset-menu P3.00 images with exact SHA-256, extractor version and schema validation; every IFR default compared with stored NVRAM and mismatches reported, not hidden\n- [ ] Reproduce the published chipset-menu patch from the diff alone (AMITSE tab and Chipset REF3 to AMD CBS NBIO Common Options) and record unexplained structures such as unresolved StdDefaults GUID indices\n- [ ] Keep ROMs and complete profiles private; commit only exports without image NVRAM bytes, enforced by tests, and label the workbench panel as authentic configuration with hardware behavior unverified\n\n## Risk and recovery\nOffline image analysis only. No flashing, SPI, SMU or PSP access and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Cloud workbench](../blob/main/docs/CLOUD-WORKBENCH.md#firmware-setup-model), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-016`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Offline image analysis and workbench integration only (PR #91). Board-side inventory stays with PLAT-001/FW-001 and capability interpretation with CAP-002; no setting is claimed to change hardware.",
+    "outcome_type": "implementation",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "CAP-017",
+    "title": "Inventory PSP, SMU and APCB entries in BC-250 BIOS images",
+    "priority": "P0",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-016"
+    ],
+    "objective": "Extend the firmware profile with every AMD PSP and BIOS directory entry: type, offset, size, hash, header version fields and signing/encryption flags, across all available BIOS revisions.",
+    "acceptance": [
+      "Record per-entry type, offset, size, SHA-256 and parsed header versions for P3.00 stock and modified, and for P2.00/P5.00 once their published hashes are matched",
+      "Cross-check SMU entries (types 0x08/0x12) against the community SMU reverse-engineering findings at a pinned revision, keeping its version claims source-qualified until reproduced",
+      "Never execute, emulate or commit extracted PSP/SMU/APCB binaries; unknown entry types and parse failures are recorded as UNKNOWN, not dropped"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nExtend the firmware profile with every AMD PSP and BIOS directory entry: type, offset, size, hash, header version fields and signing/encryption flags, across all available BIOS revisions.\n\n## Dependencies\n- `CAP-016`\n\n## Acceptance criteria\n- [ ] Record per-entry type, offset, size, SHA-256 and parsed header versions for P3.00 stock and modified, and for P2.00/P5.00 once their published hashes are matched\n- [ ] Cross-check SMU entries (types 0x08/0x12) against the community SMU reverse-engineering findings at a pinned revision, keeping its version claims source-qualified until reproduced\n- [ ] Never execute, emulate or commit extracted PSP/SMU/APCB binaries; unknown entry types and parse failures are recorded as UNKNOWN, not dropped\n\n## Risk and recovery\nOffline image analysis only. No flashing, SPI, SMU or PSP access and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Cloud workbench](../blob/main/docs/CLOUD-WORKBENCH.md#firmware-setup-model), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-017`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Inventory and metadata only. Decoding SMU message interfaces or APCB memory parameters into simulator behavior needs a separate ticket with its own evidence.",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "CAP-018",
+    "title": "Map setup settings to firmware consumers with graded evidence",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-016"
+    ],
+    "objective": "For selected AMD CBS and Setup questions, trace the stored variable offset to the module that reads it and the documented or observed platform effect, grading each link as code-found, documented, community-reported or measured.",
+    "acceptance": [
+      "Produce a schema-validated dependency record per question (IFR question, varstore GUID/offset, consuming module, claimed effect, evidence grade, source revision) starting with IOMMU/SVM, UMA size and memory clock",
+      "Compare decoded offsets with the community BIOS comparison project's real-board NVRAM findings at a pinned revision and report any disagreement",
+      "Keep every link without code or measurement evidence labeled HYPOTHESIS or SOURCE_CLAIMED; the workbench must not change simulated hardware state from an unverified link"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nFor selected AMD CBS and Setup questions, trace the stored variable offset to the module that reads it and the documented or observed platform effect, grading each link as code-found, documented, community-reported or measured.\n\n## Dependencies\n- `CAP-016`\n\n## Acceptance criteria\n- [ ] Produce a schema-validated dependency record per question (IFR question, varstore GUID/offset, consuming module, claimed effect, evidence grade, source revision) starting with IOMMU/SVM, UMA size and memory clock\n- [ ] Compare decoded offsets with the community BIOS comparison project's real-board NVRAM findings at a pinned revision and report any disagreement\n- [ ] Keep every link without code or measurement evidence labeled HYPOTHESIS or SOURCE_CLAIMED; the workbench must not change simulated hardware state from an unverified link\n\n## Risk and recovery\nOffline image analysis only. No flashing, SPI, SMU or PSP access and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Cloud workbench](../blob/main/docs/CLOUD-WORKBENCH.md#firmware-setup-model), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-018`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "Static analysis of image modules plus cited sources. Physical confirmation of an effect belongs to the owning FW/CAP hardware tickets (for example FW-004 for IOMMU).",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
+  },
+  {
+    "id": "CAP-019",
+    "title": "Extract NCT6686D initialization and fan tuning from BIOS modules",
+    "priority": "P1",
+    "workstream": "CAP",
+    "status": "planned",
+    "depends_on": [
+      "CAP-016"
+    ],
+    "objective": "Recover the register writes and configuration tables the BIOS applies to the Nuvoton Super I/O (NCT6686DPeiInit, FanTuningPei/Dxe, SioDxeInit) as a source-qualified model for the fan and watchdog simulation.",
+    "acceptance": [
+      "List each recovered register or table write with module, offset in the image, value and the setup question (if any) that selects it",
+      "Keep this BIOS-side initialization distinct from the Super I/O's own program in SIO1_R, which stays UNKNOWN until FW-001 obtains authorized evidence",
+      "Mark fan curves, thresholds and watchdog timing as source-derived and unverified; they must not be presented as safe operating limits"
+    ],
+    "risk_level": "L0",
+    "body": "## Outcome\nRecover the register writes and configuration tables the BIOS applies to the Nuvoton Super I/O (NCT6686DPeiInit, FanTuningPei/Dxe, SioDxeInit) as a source-qualified model for the fan and watchdog simulation.\n\n## Dependencies\n- `CAP-016`\n\n## Acceptance criteria\n- [ ] List each recovered register or table write with module, offset in the image, value and the setup question (if any) that selects it\n- [ ] Keep this BIOS-side initialization distinct from the Super I/O's own program in SIO1_R, which stays UNKNOWN until FW-001 obtains authorized evidence\n- [ ] Mark fan curves, thresholds and watchdog timing as source-derived and unverified; they must not be presented as safe operating limits\n\n## Risk and recovery\nOffline image analysis only. No flashing, SPI, SMU or PSP access and no redistribution of firmware binaries.\n\n## Reference\nSee [BIOS P3.00 findings](../blob/main/research/firmware/BIOS-P3.00.md), [Cloud workbench](../blob/main/docs/CLOUD-WORKBENCH.md#firmware-setup-model), [Evidence](../blob/main/docs/CAPABILITY-EVIDENCE.md), [Safety](../blob/main/docs/SAFETY.md).\n\nInternal ID: `CAP-019`.",
+    "safety_gate": "Analysis, schema, simulation and compilation only; hardware action requires separate approved manifest",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device baseline, standards and simulator",
+    "scope_note": "BIOS image analysis only; no SMBus, LPC or SIO register access. PWR owns real fan and thermal safety.",
+    "outcome_type": "research-finding",
+    "definition_of_done": [
+      "Acceptance criteria evidenced by linked reproducible test or research report",
+      "Source/version provenance and negative results documented",
+      "Risk classification reviewed before any hardware operation",
+      "Stable gaming environment unaffected or verified restored"
+    ],
+    "acceptance_revision": "2026-11-21 firmware-image v1"
   }
 ]

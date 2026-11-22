@@ -28,7 +28,7 @@ Each linked reference has four standardized sections: **part identification**, *
 
 | Category | What to obtain | Where / method | Availability or restriction |
 |---|---|---|---|
-| Main BIOS flash | Chip datasheet, physical marking/JEDEC ID, legally acquired platform firmware reference | [Macronix file](macronix-mx25l12872f.md), BIOS vendor or original machine backup via separately approved read-only method | Board contents not archived in this repository |
+| Main BIOS flash | Chip datasheet, physical marking/JEDEC ID, legally acquired platform firmware reference | [Macronix file](macronix-mx25l12872f.md), BIOS vendor or original machine backup via separately approved read-only method | Board contents not archived in this repository; community P3.00 images are profiled offline in [BIOS P3.00 findings](../firmware/BIOS-P3.00.md), which says nothing about what a given board holds |
 | Super I/O flash | Serial NOR documentation, Nuvoton controller specification and version evidence | [Macronix SIO flash](macronix-mx25v4035f.md) and [Nuvoton controller](nuvoton-nct6686d.md) | Executable firmware and controller programming remain unknown |
 | APU SMU / PSP | Revision-matched driver/firmware tables, independent disassembly notes and safe traces | [BC-250 research](https://github.com/lorek123/bc250-notes), [SMU reverse engineering](https://github.com/bc250-collective/amd_smu_reverse_engineering) | No authorized redistribution of proprietary blobs |
 | Power controllers | Datasheets, read-only telemetry capabilities, board-specific programmed defaults | [ISL69247](renesas-isl69247.md), [ISL95712](renesas-isl95712.md) and [ISL99360](renesas-isl99360.md) | PMBus access, calibration and write restrictions unverified |
