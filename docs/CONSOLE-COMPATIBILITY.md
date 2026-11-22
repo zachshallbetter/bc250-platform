@@ -59,3 +59,7 @@ Each gate may end in a documented no-go. Physical 16 GB RAM, reduced stock GPU C
 - Console UI must remain useful without PS5 runtime compatibility.
 
 See [ticket backlog](../backlog/issues.json), [safety policy](SAFETY.md), and [roadmap](ROADMAP.md).
+
+## Shared Rust UI and engineering-preview integration
+
+The optional original controller-first shell (CONSOLE-008) should consume the [shared Rust scene/input/UI platform](UI-PLATFORM.md) defined by UX-011/012/017 and visually validated by UX-018. Product scenes developed in the engineering workbench remain the same components when presented fullscreen; do **not** maintain a separate console-specific state/scene implementation. This decision does not replace Steam Big Picture, implement PS5 proprietary UI, or change the independent runtime research scope. Backend/media provenance and all LAB safety gates remain authoritative.
