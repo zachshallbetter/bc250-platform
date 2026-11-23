@@ -1,0 +1,172 @@
+"""Local QEMU lab (VIRT-009): disabled by default, refuses unpinned inputs, runs a fake QEMU end to end."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest import mock
+
+import qemu_lab
+
+HERE = Path(__file__).resolve().parent
+FAKE_QEMU = HERE / "fixtures" / "qemu" / "fake_qemu.py"
+HARNESS_PRESENT = qemu_lab.SMOKE_PATH.is_file()
+
+
+class DisabledTests(unittest.TestCase):
+    def test_off_without_the_switch(self):
+        lab = qemu_lab.QemuLab({})
+        self.assertFalse(lab.enabled)
+        self.assertIn("not available in this deployment", lab.reason)
+        status = lab.status()
+        self.assertIs(status["bc250_hardware"], False)
+        self.assertIsNone(status["engine"])
+        self.assertTrue(all(not e["available"] for e in status["experiments"]))
+        with self.assertRaises(qemu_lab.LabUnavailable):
+            lab.start("alpine_boot")
+
+    def test_off_when_harness_is_absent(self):
+        lab = qemu_lab.QemuLab({"BC250_QEMU_ENABLED": "1"}, smoke_path=Path("/nonexistent/qemu_smoke.py"))
+        self.assertFalse(lab.enabled)
+        self.assertIn("harness", lab.reason)
+
+    @unittest.skipUnless(HARNESS_PRESENT, "harness is not shipped in the deployed image")
+    def test_blocked_without_a_pinned_matching_image(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / "guest.iso"
+            image.write_bytes(b"not the pinned image")
+            cases = (
+                ({"BC250_QEMU_ENABLED": "1"}, None, "does not name an image"),
+                ({"BC250_QEMU_ENABLED": "1", "BC250_QEMU_IMAGE": str(image)}, "0" * 64, "does not match"),
+                ({"BC250_QEMU_ENABLED": "1", "BC250_QEMU_IMAGE": str(image),
+                  "BC250_QEMU_BINARY": "/nonexistent/qemu"}, hashlib.sha256(image.read_bytes()).hexdigest(),
+                 "not found"),
+            )
+            for env, sha, reason in cases:
+                with self.subTest(reason=reason):
+                    lab = qemu_lab.QemuLab(env, expected_image_sha256=sha)
+                    self.assertFalse(lab.enabled)
+                    self.assertIn(reason, lab.reason)
+
+    def test_repo_root_for_checkout_and_deployed_layouts(self):
+        self.assertEqual(qemu_lab.repo_root(Path("/app")), Path("/app"))
+        self.assertEqual(qemu_lab.repo_root(Path("/srv/x/apps/bc250-cloud/python")), Path("/srv/x"))
+        self.assertEqual(qemu_lab.repo_root(Path("/a/b/c/python")), Path("/a/b/c/python"))
+
+    def test_pinned_sha_comes_from_the_baseline_manifest(self):
+        if qemu_lab.BASELINE_PATH.is_file():
+            self.assertRegex(qemu_lab.pinned_image_sha256(), r"^[0-9a-f]{64}$")
+        self.assertIsNone(qemu_lab.pinned_image_sha256(Path("/nonexistent.json")))
+
+
+@unittest.skipUnless(HARNESS_PRESENT, "harness is not shipped in the deployed image")
+class FakeQemuTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.image = Path(self.tmp.name) / "guest.iso"
+        self.image.write_bytes(b"fake guest image")
+        self.argv = Path(self.tmp.name) / "argv.json"
+        self.env = {"BC250_QEMU_ENABLED": "1", "BC250_QEMU_IMAGE": str(self.image), "BC250_QEMU_BINARY": str(FAKE_QEMU)}
+        patcher = mock.patch.dict(os.environ, {"FAKE_QEMU_ARGV": str(self.argv), "FAKE_QEMU_MODE": "ok"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def lab(self):
+        lab = qemu_lab.QemuLab(self.env, expected_image_sha256=hashlib.sha256(self.image.read_bytes()).hexdigest())
+        self.assertTrue(lab.enabled, lab.reason)
+        return lab
+
+    def run_to_end(self, lab, experiment):
+        lab.start(experiment)
+        lab.wait(60)
+        return lab.run_view()["run"]
+
+    def test_boot_run_reports_stages_inventory_and_safe_command(self):
+        lab = self.lab()
+        status = lab.status()
+        self.assertEqual(status["engine"]["accelerator"], "tcg")
+        self.assertEqual(status["image"]["sha256"], hashlib.sha256(self.image.read_bytes()).hexdigest())
+        run = self.run_to_end(lab, "alpine_boot")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        self.assertEqual(run["inventory"]["kernel"], "6.0.0-fake")
+        self.assertEqual(run["inventory"]["pci"][0]["vendor"], "0x8086")
+        reached = {s["id"] for s in run["stages"] if s["reached"]}
+        self.assertEqual(reached, {"bootloader", "kernel_userspace", "login_prompt", "logged_in", "guest_script",
+                                   "script_complete", "powered_off"})
+        self.assertNotIn("\x1b", run["console"]["text"])
+        self.assertIn("real emulator output", run["console"]["source"])
+        args = json.loads(self.argv.read_text())
+        for flag in ("-snapshot", "-nodefaults"):
+            self.assertIn(flag, args)
+        self.assertEqual(args[args.index("-accel") + 1], "tcg")
+        self.assertEqual(args[args.index("-nic") + 1], "none")
+        self.assertEqual(run["command"][run["command"].index("-cdrom") + 1], "<image>")
+        view = lab.run_view()
+        self.assertIs(view["bc250_hardware"], False)
+        self.assertIs(view["replay_deterministic"], False)
+        self.assertEqual(view["evidence"]["verification"], "unverified")
+
+    def test_console_is_paged_by_offset(self):
+        lab = self.lab()
+        self.run_to_end(lab, "alpine_boot")
+        whole = lab.run_view()["run"]["console"]
+        later = lab.run_view(since=10)["run"]["console"]
+        self.assertEqual(later["text"], whole["text"][10:])
+        self.assertEqual(lab.run_view(since=10 ** 9)["run"]["console"]["text"], "")
+
+    def test_failures_are_reported_never_substituted(self):
+        for mode, failure in (("exit3", "qemu_exit_3"), ("hang", "timeout")):
+            with self.subTest(mode=mode), mock.patch.dict(os.environ, {"FAKE_QEMU_MODE": mode}), \
+                    mock.patch.object(qemu_lab, "RUN_TIMEOUT_SECONDS", 3):
+                run = self.run_to_end(self.lab(), "alpine_boot")
+                self.assertEqual(run["state"], "failed")
+                self.assertFalse(run["passed"])
+                self.assertIn(failure, run["failures"])
+                self.assertFalse(next(s for s in run["stages"] if s["id"] == "powered_off")["reached"])
+
+    def test_edu_trace_without_register_lines_fails(self):
+        lab = self.lab()
+        if lab.spike is None:
+            self.skipTest("tools/pci_spike.py not present")
+        lab.experiment_blocks.pop("edu_device_trace", None)
+
+        def fake_build(ops, out_dir):
+            (Path(out_dir) / "eduprobe").write_bytes(b"\x7fELF")
+            return "0" * 64
+
+        with mock.patch.object(lab.spike, "build_probe", fake_build):
+            run = self.run_to_end(lab, "edu_device_trace")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(run["edu_trace"]["enumeration"]["device"], "0x11e8")
+        self.assertTrue(run["edu_trace"]["operations"])
+        self.assertFalse(any(o["ok"] for o in run["edu_trace"]["operations"]))
+        self.assertTrue(all(r["issued_to_guest"] is False for r in run["edu_trace"]["rejected_requests"]))
+        args = json.loads(self.argv.read_text())
+        self.assertIn("edu", args)
+        self.assertNotIn(str(Path(self.tmp.name)), " ".join(run["command"]))
+
+    def test_one_run_at_a_time_and_allowlist_only(self):
+        lab = self.lab()
+        with mock.patch.dict(os.environ, {"FAKE_QEMU_MODE": "hang"}), mock.patch.object(qemu_lab, "RUN_TIMEOUT_SECONDS", 3):
+            lab.start("alpine_boot")
+            with self.assertRaises(qemu_lab.LabBusy):
+                lab.start("alpine_boot")
+            lab.wait(30)
+        for bad in ("../../bin/sh", "alpine_boot; rm -rf /", None, 1, ["alpine_boot"]):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                lab.start(bad)
+
+    def test_blocked_experiment_is_refused(self):
+        lab = qemu_lab.QemuLab(self.env, expected_image_sha256=hashlib.sha256(self.image.read_bytes()).hexdigest(),
+                               spike_path=Path("/nonexistent/pci_spike.py"))
+        self.assertTrue(lab.enabled)
+        edu = next(e for e in lab.status()["experiments"] if e["name"] == "edu_device_trace")
+        self.assertFalse(edu["available"])
+        with self.assertRaises(qemu_lab.LabUnavailable):
+            lab.start("edu_device_trace")
+
+
+if __name__ == "__main__":
+    unittest.main()

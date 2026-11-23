@@ -15,6 +15,7 @@ from socketserver import ThreadingMixIn
 from urllib.parse import parse_qs, urlsplit
 
 import firmware
+import qemu_lab
 import smu
 
 MODEL_VERSION = "python-control-v0.4"
@@ -132,6 +133,15 @@ SMU_MODEL_SHA = hashlib.sha256(smu.DEFAULT_MODEL_PATH.read_bytes()).hexdigest()
 SMU_STAGE = "smu-firmware-load"
 SMU_INTERFACES = ("if.driver_mailbox", "if.smu_q0")
 SMU_QUERY_PARAMS = frozenset(("interface",))
+# Local-only generic QEMU lab (VIRT-009). Off unless BC250_QEMU_ENABLED=1 and a pinned image are present;
+# the deployed image ships without the harness, so the lab reports itself unavailable there.
+QEMU_LAB = qemu_lab.QemuLab()
+LOOPBACK_CLIENTS = frozenset(("127.0.0.1", "::1", "::ffff:127.0.0.1"))
+
+
+def loopback_client(host: str) -> bool:
+    """QEMU runs may be started only from the machine running the lab."""
+    return host in LOOPBACK_CLIENTS
 
 
 def smu_citation() -> dict:
@@ -486,10 +496,28 @@ class Handler(BaseHTTPRequestHandler):
                              "physical_device_accessed": False})
         elif path.startswith("/v1/firmware/"):
             self.firmware_get(path.split("/")[3:])
+        elif path == "/v1/qemu":
+            self.reply(200, QEMU_LAB.status())
+        elif path == "/v1/qemu/run":
+            self.qemu_run_get(urlsplit(self.path).query)
         elif path == "/v1/smu" or path.startswith("/v1/smu/"):
             self.smu_get(path.split("/")[3:], urlsplit(self.path).query)
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
+
+    def qemu_run_get(self, query: str) -> None:
+        if not QEMU_LAB.enabled:
+            self.reply(503, {"error": QEMU_LAB.reason, "available": False, "label": qemu_lab.LABEL})
+            return
+        try:
+            params = parse_qs(query, keep_blank_values=True, max_num_fields=2)
+        except ValueError:
+            params = None
+        since = (params or {}).get("since", ["0"])
+        if params is None or set(params) - {"since"} or len(since) != 1 or not since[0].isdecimal():
+            self.reply(400, {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
+            return
+        self.reply(200, QEMU_LAB.run_view(int(since[0])))
 
     def smu_get(self, parts: list, query: str) -> None:
         try:
@@ -544,7 +572,7 @@ class Handler(BaseHTTPRequestHandler):
             if settings_model is None:
                 self.reply(404, {"error": "firmware profile not loaded", "mode": "MODEL_ONLY"})
                 return
-        elif path not in ("/v1/simulations", "/v1/scene/replay"):
+        elif path not in ("/v1/simulations", "/v1/scene/replay", "/v1/qemu/runs"):
             self.reply(404, {"error": "not found", "mode": "simulation"})
             return
         try:
@@ -559,6 +587,9 @@ class Handler(BaseHTTPRequestHandler):
                 self.reply(415, {"error": "application/json required", "mode": "simulation"})
                 return
             body = json.loads(self.rfile.read(length))
+            if path == "/v1/qemu/runs":
+                self.qemu_start(body)
+                return
             if settings_model is not None:
                 result = settings_model.apply_settings(body)
             else:
@@ -567,6 +598,20 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeError, json.JSONDecodeError) as error:
             self.reply(400, {"error": str(error), "mode": "simulation",
                              "authorized_hardware_operations": []})
+
+
+    def qemu_start(self, body: object) -> None:
+        if not isinstance(body, dict) or set(body) != {"experiment"}:
+            raise ValueError("QEMU runs accept only an experiment name")
+        if QEMU_LAB.enabled and not loopback_client(self.client_address[0]):
+            self.reply(403, {"error": "QEMU runs can be started only from this machine", "label": qemu_lab.LABEL})
+            return
+        try:
+            self.reply(202, QEMU_LAB.start(body["experiment"]))
+        except qemu_lab.LabUnavailable as error:
+            self.reply(503, {"error": str(error), "available": False, "label": qemu_lab.LABEL})
+        except qemu_lab.LabBusy as error:
+            self.reply(409, {"error": str(error), "label": qemu_lab.LABEL})
 
 
 def main() -> None:

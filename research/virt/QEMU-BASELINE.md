@@ -65,6 +65,10 @@ To reproduce the archive, run:
 python3 tools/qemu_smoke.py --image firmware-dumps/virt/alpine-virt-3.24.4-x86_64.iso --image-sha256 157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f --timeout 600 --log firmware-dumps/virt/logs/baseline.log --manifest <new file>
 ```
 
+## Workbench lab
+
+The cloud workbench runs this baseline, and the edu spike, from its local-only QEMU lab panel through the same harness ([Cloud workbench § Local QEMU lab](../../docs/CLOUD-WORKBENCH.md#local-qemu-lab-virt-009), VIRT-009). The public deployment cannot start it.
+
 ## Limits
 
 - This shows only that a generic x86-64 Linux guest boots on generic emulated hardware. It shows nothing about the BC-250, Robin, its BIOS, PSP or SMU.

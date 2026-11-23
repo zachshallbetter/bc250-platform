@@ -33,6 +33,9 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/smu/messages?interface={id}` | Public read | Message index (all, or one interface) with names, effect, hazards and grade summary |
 | `GET /v1/smu/messages/{interface}/{message_id}` | Public read | One message with argument/response shape, claims and linked disagreements |
 | `GET /v1/smu/disagreements` | Public read | Every recorded source disagreement with all positions |
+| `GET /v1/qemu` | Public read | Local QEMU lab status. On the public deployment: `enabled: false` and the reason ("not available in this deployment") |
+| `GET /v1/qemu/run?since={offset}` | Local only | Current run: serial console from an offset, boot stages, guest inventory, edu trace; 503 when the lab is off |
+| `POST /v1/qemu/runs` | Local only, loopback clients | Start one allowlisted experiment (`alpine_boot`, `edu_device_trace`); 409 while one runs, 503 when off |
 | `POST /v1/firmware/{label}/settings` | Public write to ephemeral computation | Apply up to 64 setup changes to a copy of the image's NVRAM under the menu's own rules; nothing persisted |
 
 The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.
@@ -119,6 +122,34 @@ An export keeps the menus, tabs, module and AMD-directory inventory metadata, de
 On the P3.00 images every IFR default matches the stored NVRAM byte (1,133 AmdSetup and 141 Setup questions, no mismatches), which checks the offset and width decoding. The stock-to-chipset-menu diff reproduces the community patch: AMITSE's third tab changes from Security (form 0x2714) to Chipset (0x2713), and Chipset's "GFX Configuration" reference now opens AMD CBS "NBIO Common Options" (form 0x7005). In the stock image the Setup page's Chipset reference sits under `suppress_if true`.
 
 The panel is labelled **authentic firmware configuration — hardware behavior unverified**. Matching defaults show that values were decoded correctly, not that a setting has its intended physical effect. The workbench evaluates conditions and stores changes exactly as the menu definition says; it does not model what AGESA, SMU or PSP code does with a stored value or whether this board honors it. [Setting dependencies](../research/firmware/SETTING-DEPENDENCIES.md#workbench) records which code reads selected values and what an integration would need. Tests use a wholly synthetic image (`tests/firmware_fixture.py`) and its profiles under `apps/bc250-cloud/python/fixtures/firmware/`.
+
+## Local QEMU lab (VIRT-009)
+
+A local-only panel boots a **generic QEMU q35 guest under TCG** (the pinned Alpine live ISO from [QEMU baseline](../research/virt/QEMU-BASELINE.md)) and shows its serial console live, the boot stages visible on serial, the guest's CPU/PCI/ACPI inventory and, for the second experiment, the [edu test-device trace](../research/virt/PCI-SPIKE.md). Every response and the panel say the guest is **not BC-250 hardware, not an AMD Robin APU and not BC-250 firmware**. Console text is real emulator output; runs are not replay-deterministic. Evidence is `derived_analysis` / `unverified` / L0.
+
+Run it from a checkout (QEMU and the verified image are needed; `edu_device_trace` also needs `llvm-mc` and `llvm-objcopy`):
+
+```bash
+BC250_QEMU_ENABLED=1 \
+BC250_QEMU_IMAGE=firmware-dumps/virt/alpine-virt-3.24.4-x86_64.iso \
+BC250_FIRMWARE_PROFILE_DIR=apps/bc250-cloud/python/profiles \
+PORT=8080 python3 apps/bc250-cloud/python/server.py
+```
+
+Then open `http://127.0.0.1:8080/` and choose **QEMU lab (local)**. `BC250_QEMU_BINARY` overrides the `qemu-system-x86_64` found on `PATH`.
+
+Threat model and controls (`apps/bc250-cloud/python/qemu_lab.py`, tests in `test_qemu_lab.py` and `test_server.py`):
+
+| Risk | Control |
+|---|---|
+| Public deployment starts QEMU | The image copies only `apps/bc250-cloud/python/`, so `tools/qemu_smoke.py` is absent and no QEMU is installed. The lab also needs `BC250_QEMU_ENABLED=1`. Run routes return 503 with "not available in this deployment" |
+| Request text reaches a command or the guest | Requests carry only an experiment name from a fixed allowlist. The harness builds the QEMU argument list itself (no shell) and types its own fixed guest scripts |
+| Arbitrary or private images (ROMs) | The image must match the SHA-256 pinned in `research/virt/qemu-baseline/generic-qemu-manifest.json`; anything else blocks the lab |
+| Host devices, network, persistence | TCG only, `-nodefaults`, `-nic none`, `-snapshot`, no passthrough. The edu probe drive is a read-only virtual FAT in a temporary directory |
+| Resource exhaustion | One run at a time (409 otherwise), 180 s timeout, console capped at 256 KiB and paged in 64 KiB chunks, runs only from loopback clients |
+| Missing QEMU, image or llvm | The lab or the experiment reports `blocked` with the reason. A failed or timed-out run is reported as failed and never replaced with a synthetic result |
+
+The panel does not change the synthetic `simulate()` traces, so `MODEL_VERSION` is unchanged.
 
 ## Next implementation
 
