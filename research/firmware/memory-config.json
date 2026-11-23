@@ -112,6 +112,18 @@
    "locator": "research/firmware/memory-config.json",
    "revision": "cap-022-model-0.3",
    "scope": "Inferences made by this model; grade is always hypothesis."
+  },
+  "bc250-p200-stock": {
+   "kind": "firmware_image",
+   "locator": "firmware-dumps/roms/BC250_2.00.bin (private, git-ignored)",
+   "revision": "ee6150dfed33bd05ea46063a352549416fdf3f45fa0e5edac2a68ef78d71083c",
+   "scope": "Stock P2.00 image, hash-verified against the community table; compared in research/firmware/BIOS-VERSIONS.md."
+  },
+  "bc250-p500-stock": {
+   "kind": "firmware_image",
+   "locator": "firmware-dumps/roms/Robin5.00 (private, git-ignored)",
+   "revision": "0d6f136cb120cf3b2de26d5c4d7f255604fdbf4b9442af5ba55419b95b89aa82",
+   "scope": "Stock P5.00 image, hash-verified against the community table; compared in research/firmware/BIOS-VERSIONS.md."
   }
  },
  "images": [
@@ -2143,6 +2155,18 @@
      "locator": "image offset 0xab10cc",
      "grade": "decoded",
      "statement": "PSPG entry 0x02 parameter 1: token 0x0002, 4-byte value 0x21112600."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "P2.00 and P5.00 APCB, PSPG entry 0x02",
+     "grade": "decoded",
+     "statement": "The same token holds 0x21110900 in P2.00 and 0x22040600 in P5.00, equal to each image's ABL header version (21.11.9.0, 22.4.6.0), as 0x21112600 equals P3.00's 21.11.26.0."
+    },
+    {
+     "source": "this-model",
+     "locator": "apcb.PSPG.0x02.0x0002",
+     "grade": "hypothesis",
+     "statement": "Across three versions the token tracks the ABL version, so it most likely records it; no code reading it was traced."
     }
    ]
   },
@@ -8803,6 +8827,12 @@
      "locator": "ABL1 0xa32e",
      "grade": "code_found",
      "statement": "MEM token 0x0717 is requested from the APCB getter by ABL1. What the ABL does with it is not examined."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "P2.00 and P5.00 APCB, MEMG entries 0x07 and 0x08",
+     "grade": "decoded",
+     "statement": "In the stock P2.00 and P5.00 images the same tokens 0x070B and 0x0717 also hold 1750."
     }
    ]
   },
@@ -8873,6 +8903,18 @@
      "locator": "ABL1 0xa066, ABL3 0x563a",
      "grade": "code_found",
      "statement": "MEM token 0x0712 is requested from the APCB getter by ABL1, ABL3. What the ABL does with it is not examined."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "P2.00 and P5.00 APCB, CBS entry 0x0D token 0x06",
+     "grade": "decoded",
+     "statement": "The stock P2.00 and P5.00 release images also set CBS entry 0x0D token 0x06 to 8192; MEM token 0x0712 is 8192 in all three versions."
+    },
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe CBS entry 0x0D token 0x06",
+     "grade": "code_found",
+     "statement": "CbsSetupDxe maps that token to 'UMA Frame buffer Size', whose IFR option with value 8192 reads '8G'. The P3.00 dump lacks the override because its APCB was rewritten from an all-Auto setup (BIOS-VERSIONS.md)."
     }
    ]
   },
@@ -8915,6 +8957,12 @@
      "locator": "ABL1 0xa184",
      "grade": "code_found",
      "statement": "MEM token 0x070d is requested from the APCB getter by ABL1. What the ABL does with it is not examined."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "P2.00 and P5.00 APCB, CBS entry 0x0D token 0x05",
+     "grade": "decoded",
+     "statement": "The P2.00 and P5.00 release images set CBS entry 0x0D token 0x05 ('UMA Mode' in CbsSetupDxe's map) to 1, the option 'UMA_SPECIFIED'."
     }
    ]
   },
@@ -9541,6 +9589,25 @@
     }
    ],
    "resolution": "Resolved in host code: the APCB library accepts parameter type 0x0F for group 0x1707 with tokens up to 0x162, and CbsSetupDxe writes this list with entry type 0x0F. Every token is linked to a CBS setup question (cbs_parameter_lists); what the ABL does with each is not examined."
+  },
+  {
+   "id": "cbs-0x0f-0x07-value",
+   "topic": "Does CBS type 0xF token 0x07 in the release images mean 'Stop on SPF error detect'?",
+   "positions": [
+    {
+     "source": "apcb-consumers",
+     "locator": "CbsSetupDxe type 0x0F list",
+     "grade": "code_found",
+     "statement": "CbsSetupDxe writes CBS type 0xF token 0x07 from 'Stop on SPF error detect' (AmdSetup offset 555), whose options are 0 (Stop), 1 (Continue) and 3 (Auto)."
+    },
+    {
+     "source": "apcb-decode",
+     "locator": "P2.00 and P5.00 APCB, CBS entry 0x0F",
+     "grade": "decoded",
+     "statement": "The P2.00 and P5.00 release images hold 255 for that token, which is none of those options."
+    }
+   ],
+   "resolution": "Unresolved. Either the build tool uses a different token numbering than CbsSetupDxe for this list, or the value is outside the question's options; neither is asserted."
   }
  ],
  "limitations": [

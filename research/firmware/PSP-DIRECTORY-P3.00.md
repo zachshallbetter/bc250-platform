@@ -126,7 +126,7 @@ None of this is verified on a board, and none of it decodes SMU messages.
 
 ## Not done
 
-- P2.00 and P5.00: **blocked**. No image is available to this project; their published hashes (`ee6150dfed33…`, `0d6f136cb120…`, as reported in BIOS-P3.00.md) have not been matched.
+- P2.00 and P5.00: obtained, hash-verified and inventoried; see [BIOS-VERSIONS.md](BIOS-VERSIONS.md). P2.00 shares every PSP entry with P3.00 except the ABLs (`21.11.9.0`). P5.00 brings SMU `0.58.7.1` (byte-identical to the community's `smu_fw_robin_5`), trusted OS, driver and debug unlock `.3`, and ABL `22.4.6.0`.
 - APCB (`0x60`) and BIOS (`0x62`) contents are hashed, not decoded. Decoding APCB memory parameters is out of CAP-017's scope.
 - The profiler verifies no signature, so its signed flags and key ids show only what the headers claim. In the PSPTool run, 15 entries are reported `verified` against keys found inside the image itself. That is not a check against a factory trust anchor.
 
