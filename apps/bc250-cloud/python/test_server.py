@@ -6,6 +6,7 @@ from pathlib import Path
 import tempfile
 from threading import Thread
 import unittest
+from unittest.mock import Mock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -383,6 +384,30 @@ class HttpTests(unittest.TestCase):
             self.assertTrue(server.loopback_client(host))
         for host in ("10.0.0.5", "192.168.1.20", "0.0.0.0", "", "127.0.0.2"):
             self.assertFalse(server.loopback_client(host))
+
+    def test_http_qemu_run_results_require_loopback_when_enabled(self):
+        lab = Mock(enabled=True)
+        lab.run_view.return_value = {"console": {"text": "synthetic serial output"}}
+        lab.report.return_value = {"inventory": {"arch": "synthetic"}}
+        with patch.object(server, "QEMU_LAB", lab):
+            with patch.object(server, "loopback_client", return_value=False):
+                for path in ("/v1/qemu/run?since=4", "/v1/qemu/report"):
+                    with self.subTest(path=path):
+                        with self.assertRaises(HTTPError) as err:
+                            self.get(path)
+                        with err.exception as response:
+                            self.assertEqual(response.code, 403)
+                            self.assertIn("only from this machine", json.loads(response.read())["error"])
+                lab.run_view.assert_not_called()
+                lab.report.assert_not_called()
+            for path, expected in (("/v1/qemu/run?since=4", lab.run_view.return_value),
+                                   ("/v1/qemu/report", lab.report.return_value)):
+                with self.subTest(path=path):
+                    status, _, body = self.get(path)
+                    self.assertEqual(status, 200)
+                    self.assertEqual(json.loads(body), expected)
+        lab.run_view.assert_called_once_with(4)
+        lab.report.assert_called_once_with()
 
     def test_http_simulation_and_scene_replay(self):
         with self.post("/v1/simulations", {"scenario": "fan_tach_loss"}) as response:

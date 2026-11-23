@@ -53,6 +53,9 @@ if "--version" in sys.argv:
     sys.exit(0)
 if mode == "silent_exit":
     sys.exit(3)
+if mode == "stderr_burst":
+    sys.stderr.write("early QEMU diagnostic\\n" + "x" * (1024 * 1024))
+    sys.stderr.flush()
 out.write("Synthetic boot\\r\\nsynth login: "); out.flush()
 if mode == "exit_after_prompt":
     sys.exit(0)
@@ -142,6 +145,16 @@ class FakeQemuTests(unittest.TestCase):
         result, code, log = self.run_mode("hang", timeout=3)
         self.assertEqual((code, result["passed"], result["failure"]), (1, False, "timeout"))
         self.assertIn("synth login:", log.read_text())
+
+    def test_stderr_burst_is_drained_and_retained_diagnostics_are_bounded(self):
+        result, code, log = self.run_mode("stderr_burst", timeout=3)
+        self.assertEqual((code, result["failure"]), (0, None))
+        serial, diagnostics = log.read_text().split("\n--- qemu stderr ---\n")
+        self.assertIn("synth login:", serial)
+        retained, trailer = diagnostics.split("\n--- qemu stderr truncated ---\n")
+        self.assertTrue(retained.startswith("early QEMU diagnostic\n"))
+        self.assertEqual(len(retained.encode()), SMOKE.MAX_STDERR_BYTES)
+        self.assertEqual(trailer, "")
 
     def test_early_exit_is_a_failure(self):
         result, code, _ = self.run_mode("silent_exit")

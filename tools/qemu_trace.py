@@ -152,6 +152,7 @@ def compare(expected, observed):
 
 # --------------------------------------------------------------------------- fixture checks
 FIXTURE_KEYS = {"id", "kind", "register", "offset", "width", "value", "expect"}
+NO_PREFLIGHT = object()
 
 
 def check_fixture(reg_map, fixture):
@@ -226,17 +227,22 @@ def capture(qemu, image, timeout, workdir, ops, include_device=True):
             "boot": {k: result[k] for k in ("passed", "failure", "duration_seconds", "timeout_seconds")}}
 
 
-def replay(qemu, image, timeout, runs=2, include_device=True, fixture=None):
-    """Check the fixture, run it ``runs`` times and compare. Returns the trace document and its pass flag."""
+def replay(qemu, image, timeout, runs=2, include_device=True, fixture=NO_PREFLIGHT):
+    """Replay the built-in edu plan. A supplied fixture is used only for preflight validation."""
     reg_map = SPIKE.load_map()
-    pre = check_fixture(reg_map, fixture) if fixture is not None else []
+    pre, preflight = [], "not_requested"
+    if fixture is not NO_PREFLIGHT:
+        pre = check_fixture(reg_map, fixture)
+        preflight = "refused" if pre else "accepted"
     doc = {"schema_version": "0.1", "trace_kind": "bc250_bus_trace_replay", "issue": "VIRT-005", "label": LABEL,
-           "tool": dict(TOOL), "trace_events": list(TRACE_EVENTS), "runs": [], "diagnostics": list(pre)}
+           "tool": dict(TOOL), "trace_events": list(TRACE_EVENTS), "runs": [], "diagnostics": list(pre),
+           "fixture_preflight": preflight, "operation_ids": []}
     if pre:
         doc.update(passed=False, normalized_hash=None, version_hashes=version_hashes(qemu, image, None, run_binary=False),
                    comparison=[], limitations=["Fixture refused before any run; no QEMU process was started."])
         return doc
     ops = SPIKE.plan(reg_map)
+    doc["operation_ids"] = [op["id"] for op in ops]
     expected = expected_mmio(ops)
     records = []
     for _ in range(runs):
@@ -267,7 +273,8 @@ def main(argv=None):
     parser.add_argument("--qemu", default=shutil.which("qemu-system-x86_64"))
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--runs", type=int, default=2)
-    parser.add_argument("--fixture", type=Path, help="JSON list of requests to check before running")
+    parser.add_argument("--preflight-fixture", "--fixture", type=Path,
+                        help="validate a JSON request list only; QEMU always runs the built-in edu plan")
     parser.add_argument("--omit-device", action="store_true", help="regression case: boot without the test device")
     parser.add_argument("--output", type=Path, help="new trace file to create (never overwritten)")
     args = parser.parse_args(argv)
@@ -277,9 +284,10 @@ def main(argv=None):
         parser.error("runs must be 1-5 and timeout 30-3600 seconds")
     if SPIKE.SMOKE.sha256_file(args.image) != args.image_sha256.lower():
         parser.error("image SHA-256 does not match --image-sha256")
-    fixture = json.loads(args.fixture.read_text(encoding="utf-8")) if args.fixture else None
+    fixture = json.loads(args.preflight_fixture.read_text(encoding="utf-8")) if args.preflight_fixture else NO_PREFLIGHT
     doc = replay(args.qemu, args.image, args.timeout, args.runs, not args.omit_device, fixture)
     print(json.dumps({"passed": doc["passed"], "normalized_hash": doc["normalized_hash"],
+                      "fixture_preflight": doc["fixture_preflight"], "operation_ids": doc["operation_ids"],
                       "diagnostics": [d["code"] for d in doc["diagnostics"]]}, indent=1))
     if args.output:
         with open(args.output, "x", encoding="utf-8") as handle:

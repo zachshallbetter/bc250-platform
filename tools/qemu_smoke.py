@@ -36,6 +36,7 @@ INVENTORY = (
     "printf '@@%s@@\\n' BC250-SMOKE-END"
 )
 DEFAULT_TIMEOUT = 600
+MAX_STDERR_BYTES = 64 * 1024
 
 
 def sha256_file(path):
@@ -119,12 +120,15 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
     command = qemu_command(qemu, image, extra_args=extra_args)
     started = clock()
     session = session or SerialSession()
-    reason, stderr = None, ""
+    reason = None
+    stderr = bytearray()
+    stderr_truncated = False
     # The context manager closes all three pipes and reaps the process on every exit path,
     # including an exception raised while driving the session.
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc, \
             selectors.DefaultSelector() as selector:
         selector.register(proc.stdout, selectors.EVENT_READ)
+        selector.register(proc.stderr, selectors.EVENT_READ)
         try:
             while True:
                 remaining = timeout - (clock() - started)
@@ -137,6 +141,11 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
                     chunk = os.read(key.fileobj.fileno(), 4096)
                     if not chunk:
                         selector.unregister(key.fileobj)
+                        continue
+                    if key.fileobj is proc.stderr:
+                        available = MAX_STDERR_BYTES - len(stderr)
+                        stderr.extend(chunk[:available])
+                        stderr_truncated |= len(chunk) > available
                         continue
                     reply = session.feed(chunk.decode("utf-8", "replace"))
                     if reply and proc.stdin:
@@ -151,7 +160,6 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
             if proc.poll() is None:
                 proc.kill()
                 proc.wait(timeout=30)
-            stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
             if proc.stdin:
                 try:
                     proc.stdin.close()
@@ -159,7 +167,10 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
                     pass
     duration = round(clock() - started, 1)
     Path(log_path).parent.mkdir(parents=True, exist_ok=True)
-    Path(log_path).write_text(session.buffer + ("\n--- qemu stderr ---\n" + stderr if stderr else ""),
+    diagnostics = stderr.decode("utf-8", "replace")
+    if stderr_truncated:
+        diagnostics += "\n--- qemu stderr truncated ---\n"
+    Path(log_path).write_text(session.buffer + ("\n--- qemu stderr ---\n" + diagnostics if diagnostics else ""),
                               encoding="utf-8")
     if reason is None:
         if not session.boot_marker:

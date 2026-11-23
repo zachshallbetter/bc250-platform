@@ -143,7 +143,7 @@ LOOPBACK_CLIENTS = frozenset(("127.0.0.1", "::1", "::ffff:127.0.0.1"))
 
 
 def loopback_client(host: str) -> bool:
-    """QEMU runs may be started only from the machine running the lab."""
+    """QEMU runs may be started and inspected only on the machine running the lab."""
     return host in LOOPBACK_CLIENTS
 
 
@@ -512,9 +512,17 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
 
-    def qemu_report_get(self) -> None:
+    def qemu_results_allowed(self) -> bool:
         if not QEMU_LAB.enabled:
             self.reply(503, {"error": QEMU_LAB.reason, "available": False, "label": qemu_lab.LABEL})
+            return False
+        if not loopback_client(self.client_address[0]):
+            self.reply(403, {"error": "QEMU runs can be inspected only from this machine", "label": qemu_lab.LABEL})
+            return False
+        return True
+
+    def qemu_report_get(self) -> None:
+        if not self.qemu_results_allowed():
             return
         report = QEMU_LAB.report()
         if report is None:
@@ -523,8 +531,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, report)
 
     def qemu_run_get(self, query: str) -> None:
-        if not QEMU_LAB.enabled:
-            self.reply(503, {"error": QEMU_LAB.reason, "available": False, "label": qemu_lab.LABEL})
+        if not self.qemu_results_allowed():
             return
         try:
             params = parse_qs(query, keep_blank_values=True, max_num_fields=2)

@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 
@@ -134,11 +135,30 @@ class FixtureTests(unittest.TestCase):
             qemu.chmod(qemu.stat().st_mode | stat.S_IXUSR)
             image = Path(tmp) / "image.iso"
             image.write_bytes(b"synthetic")
-            doc = TRACE.replay(str(qemu), image, 30, fixture=[{"kind": "write", "offset": 96, "width": 4}])
-            self.assertFalse(doc["passed"])
-            self.assertEqual(doc["runs"], [])
-            self.assertFalse((Path(tmp) / "started.txt").exists())
-            self.assertEqual(errors(doc), [])
+            for fixture in ([{"kind": "write", "offset": 96, "width": 4}], None):
+                with self.subTest(fixture=fixture):
+                    doc = TRACE.replay(str(qemu), image, 30, fixture=fixture)
+                    self.assertFalse(doc["passed"])
+                    self.assertEqual(doc["fixture_preflight"], "refused")
+                    self.assertEqual(doc["operation_ids"], [])
+                    self.assertEqual(doc["runs"], [])
+                    self.assertFalse((Path(tmp) / "started.txt").exists())
+                    self.assertEqual(errors(doc), [])
+
+    def test_accepted_preflight_reports_the_actual_builtin_sequence(self):
+        fixture = [{"id": "preflight-read", "kind": "read", "register": "edu.irq_status", "width": 4}]
+        events = [{**row, "source": "qemu_trace", "status": "observed"} for row in TRACE.expected_mmio(OPS)]
+        record = {"events": events, "hash": TRACE.trace_hash(events), "boot": {}, "diagnostics": [], "probe_sha": None}
+        pins = json.loads((ARCHIVE / "edu-replay.json").read_text())["version_hashes"]
+        with patch.object(TRACE, "capture", return_value=record) as capture, \
+                patch.object(TRACE, "version_hashes", return_value=pins):
+            doc = TRACE.replay("unused", "unused", 30, fixture=fixture)
+        self.assertTrue(doc["passed"], doc["diagnostics"])
+        self.assertEqual(doc["fixture_preflight"], "accepted")
+        self.assertEqual(doc["operation_ids"], [op["id"] for op in OPS])
+        self.assertEqual([call.args[4] for call in capture.call_args_list], [OPS, OPS])
+        self.assertNotIn(fixture[0]["id"], doc["operation_ids"])
+        self.assertEqual(errors(doc), [])
 
 
 @unittest.skipUnless(TRACE.SPIKE.find_llvm_tool("llvm-mc") and TRACE.SPIKE.find_llvm_tool("llvm-objcopy"),

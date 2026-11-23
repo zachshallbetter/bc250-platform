@@ -35,9 +35,9 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/smu/disagreements` | Public read | Every recorded source disagreement with all positions |
 | `GET /v1/fidelity` | Public read | Virtual Robin fidelity gates (VIRT-010): levels L1–L4, gates with pinned evidence links, reporting categories, go/no-go milestones and the recorded negative experiments, from a bundled copy of `research/virt/fidelity-gates.json`; no 1:1, cycle-accurate or hardware-fidelity claim |
 | `GET /v1/qemu` | Public read | Local QEMU lab status. On the public deployment: `enabled: false` and the reason ("not available in this deployment") |
-| `GET /v1/qemu/run?since={offset}` | Local only | Current run: serial console from an offset, boot stages, guest inventory, edu trace; 503 when the lab is off |
+| `GET /v1/qemu/run?since={offset}` | Local only, loopback clients | Current run: serial console from an offset, boot stages, guest inventory, edu trace. Returns 503 when the lab is off and 403 for non-loopback clients when enabled |
 | `POST /v1/qemu/runs` | Local only, loopback clients | Start one allowlisted experiment (`alpine_boot`, `edu_device_trace`); 409 while one runs, 503 when off |
-| `GET /v1/qemu/report` | Local only | Emulator-run report of the last finished run ([`emulator-run.schema.json`](../schemas/emulator-run.schema.json)); 404 before one finishes, 503 when the lab is off |
+| `GET /v1/qemu/report` | Local only, loopback clients | Emulator-run report of the last finished run ([`emulator-run.schema.json`](../schemas/emulator-run.schema.json)). Returns 404 before one finishes, 503 when the lab is off, and 403 for non-loopback clients when enabled |
 | `POST /v1/firmware/{label}/settings` | Public write to ephemeral computation | Apply up to 64 setup changes to a copy of the image's NVRAM under the menu's own rules; nothing persisted |
 
 The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.

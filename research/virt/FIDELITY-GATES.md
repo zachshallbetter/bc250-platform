@@ -40,6 +40,8 @@ Every gate lists the evidence it needs. A met or partial gate links merged artif
 
 G3.2 and G3.4 link their feasibility reports as the negative finding behind the status, not as evidence of being met.
 
+To mark G3.6 met, link artifacts of kinds `calibration_samples` and `held_out_validation` with separate paths and SHA-256 digests and the same commissioned board's `board_fingerprint`. Evidence review still checks the underlying samples and verifies that the held-out data was reserved for validation.
+
 ## Reporting categories (kept separate)
 
 | Category | Status | Evidence |

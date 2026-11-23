@@ -86,6 +86,28 @@ class RefusalTests(unittest.TestCase):
             with self.subTest(mutate=mutate.__name__):
                 self.refused(mutate)
 
+    def test_calibration_gate_requires_distinct_datasets_from_one_board(self):
+        doc = copy.deepcopy(DOC)
+        gate = next(g for level in doc["levels"] for g in level["gates"] if g["id"] == "G3.6")
+        calibration = {"kind": "calibration_samples", "path": "synthetic/calibration.json",
+                       "sha256": "a" * 64, "board_fingerprint": "fixture-board"}
+        validation = {"kind": "held_out_validation", "path": "synthetic/validation.json",
+                      "sha256": "b" * 64, "board_fingerprint": "fixture-board"}
+        doc["artifacts"].update(sample={"kind": "physical_observation"}, calibration=calibration,
+                                validation=validation)
+        gate.update(status="met", evidence=["sample"])
+        with self.assertRaisesRegex(fidelity.FidelityError, "G3.6: missing pinned physical evidence"):
+            fidelity.validate(doc, RECORDS)
+
+        gate["evidence"] = ["calibration", "validation"]
+        self.assertIs(fidelity.validate(doc, RECORDS), doc)
+        for override in ({"sha256": calibration["sha256"]}, {"path": calibration["path"]},
+                         {"board_fingerprint": "other-fixture-board"}):
+            with self.subTest(override=override):
+                doc["artifacts"]["validation"] = {**validation, **override}
+                with self.assertRaisesRegex(fidelity.FidelityError, "G3.6: .*distinct physical datasets"):
+                    fidelity.validate(doc, RECORDS)
+
     def test_tampered_or_missing_negative_record_is_refused(self):
         name = next(iter(RECORDS))
         self.refused(records={**RECORDS, name: RECORDS[name] + b" "})
