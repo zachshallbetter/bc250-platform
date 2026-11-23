@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-21",
-  "repository_base": "2173ff900842adef3b9cf6ea34b29f6eccc69bbc",
+  "as_of": "2026-11-22",
+  "repository_base": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
   "bios_profile_head": "0477793eae2611c202d0e464c11cecff0a920b06",
   "board_physically_validated": false,
   "sources": {
@@ -366,6 +366,104 @@
       "inspection": "source_and_private_artifacts_inspected",
       "license_status": "Private repository research. Firmware bytes excluded.",
       "scope": "Extractor 0.2 and PSPTool cross-check. Independently compared the three xHCI wrapper boundaries and version bytes against both local images."
+    },
+    "cap-017-psp-directory": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/PSP-DIRECTORY-P3.00.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-017 PSP/BHD directory inventory with PSPTool cross-check; names BHD 0x63 APOB_NV_COPY."
+    },
+    "cap-018-setting-deps": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/SETTING-DEPENDENCIES.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-018 setting-to-consumer trace: AmdSetup/Setup offsets, IDS NV ids, PCD tokens and first readers."
+    },
+    "cap-019-nct6686d": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/NCT6686D-BIOS-INIT.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-019 static recovery of BIOS-side NCT6686D init, EC window writes and Setup-selected fan curves."
+    },
+    "cap-020-smu-model": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/SMU-MODEL.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-020 source-graded SMU message/metrics model; no SMU access or firmware execution."
+    },
+    "cap-021-psp-boot-chain": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/PSP-BOOT-CHAIN.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-021 PSP boot-chain stage graph with graded edges and unknown edges."
+    },
+    "cap-022-apcb-memory": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/APCB-MEMORY-P3.00.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "CAP-022 APCB token decode and source-qualified GDDR6 model; records the 0x63 naming disagreement."
+    },
+    "virt-001-qemu-baseline": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/QEMU-BASELINE.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-001 generic QEMU guest baseline."
+    },
+    "virt-002-robin-contract": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/ROBIN-DEVICE-CONTRACT.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-002 provenance-graded Robin device contract and QEMU reconciliation."
+    },
+    "virt-003-pci-spike": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/PCI-SPIKE.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-003 generic PCI/MMIO test-device spike."
+    },
+    "virt-004-boot-feasibility": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/BOOT-FEASIBILITY.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-004 boot-stage feasibility: runnable-isolated, blocked and unsupported stages."
+    },
+    "virt-006-gfx1013": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/GFX1013-FEASIBILITY.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-006 gfx1013 offline source study."
+    },
+    "virt-008-peripheral-map": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/virt/PERIPHERAL-MAP.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-008 virtual peripheral matrix, dependency graph and unresolved conflicts."
+    },
+    "virt-011-nct6686d-exec": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/VIRT-011-NCT6686D-EXEC.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-011 sandboxed execution of NCT6686DPeiInit against declared models."
+    },
+    "virt-012-fantuning-exec": {
+      "url": "https://github.com/zachshallbetter/bc250-platform/blob/50a238a6baf973ffbdf1b258e305ad00fbabd21f/research/firmware/VIRT-012-FANTUNING-EXEC.md",
+      "revision": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+      "inspection": "read_in_repo",
+      "license_status": "Project research record.",
+      "scope": "VIRT-012 sandboxed execution of FanTuningPei with a Setup fixture."
     }
   },
   "subsystems": {
@@ -377,8 +475,8 @@
       "finding": "Two 16 MiB P3.00 inputs, 254 modules each. Module comparison flags AMITSE and Setup. Main and SIO flash buses are separate in CAD.",
       "limitations": "Installed SPI part/ROM and physical setting effects unverified. See variant ledger.",
       "readiness": {
-        "current": "main L0; PR #91 L2 for setup storage only",
-        "next": "Use PR #91 profile contract when merged; keep execution and storage separate."
+        "current": "L2 setup storage on main (PR #91 merged); CAP-018 traces setting values to first readers",
+        "next": "Observe each traced setting's effect on a commissioned board; keep execution and storage separate."
       },
       "tickets": [
         37,
@@ -390,7 +488,8 @@
         "bios-profile",
         "bios-release",
         "bios-checksums",
-        "core-unlock-pei"
+        "core-unlock-pei",
+        "cap-018-setting-deps"
       ]
     },
     "psp": {
@@ -402,8 +501,8 @@
       "finding": "P3.00 EFS at 0x820000, PSP directory at 0x8e0000 with 19 entries. AmdPspPeiV2 and AmdPspDxeV2 are host-side module anchors.",
       "limitations": "On-die ROM, signature trust, selected instance, execution phases and hardware dependencies not validated.",
       "readiness": {
-        "current": "L0 placeholder",
-        "next": "L1 directory and boot dependency inventory. Behavior needs independent parser and physical trace."
+        "current": "L1 directory inventory (CAP-017) and boot-chain stage graph (CAP-021); no PSP execution",
+        "next": "Identify the bootloader header format and confirm stage order with a physical boot trace."
       },
       "tickets": [
         37,
@@ -413,7 +512,10 @@
         "bios-profile",
         "coreboot",
         "psptool",
-        "linux-psp"
+        "linux-psp",
+        "cap-017-psp-directory",
+        "cap-021-psp-boot-chain",
+        "virt-004-boot-feasibility"
       ]
     },
     "smu": {
@@ -425,8 +527,8 @@
       "finding": "Two off-chip-family candidate regions (0x08/0x12). AMDGPU exposes a version-specific SMU metrics path. Community reports Xtensa firmware and several message queues.",
       "limitations": "Slot selection, payload header versions, CPU vs GPU semantics, units and calibration unknown. Linux source exposes some state-changing calls too.",
       "readiness": {
-        "current": "L0 placeholder",
-        "next": "L1 message/table metadata. Model responses only from a matching firmware revision and observed values."
+        "current": "L1 source-graded message and metrics model (CAP-020); no SMU access or firmware execution",
+        "next": "Match model entries to a firmware-revision-matched observation before any response is treated as behavior."
       },
       "tickets": [
         38,
@@ -436,7 +538,8 @@
         "bios-profile",
         "smu-re",
         "linux-smu",
-        "core-unlock-pei"
+        "core-unlock-pei",
+        "cap-020-smu-model"
       ]
     },
     "agesa-apcb": {
@@ -445,11 +548,11 @@
         "BIOS_A1"
       ],
       "category": "embedded_executable_and_board_config",
-      "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 backup region is erased (all FF). AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors. Three code paths request BHD type 0x60. DXE implements group/type/selector record lookup, and 15 record headers are bounded in the primary APCB.",
-      "limitations": "APCB consumer routines, CBS field serialization and four ARM MEMG lookup paths are evidenced. The selected paths per board, MEMG 0x31/0x50 consumers, exact AMI Setup field consumers and actual effects remain open.",
+      "finding": "BHD at 0xab0000 has four entries. 0x60 contains APCB; 0x63 is erased (all FF); coreboot and PSPTool name type 0x63 the APOB NV copy (APCB backup is 0x68, absent here), which this registry first labelled a backup slot. AmiAgesaPei/Dxe, AmdApcbObrDxe/Smm and CbsBasePei give source anchors. Three code paths request BHD type 0x60. DXE implements group/type/selector record lookup, and 15 record headers are bounded in the primary APCB.",
+      "limitations": "APCB consumer routines, CBS field serialization and four ARM MEMG lookup paths are evidenced. The selected paths per board, MEMG 0x31/0x50 consumers, exact AMI Setup field consumers and actual effects remain open. CAP-022 decodes the MEMG 0x31 (DimmInfoSmbus) and 0x50 (ConsoleOutControl) layouts; their consumers remain open.",
       "readiness": {
-        "current": "L1 format evidence; no AGESA execution",
-        "next": "Validate APCB section boundaries and schemas before attributing data to a controller."
+        "current": "L1 decoded APCB tokens and source-qualified GDDR6 model (CAP-022); no AGESA execution",
+        "next": "Trace MEMG record consumers and observe stock memory configuration before attributing data to a controller."
       },
       "tickets": [
         37,
@@ -459,7 +562,9 @@
       "sources": [
         "bios-profile",
         "coreboot",
-        "apcb-format"
+        "apcb-format",
+        "cap-022-apcb-memory",
+        "cap-017-psp-directory"
       ]
     },
     "sio": {
@@ -473,7 +578,7 @@
       "finding": "NCT6686D(B) on distinct SIO SPI nets. Both flash candidates are 4 Mbit. Host BIOS has SioDxeInit while vendor architecture supports external EC program storage. Static trace verifies host init tables and PEI fan Setup field consumption. The scoped local search did not identify a separate EC image.",
       "limitations": "Matching EC binary, versions, fan map and watchdog policy absent. Do not assume stock hwmon probe is observational.",
       "readiness": {
-        "current": "L0 placeholder",
+        "current": "L1 host-side init recovered statically (CAP-019); NCT6686DPeiInit and FanTuningPei executed against declared models (VIRT-011/012); EC program UNKNOWN",
         "next": "L1 pins/interfaces now; firmware-revision-matched sensor and watchdog models require missing evidence."
       },
       "tickets": [
@@ -486,7 +591,11 @@
         "variants",
         "nuvoton",
         "linux-sio",
-        "bios-profile"
+        "bios-profile",
+        "cap-019-nct6686d",
+        "virt-011-nct6686d-exec",
+        "virt-012-fantuning-exec",
+        "virt-008-peripheral-map"
       ]
     },
     "vrm": {
@@ -517,7 +626,8 @@
         "variants",
         "linux-vrm",
         "renesas95712",
-        "renesas99360"
+        "renesas99360",
+        "virt-008-peripheral-map"
       ]
     },
     "gpu": {
@@ -528,7 +638,7 @@
       "finding": "Upstream identifies 1002:13fe as Cyan Skillfish2. Distinct gfx/SDMA blobs are in linux-firmware. Optional gpu_info request is separate from executable microcode.",
       "limitations": "Actual fallback/request path per kernel and board pending. No independently validated board GOP/ATOM image or active display path.",
       "readiness": {
-        "current": "L0 hardware; source-structured identifiers",
+        "current": "L0 hardware; source-structured identifiers; VIRT-002 device contract and VIRT-006 gfx1013 study",
         "next": "Record driver IP graph and load outcome per artifact, including optional/absent cases."
       },
       "tickets": [
@@ -543,7 +653,9 @@
         "linux-gfx",
         "linux-sdma",
         "linux-psp",
-        "linux-firmware"
+        "linux-firmware",
+        "virt-002-robin-contract",
+        "virt-006-gfx1013"
       ]
     },
     "vcn": {
@@ -583,7 +695,7 @@
       "finding": "Eight 16 Gb x32 Micron parts in GenCAD imply 16 GiB nominal raw capacity if populated. AmdMemAm4Pei is present. PlatformMemoryConfigurationPei is an immediate-success stub in these images. ABL2 statically reads fields from MEMG types 0x52 and 0x53 before its phase-2 training routine, and has grouped lookup code for 0x07 and 0x08.",
       "limitations": "No standalone DRAM ROM expected. MEMG 0x31 and 0x50 readers, AMD CBS-to-ABL handoff, installed channel/lane map, physical clocks and sensor coverage remain unresolved.",
       "readiness": {
-        "current": "L0 training event; L1 device claims",
+        "current": "L0 training event; L1 device claims; CAP-022 source-qualified memory model",
         "next": "Model spec-derived organization and explicit unknown training state. Observe boot and stock UMA/GTT separately."
       },
       "tickets": [
@@ -594,7 +706,8 @@
         "cad",
         "micron",
         "bios-profile",
-        "apcb-format"
+        "apcb-format",
+        "cap-022-apcb-memory"
       ]
     },
     "acpi-smbios": {
@@ -606,7 +719,7 @@
       "finding": "AmdAcpiDxe, ACPI, AmdSmbiosDxe and AmdMemSmbiosV2Dxe present. Community reports switch-dependent IVRS and a separately injected SSDT-PST.",
       "limitations": "No reference-board table set, matching settings, AML consumer trace or validated feature behavior. SMBIOS strings need privacy review.",
       "readiness": {
-        "current": "L0 target behavior",
+        "current": "L0 target behavior; L1 module anchors and virtual-substitute mapping (VIRT-008)",
         "next": "L1 static table inventory and synthetic AML fixtures independent of target feature assertions."
       },
       "tickets": [
@@ -617,7 +730,9 @@
         "bios-profile",
         "acpi",
         "smbios",
-        "acpi-re"
+        "acpi-re",
+        "virt-008-peripheral-map",
+        "cap-018-setting-deps"
       ]
     },
     "fch-pcie": {
@@ -630,7 +745,7 @@
       "finding": "SU1 is Bolton-D2H(A1) 218-0844029 in CAD; SPI owner in the graph. FchPei/FchDxe/FchSmmInit and FchImcControl are P3.00 anchors.",
       "limitations": "FchImcControl module name alone gives no standalone BC-250 IMC firmware identity. Board PCI IDs, fanout, straps, exact reset/sleep behavior remain open.",
       "readiness": {
-        "current": "L1 CAD topology; L0 sequence",
+        "current": "L1 CAD topology; L0 sequence; VIRT-008 records the reproduced LPC decode writes",
         "next": "Source-specific PCI tree and logical reset/clock dependency, with board behavior unknown."
       },
       "tickets": [
@@ -643,7 +758,9 @@
         "bolton",
         "linux-ahci",
         "linux-usb",
-        "linux-audio"
+        "linux-audio",
+        "virt-008-peripheral-map",
+        "virt-002-robin-contract"
       ]
     },
     "ethernet": {
@@ -1156,7 +1273,7 @@
         "BIOS_A1"
       ],
       "artifact_type": "erased_slot",
-      "firmware_name": "APCB backup slot",
+      "firmware_name": "BHD type 0x63 range (APOB NV copy per coreboot and PSPTool; id kept from this registry's earlier APCB-backup label)",
       "firmware_version": null,
       "parent_image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
       "artifact_sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
@@ -1172,15 +1289,18 @@
       "board_revision_scope": "reference PCB unverified",
       "simulator_implementation": "L1 format evidence; no AGESA execution",
       "known_limitations": [
-        "All 8192 bytes FF in both reference images. No backup payload in this region."
+        "All 8192 bytes FF in both reference images. No saved APOB NV data or backup payload in this region."
       ],
       "unresolved_questions": [
-        "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved."
+        "Token namespace, active group meanings, priority selection and CBS-to-consumer paths unresolved.",
+        "Naming: this registry first called 0x63 an APCB backup; CAP-017/CAP-021/CAP-022 follow coreboot (APOB NV copy; APCB backup is 0x68). The artifact id stays apcb-backup because merged records cite it."
       ],
       "bytes": 8192,
       "sources": [
         "bios-profile",
-        "coreboot"
+        "coreboot",
+        "cap-022-apcb-memory",
+        "cap-017-psp-directory"
       ],
       "directory": "$BHD",
       "entry_type": "0x63",
@@ -2865,7 +2985,7 @@
         "smu",
         "agesa-apcb"
       ],
-      "completion": "The xHCI slot is fully accounted for and both parsers agree on the bootloader header overflow. Identify the actual type 0x01 format and which xHCI file, if any, the installed controller loads."
+      "completion": "The xHCI slot is fully accounted for and both parsers agree on the bootloader header overflow. Identify the actual type 0x01 format and which xHCI file, if any, the installed controller loads. CAP-017 and CAP-021 (bootloader-header unknown edge) record the same open header question."
     },
     {
       "id": "trace-readers",
@@ -2881,7 +3001,7 @@
         "agesa-apcb",
         "gddr6"
       ],
-      "completion": "Continue from two x86 $INV readers and verified ARM lookup paths. Trace exact UMA/clock $INV IDs, ARM input lineage, unresolved MEMG 0x31/0x50 consumers and AMI Setup SVM/IOMMU/clock fields."
+      "completion": "Continue from two x86 $INV readers and verified ARM lookup paths. CAP-018 confirms the UMA and memory-clock IDS NV ids (no IA32 consumer found) and the AMI Setup SVM/IOMMU/Memory Clock offsets 176/210/215 with their first readers; downstream consumers remain open. CAP-022 decodes the MEMG 0x31/0x50 layouts; their consumers remain open, as does ARM input lineage."
     },
     {
       "id": "package-inventory",
@@ -2961,7 +3081,7 @@
       "subsystems": [
         "sio"
       ],
-      "completion": "No SIO image identified in the local archive or bounded host section review. Obtain an OEM reference or assess an authorized read-only acquisition with known population and repeatable hashes."
+      "completion": "No SIO image identified in the local archive or bounded host section review. Obtain an OEM reference or assess an authorized read-only acquisition with known population and repeatable hashes. The host side is covered by CAP-019 (static) and VIRT-011/012 (sandboxed PEIM runs); the EC program itself is still missing."
     },
     {
       "id": "memory-observation",
