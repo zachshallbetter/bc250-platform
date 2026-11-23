@@ -40,6 +40,9 @@ def repo_root(app_dir: Path) -> Path:
 REPO_ROOT = repo_root(Path(__file__).resolve().parent)
 SMOKE_PATH = REPO_ROOT / "tools" / "qemu_smoke.py"
 SPIKE_PATH = REPO_ROOT / "tools" / "pci_spike.py"
+TRACE_PATH = REPO_ROOT / "tools" / "qemu_trace.py"
+REPLAY_PATH = REPO_ROOT / "research" / "virt" / "trace-replay" / "edu-replay.json"
+MAX_BUS_EVENTS_SHOWN = 400
 BASELINE_PATH = REPO_ROOT / "research" / "virt" / "qemu-baseline" / "generic-qemu-manifest.json"
 LABEL = "Generic QEMU q35 guest under TCG. NOT BC-250 hardware, NOT an AMD Robin APU, NOT BC-250 firmware."
 RUN_TIMEOUT_SECONDS = 180
@@ -104,6 +107,16 @@ def pinned_image_sha256(path: Path = BASELINE_PATH) -> str | None:
         return None
 
 
+def pinned_bus_hash(path: Path = REPLAY_PATH) -> str | None:
+    """Normalized edu bus-trace hash recorded by the VIRT-005 replay, if that record passed."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    value = doc.get("normalized_hash") if isinstance(doc, dict) and doc.get("passed") is True else None
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) else None
+
+
 def stages_reached(console: str, result: dict | None = None) -> list:
     stages = [{"id": sid, "label": label, "reached": bool(rx.search(console)),
                "basis": "text seen in generic QEMU guest serial output"} for sid, label, rx in STAGES]
@@ -138,19 +151,19 @@ class QemuLab:
     """One lab per process. All state is in memory; nothing is persisted."""
 
     def __init__(self, env=None, expected_image_sha256: str | None = None, smoke_path: Path = SMOKE_PATH,
-                 spike_path: Path = SPIKE_PATH):
+                 spike_path: Path = SPIKE_PATH, trace_path: Path = TRACE_PATH):
         env = os.environ if env is None else env
         self._lock = threading.Lock()
         self._run: _Run | None = None
         self._next_id = 1
         self._thread: threading.Thread | None = None
-        self.smoke = self.spike = None
+        self.smoke = self.spike = self.trace = None
         self.image = self.qemu = None
         self.image_sha256 = self.qemu_version = None
         self.experiment_blocks: dict = {}
-        self.enabled, self.reason = self._configure(env, expected_image_sha256, smoke_path, spike_path)
+        self.enabled, self.reason = self._configure(env, expected_image_sha256, smoke_path, spike_path, trace_path)
 
-    def _configure(self, env, expected_sha, smoke_path, spike_path) -> tuple:
+    def _configure(self, env, expected_sha, smoke_path, spike_path, trace_path) -> tuple:
         if env.get(ENV_ENABLED) != "1":
             return False, f"not available in this deployment: the local QEMU lab is off ({ENV_ENABLED} is not 1)"
         if not Path(smoke_path).is_file():
@@ -177,6 +190,8 @@ class QemuLab:
             self.spike = _load_module("bc250_pci_spike", Path(spike_path))
             if not (self.spike.find_llvm_tool("llvm-mc") and self.spike.find_llvm_tool("llvm-objcopy")):
                 self.experiment_blocks["edu_device_trace"] = "blocked: llvm-mc and llvm-objcopy are needed to build the probe"
+            if Path(trace_path).is_file():
+                self.trace = _load_module("bc250_qemu_trace", Path(trace_path))
         else:
             self.experiment_blocks["edu_device_trace"] = "blocked: tools/pci_spike.py is not present"
         return True, None
@@ -252,15 +267,36 @@ class QemuLab:
 
         return TeeSession(**kwargs)
 
-    def _redact(self, command: list, probe_dir: str | None) -> list:
+    def _redact(self, command: list, run_dir: str) -> list:
         out = [Path(command[0]).name]
         for arg in command[1:]:
             if arg == str(self.image):
                 arg = "<image>"
-            elif probe_dir:
-                arg = arg.replace(probe_dir, "<probe-dir>")
+            else:
+                arg = arg.replace(run_dir, "<run-dir>")
             out.append(arg)
         return out
+
+    def _bus_trace(self, raw: Path, ops: list) -> tuple:
+        """QEMU trace events for the edu device, via tools/qemu_trace.py. Returns (summary, failure codes)."""
+        trace = self.trace
+        try:
+            events = trace.normalize(trace.parse_qemu_trace(
+                raw.read_text(encoding="utf-8", errors="replace") if raw.exists() else ""))
+            diags = []
+        except trace.TraceRejected as exc:
+            events, diags = [], [trace.diag("TRACE_REJECTED", str(exc))]
+        rows, cmp_diags = trace.compare(trace.expected_mmio(ops), events)
+        diags += cmp_diags
+        if not any(e["kind"].startswith("pci_cfg") for e in events):
+            diags.append(trace.diag("DEVICE_MISSING", "no PCI configuration access to the test device was traced"))
+        summary = {"label": trace.LABEL, "tool": dict(trace.TOOL), "trace_events": list(trace.TRACE_EVENTS),
+                   "normalized_hash": trace.trace_hash(events), "event_count": len(events),
+                   "pinned_hash": pinned_bus_hash(), "pinned_by": "research/virt/trace-replay/edu-replay.json",
+                   "events": events[:MAX_BUS_EVENTS_SHOWN], "events_truncated": len(events) > MAX_BUS_EVENTS_SHOWN,
+                   "comparison": rows, "diagnostics": diags}
+        summary["matches_pinned"] = summary["pinned_hash"] is not None and summary["normalized_hash"] == summary["pinned_hash"]
+        return summary, sorted({d["code"] for d in diags})
 
     def _execute(self, run: _Run) -> None:
         result: dict = {}
@@ -272,7 +308,6 @@ class QemuLab:
                     outcome, _ = self.smoke.run(self.qemu, self.image, RUN_TIMEOUT_SECONDS, log, session=session)
                     result["inventory"] = outcome["inventory"]
                     failures = [] if outcome["passed"] else [outcome["failure"]]
-                    probe_dir = None
                 else:
                     spike = self.spike
                     reg_map = spike.load_map()
@@ -282,8 +317,11 @@ class QemuLab:
                     Path(probe_dir).mkdir()
                     probe_sha = spike.build_probe(ops, probe_dir)
                     session = self._session(run, script=spike.GUEST_SCRIPT, end=spike.END, parse=spike.parse_guest)
+                    raw = Path(tmp) / "qemu-trace.log"
+                    trace_args = ([a for event in self.trace.TRACE_EVENTS for a in ("-trace", f"enable={event}")]
+                                  + ["-D", str(raw)]) if self.trace else []
                     outcome, code = self.smoke.run(self.qemu, self.image, RUN_TIMEOUT_SECONDS, log, session=session,
-                                                   extra_args=spike.spike_args(probe_dir))
+                                                   extra_args=[*spike.spike_args(probe_dir), *trace_args])
                     records, failures = spike.evaluate(reg_map, ops, outcome["inventory"])
                     if code != 0:
                         failures.insert(0, f"boot harness: {outcome['failure']}")
@@ -293,13 +331,18 @@ class QemuLab:
                         "label": spike.LABEL, "enumeration": (outcome["inventory"] or {}).get("enumeration"),
                         "operations": records, "rejected_requests": rejected,
                         "probe_sha256": probe_sha, "register_map": "research/virt/pci-spike/edu-register-map.json",
+                        "bus_trace": None,
                     }
+                    if self.trace:
+                        bus, codes = self._bus_trace(raw, ops)
+                        result["edu_trace"]["bus_trace"] = bus
+                        failures += [f"bus trace: {c}" for c in codes]
                 text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
                 stderr = text.split("\n--- qemu stderr ---\n", 1)[1] if "\n--- qemu stderr ---\n" in text else ""
                 result.update(passed=not failures, failures=failures,
                               duration_seconds=outcome["duration_seconds"], timeout_seconds=RUN_TIMEOUT_SECONDS,
                               qemu_exit_code=outcome["qemu_exit_code"],
-                              command=self._redact(outcome["command"], probe_dir),
+                              command=self._redact(outcome["command"], tmp),
                               qemu_stderr_tail=stderr[-4096:])
                 state = "passed" if not failures else "failed"
         except Exception as exc:  # report every harness failure as a failed run, never as success

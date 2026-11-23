@@ -49,6 +49,16 @@ class DisabledTests(unittest.TestCase):
                     self.assertFalse(lab.enabled)
                     self.assertIn(reason, lab.reason)
 
+    def test_pinned_bus_hash_requires_a_passing_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "replay.json"
+            for doc, expected in (({"passed": True, "normalized_hash": "a" * 64}, "a" * 64),
+                                  ({"passed": False, "normalized_hash": "a" * 64}, None),
+                                  ({"passed": True, "normalized_hash": "short"}, None), ([], None)):
+                path.write_text(json.dumps(doc))
+                self.assertEqual(qemu_lab.pinned_bus_hash(path), expected)
+        self.assertIsNone(qemu_lab.pinned_bus_hash(Path("/nonexistent.json")))
+
     def test_repo_root_for_checkout_and_deployed_layouts(self):
         self.assertEqual(qemu_lab.repo_root(Path("/app")), Path("/app"))
         self.assertEqual(qemu_lab.repo_root(Path("/srv/x/apps/bc250-cloud/python")), Path("/srv/x"))
@@ -143,6 +153,14 @@ class FakeQemuTests(unittest.TestCase):
         self.assertTrue(run["edu_trace"]["operations"])
         self.assertFalse(any(o["ok"] for o in run["edu_trace"]["operations"]))
         self.assertTrue(all(r["issued_to_guest"] is False for r in run["edu_trace"]["rejected_requests"]))
+        bus = run["edu_trace"]["bus_trace"]
+        if lab.trace is not None:
+            codes = {d["code"] for d in bus["diagnostics"]}
+            self.assertLessEqual({"TRACE_MISMATCH", "DEVICE_MISSING"}, codes)
+            self.assertIn("bus trace: DEVICE_MISSING", run["failures"])
+            self.assertEqual(bus["event_count"], 0)
+            self.assertIn("<run-dir>/qemu-trace.log", run["command"])
+            self.assertFalse(bus["matches_pinned"])
         args = json.loads(self.argv.read_text())
         self.assertIn("edu", args)
         self.assertNotIn(str(Path(self.tmp.name)), " ".join(run["command"]))
