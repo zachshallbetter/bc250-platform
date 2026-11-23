@@ -15,7 +15,7 @@ This research was first written against `main` at `2173ff9` and has been rebased
 - **SMU:** [CAP-020 SMU model](SMU-MODEL.md).
 - **APCB and memory:** [CAP-022 APCB memory model](APCB-MEMORY-P3.00.md), which decodes the token records, including the MEMG `0x31`/`0x50` layouts.
 - **Nuvoton host side:** [CAP-019 NCT6686D BIOS initialization](NCT6686D-BIOS-INIT.md), plus [VIRT-011](VIRT-011-NCT6686D-EXEC.md) and [VIRT-012](VIRT-012-FANTUNING-EXEC.md) sandboxed PEIM runs. The EC program is still missing.
-- **Virtual platform:** [VIRT-001](../virt/QEMU-BASELINE.md), [VIRT-002](../virt/ROBIN-DEVICE-CONTRACT.md), [VIRT-003](../virt/PCI-SPIKE.md), [VIRT-005](../virt/BUS-TRACE-REPLAY.md), [VIRT-006](../virt/GFX1013-FEASIBILITY.md), [VIRT-008](../virt/PERIPHERAL-MAP.md) and [VIRT-010](../virt/FIDELITY-GATES.md).
+- **Virtual platform:** [VIRT-001](../virt/QEMU-BASELINE.md), [VIRT-002](../virt/ROBIN-DEVICE-CONTRACT.md), [VIRT-003](../virt/PCI-SPIKE.md), [VIRT-005](../virt/BUS-TRACE-REPLAY.md), [VIRT-006](../virt/GFX1013-FEASIBILITY.md), [VIRT-007](../virt/AMDGPU-PROBE-BOUNDARY.md), [VIRT-008](../virt/PERIPHERAL-MAP.md) and [VIRT-010](../virt/FIDELITY-GATES.md).
 
 ## Local evidence and repository boundary
 
