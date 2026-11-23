@@ -1,0 +1,656 @@
+{
+ "schema_version": "0.1",
+ "gates_kind": "bc250_virtual_robin_fidelity_gates",
+ "issue": "VIRT-010",
+ "as_of": "2026-11-22",
+ "base_commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+ "claims": {
+  "one_to_one_claimed": false,
+  "cycle_accurate_claimed": false,
+  "hardware_fidelity_claimed": false,
+  "promotion_rule": "A behavioral or hardware-fidelity gate can be met only with physical_observation evidence that includes calibration samples and separate held-out validation from a matching commissioned board. Source-only and synthetic evidence never promote a gate that requires them."
+ },
+ "artifacts": {
+  "bios-p300-findings": {
+   "path": "research/firmware/BIOS-P3.00.md",
+   "sha256": "aeaafef26a609be701928d8f18fd90d4c58cd93c7dd1fd9fd7cea26818e5480a",
+   "kind": "derived_analysis",
+   "issue": "CAP-016",
+   "note": "Setup menus, NVRAM and default consistency (1,133 AmdSetup + 141 Setup defaults match) decoded from the P3.00 images."
+  },
+  "bios-p300-profile": {
+   "path": "apps/bc250-cloud/python/profiles/stock-p3.00.json",
+   "sha256": "60a315081961e03152bf2f35be3f84033e50fe118936aee2e6beabdff8fca172",
+   "kind": "derived_analysis",
+   "issue": "CAP-016",
+   "note": "Reviewed workbench export of the stock P3.00 setup configuration."
+  },
+  "psp-directory": {
+   "path": "research/firmware/PSP-DIRECTORY-P3.00.md",
+   "sha256": "6b281c400347a13f2a728b71d4d2544167ee943917faeaf62585b315fdb0c9f7",
+   "kind": "derived_analysis",
+   "issue": "CAP-017",
+   "note": "Every PSP and BIOS directory entry inventoried and hashed, cross-checked with PSPTool."
+  },
+  "apcb-memory-config": {
+   "path": "research/firmware/memory-config.json",
+   "sha256": "ffdfc46d44b590b4ee049a96dfc62d61c6b9dddcf68c836104f6eaf82384a273",
+   "kind": "derived_analysis",
+   "issue": "CAP-022",
+   "note": "APCB groups and tokens decoded into a source-qualified GDDR6 configuration model."
+  },
+  "setting-dependencies": {
+   "path": "research/firmware/SETTING-DEPENDENCIES.md",
+   "sha256": "c4b26d7822fc4e7f2b82ee0da230795dedd267619d4f3dd9ee09874377c6f1c8",
+   "kind": "derived_analysis",
+   "issue": "CAP-018",
+   "note": "Setup questions traced to the firmware code that reads them; every effect is hypothesis or source-claimed."
+  },
+  "psp-boot-chain": {
+   "path": "research/firmware/psp-boot-chain.json",
+   "sha256": "e8e0085589a7123bf2ade20532bdbf4a36f5b35a7e5c2eee1529addcc56eac52",
+   "kind": "derived_analysis",
+   "issue": "CAP-021",
+   "note": "Source-qualified PSP boot-stage graph; no stage observed."
+  },
+  "smu-model": {
+   "path": "research/firmware/smu-model.json",
+   "sha256": "15552ef2d0e134b5f3e06175af949851f39673aa45fa4740b2e7b81e855831b8",
+   "kind": "derived_analysis",
+   "issue": "CAP-020",
+   "note": "Source-qualified SMU behavior model; no message sent or observed."
+  },
+  "nct6686d-static": {
+   "path": "research/firmware/NCT6686D-BIOS-INIT.md",
+   "sha256": "ec317b402e6b15d05b725517fe2ba0a58974d6ab61b94b6d788672cedb918436",
+   "kind": "derived_analysis",
+   "issue": "CAP-019",
+   "note": "BIOS-side Super I/O writes recovered statically."
+  },
+  "virt011-exec": {
+   "path": "research/firmware/VIRT-011-NCT6686D-EXEC.md",
+   "sha256": "3db6af9987f2701d0752a0588fb0b14403bf5326a44c0dd77f6278f09f983fc6",
+   "kind": "emulated_execution",
+   "issue": "VIRT-011",
+   "note": "Authentic NCT6686DPeiInit executed in a sandboxed emulator against a modeled Super I/O; agrees with the static reference; emulated and unverified."
+  },
+  "virt012-exec": {
+   "path": "research/firmware/VIRT-012-FANTUNING-EXEC.md",
+   "sha256": "f178f7fb567432a45eb94160642027ae30f5f3258a59fb8d4ad6b0d306ba2c96",
+   "kind": "emulated_execution",
+   "issue": "VIRT-012",
+   "note": "Authentic FanTuningPei executed per Setup variant in the sandbox; EC program not executed."
+  },
+  "robin-contract": {
+   "path": "research/virt/robin-device-contract.json",
+   "sha256": "b97ec7d2932292b94bcdabb75ce2c0d98204bdb653d4f6ef8c1c256db55e4b9e",
+   "kind": "derived_analysis",
+   "issue": "VIRT-002",
+   "note": "Per-field Robin device contract; gpu.bars and the IP discovery table unknown; PCI IDs community-reported."
+  },
+  "boot-feasibility": {
+   "path": "research/virt/boot-feasibility.json",
+   "sha256": "1744c29c9006d8a9b5c20af4808296f1bfc82a32f21f65616b5130dbd1a9282f",
+   "kind": "derived_analysis",
+   "issue": "VIRT-004",
+   "note": "Boot stages classified: PSP/SMU/ABL unsupported, host AGESA blocked, two PEIMs runnable in isolation; ROM bootability not claimed."
+  },
+  "peripheral-map": {
+   "path": "research/virt/peripheral-map.json",
+   "sha256": "b99b39f09eed2cff789a4a16c819ae8181c7e498bce5265122d21d26287dca0d",
+   "kind": "derived_analysis",
+   "issue": "VIRT-008",
+   "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses."
+  },
+  "gfx1013-feasibility": {
+   "path": "research/virt/gfx1013-feasibility.json",
+   "sha256": "6223ade6ebf31138941c8015e94512f30d19733cf1b620250e4820889dee02d9",
+   "kind": "derived_analysis",
+   "issue": "VIRT-006",
+   "note": "gfx1013 ISA feasibility: LLVM defines the target, gem5 has no gfx10 ISA; decode only, no execution."
+  },
+  "qemu-baseline": {
+   "path": "research/virt/qemu-baseline/generic-qemu-manifest.json",
+   "sha256": "265eaeea5b82a6af23fa5594bcb0e1caf21d2adb2ca08cfca0c7ed58807ed216",
+   "kind": "synthetic_run",
+   "issue": "VIRT-001",
+   "note": "Generic q35 TCG guest boots and powers off; labelled NOT BC-250."
+  },
+  "edu-spike-trace": {
+   "path": "research/virt/pci-spike/edu-spike-trace.json",
+   "sha256": "da0ce8265d4cd38203d26eb6486db7ed3e447911db6d8cd86618d3aaf38862c1",
+   "kind": "synthetic_run",
+   "issue": "VIRT-003",
+   "note": "Guest drives QEMU's edu test device through an allowlisted sequence and negative probes."
+  },
+  "edu-bus-replay": {
+   "path": "research/virt/trace-replay/edu-replay.json",
+   "sha256": "15e46799a4ef7fd25687987456b139db2b024da18da954f9ce35fdbfcdff517d",
+   "kind": "synthetic_run",
+   "issue": "VIRT-005",
+   "note": "Two identical runs give equal normalized bus traces and hashes."
+  },
+  "neg-missing-device": {
+   "path": "research/virt/trace-replay/missing-device.json",
+   "sha256": "32a9084c704b04ac89f6a17f0f11e4d67fb528cba02680d0594bd10bdaa52174",
+   "kind": "negative_record",
+   "issue": "VIRT-005",
+   "note": "Run without the test device: DEVICE_MISSING, DEVICE_NOT_ENUMERATED."
+  },
+  "neg-unsupported-register": {
+   "path": "research/virt/trace-replay/unsupported-register.json",
+   "sha256": "2460d2c6c4c7f7954ab2d28941ad4a20a35886572432966cf304b5088c475e2e",
+   "kind": "negative_record",
+   "issue": "VIRT-005",
+   "note": "Unsupported register refused before running: NOT_ALLOWLISTED."
+  },
+  "neg-invalid-transition": {
+   "path": "research/virt/trace-replay/invalid-transition.json",
+   "sha256": "d8462bb3cf27fbfe89802396c6d9ac299b1a1d2aecc05f4ce657950c65c29cde",
+   "kind": "negative_record",
+   "issue": "VIRT-005",
+   "note": "Invalid edu state transition refused: INVALID_TRANSITION."
+  },
+  "neg-malformed": {
+   "path": "research/virt/trace-replay/malformed.json",
+   "sha256": "8af2b83d2915fd1bd1da40b999ff9ace678ff75054a3609b02c176d96be8d0df",
+   "kind": "negative_record",
+   "issue": "VIRT-005",
+   "note": "Malformed fixture refused: MALFORMED_REQUEST."
+  }
+ },
+ "levels": [
+  {
+   "id": "L1-configuration",
+   "name": "Configuration equivalence",
+   "status": "reached",
+   "scope": "The BC-250 BIOS P3.00 configuration data (setup menus, NVRAM defaults, PSP/BIOS directories, APCB memory configuration), as decoded from the two P3.00 image files. Not the separate Super I/O EC image, other BIOS releases, or any board's installed contents.",
+   "gates": [
+    {
+     "id": "G1.1",
+     "statement": "Setup menus, questions, defaults and NVRAM decoded, with every IFR default matching the stored byte.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "met",
+     "evidence": [
+      "bios-p300-findings",
+      "bios-p300-profile"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G1.2",
+     "statement": "PSP and BIOS directory entries inventoried with hashes and a second-parser cross-check.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "met",
+     "evidence": [
+      "psp-directory"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G1.3",
+     "statement": "APCB memory-configuration groups and tokens decoded with an evidence grade per field.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "met",
+     "evidence": [
+      "apcb-memory-config"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G1.4",
+     "statement": "Configuration values traced to the firmware code that consumes them.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "partial",
+     "evidence": [
+      "setting-dependencies"
+     ],
+     "blocked_on": [],
+     "in_scope": false,
+     "notes": "Consumers found for selected questions; effects remain hypothesis or source-claimed. Not required for configuration equivalence, recorded as context."
+    },
+    {
+     "id": "G1.5",
+     "statement": "The decoded image is shown to be the one installed on a specific board.",
+     "evidence_required": [
+      "physical_observation"
+     ],
+     "status": "blocked_on_board",
+     "evidence": [],
+     "blocked_on": [
+      "Read-only flash dump or board-reported BIOS version from a commissioned BC-250 (PLAT-001)."
+     ],
+     "in_scope": false,
+     "notes": "Configuration equivalence is claimed for the image, not for any board."
+    }
+   ]
+  },
+  {
+   "id": "L2-interface",
+   "name": "Interface equivalence",
+   "status": "partial",
+   "scope": "Register- and bus-level interfaces a virtual Robin would present to firmware and drivers.",
+   "gates": [
+    {
+     "id": "G2.1",
+     "statement": "A versioned device contract records every interface field with source, evidence level and missing observation.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "met",
+     "evidence": [
+      "robin-contract"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G2.2",
+     "statement": "A virtual PCI function is enumerated by a guest and driven through an allowlisted register sequence with deterministic negative results.",
+     "evidence_required": [
+      "synthetic_run"
+     ],
+     "status": "met",
+     "evidence": [
+      "edu-spike-trace"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": "Uses QEMU's edu test device with a test-only identity; not a Robin interface."
+    },
+    {
+     "id": "G2.3",
+     "statement": "Bus/register traces are deterministic and replayable with negative-contract checks.",
+     "evidence_required": [
+      "synthetic_run"
+     ],
+     "status": "met",
+     "evidence": [
+      "edu-bus-replay",
+      "neg-missing-device",
+      "neg-unsupported-register",
+      "neg-invalid-transition"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G2.4",
+     "statement": "Board peripherals, ACPI and power/SIO boundaries mapped with explicit substitutes.",
+     "evidence_required": [
+      "derived_analysis"
+     ],
+     "status": "partial",
+     "evidence": [
+      "peripheral-map"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": "Mapped from sources; no peripheral observed on a board."
+    },
+    {
+     "id": "G2.5",
+     "statement": "Robin GPU BAR layout and register semantics are source-backed.",
+     "evidence_required": [
+      "specification_or_physical_observation"
+     ],
+     "status": "not_met",
+     "evidence": [],
+     "blocked_on": [
+      "A Robin/Cyan Skillfish register specification, or BAR and register observations from a commissioned board."
+     ],
+     "in_scope": true,
+     "notes": "robin-device-contract gpu.bars is unknown."
+    },
+    {
+     "id": "G2.6",
+     "statement": "The Robin PCI identity and IP discovery table can be presented from verified data.",
+     "evidence_required": [
+      "physical_observation"
+     ],
+     "status": "blocked_on_board",
+     "evidence": [],
+     "blocked_on": [
+      "PCI IDs and the IP discovery table read from a commissioned board (community reports only so far)."
+     ],
+     "in_scope": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "id": "L3-behavioral",
+   "name": "Behavioral equivalence",
+   "status": "not_yet_validated",
+   "scope": "The target: firmware, OS/driver and GPU behavior a virtual Robin reproduces, validated against a matching commissioned board.",
+   "gates": [
+    {
+     "id": "G3.1",
+     "statement": "Authentic firmware modules execute in a sandbox and agree with an independent static reference.",
+     "evidence_required": [
+      "emulated_execution"
+     ],
+     "status": "partial",
+     "evidence": [
+      "virt011-exec",
+      "virt012-exec",
+      "nct6686d-static"
+     ],
+     "blocked_on": [],
+     "in_scope": true,
+     "notes": "Two isolated PEIMs only; values emulated and unverified; the EC program is not executed."
+    },
+    {
+     "id": "G3.2",
+     "statement": "The authentic boot chain runs stage by stage in a virtual environment.",
+     "evidence_required": [
+      "emulated_execution"
+     ],
+     "status": "not_met",
+     "evidence": [
+      "boot-feasibility"
+     ],
+     "blocked_on": [
+      "PSP, SMU and ABL stages are unsupported (on-die ROM, signed Arm/Xtensa code); host AGESA stages are blocked on them."
+     ],
+     "in_scope": true,
+     "notes": "Linked as the negative finding; not evidence of being met."
+    },
+    {
+     "id": "G3.3",
+     "statement": "An OS driver (amdgpu) binds to the virtual GPU and completes initialization.",
+     "evidence_required": [
+      "emulated_execution"
+     ],
+     "status": "not_met",
+     "evidence": [],
+     "blocked_on": [
+      "Verified PCI identity, IP discovery table and GPU firmware (cyan_skillfish2) behavior."
+     ],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G3.4",
+     "statement": "gfx1013 instructions execute with checked results.",
+     "evidence_required": [
+      "emulated_execution"
+     ],
+     "status": "not_met",
+     "evidence": [
+      "gfx1013-feasibility"
+     ],
+     "blocked_on": [
+      "A pinned RDNA1 ISA semantics reference; a functional interpreter (VIRT-006 stage B)."
+     ],
+     "in_scope": true,
+     "notes": "Decode only; linked as the feasibility finding."
+    },
+    {
+     "id": "G3.5",
+     "statement": "GPU output (compute results, frames) is correct against a reference.",
+     "evidence_required": [
+      "physical_observation"
+     ],
+     "status": "blocked_on_board",
+     "evidence": [],
+     "blocked_on": [
+      "Reference outputs from a commissioned board."
+     ],
+     "in_scope": true,
+     "notes": ""
+    },
+    {
+     "id": "G3.6",
+     "statement": "Calibration samples and separate held-out validation observations from a matching commissioned board support every behavioral claim.",
+     "evidence_required": [
+      "calibration_samples",
+      "held_out_validation"
+     ],
+     "status": "blocked_on_board",
+     "evidence": [],
+     "blocked_on": [
+      "A fingerprinted, commissioned BC-250 (PLAT-001) with archived calibration and held-out runs."
+     ],
+     "in_scope": true,
+     "notes": ""
+    }
+   ]
+  },
+  {
+   "id": "L4-cycle-electrical",
+   "name": "Cycle and electrical equivalence",
+   "status": "out_of_scope",
+   "scope": "Cycle timing, power, thermal and electrical behavior. Out of scope for the virtual model.",
+   "gates": [
+    {
+     "id": "G4.1",
+     "statement": "Cycle-accurate timing matches the board.",
+     "evidence_required": [
+      "physical_observation",
+      "held_out_validation"
+     ],
+     "status": "out_of_scope",
+     "evidence": [],
+     "blocked_on": [],
+     "in_scope": false,
+     "notes": ""
+    },
+    {
+     "id": "G4.2",
+     "statement": "Electrical and power behavior matches the board.",
+     "evidence_required": [
+      "physical_observation"
+     ],
+     "status": "out_of_scope",
+     "evidence": [],
+     "blocked_on": [],
+     "in_scope": false,
+     "notes": ""
+    }
+   ]
+  }
+ ],
+ "report_categories": [
+  {
+   "id": "basic_qemu_linux_boot",
+   "status": "met",
+   "evidence": [
+    "qemu-baseline"
+   ],
+   "note": "Generic q35 guest; says nothing about Robin."
+  },
+  {
+   "id": "synthetic_pci_emulation",
+   "status": "met",
+   "evidence": [
+    "edu-spike-trace",
+    "edu-bus-replay"
+   ],
+   "note": "QEMU edu test device with a test-only identity."
+  },
+  {
+   "id": "authentic_firmware_execution",
+   "status": "partial",
+   "evidence": [
+    "virt011-exec",
+    "virt012-exec",
+    "boot-feasibility"
+   ],
+   "note": "Two PEIMs run in isolation; the boot chain does not run."
+  },
+  {
+   "id": "working_gpu_commands",
+   "status": "not_met",
+   "evidence": [
+    "gfx1013-feasibility"
+   ],
+   "note": "No GPU command or instruction has been executed."
+  },
+  {
+   "id": "independent_physical_validation",
+   "status": "not_met",
+   "evidence": [],
+   "note": "No board has been commissioned; nothing is physically validated."
+  }
+ ],
+ "negative_experiments": [
+  {
+   "id": "virt005-missing-device",
+   "record": "neg-missing-device",
+   "codes": [
+    "DEVICE_MISSING",
+    "DEVICE_NOT_ENUMERATED"
+   ],
+   "trace_schema": "schemas/bus-trace.schema.json",
+   "trace_integrity": "schema_valid_negative"
+  },
+  {
+   "id": "virt005-unsupported-register",
+   "record": "neg-unsupported-register",
+   "codes": [
+    "NOT_ALLOWLISTED"
+   ],
+   "trace_schema": "schemas/bus-trace.schema.json",
+   "trace_integrity": "schema_valid_negative"
+  },
+  {
+   "id": "virt005-invalid-transition",
+   "record": "neg-invalid-transition",
+   "codes": [
+    "INVALID_TRANSITION"
+   ],
+   "trace_schema": "schemas/bus-trace.schema.json",
+   "trace_integrity": "schema_valid_negative"
+  },
+  {
+   "id": "virt005-malformed",
+   "record": "neg-malformed",
+   "codes": [
+    "MALFORMED_REQUEST"
+   ],
+   "trace_schema": "schemas/bus-trace.schema.json",
+   "trace_integrity": "schema_valid_negative"
+  }
+ ],
+ "workbench_surfacing": {
+  "status": "not_implemented",
+  "contract": "A workbench view lists each negative experiment with its record path, diagnostic codes and the record's schema-valid status, without changing any trace hash or simulated state.",
+  "reason": "This ticket's change is limited to new files; wiring server.py is a follow-up."
+ },
+ "milestones": [
+  {
+   "id": "M1",
+   "model": "Broad generic QEMU platform with allowlisted test devices and deterministic traces",
+   "decision": "go",
+   "justified_by": "existing_source_evidence",
+   "evidence": [
+    "qemu-baseline",
+    "edu-spike-trace",
+    "edu-bus-replay"
+   ],
+   "criterion": "Already demonstrated; extend only with devices whose semantics are cited and negative-tested."
+  },
+  {
+   "id": "M2",
+   "model": "Isolated authentic BIOS PEIM execution against modeled peripherals",
+   "decision": "go",
+   "justified_by": "existing_source_evidence",
+   "evidence": [
+    "virt011-exec",
+    "virt012-exec",
+    "boot-feasibility"
+   ],
+   "criterion": "Continue only for modules classified runnable_isolated in boot-feasibility, each with an independent static reference."
+  },
+  {
+   "id": "M3",
+   "model": "Authentic boot chain beyond isolated PEIMs (PSP, SMU, ABL, host AGESA)",
+   "decision": "blocked",
+   "justified_by": "needs_physical_board",
+   "evidence": [
+    "boot-feasibility",
+    "psp-boot-chain"
+   ],
+   "criterion": "Go only with a lawful execution path for each stage plus a physical boot trace to compare (PLAT-001, FW-001)."
+  },
+  {
+   "id": "M4",
+   "model": "Robin GPU PCI function with source-backed BARs and registers",
+   "decision": "blocked",
+   "justified_by": "needs_physical_board",
+   "evidence": [
+    "robin-contract"
+   ],
+   "criterion": "Go when gpu.bars and the PCI identity are observed on a commissioned board or a register specification is pinned."
+  },
+  {
+   "id": "M5",
+   "model": "amdgpu probe against the virtual GPU",
+   "decision": "no_go",
+   "justified_by": "needs_physical_board",
+   "evidence": [
+    "robin-contract",
+    "gfx1013-feasibility"
+   ],
+   "criterion": "Requires M4 plus the IP discovery table and GPU firmware behavior; no-go until then."
+  },
+  {
+   "id": "M6",
+   "model": "Functional gfx1013 compute interpreter (bounded subset)",
+   "decision": "blocked",
+   "justified_by": "needs_rom_or_specification",
+   "evidence": [
+    "gfx1013-feasibility"
+   ],
+   "criterion": "VIRT-006 stage B go/no-go: a pinned RDNA1 semantics reference and independently written expected results for every fixture."
+  },
+  {
+   "id": "M7",
+   "model": "Super I/O EC program execution",
+   "decision": "blocked",
+   "justified_by": "needs_rom_or_specification",
+   "evidence": [
+    "virt011-exec",
+    "peripheral-map"
+   ],
+   "criterion": "Requires the SIO1_R image (FW-001), acquired lawfully."
+  },
+  {
+   "id": "M8",
+   "model": "Real-frame and compute-output correctness",
+   "decision": "no_go",
+   "justified_by": "needs_physical_board",
+   "evidence": [],
+   "criterion": "Requires M5 and M6 plus reference outputs from a commissioned board."
+  },
+  {
+   "id": "M9",
+   "model": "Cycle-accurate or electrical model",
+   "decision": "no_go",
+   "justified_by": "out_of_scope",
+   "evidence": [],
+   "criterion": "Out of scope for the virtual model."
+  }
+ ],
+ "limitations": [
+  "Levels and gates summarize merged artifacts at base_commit; artifact SHA-256 values pin exactly which versions support each gate.",
+  "No physical BC-250 has been commissioned, so every gate that needs a physical observation is blocked_on_board."
+ ]
+}

@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 virtual Robin fidelity gates v0.1 (VIRT-010)",
+  "description": "Fidelity levels, their gates, the evidence each gate needs, linked merged artifacts pinned by SHA-256, reporting categories, negative experiments and go/no-go milestones. No record may claim 1:1, cycle-accurate or hardware fidelity; a gate cannot be met or partial without linked evidence, and 'not yet validated' is a valid level state.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "gates_kind", "issue", "as_of", "base_commit", "claims", "artifacts", "levels", "report_categories", "negative_experiments", "workbench_surfacing", "milestones", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "gates_kind": {"const": "bc250_virtual_robin_fidelity_gates"},
+    "issue": {"const": "VIRT-010"},
+    "as_of": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "base_commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "claims": {
+      "type": "object", "additionalProperties": false,
+      "required": ["one_to_one_claimed", "cycle_accurate_claimed", "hardware_fidelity_claimed", "promotion_rule"],
+      "properties": {
+        "one_to_one_claimed": {"const": false},
+        "cycle_accurate_claimed": {"const": false},
+        "hardware_fidelity_claimed": {"const": false},
+        "promotion_rule": {"type": "string", "minLength": 1}
+      }
+    },
+    "artifacts": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": {"pattern": "^[a-z0-9][a-z0-9-]*$"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["path", "sha256", "kind", "issue", "note"],
+        "properties": {
+          "path": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "kind": {"$ref": "#/$defs/evidence_kind"},
+          "issue": {"type": "string"},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "levels": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "name", "status", "scope", "gates"],
+        "properties": {
+          "id": {"enum": ["L1-configuration", "L2-interface", "L3-behavioral", "L4-cycle-electrical"]},
+          "name": {"type": "string"},
+          "status": {"enum": ["reached", "partial", "not_yet_validated", "out_of_scope"]},
+          "scope": {"type": "string", "minLength": 1},
+          "gates": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/gate"}}
+        }
+      }
+    },
+    "report_categories": {
+      "type": "array", "minItems": 5, "maxItems": 5,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "status", "evidence", "note"],
+        "properties": {
+          "id": {"enum": ["basic_qemu_linux_boot", "synthetic_pci_emulation", "authentic_firmware_execution", "working_gpu_commands", "independent_physical_validation"]},
+          "status": {"enum": ["met", "partial", "not_met"]},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "note": {"type": "string"}
+        },
+        "if": {"properties": {"status": {"enum": ["met", "partial"]}}}, "then": {"properties": {"evidence": {"minItems": 1}}}
+      }
+    },
+    "negative_experiments": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "record", "codes", "trace_schema", "trace_integrity"],
+        "properties": {
+          "id": {"type": "string"},
+          "record": {"type": "string"},
+          "codes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "trace_schema": {"type": "string"},
+          "trace_integrity": {"const": "schema_valid_negative"}
+        }
+      }
+    },
+    "workbench_surfacing": {
+      "type": "object", "additionalProperties": false, "required": ["status", "contract", "reason"],
+      "properties": {"status": {"enum": ["implemented", "not_implemented"]}, "contract": {"type": "string"}, "reason": {"type": "string"}}
+    },
+    "milestones": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id", "model", "decision", "justified_by", "evidence", "criterion"],
+        "properties": {
+          "id": {"type": "string"},
+          "model": {"type": "string"},
+          "decision": {"enum": ["go", "blocked", "no_go"]},
+          "justified_by": {"enum": ["existing_source_evidence", "needs_rom_or_specification", "needs_physical_board", "out_of_scope"]},
+          "evidence": {"type": "array", "items": {"type": "string"}},
+          "criterion": {"type": "string", "minLength": 1}
+        },
+        "allOf": [
+          {"if": {"properties": {"decision": {"const": "go"}}},
+           "then": {"properties": {"justified_by": {"const": "existing_source_evidence"}, "evidence": {"minItems": 1}}}}
+        ]
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "$defs": {
+    "evidence_kind": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "negative_record", "specification", "physical_observation"]},
+    "required_evidence": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "specification_or_physical_observation", "physical_observation", "calibration_samples", "held_out_validation"]},
+    "gate": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "statement", "evidence_required", "status", "evidence", "blocked_on", "in_scope", "notes"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^G[1-4]\\.\\d+$"},
+        "statement": {"type": "string", "minLength": 1},
+        "evidence_required": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/required_evidence"}},
+        "status": {"enum": ["met", "partial", "not_met", "blocked_on_board", "out_of_scope"]},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "blocked_on": {"type": "array", "items": {"type": "string"}},
+        "in_scope": {"type": "boolean"},
+        "notes": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"enum": ["met", "partial"]}}}, "then": {"properties": {"evidence": {"minItems": 1}}}},
+        {"if": {"properties": {"status": {"const": "blocked_on_board"}}}, "then": {"properties": {"blocked_on": {"minItems": 1}}}}
+      ]
+    }
+  }
+}
