@@ -125,7 +125,7 @@ The panel is labelled **authentic firmware configuration — hardware behavior u
 
 ## Local QEMU lab (VIRT-009)
 
-A local-only panel boots a **generic QEMU q35 guest under TCG** (the pinned Alpine live ISO from [QEMU baseline](../research/virt/QEMU-BASELINE.md)) and shows its serial console live, the boot stages visible on serial, the guest's CPU/PCI/ACPI inventory and, for the second experiment, the [edu test-device trace](../research/virt/PCI-SPIKE.md). Every response and the panel say the guest is **not BC-250 hardware, not an AMD Robin APU and not BC-250 firmware**. Console text is real emulator output; runs are not replay-deterministic. Evidence is `derived_analysis` / `unverified` / L0.
+A local-only panel boots a **generic QEMU q35 guest under TCG** (the pinned Alpine live ISO from [QEMU baseline](../research/virt/QEMU-BASELINE.md)) and shows its serial console live, the boot stages visible on serial, the guest's CPU/PCI/ACPI inventory and, for the second experiment, the [edu test-device trace](../research/virt/PCI-SPIKE.md) with QEMU's own bus trace events from [`tools/qemu_trace.py`](../tools/qemu_trace.py) (VIRT-005): the normalized event hash, a side-by-side comparison with the register map, and whether the hash equals the pinned replay in `research/virt/trace-replay/edu-replay.json`. Every response and the panel say the guest is **not BC-250 hardware, not an AMD Robin APU and not BC-250 firmware**. Console text is real emulator output; runs are not replay-deterministic. Evidence is `derived_analysis` / `unverified` / L0.
 
 Run it from a checkout (QEMU and the verified image are needed; `edu_device_trace` also needs `llvm-mc` and `llvm-objcopy`):
 
