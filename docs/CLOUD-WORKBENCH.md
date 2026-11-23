@@ -37,6 +37,7 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/qemu` | Public read | Local QEMU lab status. On the public deployment: `enabled: false` and the reason ("not available in this deployment") |
 | `GET /v1/qemu/run?since={offset}` | Local only | Current run: serial console from an offset, boot stages, guest inventory, edu trace; 503 when the lab is off |
 | `POST /v1/qemu/runs` | Local only, loopback clients | Start one allowlisted experiment (`alpine_boot`, `edu_device_trace`); 409 while one runs, 503 when off |
+| `GET /v1/qemu/report` | Local only | Emulator-run report of the last finished run ([`emulator-run.schema.json`](../schemas/emulator-run.schema.json)); 404 before one finishes, 503 when the lab is off |
 | `POST /v1/firmware/{label}/settings` | Public write to ephemeral computation | Apply up to 64 setup changes to a copy of the image's NVRAM under the menu's own rules; nothing persisted |
 
 The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.
@@ -138,6 +139,15 @@ PORT=8080 python3 apps/bc250-cloud/python/server.py
 ```
 
 Then open `http://127.0.0.1:8080/` and choose **QEMU lab (local)**. `BC250_QEMU_BINARY` overrides the `qemu-system-x86_64` found on `PATH`.
+
+**Run report.** Each finished run, passed, failed or errored, has an emulator-run report ([`schemas/emulator-run.schema.json`](../schemas/emulator-run.schema.json)): backend `QEMU_guest`, classification `derived_analysis` / `unverified` / `not_assessed` / L0, `bc250_hardware: false`, `replay_deterministic: false`, the engine, the pinned image hash, the redacted command, the stages, a console hash, the inventory and, for `edu_device_trace`, the bus-trace hash, match counts and diagnostic codes. It is deliberately separate from the `MODEL_ONLY` simulation envelope ([`evidence.schema.json`](../schemas/evidence.schema.json)), which only synthetic-model runs may use. `GET /v1/qemu/report` returns it. The CLI runs one experiment through the same lab code and writes the same report, recording the checkout's commit:
+
+```bash
+python3 tools/qemu_run_report.py --experiment edu_device_trace \
+  --image firmware-dumps/virt/alpine-virt-3.24.4-x86_64.iso --out <new file>
+```
+
+It refuses an existing output file, exits 2 and writes nothing when the lab is blocked, and exits 1 with the report written when the run fails. Tests: `tests/test_emulator_run.py`.
 
 Threat model and controls (`apps/bc250-cloud/python/qemu_lab.py`, tests in `test_qemu_lab.py` and `test_server.py`):
 

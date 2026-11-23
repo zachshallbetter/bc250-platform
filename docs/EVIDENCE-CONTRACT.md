@@ -1,6 +1,6 @@
 # Evidence contract v0.1 — independent status dimensions
 
-**Canonical schema:** [evidence-classification.schema.json](../schemas/evidence-classification.schema.json) · **Simulation envelope:** [evidence.schema.json](../schemas/evidence.schema.json).
+**Canonical schema:** [evidence-classification.schema.json](../schemas/evidence-classification.schema.json) · **Simulation envelope:** [evidence.schema.json](../schemas/evidence.schema.json). · **Emulator-run report:** [emulator-run.schema.json](../schemas/emulator-run.schema.json) (generic QEMU guest runs, VIRT-009).
 
 A schema validates data structure; it cannot verify that a person signed, a board was tested, a file is unmodified, or an operation is safe.
 
@@ -27,6 +27,7 @@ The older vocabulary mixed MODEL_ONLY, SOURCE_CLAIMED, OBSERVED, REPRODUCED, VER
 | Status fields are not permissions | LAB service controls, a separate authenticated approval decision and independent recovery remain necessary |
 | Failed simulation is not hardware failure | Preserve the failed virtual run with missing assertions and model-only labels |
 | UI mode does not change authority | Inspectors and hidden widgets can neither grant nor revoke physical service access |
+| An emulator run is not a model run or hardware evidence | Generic QEMU guest runs use the separate emulator-run report: origin=derived_analysis, verification=unverified, availability=not_assessed, risk_level=L0, bc250_hardware=false; never the MODEL_ONLY envelope |
 | Legacy MODEL_ONLY field is a display alias | Use the classification axes for new clients; no automatic version 0.1 result promotion |
 
 ## Conversion from earlier labels

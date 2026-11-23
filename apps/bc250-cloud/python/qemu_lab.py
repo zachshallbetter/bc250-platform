@@ -50,6 +50,15 @@ MAX_CONSOLE_BYTES = 256 * 1024
 MAX_CHUNK_BYTES = 64 * 1024
 EVIDENCE = {"origin": "derived_analysis", "verification": "unverified",
             "availability": "not_assessed", "risk_level": "L0"}
+# Emulator-run report (schemas/emulator-run.schema.json): kept apart from the MODEL_ONLY simulation
+# evidence envelope (schemas/evidence.schema.json), which only synthetic-model runs may use.
+REPORT_SCHEMA_VERSION = "0.1"
+REPORT_LIMITATIONS = (
+    "Generic QEMU q35 machine with the qemu64 CPU under TCG; it shows nothing about BC-250 or AMD Robin behavior.",
+    "No BC-250 ROM, firmware, passthrough, host device or physical board was used.",
+    "Console text and bus events are real emulator output from one run; runs are not replay-deterministic.",
+    "The edu device is QEMU's own PCI test device, not a Robin GPU or BC-250 register.",
+)
 EXPERIMENTS = {
     "alpine_boot": {
         "title": "Boot generic Linux guest",
@@ -254,6 +263,59 @@ class QemuLab:
                                 "total_bytes": len(console), "truncated": truncated,
                                 "source": "generic QEMU guest serial output (real emulator output, not synthetic)"},
                     "stages": stages_reached(console, result), **result},
+        }
+
+    def report(self, source_revision: str | None = None) -> dict | None:
+        """Emulator-run report for the finished run, or None while none has finished.
+
+        The workbench route and tools/qemu_run_report.py both build it here, so an imported CLI run
+        and a panel run share one shape. Failed and errored runs are reported, never dropped.
+        """
+        with self._lock:
+            run = self._run
+        if run is None:
+            return None
+        with run.lock:
+            console, state, result, truncated = run.console, run.state, dict(run.result), run.truncated
+        if state == "running":
+            return None
+        status = self.status()
+        meta = EXPERIMENTS[run.experiment]
+        edu = result.get("edu_trace")
+        edu_report = None
+        if edu is not None:
+            bus = edu.get("bus_trace")
+            ops = edu.get("operations") or []
+            edu_report = {
+                "label": edu["label"], "register_map": edu["register_map"], "probe_sha256": edu["probe_sha256"],
+                "enumeration": edu.get("enumeration"), "operations_total": len(ops),
+                "operations_ok": sum(1 for op in ops if op.get("ok")),
+                "rejected_requests_refused": all(r.get("ok") for r in edu.get("rejected_requests") or []),
+                "bus_trace": None if bus is None else {
+                    "label": bus["label"], "normalized_hash": bus["normalized_hash"],
+                    "event_count": bus["event_count"], "pinned_hash": bus["pinned_hash"],
+                    "pinned_by": bus["pinned_by"], "matches_pinned": bus["matches_pinned"],
+                    "comparison_total": len(bus["comparison"]),
+                    "comparison_matched": sum(1 for row in bus["comparison"] if row.get("match")),
+                    "diagnostic_codes": sorted({d["code"] for d in bus["diagnostics"]}),
+                },
+            }
+        return {
+            "schema_version": REPORT_SCHEMA_VERSION, "report_kind": "emulator_run", "backend": "QEMU_guest",
+            "label": LABEL, "classification": dict(EVIDENCE), "bc250_hardware": False,
+            "physical_board_connected": False, "replay_deterministic": False,
+            "experiment": {"name": run.experiment, "title": meta["title"], "issue": meta["issue"]},
+            "source_revision": source_revision, "engine": status["engine"], "image": status["image"],
+            "run": {"state": state, "passed": result.get("passed") is True,
+                    "failures": list(result.get("failures") or []),
+                    "duration_seconds": result.get("duration_seconds"), "timeout_seconds": RUN_TIMEOUT_SECONDS,
+                    "qemu_exit_code": result.get("qemu_exit_code"), "command": result.get("command")},
+            "stages": stages_reached(console, result),
+            "console": {"sha256": hashlib.sha256(console.encode("utf-8")).hexdigest(),
+                        "total_bytes": len(console.encode("utf-8")), "truncated": truncated,
+                        "source": "generic QEMU guest serial output (real emulator output, not synthetic)"},
+            "inventory": result.get("inventory"), "edu_trace": edu_report,
+            "limitations": list(REPORT_LIMITATIONS),
         }
 
     # ---------------------------------------------------------------- execution

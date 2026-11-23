@@ -113,6 +113,10 @@ class FakeQemuTests(unittest.TestCase):
         self.assertEqual(args[args.index("-accel") + 1], "tcg")
         self.assertEqual(args[args.index("-nic") + 1], "none")
         self.assertEqual(run["command"][run["command"].index("-cdrom") + 1], "<image>")
+        report = lab.report()
+        self.assertEqual((report["backend"], report["run"]["state"]), ("QEMU_guest", "passed"))
+        self.assertEqual(report["stages"], run["stages"])
+        self.assertIsNone(report["source_revision"])
         view = lab.run_view()
         self.assertIs(view["bc250_hardware"], False)
         self.assertIs(view["replay_deterministic"], False)
@@ -168,9 +172,11 @@ class FakeQemuTests(unittest.TestCase):
     def test_one_run_at_a_time_and_allowlist_only(self):
         lab = self.lab()
         with mock.patch.dict(os.environ, {"FAKE_QEMU_MODE": "hang"}), mock.patch.object(qemu_lab, "RUN_TIMEOUT_SECONDS", 3):
+            self.assertIsNone(lab.report())
             lab.start("alpine_boot")
             with self.assertRaises(qemu_lab.LabBusy):
                 lab.start("alpine_boot")
+            self.assertIsNone(lab.report())
             lab.wait(30)
         for bad in ("../../bin/sh", "alpine_boot; rm -rf /", None, 1, ["alpine_boot"]):
             with self.subTest(bad=bad), self.assertRaises(ValueError):

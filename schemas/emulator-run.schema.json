@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 emulator-run report v0.1 (generic QEMU guest)",
+  "description": "One run of an allowlisted generic QEMU guest experiment (VIRT-009). Separate from the MODEL_ONLY simulation envelope in evidence.schema.json: this is real emulator output, derived and unverified, and never BC-250 hardware evidence. A schema is not a permission token or physical safety proof.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_kind",
+    "backend",
+    "label",
+    "classification",
+    "bc250_hardware",
+    "physical_board_connected",
+    "replay_deterministic",
+    "experiment",
+    "source_revision",
+    "engine",
+    "image",
+    "run",
+    "stages",
+    "console",
+    "inventory",
+    "edu_trace",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "report_kind": {"const": "emulator_run"},
+    "backend": {"const": "QEMU_guest"},
+    "label": {"type": "string", "pattern": "NOT BC-250 hardware"},
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "verification", "availability", "risk_level"],
+      "properties": {
+        "origin": {"const": "derived_analysis"},
+        "verification": {"const": "unverified"},
+        "availability": {"const": "not_assessed"},
+        "risk_level": {"const": "L0"}
+      }
+    },
+    "bc250_hardware": {"const": false},
+    "physical_board_connected": {"const": false},
+    "replay_deterministic": {"const": false},
+    "experiment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "title", "issue"],
+      "properties": {
+        "name": {"enum": ["alpine_boot", "edu_device_trace"]},
+        "title": {"type": "string", "minLength": 1},
+        "issue": {"type": "string", "pattern": "^VIRT-[0-9]{3}$"}
+      }
+    },
+    "source_revision": {
+      "description": "Git commit of the checkout that ran the experiment; null when the workbench cannot read one.",
+      "oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{40}(-dirty)?$"}]
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "accelerator", "machine", "network", "snapshot", "timeout_seconds"],
+      "properties": {
+        "name": {"const": "qemu-system-x86_64"},
+        "version": {"type": "string", "minLength": 1},
+        "accelerator": {"const": "tcg"},
+        "machine": {"const": "q35"},
+        "network": {"const": "none"},
+        "snapshot": {"const": true},
+        "timeout_seconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file_name", "sha256", "pinned_by"],
+      "properties": {
+        "file_name": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "pinned_by": {"const": "research/virt/qemu-baseline/generic-qemu-manifest.json"}
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "passed", "failures", "duration_seconds", "timeout_seconds", "qemu_exit_code", "command"],
+      "properties": {
+        "state": {"enum": ["passed", "failed", "error"]},
+        "passed": {"type": "boolean"},
+        "failures": {"type": "array", "items": {"type": "string"}},
+        "duration_seconds": {"type": ["number", "null"], "minimum": 0},
+        "timeout_seconds": {"type": "integer", "minimum": 1},
+        "qemu_exit_code": {"type": ["integer", "null"]},
+        "command": {
+          "description": "QEMU argument list with the image and run directory redacted.",
+          "oneOf": [{"type": "null"}, {"type": "array", "minItems": 1, "items": {"type": "string"}}]
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "passed"}}},
+          "then": {"properties": {"passed": {"const": true}, "failures": {"maxItems": 0}}},
+          "else": {"properties": {"passed": {"const": false}, "failures": {"minItems": 1}}}
+        }
+      ]
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "reached", "basis"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "label": {"type": "string", "minLength": 1},
+          "reached": {"type": "boolean"},
+          "basis": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "console": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "total_bytes", "truncated", "source"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "total_bytes": {"type": "integer", "minimum": 0},
+        "truncated": {"type": "boolean"},
+        "source": {"type": "string", "pattern": "real emulator output, not synthetic"}
+      }
+    },
+    "inventory": {
+      "description": "Guest CPU, PCI and ACPI inventory as tools/qemu_smoke.py parses it (alpine_boot), or the edu spike's guest block; null when incomplete.",
+      "type": ["object", "null"]
+    },
+    "edu_trace": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "register_map", "probe_sha256", "enumeration", "operations_total", "operations_ok",
+                       "rejected_requests_refused", "bus_trace"],
+          "properties": {
+            "label": {"type": "string", "pattern": "NOT a Robin GPU or BC-250 register"},
+            "register_map": {"const": "research/virt/pci-spike/edu-register-map.json"},
+            "probe_sha256": {"$ref": "#/$defs/sha256"},
+            "enumeration": {"type": ["object", "null"]},
+            "operations_total": {"type": "integer", "minimum": 0},
+            "operations_ok": {"type": "integer", "minimum": 0},
+            "rejected_requests_refused": {"type": "boolean"},
+            "bus_trace": {
+              "oneOf": [
+                {"type": "null"},
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["label", "normalized_hash", "event_count", "pinned_hash", "pinned_by", "matches_pinned",
+                               "comparison_total", "comparison_matched", "diagnostic_codes"],
+                  "properties": {
+                    "label": {"type": "string", "pattern": "NOT BC-250 or Robin behavior"},
+                    "normalized_hash": {"$ref": "#/$defs/sha256"},
+                    "event_count": {"type": "integer", "minimum": 0},
+                    "pinned_hash": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/sha256"}]},
+                    "pinned_by": {"const": "research/virt/trace-replay/edu-replay.json"},
+                    "matches_pinned": {"type": "boolean"},
+                    "comparison_total": {"type": "integer", "minimum": 0},
+                    "comparison_matched": {"type": "integer", "minimum": 0},
+                    "diagnostic_codes": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[A-Z_]+$"}}
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"experiment": {"properties": {"name": {"const": "alpine_boot"}}}}},
+      "then": {"properties": {"edu_trace": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"experiment": {"properties": {"name": {"const": "edu_device_trace"}}},
+                            "run": {"properties": {"state": {"enum": ["passed", "failed"]}}}}},
+      "then": {"properties": {"edu_trace": {"type": "object"}}}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
