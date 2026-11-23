@@ -341,6 +341,22 @@ class HttpTests(unittest.TestCase):
                 self.assertEqual(json.loads(err.exception.read()),
                                  {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
 
+    def test_http_fidelity_gates_are_read_only(self):
+        status, _, body = self.get("/v1/fidelity")
+        view = json.loads(body)
+        self.assertEqual(status, 200)
+        self.assertEqual(view["mode"], "MODEL_ONLY")
+        self.assertEqual(len(view["negative_experiments"]), 4)
+        self.assertFalse(view["claims"]["hardware_fidelity_claimed"])
+        with self.assertRaises(HTTPError) as err:
+            self.post("/v1/fidelity", {"status": "met"})
+        self.assertEqual(err.exception.code, 404)
+
+    def test_fidelity_view_leaves_simulation_traces_unchanged(self):
+        before = server.simulate({"scenario": "nominal_boot"})["trace_sha256"]
+        server.FIDELITY.view()
+        self.assertEqual(server.simulate({"scenario": "nominal_boot"})["trace_sha256"], before)
+
     def test_http_qemu_lab_is_off_by_default(self):
         # The test process has no BC250_QEMU_ENABLED, like the public deployment.
         _, _, body = self.get("/v1/qemu")

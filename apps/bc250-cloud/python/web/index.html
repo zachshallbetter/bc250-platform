@@ -32,6 +32,7 @@
   <button class="navbtn" data-nav="evidence"><span>◷</span> Evidence &amp; traces</button>
   <button class="navbtn" data-nav="firmware"><span>▤</span> BIOS setup</button>
   <button class="navbtn" data-nav="qemu"><span>▶</span> QEMU lab (local)</button>
+  <button class="navbtn" data-nav="fidelity"><span>◈</span> Fidelity gates</button>
  </div></section>
  <section><div class="navtitle">ENVIRONMENT</div><button class="navbtn" disabled><span>◎</span> Physical board — offline</button><button class="navbtn" disabled><span>◇</span> <span id="firmwareEnv" style="width:auto">Firmware profiles — none</span></button></section>
  <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Simulation · L0</strong><p>No firmware, driver, hardware adapter, or privileged commands. All responses are fictional laboratory data.</p></div>
@@ -95,6 +96,18 @@
     <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
    </div>
    <div style="margin-top:14px"><div class="label">EDU TEST-DEVICE TRACE</div><div id="qemuEdu" class="status">Run "Trace QEMU edu test device" to see the register trace.</div></div>
+  </div>
+ </section>
+ <section class="panel" id="fidelity">
+  <div class="ph"><h2>Virtual Robin fidelity gates</h2><span class="tag">NO 1:1, CYCLE-ACCURATE OR HARDWARE-FIDELITY CLAIM</span></div>
+  <div class="body">
+   <div id="fidStatus" class="status">Loading fidelity gates…</div>
+   <div class="label" style="margin-top:14px">LEVELS AND GATES</div><div id="fidLevels"></div>
+   <div class="qgrid">
+    <div><div class="label">REPORTING CATEGORIES (KEPT SEPARATE)</div><div id="fidCategories"></div></div>
+    <div><div class="label">GO / NO-GO MILESTONES</div><div id="fidMilestones"></div></div>
+   </div>
+   <div style="margin-top:14px"><div class="label">RECORDED NEGATIVE EXPERIMENTS</div><div id="fidNegatives"></div></div>
   </div>
  </section>
  <p class="footer">BC-250 research platform · All ticks, events, capabilities, and faults here are modeled. Neither source documents nor synthetic results establish wiring safety, firmware compatibility, physical recovery, game support, or console performance.</p>
@@ -244,7 +257,20 @@ async function qemuInit(){
   if(st.current_run){qemuPoll();if(st.current_run.state==="running"&&!qemuTimer)qemuTimer=setInterval(qemuPoll,700)}
  }catch(e){$("qemuStatus").textContent="QEMU lab status unavailable: "+e.message}
 }
-init();qemuInit();
+const fidTone=s=>({met:"pass",reached:"pass",go:"pass",partial:"",not_met:"fail",blocked_on_board:"fail",blocked:"fail",no_go:"fail",not_yet_validated:"fail",out_of_scope:""}[s]??"");
+const fidBadge=s=>'<span class="'+fidTone(s)+'">'+escapeHTML(String(s).replaceAll("_"," ").toUpperCase())+"</span>";
+const fidLinks=ev=>ev.length?ev.map(e=>'<a href="'+escapeHTML(e.link)+'" target="_blank" rel="noopener" title="'+escapeHTML(e.kind+" · sha256 "+e.sha256)+'" style="color:var(--teal)">'+escapeHTML(e.id)+"</a>").join(", "):"—";
+async function fidInit(){
+ try{
+  const f=await api("/v1/fidelity");
+  $("fidStatus").innerHTML="Planning record "+escapeHTML(f.record.path)+" as of "+escapeHTML(f.as_of)+" (artifacts pinned at "+escapeHTML(f.base_commit.slice(0,7))+"). 1:1 claimed: "+f.claims.one_to_one_claimed+" · cycle-accurate claimed: "+f.claims.cycle_accurate_claimed+" · hardware fidelity claimed: "+f.claims.hardware_fidelity_claimed+". "+escapeHTML(f.claims.promotion_rule);
+  $("fidLevels").innerHTML=f.levels.map(l=>'<div style="margin-top:10px"><b>'+escapeHTML(l.id.split("-")[0])+" "+escapeHTML(l.name)+"</b> · "+fidBadge(l.status)+'<div class="status">'+escapeHTML(l.scope)+'</div><table class="qtable"><tr><th>gate</th><th>statement</th><th>needs</th><th>status</th><th>evidence / blocked on</th></tr>'+l.gates.map(g=>"<tr><td>"+escapeHTML(g.id)+"</td><td>"+escapeHTML(g.statement)+(g.notes?'<br><span class="status">'+escapeHTML(g.notes)+"</span>":"")+"</td><td>"+escapeHTML(g.evidence_required.join(", "))+"</td><td>"+fidBadge(g.status)+"</td><td>"+fidLinks(g.evidence)+(g.blocked_on.length?"<br>blocked on: "+escapeHTML(g.blocked_on.join("; ")):"")+"</td></tr>").join("")+"</table></div>").join("");
+  $("fidCategories").innerHTML='<table class="qtable">'+f.report_categories.map(c=>"<tr><td>"+escapeHTML(label(c.id))+"</td><td>"+fidBadge(c.status)+"</td><td>"+fidLinks(c.evidence)+'<br><span class="status">'+escapeHTML(c.note)+"</span></td></tr>").join("")+"</table>";
+  $("fidMilestones").innerHTML='<table class="qtable">'+f.milestones.map(m=>"<tr><td>"+escapeHTML(m.id)+"</td><td>"+escapeHTML(m.model)+'<br><span class="status">'+escapeHTML(label(m.justified_by))+"</span></td><td>"+fidBadge(m.decision)+"</td></tr>").join("")+"</table>";
+  $("fidNegatives").innerHTML='<table class="qtable"><tr><th>experiment</th><th>codes</th><th>record</th><th>integrity</th><th>result</th></tr>'+f.negative_experiments.map(n=>"<tr><td>"+escapeHTML(n.id)+"</td><td>"+escapeHTML(n.codes.join(", "))+"</td><td>"+fidLinks([n.record])+"</td><td>"+escapeHTML(n.trace_integrity.replaceAll("_"," "))+(n.record_sha256_matches_pin?" · hash matches pin":"")+'</td><td class="fail">NEGATIVE (passed: '+n.passed+")</td></tr>").join("")+"</table>";
+ }catch(e){$("fidStatus").textContent="Fidelity gates unavailable: "+e.message}
+}
+init();qemuInit();fidInit();
 </script>
 </body>
 </html>

@@ -33,6 +33,7 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/smu/messages?interface={id}` | Public read | Message index (all, or one interface) with names, effect, hazards and grade summary |
 | `GET /v1/smu/messages/{interface}/{message_id}` | Public read | One message with argument/response shape, claims and linked disagreements |
 | `GET /v1/smu/disagreements` | Public read | Every recorded source disagreement with all positions |
+| `GET /v1/fidelity` | Public read | Virtual Robin fidelity gates (VIRT-010): levels L1–L4, gates with pinned evidence links, reporting categories, go/no-go milestones and the recorded negative experiments, from a bundled copy of `research/virt/fidelity-gates.json`; no 1:1, cycle-accurate or hardware-fidelity claim |
 | `GET /v1/qemu` | Public read | Local QEMU lab status. On the public deployment: `enabled: false` and the reason ("not available in this deployment") |
 | `GET /v1/qemu/run?since={offset}` | Local only | Current run: serial console from an offset, boot stages, guest inventory, edu trace; 503 when the lab is off |
 | `POST /v1/qemu/runs` | Local only, loopback clients | Start one allowlisted experiment (`alpine_boot`, `edu_device_trace`); 409 while one runs, 503 when off |

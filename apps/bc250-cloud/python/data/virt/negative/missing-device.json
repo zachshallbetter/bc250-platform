@@ -1,0 +1,364 @@
+{
+ "comparison": [
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 32,
+    "op": "reset.status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 0,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 100,
+    "op": "reset.irq_ack",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 4294967295
+   },
+   "index": 1,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 36,
+    "op": "read.irq_status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 2,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "read.id",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 16777453
+   },
+   "index": 3,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 4,
+    "op": "write.liveness",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 305419896
+   },
+   "index": 4,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 4,
+    "op": "read.liveness",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 3989547399
+   },
+   "index": 5,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 8,
+    "op": "write.factorial",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 5
+   },
+   "index": 6,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_poll_clear",
+    "offset": 32,
+    "op": "poll.status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 7,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 8,
+    "op": "read.factorial",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 120
+   },
+   "index": 8,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 16,
+    "op": "neg.unknown_offset",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 4294967295
+   },
+   "index": 9,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "neg.width8",
+    "size": 8,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 18446744073709551615
+   },
+   "index": 10,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 0,
+    "op": "neg.ro_write",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 0
+   },
+   "index": 11,
+   "match": false,
+   "observed": null
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "neg.ro_readback",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 16777453
+   },
+   "index": 12,
+   "match": false,
+   "observed": null
+  }
+ ],
+ "diagnostics": [
+  {
+   "code": "DEVICE_MISSING",
+   "kind": "diagnostic",
+   "message": "no PCI configuration access to the test device was traced",
+   "source": "harness",
+   "status": "synthetic"
+  },
+  {
+   "code": "DEVICE_NOT_ENUMERATED",
+   "kind": "diagnostic",
+   "message": "the guest did not report the test device",
+   "source": "harness",
+   "status": "synthetic"
+  }
+ ],
+ "events": [],
+ "expected": [
+  {
+   "kind": "mmio_write",
+   "offset": 32,
+   "op": "reset.status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 100,
+   "op": "reset.irq_ack",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 36,
+   "op": "read.irq_status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "read.id",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 16777453
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 4,
+   "op": "write.liveness",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 305419896
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 4,
+   "op": "read.liveness",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 3989547399
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 8,
+   "op": "write.factorial",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 5
+  },
+  {
+   "kind": "mmio_poll_clear",
+   "offset": 32,
+   "op": "poll.status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 8,
+   "op": "read.factorial",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 120
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 16,
+   "op": "neg.unknown_offset",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "neg.width8",
+   "size": 8,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 18446744073709551615
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 0,
+   "op": "neg.ro_write",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "neg.ro_readback",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 16777453
+  }
+ ],
+ "issue": "VIRT-005",
+ "label": "QEMU edu test device bus trace; NOT BC-250 or Robin behavior",
+ "limitations": [
+  "QEMU's edu test device under TCG; the trace shows QEMU's device model, not BC-250 or Robin hardware.",
+  "Virtual time is not recorded: wall-clock-dependent fields are excluded so identical runs hash equal.",
+  "Status-poll runs are collapsed; their raw length is kept in collapsed_reads but not hashed."
+ ],
+ "normalized_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+ "passed": false,
+ "runs": [
+  {
+   "boot": {
+    "duration_seconds": 13.6,
+    "failure": null,
+    "passed": true,
+    "timeout_seconds": 600
+   },
+   "events": 0,
+   "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+ ],
+ "schema_version": "0.1",
+ "tool": {
+  "tool": "tools/qemu_trace.py",
+  "version": "0.1"
+ },
+ "trace_events": [
+  "memory_region_ops_*",
+  "pci_cfg_*",
+  "pci_update_mappings_*"
+ ],
+ "trace_kind": "bc250_bus_trace_replay",
+ "version_hashes": {
+  "image": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "probe": "914089a2c50bf77bfb06300ae5d7c7c34dd2b1f187e03bf82c460c4405d6afde",
+  "qemu_binary": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+  "qemu_version": "QEMU emulator version 11.1.3",
+  "register_map": "2beb52e24f589ecfbb0ebd2a0b0625db19bb87d56afa4bd45770f7a165bbcac6",
+  "tools/pci_spike.py": "2f3874d8881792ca9d6e81d983bd4654c928b5c68bf515980c58daa5798b0677",
+  "tools/qemu_smoke.py": "841c7d8d0ca145328aa27323a4f9d89f19e43cfd11ae8a322de6b65f3a986667",
+  "tools/qemu_trace.py": "b93f67fe98ffc8314e017e5c857e1c4446f9ee0ccb7c30eca3d4f92ff3886727"
+ }
+}
