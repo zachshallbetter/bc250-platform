@@ -505,10 +505,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, QEMU_LAB.status())
         elif path == "/v1/qemu/run":
             self.qemu_run_get(urlsplit(self.path).query)
+        elif path == "/v1/qemu/report":
+            self.qemu_report_get()
         elif path == "/v1/smu" or path.startswith("/v1/smu/"):
             self.smu_get(path.split("/")[3:], urlsplit(self.path).query)
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
+
+    def qemu_report_get(self) -> None:
+        if not QEMU_LAB.enabled:
+            self.reply(503, {"error": QEMU_LAB.reason, "available": False, "label": qemu_lab.LABEL})
+            return
+        report = QEMU_LAB.report()
+        if report is None:
+            self.reply(404, {"error": "no finished QEMU run", "label": qemu_lab.LABEL})
+            return
+        self.reply(200, report)
 
     def qemu_run_get(self, query: str) -> None:
         if not QEMU_LAB.enabled:

@@ -67,7 +67,7 @@ python3 tools/qemu_smoke.py --image firmware-dumps/virt/alpine-virt-3.24.4-x86_6
 
 ## Workbench lab
 
-The cloud workbench runs this baseline, and the edu spike, from its local-only QEMU lab panel through the same harness ([Cloud workbench § Local QEMU lab](../../docs/CLOUD-WORKBENCH.md#local-qemu-lab-virt-009), VIRT-009). The public deployment cannot start it.
+The cloud workbench runs this baseline, and the edu spike, from its local-only QEMU lab panel through the same harness ([Cloud workbench § Local QEMU lab](../../docs/CLOUD-WORKBENCH.md#local-qemu-lab-virt-009), VIRT-009). The public deployment cannot start it. `tools/qemu_run_report.py` runs either experiment from the command line and writes an emulator-run report ([schema](../../schemas/emulator-run.schema.json)).
 
 ## Limits
 

@@ -369,6 +369,9 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(err.exception.code, 503)
         self.assertIn("not available in this deployment", json.loads(err.exception.read())["error"])
         with self.assertRaises(HTTPError) as err:
+            self.get("/v1/qemu/report")
+        self.assertEqual(err.exception.code, 503)
+        with self.assertRaises(HTTPError) as err:
             self.post("/v1/qemu/runs", {"experiment": "alpine_boot"})
         self.assertEqual(err.exception.code, 503)
         with self.assertRaises(HTTPError) as err:
