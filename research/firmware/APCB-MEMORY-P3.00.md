@@ -168,7 +168,7 @@ So the memory-clock tokens `0x070b`/`0x0717` (1750) and the UMA-size token `0x07
 - `abl_inventory`: the five ABLs with header, signing, encryption, body status, plaintext size and hash, getter and site count;
 - each parameter's `reader`: `code_found`, `inferred` or UNKNOWN (with a reason), and its ABL sites as offsets in the plaintext;
 - `memory`: 33 topology, configuration and training fields;
-- `disagreements`: the four conflicts above.
+- `disagreements`: the four conflicts above, plus `cbs-0x0f-0x07-value` from the cross-version comparison ([BIOS-VERSIONS.md](BIOS-VERSIONS.md)).
 
 Grades follow [SMU-MODEL.md](SMU-MODEL.md), with `decoded` added for values read from the image and `code_found` for writer paths found in host code:
 
@@ -200,7 +200,7 @@ This PR changes no workbench behavior and does not edit `server.py`.
 - Reader sites show which ABL requests a token, not how the value is used. No ABL control flow beyond the load-and-call pattern was decoded.
 - Four non-CBS tokens (`0x0704`, `0x0705`, `0x071a`, `0x1c01`) have no reader site, the two PSP tokens only weak ones, and CBS readers were not searched.
 - No second parser was run: Oxide's crate was not built. The cross-checks are its pinned source, coreboot's pinned documentation, PR #96's independent group walk, and value matches with the community sources.
-- P2.00 and P5.00 are not available (as in CAP-017).
+- P2.00 and P5.00 are compared in [BIOS-VERSIONS.md](BIOS-VERSIONS.md). Their MEM, DF and FCH lists, struct fields and reader sites match P3.00. Their CBS lists are a 2 + 2 build-time set (UMA Mode = UMA_SPECIFIED, UMA Frame buffer Size = 8G, DRAM Timing User Controls = Manual, and token `0xF:0x07` = 255) instead of P3.00's setup-written 5 + 233 tokens. This model's values remain P3.00's.
 
 ## Limits
 

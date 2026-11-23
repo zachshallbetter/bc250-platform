@@ -72,7 +72,7 @@ Reported by maintainer-supplied research; revisions not pinned and claims not ch
 - An SMU reverse-engineering effort reports extracting `SMU_OFFCHIP_FW` entries from BC-250 BIOS images and identifying Xtensa code, version 88.6.0. Location, version bytes (`0.58.6.0`) and the bytes of entry `0x08` now agree by hash at a pinned revision; the Xtensa claim is still unchecked ([PSP-DIRECTORY-P3.00.md](PSP-DIRECTORY-P3.00.md#smu-cross-check-against-the-community-project), CAP-017).
 - A BIOS comparison project reports matching CBS `AmdSetup` offsets for IOMMU, UMA and memory clock against NVRAM read from a real board, which would be an independent check of the decoding above. Pinned and compared in [setting dependencies](SETTING-DEPENDENCIES.md#comparison-with-community-findings): all six reported offsets agree (CAP-018).
 - Board notes report that enabling SVM and IOMMU makes AGESA create an IVRS ACPI table and an IOMMU at PCI `00:00.2` (CAP-018, FW-004). Pinned in [setting dependencies](SETTING-DEPENDENCIES.md); still source-claimed.
-- P2.00 (`ee6150dfed33…`) and P5.00 (`0d6f136cb120…`) images are reported with published hashes; neither has been profiled; blocked until the images are available (CAP-017).
+- P2.00 (`ee6150dfed33…`) and P5.00 (`0d6f136cb120…`) have since been obtained, hash-verified and profiled. Menus, tabs and modules match P3.00; the PSP firmware versions and the APCB's CBS lists differ ([BIOS-VERSIONS.md](BIOS-VERSIONS.md), CAP-017).
 
 ## Limits
 
