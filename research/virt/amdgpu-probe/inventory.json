@@ -1,0 +1,61 @@
+{
+  "issue": "VIRT-007",
+  "classification": {
+    "origin": "derived_analysis",
+    "verification": "unverified",
+    "availability": "not_assessed",
+    "risk_level": "L0"
+  },
+  "qemu": {
+    "version": "QEMU emulator version 11.1.3",
+    "binary_sha256": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+    "accelerator": "tcg",
+    "machine": "q35",
+    "network": "none"
+  },
+  "image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "timeout_seconds": 90,
+  "boot_failure": null,
+  "guest": {
+    "kernel": "6.18.60-0-virt",
+    "arch": "x86_64",
+    "pci": [
+      {
+        "bdf": "0000:00:00.0",
+        "vendor": "0x8086",
+        "device": "0x29c0",
+        "class": "0x060000"
+      },
+      {
+        "bdf": "0000:00:01.0",
+        "vendor": "0x1234",
+        "device": "0x11e8",
+        "class": "0x00ff00"
+      },
+      {
+        "bdf": "0000:00:1f.0",
+        "vendor": "0x8086",
+        "device": "0x2918",
+        "class": "0x060100"
+      },
+      {
+        "bdf": "0000:00:1f.2",
+        "vendor": "0x8086",
+        "device": "0x2922",
+        "class": "0x010601"
+      },
+      {
+        "bdf": "0000:00:1f.3",
+        "vendor": "0x8086",
+        "device": "0x2930",
+        "class": "0x0c0500"
+      }
+    ],
+    "amdgpu_sysfs_module": "absent",
+    "drm_nodes": []
+  },
+  "stop": "robin_pci_function_absent",
+  "amdgpu_probe_triggered_by_harness": false,
+  "serial_sha256": "6386c6f83960f7c14fbc1dc34c5d0b23df416071deb332de0c8b34946a42224d",
+  "inventory_serial_sha256": "49dacad8a2b93636ef3057ce3e63a928d45511106922b76ea859d0abe0144dce"
+}
