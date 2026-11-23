@@ -177,11 +177,11 @@
    "scope": "CAP-018 setting-to-consumer trace and pinned claims."
   },
   "registry-pr96": {
-   "kind": "project_unmerged",
-   "url": "https://github.com/zachshallbetter/bc250-platform/blob/aa0283fa13e9cfd87d3ab72b75607aad12d77db6/research/firmware/registry.json",
-   "revision": "aa0283fa13e9cfd87d3ab72b75607aad12d77db6",
+   "kind": "project_document",
+   "url": "https://github.com/zachshallbetter/bc250-platform/blob/378e0e3f05d5f2567e7167125b3d11f4d9a4d3dc/research/firmware/registry.json",
+   "revision": "378e0e3f05d5f2567e7167125b3d11f4d9a4d3dc",
    "inspection": "read_in_repo",
-   "scope": "Draft PR #96 subsystem firmware registry: subsystems, dependency edges, artifacts, acquisition gaps. Cited, not edited."
+   "scope": "Subsystem firmware registry merged from PR #96: subsystems, dependency edges, artifacts, acquisition gaps. Every cited id re-checked at this revision. Cited, not edited."
   },
   "qemu-tree": {
    "kind": "upstream_code",
