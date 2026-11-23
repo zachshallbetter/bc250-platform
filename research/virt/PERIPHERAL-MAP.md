@@ -13,7 +13,7 @@ All in-repo sources are pinned to main at `1bbb259`:
 - the VIRT-002 contract and VIRT-004 feasibility report;
 - [CAP-019](../firmware/NCT6686D-BIOS-INIT.md), [VIRT-011](../firmware/VIRT-011-NCT6686D-EXEC.md), [VIRT-012](../firmware/VIRT-012-FANTUNING-EXEC.md), [BIOS P3.00](../firmware/BIOS-P3.00.md) and [setting dependencies](../firmware/SETTING-DEPENDENCIES.md).
 
-Draft [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96)'s [registry](https://github.com/zachshallbetter/bc250-platform/blob/aa0283fa13e9cfd87d3ab72b75607aad12d77db6/research/firmware/registry.json) is cited at `aa0283f` and not edited. QEMU model presence follows VIRT-002's pinned tree listing (`8f66cb7`). Devices that listing does not cover are marked "not checked" rather than given a QEMU model.
+The subsystem firmware [registry](../firmware/registry.json), merged from [PR #96](https://github.com/zachshallbetter/bc250-platform/pull/96), is cited at `378e0e3` and not edited. Every registry id the map cites was re-checked at that revision. QEMU model presence follows VIRT-002's pinned tree listing (`8f66cb7`). Devices that listing does not cover are marked "not checked" rather than given a QEMU model.
 
 The private GenCAD file itself was not re-queried. Net memberships come from the committed tables, which list selected pins, not every pin.
 
@@ -70,7 +70,7 @@ The graph has 57 edges: 4 ACPI generation, 5 reset, 5 interrupt, 20 bus and 23 p
 | Conflict | Variant record | Claims | Virtual handling |
 |---|---|---|---|
 | `j2001-pin4` | `CONNECTOR-J2001-004` | GenCAD `PWR_SW` vs community `PGD` | No virtual signal on this pad; PWR_SW and PGD never treated as one function |
-| `sio-flash-identity` | `FLASH-SIO-001` | GenCAD `MX25V4035FM2I` vs community `MX25L4006E`; second footprint `SIO1_R_1` population unverified (PR #96) | No virtual flash; the fixture does not model the MCU program |
+| `sio-flash-identity` | `FLASH-SIO-001` | GenCAD `MX25V4035FM2I` vs community `MX25L4006E`; second footprint `SIO1_R_1` population unverified ([registry](../firmware/registry.json)) | No virtual flash; the fixture does not model the MCU program |
 | `i2c-orientation` | `CONNECTOR-I2C-001` | GenCAD pad 1 data / pad 2 clock vs community `[ SCL SDA GND ]` | Pads map to labels only; no SMBus endpoint on a numbered pin |
 | `puio1-role` | `REGULATOR-PUIO1-ROLE` | GenCAD `+VMEMIO_*` labels vs community "core supply PMIC" | Not emulated; no rail assigned |
 
@@ -89,7 +89,7 @@ Each conflict lists the devices and edges it touches, and each of those carries 
 
 The fixture is not a device model. It has no fan, watchdog, power or reset behavior, and it says nothing about the EC program.
 
-## PR #96 registry cross-reference
+## Firmware registry cross-reference
 
 | Registry id | Where it appears here |
 |---|---|

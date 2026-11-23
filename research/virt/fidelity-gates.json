@@ -62,7 +62,7 @@
   },
   "nct6686d-static": {
    "path": "research/firmware/NCT6686D-BIOS-INIT.md",
-   "sha256": "ec317b402e6b15d05b725517fe2ba0a58974d6ab61b94b6d788672cedb918436",
+   "sha256": "6fee6ecdc5181378f27c13a7df3517f2e51936ba1e1322f1947adbc5e79aa836",
    "kind": "derived_analysis",
    "issue": "CAP-019",
    "note": "BIOS-side Super I/O writes recovered statically."
@@ -97,7 +97,7 @@
   },
   "peripheral-map": {
    "path": "research/virt/peripheral-map.json",
-   "sha256": "b99b39f09eed2cff789a4a16c819ae8181c7e498bce5265122d21d26287dca0d",
+   "sha256": "000f351c504b06b1e5f5972b07a447ea88ac25fead630c3d1f14dd9f9afb8df9",
    "kind": "derived_analysis",
    "issue": "VIRT-008",
    "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses."
