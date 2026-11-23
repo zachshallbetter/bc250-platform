@@ -341,6 +341,30 @@ class HttpTests(unittest.TestCase):
                 self.assertEqual(json.loads(err.exception.read()),
                                  {"error": "unsupported query parameter", "mode": "MODEL_ONLY"})
 
+    def test_http_qemu_lab_is_off_by_default(self):
+        # The test process has no BC250_QEMU_ENABLED, like the public deployment.
+        _, _, body = self.get("/v1/qemu")
+        status = json.loads(body)
+        self.assertFalse(status["enabled"])
+        self.assertIn("not available in this deployment", status["reason"])
+        self.assertIs(status["bc250_hardware"], False)
+        with self.assertRaises(HTTPError) as err:
+            self.get("/v1/qemu/run")
+        self.assertEqual(err.exception.code, 503)
+        self.assertIn("not available in this deployment", json.loads(err.exception.read())["error"])
+        with self.assertRaises(HTTPError) as err:
+            self.post("/v1/qemu/runs", {"experiment": "alpine_boot"})
+        self.assertEqual(err.exception.code, 503)
+        with self.assertRaises(HTTPError) as err:
+            self.post("/v1/qemu/runs", {"experiment": "alpine_boot", "command": "sh"})
+        self.assertEqual(err.exception.code, 400)
+
+    def test_qemu_runs_are_loopback_only(self):
+        for host in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+            self.assertTrue(server.loopback_client(host))
+        for host in ("10.0.0.5", "192.168.1.20", "0.0.0.0", "", "127.0.0.2"):
+            self.assertFalse(server.loopback_client(host))
+
     def test_http_simulation_and_scene_replay(self):
         with self.post("/v1/simulations", {"scenario": "fan_tach_loss"}) as response:
             result = json.loads(response.read())
