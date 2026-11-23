@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 QEMU bus-trace replay record v0.1 (VIRT-005)",
+  "description": "Result of tools/qemu_trace.py: normalized QEMU bus events for the edu test device, the register-map expectation, a side-by-side comparison, and diagnostics. Every event states whether it was observed (QEMU trace), source_backed (expected from cited QEMU edu documentation/source) or synthetic (harness-produced). A run with any diagnostic must not pass. Nothing here is BC-250 or Robin behavior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "trace_kind", "issue", "label", "tool", "trace_events", "runs", "diagnostics", "passed", "normalized_hash", "version_hashes", "comparison", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "trace_kind": {"const": "bc250_bus_trace_replay"},
+    "issue": {"const": "VIRT-005"},
+    "label": {"type": "string", "pattern": "NOT BC-250"},
+    "tool": {"type": "object", "required": ["tool", "version"]},
+    "trace_events": {"type": "array", "items": {"type": "string"}},
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["hash", "events", "boot"],
+        "properties": {"hash": {"$ref": "#/$defs/sha256"}, "events": {"type": "integer", "minimum": 0}, "boot": {"type": "object"}}
+      }
+    },
+    "normalized_hash": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+    "version_hashes": {
+      "type": "object",
+      "required": ["qemu_binary", "qemu_version", "image", "register_map", "probe", "tools/qemu_trace.py", "tools/pci_spike.py", "tools/qemu_smoke.py"],
+      "properties": {
+        "qemu_binary": {"$ref": "#/$defs/sha256"},
+        "image": {"$ref": "#/$defs/sha256"},
+        "register_map": {"$ref": "#/$defs/sha256"},
+        "probe": {"oneOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "tools/qemu_trace.py": {"$ref": "#/$defs/sha256"},
+        "tools/pci_spike.py": {"$ref": "#/$defs/sha256"},
+        "tools/qemu_smoke.py": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "expected": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+    "comparison": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["index", "expected", "observed", "match"],
+        "properties": {"index": {"type": "integer"}, "expected": {"type": ["object", "null"]},
+                       "observed": {"type": ["object", "null"]}, "match": {"type": "boolean"}}
+      }
+    },
+    "diagnostics": {"type": "array", "items": {"$ref": "#/$defs/diagnostic"}},
+    "passed": {"type": "boolean"},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
+  },
+  "allOf": [
+    {"if": {"properties": {"passed": {"const": true}}},
+     "then": {"properties": {"diagnostics": {"maxItems": 0}, "normalized_hash": {"$ref": "#/$defs/sha256"},
+                             "runs": {"minItems": 2}},
+              "required": ["events", "expected"]}},
+    {"if": {"properties": {"diagnostics": {"minItems": 1}}}, "then": {"properties": {"passed": {"const": false}}}}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "status": {"enum": ["observed", "source_backed", "synthetic"]},
+    "event": {
+      "type": "object", "required": ["source", "kind", "status"],
+      "properties": {
+        "source": {"enum": ["qemu_trace", "expectation", "harness"]},
+        "kind": {"enum": ["pci_cfg_read", "pci_cfg_write", "bar_map", "bar_unmap", "mmio_read", "mmio_write", "mmio_poll_clear"]},
+        "status": {"$ref": "#/$defs/status"}
+      },
+      "allOf": [
+        {"if": {"properties": {"source": {"const": "qemu_trace"}}}, "then": {"properties": {"status": {"const": "observed"}}}},
+        {"if": {"properties": {"source": {"const": "expectation"}}}, "then": {"properties": {"status": {"enum": ["source_backed", "synthetic"]}}}}
+      ]
+    },
+    "diagnostic": {
+      "type": "object", "required": ["source", "kind", "status", "code", "message"],
+      "properties": {
+        "source": {"const": "harness"},
+        "kind": {"const": "diagnostic"},
+        "status": {"const": "synthetic"},
+        "code": {"enum": ["MALFORMED_REQUEST", "NOT_ALLOWLISTED", "INVALID_WIDTH", "INVALID_OFFSET", "UNMAPPED_OFFSET",
+                          "MISALIGNED", "READ_ONLY", "WRITE_ONLY", "INVALID_KIND", "INVALID_TRANSITION", "BOOT_FAILED",
+                          "TRACE_REJECTED", "DEVICE_MISSING", "DEVICE_NOT_ENUMERATED", "TRACE_MISMATCH", "NONDETERMINISTIC"]},
+        "message": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

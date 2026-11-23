@@ -1,0 +1,5 @@
+[
+ {"id": "bad-width-type", "kind": "read", "width": "four", "register": "edu.id"},
+ {"id": "both-targets", "kind": "read", "register": "edu.id", "offset": 0, "width": 4},
+ {"id": "unknown-field", "kind": "read", "register": "edu.id", "width": 4, "note": "not a fixture field"}
+]

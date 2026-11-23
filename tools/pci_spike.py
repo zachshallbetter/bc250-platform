@@ -408,6 +408,22 @@ def spike_args(probe_dir):
             "-device", "virtio-blk-pci,drive=probe"]
 
 
+def run_spike(qemu, image, timeout, log, ops, extra_args=(), include_device=True):
+    """Build the probe for ``ops`` and boot the guest once. Returns (boot result, exit code, probe SHA-256).
+
+    ``extra_args`` adds QEMU options such as trace events (VIRT-005); ``include_device=False``
+    omits ``-device edu`` for the missing-device regression case.
+    """
+    with tempfile.TemporaryDirectory() as probe_dir:
+        probe_sha = build_probe(ops, probe_dir)
+        args = spike_args(probe_dir)
+        if not include_device:
+            args = args[2:]
+        session = SMOKE.SerialSession(script=GUEST_SCRIPT, end=END, parse=parse_guest)
+        result, code = SMOKE.run(qemu, image, timeout, log, session=session, extra_args=[*args, *extra_args])
+    return result, code, probe_sha
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--image", type=Path, required=True)
@@ -428,11 +444,7 @@ def main(argv=None):
     if not all(r["ok"] for r in rejected):
         parser.error("host-side validator does not refuse every documented request")
     ops = plan(reg_map)
-    with tempfile.TemporaryDirectory() as probe_dir:
-        probe_sha = build_probe(ops, probe_dir)
-        session = SMOKE.SerialSession(script=GUEST_SCRIPT, end=END, parse=parse_guest)
-        result, code = SMOKE.run(args.qemu, args.image, args.timeout, args.log, session=session,
-                                 extra_args=spike_args(probe_dir))
+    result, code, probe_sha = run_spike(args.qemu, args.image, args.timeout, args.log, ops)
     records, failures = evaluate(reg_map, ops, result["inventory"])
     if code != 0:
         failures.insert(0, f"boot harness: {result['failure']}")

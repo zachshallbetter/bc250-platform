@@ -1,0 +1,4 @@
+[
+ {"id": "write.factorial", "kind": "write", "register": "edu.factorial", "width": 4, "value": 5},
+ {"id": "read.factorial.early", "kind": "read", "register": "edu.factorial", "width": 4}
+]

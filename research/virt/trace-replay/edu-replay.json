@@ -1,0 +1,2071 @@
+{
+ "comparison": [
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 32,
+    "op": "reset.status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 0,
+   "match": true,
+   "observed": {
+    "kind": "mmio_write",
+    "offset": 32,
+    "seq": 165,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 0
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 100,
+    "op": "reset.irq_ack",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 4294967295
+   },
+   "index": 1,
+   "match": true,
+   "observed": {
+    "kind": "mmio_write",
+    "offset": 100,
+    "seq": 166,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 4294967295
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 36,
+    "op": "read.irq_status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 2,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 36,
+    "seq": 167,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 0
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "read.id",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 16777453
+   },
+   "index": 3,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "seq": 168,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 16777453
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 4,
+    "op": "write.liveness",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 305419896
+   },
+   "index": 4,
+   "match": true,
+   "observed": {
+    "kind": "mmio_write",
+    "offset": 4,
+    "seq": 169,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 305419896
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 4,
+    "op": "read.liveness",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 3989547399
+   },
+   "index": 5,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 4,
+    "seq": 170,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 3989547399
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 8,
+    "op": "write.factorial",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 5
+   },
+   "index": 6,
+   "match": true,
+   "observed": {
+    "kind": "mmio_write",
+    "offset": 8,
+    "seq": 171,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 5
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_poll_clear",
+    "offset": 32,
+    "op": "poll.status",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 0
+   },
+   "index": 7,
+   "match": true,
+   "observed": {
+    "collapsed_reads": 1,
+    "kind": "mmio_poll_clear",
+    "offset": 32,
+    "seq": 172,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 0
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 8,
+    "op": "read.factorial",
+    "size": 4,
+    "source": "expectation",
+    "status": "source_backed",
+    "value": 120
+   },
+   "index": 8,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 8,
+    "seq": 173,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 120
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 16,
+    "op": "neg.unknown_offset",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 4294967295
+   },
+   "index": 9,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 16,
+    "seq": 174,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 4294967295
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "neg.width8",
+    "size": 8,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 18446744073709551615
+   },
+   "index": 10,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "seq": 175,
+    "size": 8,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 18446744073709551615
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_write",
+    "offset": 0,
+    "op": "neg.ro_write",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 0
+   },
+   "index": 11,
+   "match": true,
+   "observed": {
+    "kind": "mmio_write",
+    "offset": 0,
+    "seq": 176,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 0
+   }
+  },
+  {
+   "expected": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "op": "neg.ro_readback",
+    "size": 4,
+    "source": "expectation",
+    "status": "synthetic",
+    "value": 16777453
+   },
+   "index": 12,
+   "match": true,
+   "observed": {
+    "kind": "mmio_read",
+    "offset": 0,
+    "seq": 177,
+    "size": 4,
+    "source": "qemu_trace",
+    "status": "observed",
+    "value": 16777453
+   }
+  }
+ ],
+ "diagnostics": [],
+ "events": [
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 0,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4660
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 10,
+   "seq": 1,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 255
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 2,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 3,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4660
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 10,
+   "seq": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 255
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 5,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 6,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4660
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 7,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 300421684
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 8,
+   "seq": 8,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16711696
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 9,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 10,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 11,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 16,
+   "seq": 12,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 13,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4293918720
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 16,
+   "seq": 14,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 15,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 20,
+   "seq": 16,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 17,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 20,
+   "seq": 18,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 19,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 24,
+   "seq": 20,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 21,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 24,
+   "seq": 22,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 23,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 28,
+   "seq": 24,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 25,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 28,
+   "seq": 26,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 27,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 32,
+   "seq": 28,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 29,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 32,
+   "seq": 30,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 31,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 36,
+   "seq": 32,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 33,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 36,
+   "seq": 34,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 35,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 36,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294965248
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 37,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 38,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 16,
+   "seq": 39,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4271898624
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 61,
+   "seq": 40,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 60,
+   "seq": 41,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 10
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 42,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 4,
+   "seq": 43,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bar": 0,
+   "base": 4271898624,
+   "bdf": "00:01.0",
+   "kind": "bar_map",
+   "seq": 44,
+   "size": 1048576,
+   "source": "qemu_trace",
+   "status": "observed"
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 61,
+   "seq": 45,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 60,
+   "seq": 46,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 10
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 47,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 48,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967294
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 49,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 50,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 51,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 300421684
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 10,
+   "seq": 52,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 255
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 53,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4660
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 2,
+   "seq": 54,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4584
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 55,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 56,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 300421684
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 57,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 300421684
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 14,
+   "seq": 58,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 59,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 60,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 61,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 8,
+   "seq": 62,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16711696
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 63,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 64,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 65,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 66,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 4,
+   "seq": 67,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1283
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 68,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1283
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 4,
+   "seq": 69,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 61,
+   "seq": 70,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 60,
+   "seq": 71,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 10
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 72,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 4,
+   "seq": 73,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 256
+  },
+  {
+   "bar": 0,
+   "base": 4271898624,
+   "bdf": "00:01.0",
+   "kind": "bar_unmap",
+   "seq": 74,
+   "size": 1048576,
+   "source": "qemu_trace",
+   "status": "observed"
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 75,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4271898624
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 16,
+   "seq": 76,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 77,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4293918720
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 16,
+   "seq": 78,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4271898624
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 79,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 20,
+   "seq": 80,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 81,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 20,
+   "seq": 82,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 83,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 24,
+   "seq": 84,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 85,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 24,
+   "seq": 86,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 87,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 28,
+   "seq": 88,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 89,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 28,
+   "seq": 90,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 91,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 32,
+   "seq": 92,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 93,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 32,
+   "seq": 94,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 95,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 36,
+   "seq": 96,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 97,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 36,
+   "seq": 98,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 99,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 100,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294965248
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 101,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 48,
+   "seq": 102,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_write",
+   "offset": 4,
+   "seq": 103,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bar": 0,
+   "base": 4271898624,
+   "bdf": "00:01.0",
+   "kind": "bar_map",
+   "seq": 104,
+   "size": 1048576,
+   "source": "qemu_trace",
+   "status": "observed"
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 105,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4271898624
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 106,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 107,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 108,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 109,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 110,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 111,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 44,
+   "seq": 112,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 6900
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 46,
+   "seq": 113,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4352
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 114,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 115,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 116,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 117,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 118,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 119,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 66,
+   "seq": 120,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 128
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 121,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 122,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 123,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 124,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 125,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 126,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 127,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 128,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 129,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 130,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 131,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 132,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 133,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 134,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 135,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 136,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 137,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 138,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 139,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 0,
+   "seq": 140,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 300421684
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 141,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1048835
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 8,
+   "seq": 142,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16711696
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 12,
+   "seq": 143,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 16,
+   "seq": 144,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4271898624
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 20,
+   "seq": 145,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 24,
+   "seq": 146,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 28,
+   "seq": 147,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 32,
+   "seq": 148,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 36,
+   "seq": 149,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 40,
+   "seq": 150,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 44,
+   "seq": 151,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 285219572
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 48,
+   "seq": 152,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 153,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 56,
+   "seq": 154,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 60,
+   "seq": 155,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 266
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 6,
+   "seq": 156,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 52,
+   "seq": 157,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 64
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 64,
+   "seq": 158,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 159,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 160,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 12,
+   "seq": 161,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 162,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 61,
+   "seq": 163,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 1
+  },
+  {
+   "bdf": "00:01.0",
+   "kind": "pci_cfg_read",
+   "offset": 4,
+   "seq": 164,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 259
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 32,
+   "seq": 165,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 100,
+   "seq": 166,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 36,
+   "seq": 167,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "seq": 168,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16777453
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 4,
+   "seq": 169,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 305419896
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 4,
+   "seq": 170,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 3989547399
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 8,
+   "seq": 171,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 5
+  },
+  {
+   "collapsed_reads": 1,
+   "kind": "mmio_poll_clear",
+   "offset": 32,
+   "seq": 172,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 8,
+   "seq": 173,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 120
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 16,
+   "seq": 174,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "seq": 175,
+   "size": 8,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 18446744073709551615
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 0,
+   "seq": 176,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "seq": 177,
+   "size": 4,
+   "source": "qemu_trace",
+   "status": "observed",
+   "value": 16777453
+  }
+ ],
+ "expected": [
+  {
+   "kind": "mmio_write",
+   "offset": 32,
+   "op": "reset.status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 100,
+   "op": "reset.irq_ack",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 36,
+   "op": "read.irq_status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "read.id",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 16777453
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 4,
+   "op": "write.liveness",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 305419896
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 4,
+   "op": "read.liveness",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 3989547399
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 8,
+   "op": "write.factorial",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 5
+  },
+  {
+   "kind": "mmio_poll_clear",
+   "offset": 32,
+   "op": "poll.status",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 8,
+   "op": "read.factorial",
+   "size": 4,
+   "source": "expectation",
+   "status": "source_backed",
+   "value": 120
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 16,
+   "op": "neg.unknown_offset",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 4294967295
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "neg.width8",
+   "size": 8,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 18446744073709551615
+  },
+  {
+   "kind": "mmio_write",
+   "offset": 0,
+   "op": "neg.ro_write",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 0
+  },
+  {
+   "kind": "mmio_read",
+   "offset": 0,
+   "op": "neg.ro_readback",
+   "size": 4,
+   "source": "expectation",
+   "status": "synthetic",
+   "value": 16777453
+  }
+ ],
+ "issue": "VIRT-005",
+ "label": "QEMU edu test device bus trace; NOT BC-250 or Robin behavior",
+ "limitations": [
+  "QEMU's edu test device under TCG; the trace shows QEMU's device model, not BC-250 or Robin hardware.",
+  "Virtual time is not recorded: wall-clock-dependent fields are excluded so identical runs hash equal.",
+  "Status-poll runs are collapsed; their raw length is kept in collapsed_reads but not hashed."
+ ],
+ "normalized_hash": "563a31b4a0c0cf0268eaf8dc3c5ab7769dd8a1b0dbeb2c5317b9c175cb52775e",
+ "passed": true,
+ "runs": [
+  {
+   "boot": {
+    "duration_seconds": 13.4,
+    "failure": null,
+    "passed": true,
+    "timeout_seconds": 600
+   },
+   "events": 178,
+   "hash": "563a31b4a0c0cf0268eaf8dc3c5ab7769dd8a1b0dbeb2c5317b9c175cb52775e"
+  },
+  {
+   "boot": {
+    "duration_seconds": 13.7,
+    "failure": null,
+    "passed": true,
+    "timeout_seconds": 600
+   },
+   "events": 178,
+   "hash": "563a31b4a0c0cf0268eaf8dc3c5ab7769dd8a1b0dbeb2c5317b9c175cb52775e"
+  }
+ ],
+ "schema_version": "0.1",
+ "tool": {
+  "tool": "tools/qemu_trace.py",
+  "version": "0.1"
+ },
+ "trace_events": [
+  "memory_region_ops_*",
+  "pci_cfg_*",
+  "pci_update_mappings_*"
+ ],
+ "trace_kind": "bc250_bus_trace_replay",
+ "version_hashes": {
+  "image": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "probe": "914089a2c50bf77bfb06300ae5d7c7c34dd2b1f187e03bf82c460c4405d6afde",
+  "qemu_binary": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+  "qemu_version": "QEMU emulator version 11.1.3",
+  "register_map": "2beb52e24f589ecfbb0ebd2a0b0625db19bb87d56afa4bd45770f7a165bbcac6",
+  "tools/pci_spike.py": "2f3874d8881792ca9d6e81d983bd4654c928b5c68bf515980c58daa5798b0677",
+  "tools/qemu_smoke.py": "841c7d8d0ca145328aa27323a4f9d89f19e43cfd11ae8a322de6b65f3a986667",
+  "tools/qemu_trace.py": "b93f67fe98ffc8314e017e5c857e1c4446f9ee0ccb7c30eca3d4f92ff3886727"
+ }
+}
