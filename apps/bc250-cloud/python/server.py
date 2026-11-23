@@ -14,6 +14,7 @@ from pathlib import Path
 from socketserver import ThreadingMixIn
 from urllib.parse import parse_qs, urlsplit
 
+import fidelity
 import firmware
 import qemu_lab
 import smu
@@ -136,6 +137,8 @@ SMU_QUERY_PARAMS = frozenset(("interface",))
 # Local-only generic QEMU lab (VIRT-009). Off unless BC250_QEMU_ENABLED=1 and a pinned image are present;
 # the deployed image ships without the harness, so the lab reports itself unavailable there.
 QEMU_LAB = qemu_lab.QemuLab()
+# Virtual Robin fidelity gates (VIRT-010), bundled under data/virt/ with the negative records they cite.
+FIDELITY = fidelity.load()
 LOOPBACK_CLIENTS = frozenset(("127.0.0.1", "::1", "::ffff:127.0.0.1"))
 
 
@@ -496,6 +499,8 @@ class Handler(BaseHTTPRequestHandler):
                              "physical_device_accessed": False})
         elif path.startswith("/v1/firmware/"):
             self.firmware_get(path.split("/")[3:])
+        elif path == "/v1/fidelity":
+            self.reply(200, FIDELITY.view())
         elif path == "/v1/qemu":
             self.reply(200, QEMU_LAB.status())
         elif path == "/v1/qemu/run":

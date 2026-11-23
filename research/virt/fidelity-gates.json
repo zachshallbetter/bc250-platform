@@ -550,9 +550,9 @@
   }
  ],
  "workbench_surfacing": {
-  "status": "not_implemented",
+  "status": "implemented",
   "contract": "A workbench view lists each negative experiment with its record path, diagnostic codes and the record's schema-valid status, without changing any trace hash or simulated state.",
-  "reason": "This ticket's change is limited to new files; wiring server.py is a follow-up."
+  "reason": "GET /v1/fidelity and the workbench's Fidelity gates panel list each negative experiment from a bundled copy of its record, checked against the pinned SHA-256; no trace hash or simulated state changes."
  },
  "milestones": [
   {

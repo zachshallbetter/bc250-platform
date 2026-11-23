@@ -60,7 +60,7 @@ The four VIRT-005 negative records are recorded as negative experiments, with th
 
 Each record still validates against the bus-trace schema, so recording a negative result does not weaken trace integrity. A test enforces this.
 
-**Not done in this PR:** surfacing negative experiments in the workbench. The record defines the contract: a view lists each negative experiment with its record, codes and schema-valid status, without changing any trace hash or simulated state. Wiring it means changing `server.py`, which is outside this ticket's new-files-only change. It is recorded as `workbench_surfacing: not_implemented`.
+**Workbench surfacing.** The contract is that a view lists each negative experiment with its record, codes and schema-valid status, without changing any trace hash or simulated state. `GET /v1/fidelity` and the workbench's **Fidelity gates** panel now do this. They show levels, gates with evidence links, report categories and milestones from a bundled copy of this record (`apps/bc250-cloud/python/data/virt/`). Each negative record is bundled too and checked against its pinned SHA-256 at start-up. The record now says `workbench_surfacing: implemented`.
 
 ## Go/no-go milestones
 
