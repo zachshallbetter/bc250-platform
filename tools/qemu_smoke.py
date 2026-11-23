@@ -119,39 +119,42 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
     command = qemu_command(qemu, image, extra_args=extra_args)
     started = clock()
     session = session or SerialSession()
-    proc = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    selector = selectors.DefaultSelector()
-    selector.register(proc.stdout, selectors.EVENT_READ)
-    reason = None
-    try:
-        while True:
-            remaining = timeout - (clock() - started)
-            if remaining <= 0:
-                reason = "timeout"
-                break
-            if proc.poll() is not None and not selector.select(0):
-                break
-            for key, _ in selector.select(min(remaining, 1.0)):
-                chunk = os.read(key.fileobj.fileno(), 4096)
-                if not chunk:
-                    selector.unregister(key.fileobj)
-                    continue
-                reply = session.feed(chunk.decode("utf-8", "replace"))
-                if reply and proc.stdin:
-                    proc.stdin.write(reply.encode("ascii"))
-                    proc.stdin.flush()
-            if proc.poll() is not None and not selector.get_map():
-                break
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait(timeout=30)
-        stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
-        selector.close()
-        for pipe in (proc.stdin, proc.stdout, proc.stderr):
-            if pipe:
+    reason, stderr = None, ""
+    # The context manager closes all three pipes and reaps the process on every exit path,
+    # including an exception raised while driving the session.
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc, \
+            selectors.DefaultSelector() as selector:
+        selector.register(proc.stdout, selectors.EVENT_READ)
+        try:
+            while True:
+                remaining = timeout - (clock() - started)
+                if remaining <= 0:
+                    reason = "timeout"
+                    break
+                if proc.poll() is not None and not selector.select(0):
+                    break
+                for key, _ in selector.select(min(remaining, 1.0)):
+                    chunk = os.read(key.fileobj.fileno(), 4096)
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                        continue
+                    reply = session.feed(chunk.decode("utf-8", "replace"))
+                    if reply and proc.stdin:
+                        try:
+                            proc.stdin.write(reply.encode("ascii"))
+                            proc.stdin.flush()
+                        except BrokenPipeError:
+                            pass  # QEMU exited before reading; the checks below report why
+                if proc.poll() is not None and not selector.get_map():
+                    break
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=30)
+            stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
+            if proc.stdin:
                 try:
-                    pipe.close()
+                    proc.stdin.close()
                 except BrokenPipeError:
                     pass
     duration = round(clock() - started, 1)

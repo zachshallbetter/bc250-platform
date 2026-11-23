@@ -3,12 +3,14 @@
 No firmware, BC-250 ROM or network is involved. The fake QEMU is a tiny Python script
 that prints an original synthetic console transcript.
 """
+import ast
 import hashlib
 import importlib.util
 import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -52,6 +54,8 @@ if "--version" in sys.argv:
 if mode == "silent_exit":
     sys.exit(3)
 out.write("Synthetic boot\\r\\nsynth login: "); out.flush()
+if mode == "exit_after_prompt":
+    sys.exit(0)
 if mode == "hang":
     time.sleep(60)
 line = sys.stdin.readline()
@@ -152,6 +156,54 @@ class FakeQemuTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             SMOKE.main(["--image", str(self.image), "--image-sha256", "0" * 64,
                         "--qemu", fake_qemu(self.dir, "pass"), "--log", str(self.dir / "x.log")])
+
+
+RESOURCE_DRIVER = """
+import importlib.util, sys, tempfile, warnings
+from pathlib import Path
+root = Path(sys.argv[1])
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+smoke = load("qemu_smoke", root / "tools/qemu_smoke.py")
+helpers = load("smoke_tests", root / "tests/test_qemu_smoke.py")
+outcomes = {}
+with tempfile.TemporaryDirectory() as tmp:
+    image = Path(tmp) / "synthetic.iso"
+    image.write_bytes(b"synthetic")
+    for mode, timeout in (("pass", 20), ("hang", 3), ("silent_exit", 20), ("exit_after_prompt", 20),
+                          ("no_inventory_end", 3)):
+        result, code = smoke.run(helpers.fake_qemu(tmp, mode), image, timeout, Path(tmp) / (mode + ".log"))
+        outcomes[mode] = (code, result["failure"])
+print(outcomes)
+"""
+
+
+class ResourceTests(unittest.TestCase):
+    """run() must close QEMU's pipes and reap it on every path; ResourceWarnings are errors here."""
+
+    def test_no_resource_warnings_on_any_path(self):
+        proc = subprocess.run([sys.executable, "-X", "dev", "-W", "error::ResourceWarning", "-c", RESOURCE_DRIVER,
+                               str(ROOT)], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=120)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+        self.assertNotIn("ResourceWarning", proc.stderr)
+        self.assertNotIn("Exception ignored", proc.stderr)
+        outcomes = ast.literal_eval(proc.stdout.strip().splitlines()[-1])
+        self.assertEqual(outcomes["pass"], (0, None))
+        self.assertEqual(outcomes["hang"], (1, "timeout"))
+        self.assertEqual(outcomes["silent_exit"], (1, "no_login_prompt"))
+        self.assertEqual(outcomes["no_inventory_end"][0], 1)
+
+    def test_exit_right_after_the_prompt_is_a_failure_not_an_exception(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Path(tmp) / "synthetic.iso"
+            image.write_bytes(b"synthetic")
+            for _ in range(5):  # the write can race the exit; neither order may raise
+                result, code = SMOKE.run(fake_qemu(tmp, "exit_after_prompt"), image, 20, Path(tmp) / "x.log")
+                self.assertEqual(code, 1)
+                self.assertEqual(result["failure"], "inventory_incomplete")
 
 
 class ArchivedManifestTests(unittest.TestCase):
