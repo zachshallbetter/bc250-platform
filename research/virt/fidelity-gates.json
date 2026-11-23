@@ -13,7 +13,7 @@
  "artifacts": {
   "bios-p300-findings": {
    "path": "research/firmware/BIOS-P3.00.md",
-   "sha256": "aeaafef26a609be701928d8f18fd90d4c58cd93c7dd1fd9fd7cea26818e5480a",
+   "sha256": "32c88195c6cc6ccad159d8d0d7eba7928b1480ddcc1c37b4bf7b63a795f33ae5",
    "kind": "derived_analysis",
    "issue": "CAP-016",
    "note": "Setup menus, NVRAM and default consistency (1,133 AmdSetup + 141 Setup defaults match) decoded from the P3.00 images."
@@ -27,14 +27,14 @@
   },
   "psp-directory": {
    "path": "research/firmware/PSP-DIRECTORY-P3.00.md",
-   "sha256": "6b281c400347a13f2a728b71d4d2544167ee943917faeaf62585b315fdb0c9f7",
+   "sha256": "ae4a20b08b1e328ccdd09465ceb308e574de2321e1ab33deb4d08489d9aa0350",
    "kind": "derived_analysis",
    "issue": "CAP-017",
    "note": "Every PSP and BIOS directory entry inventoried and hashed, cross-checked with PSPTool."
   },
   "apcb-memory-config": {
    "path": "research/firmware/memory-config.json",
-   "sha256": "ffdfc46d44b590b4ee049a96dfc62d61c6b9dddcf68c836104f6eaf82384a273",
+   "sha256": "15ad06e6309cfd5a152294d7597d88c004dde2a2d43f9de832bab743f9f2122e",
    "kind": "derived_analysis",
    "issue": "CAP-022",
    "note": "APCB groups and tokens decoded into a source-qualified GDDR6 configuration model."
