@@ -1,5 +1,6 @@
 """VIRT-010: fidelity gates validate, every met gate links existing pinned evidence, and no overclaim slips through."""
 import hashlib
+import importlib.util
 import json
 import unittest
 from pathlib import Path
@@ -10,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((ROOT / "schemas/fidelity-gates.schema.json").read_text(encoding="utf-8"))
 GATES = json.loads((ROOT / "research/virt/fidelity-gates.json").read_text(encoding="utf-8"))
 BUS_SCHEMA = json.loads((ROOT / "schemas/bus-trace.schema.json").read_text(encoding="utf-8"))
-PHYSICAL = {"physical_observation", "calibration_samples", "held_out_validation"}
+_spec = importlib.util.spec_from_file_location("workbench_fidelity", ROOT / "apps/bc250-cloud/python/fidelity.py")
+FIDELITY = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(FIDELITY)
 
 
 def errors(doc):
@@ -33,14 +36,20 @@ def gate_problems(doc):
         for ref in gate["evidence"]:
             if ref not in artifacts:
                 problems.append(f"{gate['id']}: unknown artifact {ref}")
-        kinds = {artifacts[r]["kind"] for r in gate["evidence"] if r in artifacts}
+        evidence = [artifacts[r] for r in gate["evidence"] if r in artifacts]
+        kinds = {art["kind"] for art in evidence}
         if gate["status"] in ("met", "partial"):
             if not gate["evidence"]:
                 problems.append(f"{gate['id']}: {gate['status']} without evidence")
-            if PHYSICAL & set(gate["evidence_required"]) and "physical_observation" not in kinds:
-                problems.append(f"{gate['id']}: needs physical evidence but links none")
             if "negative_record" in kinds and kinds <= {"negative_record"}:
                 problems.append(f"{gate['id']}: only negative records cannot meet a gate")
+        if gate["status"] == "partial" and FIDELITY.PHYSICAL.intersection(gate["evidence_required"]):
+            if not FIDELITY.PHYSICAL.intersection(kinds):
+                problems.append(f"{gate['id']}: needs physical evidence but links none")
+        if gate["status"] == "met":
+            problem = FIDELITY.physical_evidence_problem(gate["evidence_required"], evidence)
+            if problem:
+                problems.append(f"{gate['id']}: {problem}")
     for level in doc["levels"]:
         in_scope = [g for g in level["gates"] if g["in_scope"]]
         statuses = {g["status"] for g in in_scope}
@@ -51,7 +60,7 @@ def gate_problems(doc):
         if level["status"] == "out_of_scope" and {g["status"] for g in level["gates"]} != {"out_of_scope"}:
             problems.append(f"{level['id']}: out_of_scope level with gates in scope")
         if level["status"] == "not_yet_validated" and any(g["status"] == "met" for g in in_scope
-                                                           if PHYSICAL & set(g["evidence_required"])):
+                                                           if FIDELITY.PHYSICAL & set(g["evidence_required"])):
             problems.append(f"{level['id']}: physical gate met while not validated")
     for item in doc["report_categories"] + doc["milestones"]:
         for ref in item["evidence"]:
@@ -104,6 +113,25 @@ class EvidenceTests(unittest.TestCase):
         gate = next(g for _, g in all_gates(bad) if g["id"] == "G3.6")
         gate.update(status="met", evidence=["edu-bus-replay", "virt011-exec"])
         self.assertTrue(any("physical" in p for p in gate_problems(bad)))
+
+    def test_schema_and_cross_references_require_two_dataset_roles(self):
+        doc = copy()
+        level, gate = next((level, gate) for level, gate in all_gates(doc) if gate["id"] == "G3.6")
+        level["status"] = "partial"
+        base = {"issue": "VIRT-010", "note": "Synthetic test metadata", "board_fingerprint": "fixture-board"}
+        doc["artifacts"]["calibration"] = dict(base, kind="calibration_samples", path="calibration.json",
+                                              sha256="a" * 64)
+        doc["artifacts"]["validation"] = dict(base, kind="held_out_validation", path="validation.json",
+                                             sha256="b" * 64)
+        gate.update(status="met", evidence=["calibration", "calibration"])
+        self.assertTrue(errors(doc))
+        self.assertTrue(any("held_out_validation" in problem for problem in gate_problems(doc)))
+        gate["evidence"] = ["calibration", "validation"]
+        self.assertEqual(errors(doc), [])
+        self.assertEqual(gate_problems(doc), [])
+        del doc["artifacts"]["validation"]["board_fingerprint"]
+        self.assertTrue(errors(doc))
+        self.assertTrue(any("board fingerprint" in problem for problem in gate_problems(doc)))
 
     def test_negative_records_alone_cannot_meet_a_gate(self):
         bad = copy()

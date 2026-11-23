@@ -12,6 +12,7 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import re
 
 DATA_DIR = Path(__file__).resolve().parent / "data" / "virt"
 GATES_PATH = DATA_DIR / "fidelity-gates.json"
@@ -21,7 +22,8 @@ LEVEL_STATUSES = ("reached", "partial", "not_yet_validated", "out_of_scope")
 GATE_STATUSES = ("met", "partial", "not_met", "blocked_on_board", "out_of_scope")
 CATEGORY_STATUSES = ("met", "partial", "not_met")
 DECISIONS = ("go", "blocked", "no_go")
-PHYSICAL = frozenset(("physical_observation", "calibration_samples", "held_out_validation"))
+DATASET_KINDS = frozenset(("calibration_samples", "held_out_validation"))
+PHYSICAL = DATASET_KINDS | {"physical_observation"}
 
 
 class FidelityError(ValueError):
@@ -31,6 +33,33 @@ class FidelityError(ValueError):
 def _require(cond: bool, message: str) -> None:
     if not cond:
         raise FidelityError(message)
+
+
+def physical_evidence_problem(required, evidence):
+    """Check physical evidence roles and provenance before promoting a gate."""
+    required = PHYSICAL.intersection(required)
+    datasets = {}
+    for kind in sorted(required & DATASET_KINDS):
+        datasets[kind] = [
+            art for art in evidence
+            if art["kind"] == kind
+            and all(isinstance(art.get(field), str) and art[field].strip()
+                    for field in ("path", "sha256", "board_fingerprint"))
+            and re.fullmatch(r"[0-9a-f]{64}", art["sha256"])
+        ]
+        if not datasets[kind]:
+            return f"missing pinned physical evidence of kind {kind} with a board fingerprint"
+    if len(datasets) == 2 and not any(
+        calibration["board_fingerprint"] == validation["board_fingerprint"]
+        and calibration["path"] != validation["path"]
+        and calibration["sha256"] != validation["sha256"]
+        for calibration in datasets["calibration_samples"]
+        for validation in datasets["held_out_validation"]
+    ):
+        return "calibration and held-out validation need distinct physical datasets from the same board"
+    if "physical_observation" in required and not any(art["kind"] in PHYSICAL for art in evidence):
+        return "physical gate met without physical evidence"
+    return None
 
 
 def validate(doc: object, negative_records: dict) -> dict:
@@ -54,8 +83,10 @@ def validate(doc: object, negative_records: dict) -> dict:
             if gate["status"] in ("met", "partial"):
                 _require(bool(refs), f"{gid}: {gate['status']} without evidence")
                 _require(kinds != {"negative_record"}, f"{gid}: negative records alone cannot meet a gate")
-            if gate["status"] == "met" and PHYSICAL.intersection(gate.get("evidence_required", [])):
-                _require("physical_observation" in kinds, f"{gid}: physical gate met without physical evidence")
+            if gate["status"] == "met":
+                problem = physical_evidence_problem(gate.get("evidence_required", []), [artifacts[r] for r in refs])
+                if problem:
+                    raise FidelityError(f"{gid}: {problem}")
         if level["status"] == "reached":
             _require(all(g["status"] == "met" for g in level["gates"] if g.get("in_scope")),
                      f"{level['id']}: reached with an in-scope gate not met")

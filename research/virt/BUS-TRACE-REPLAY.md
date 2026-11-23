@@ -46,7 +46,7 @@ Each record carries version hashes: the QEMU binary and version, the image, the 
 | [`invalid-transition.json`](trace-replay/invalid-transition.json) | **Negative before any run.** Reading the factorial register while the device is computing gives `INVALID_TRANSITION` (edu's documented state machine: `edu.rst:52-63`, `edu.c:243-275`) |
 | [`malformed.json`](trace-replay/malformed.json) | **Negative before any run.** Three `MALFORMED_REQUEST`: a mistyped width, both register and offset given, and an unknown field |
 
-A refused fixture never starts QEMU. Its record still carries the file hashes of every pinned input.
+Use `--preflight-fixture` (also accepted as `--fixture`) to validate a JSON request list before the built-in edu replay. An accepted list allows the replay to start. QEMU runs the fixed register-map plan, and the report records its ordered `operation_ids` alongside the `fixture_preflight` result. A refused preflight starts no QEMU process and records an empty operation list. Its record still carries the file hashes of every pinned input.
 
 ## Regression cases
 

@@ -31,8 +31,11 @@
           "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
           "kind": {"$ref": "#/$defs/evidence_kind"},
           "issue": {"type": "string"},
-          "note": {"type": "string", "minLength": 1}
-        }
+          "note": {"type": "string", "minLength": 1},
+          "board_fingerprint": {"type": "string", "pattern": "\\S"}
+        },
+        "if": {"properties": {"kind": {"enum": ["calibration_samples", "held_out_validation"]}}},
+        "then": {"required": ["board_fingerprint"], "properties": {"path": {"pattern": "\\S"}}}
       }
     },
     "levels": {
@@ -99,7 +102,7 @@
     "limitations": {"type": "array", "minItems": 1, "items": {"type": "string"}}
   },
   "$defs": {
-    "evidence_kind": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "negative_record", "specification", "physical_observation"]},
+    "evidence_kind": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "negative_record", "specification", "physical_observation", "calibration_samples", "held_out_validation"]},
     "required_evidence": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "specification_or_physical_observation", "physical_observation", "calibration_samples", "held_out_validation"]},
     "gate": {
       "type": "object", "additionalProperties": false,
@@ -116,6 +119,13 @@
       },
       "allOf": [
         {"if": {"properties": {"status": {"enum": ["met", "partial"]}}}, "then": {"properties": {"evidence": {"minItems": 1}}}},
+        {"if": {"properties": {
+          "status": {"const": "met"},
+          "evidence_required": {"allOf": [
+            {"contains": {"const": "calibration_samples"}},
+            {"contains": {"const": "held_out_validation"}}
+          ]}
+        }}, "then": {"properties": {"evidence": {"minItems": 2, "uniqueItems": true}}}},
         {"if": {"properties": {"status": {"const": "blocked_on_board"}}}, "then": {"properties": {"blocked_on": {"minItems": 1}}}}
       ]
     }
