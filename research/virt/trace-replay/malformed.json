@@ -1,0 +1,78 @@
+{
+ "comparison": [],
+ "diagnostics": [
+  {
+   "code": "MALFORMED_REQUEST",
+   "index": 0,
+   "kind": "diagnostic",
+   "message": "request has a missing, unknown or mistyped field",
+   "request": {
+    "id": "bad-width-type",
+    "kind": "read",
+    "register": "edu.id",
+    "width": "four"
+   },
+   "source": "harness",
+   "status": "synthetic"
+  },
+  {
+   "code": "MALFORMED_REQUEST",
+   "index": 1,
+   "kind": "diagnostic",
+   "message": "request has a missing, unknown or mistyped field",
+   "request": {
+    "id": "both-targets",
+    "kind": "read",
+    "offset": 0,
+    "register": "edu.id",
+    "width": 4
+   },
+   "source": "harness",
+   "status": "synthetic"
+  },
+  {
+   "code": "MALFORMED_REQUEST",
+   "index": 2,
+   "kind": "diagnostic",
+   "message": "request has a missing, unknown or mistyped field",
+   "request": {
+    "id": "unknown-field",
+    "kind": "read",
+    "note": "not a fixture field",
+    "register": "edu.id",
+    "width": 4
+   },
+   "source": "harness",
+   "status": "synthetic"
+  }
+ ],
+ "issue": "VIRT-005",
+ "label": "QEMU edu test device bus trace; NOT BC-250 or Robin behavior",
+ "limitations": [
+  "Fixture refused before any run; no QEMU process was started."
+ ],
+ "normalized_hash": null,
+ "passed": false,
+ "runs": [],
+ "schema_version": "0.1",
+ "tool": {
+  "tool": "tools/qemu_trace.py",
+  "version": "0.1"
+ },
+ "trace_events": [
+  "memory_region_ops_*",
+  "pci_cfg_*",
+  "pci_update_mappings_*"
+ ],
+ "trace_kind": "bc250_bus_trace_replay",
+ "version_hashes": {
+  "image": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "probe": null,
+  "qemu_binary": "a462b64050825e6adfc88ea14b3896205056b2f0b0090938b536ce69381739ab",
+  "qemu_version": null,
+  "register_map": "2beb52e24f589ecfbb0ebd2a0b0625db19bb87d56afa4bd45770f7a165bbcac6",
+  "tools/pci_spike.py": "2f3874d8881792ca9d6e81d983bd4654c928b5c68bf515980c58daa5798b0677",
+  "tools/qemu_smoke.py": "841c7d8d0ca145328aa27323a4f9d89f19e43cfd11ae8a322de6b65f3a986667",
+  "tools/qemu_trace.py": "b93f67fe98ffc8314e017e5c857e1c4446f9ee0ccb7c30eca3d4f92ff3886727"
+ }
+}

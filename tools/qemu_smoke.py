@@ -147,6 +147,13 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
             proc.kill()
             proc.wait(timeout=30)
         stderr = proc.stderr.read().decode("utf-8", "replace") if proc.stderr else ""
+        selector.close()
+        for pipe in (proc.stdin, proc.stdout, proc.stderr):
+            if pipe:
+                try:
+                    pipe.close()
+                except BrokenPipeError:
+                    pass
     duration = round(clock() - started, 1)
     Path(log_path).parent.mkdir(parents=True, exist_ok=True)
     Path(log_path).write_text(session.buffer + ("\n--- qemu stderr ---\n" + stderr if stderr else ""),

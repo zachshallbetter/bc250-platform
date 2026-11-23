@@ -1,0 +1,4 @@
+[
+ {"id": "read.id", "kind": "read", "register": "edu.id", "width": 4, "expect": 16777453},
+ {"id": "raise.irq", "kind": "write", "offset": 96, "width": 4, "value": 1}
+]
