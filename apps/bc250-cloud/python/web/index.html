@@ -28,7 +28,7 @@
 <div class="app">
 <header class="top">
  <div class="brand"><span class="glyph">B/</span> BC-250 <small>/ engineering workbench</small></div>
- <div class="topright"><span id="modelLabel">SYNTHETIC MODEL</span><span class="live"><span class="dot"></span> MODEL ONLY</span></div>
+ <div class="topright"><span id="modelLabel">SYNTHETIC MODEL</span><span class="live"><span class="dot"></span> NO BOARD CONNECTED</span></div>
 </header>
 <aside class="left">
  <section><div class="navtitle">WORKSPACES</div><div class="navitems">
@@ -44,7 +44,7 @@
   <button class="navbtn" data-nav="board"><span>◎</span> <span id="boardEnv" style="width:auto">Physical board — offline</span></button>
   <button class="navbtn" data-nav="profiles"><span>◇</span> <span id="firmwareEnv" style="width:auto">Firmware profiles — loading</span></button>
  </div></section>
- <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Simulation · L0</strong><p>No firmware, driver, hardware adapter, or privileged commands. All responses are fictional laboratory data.</p></div>
+ <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Off-device · L0</strong><p>No board, hardware adapter, firmware write or privileged command. Simulations are synthetic; BIOS menus are decoded from real images and changed only on copies; the QEMU lab, where enabled, runs a generic guest on this machine.</p></div>
 </aside>
 <main class="main">
  <div class="eyebrow"><span class="dot"></span> <span id="pageEyebrow">LABORATORY</span></div>
@@ -53,9 +53,9 @@
 
  <div class="page" data-page="experiment">
   <div class="metricrow">
-   <div class="metric"><div class="label">MODEL</div><b id="modelMetric">Loading</b><em>synthetic state machine</em></div>
+   <div class="metric"><div class="label">MODEL</div><b id="modelMetric">Loading</b><em id="modelMetricNote">synthetic state machine</em></div>
    <div class="metric"><div class="label">LAST RUN</div><b id="stateMetric">Not run</b><em id="assertionMetric">0 assertions</em></div>
-   <div class="metric"><div class="label">RUNS THIS SESSION</div><b id="runsMetric">0</b><em id="runsScope">server memory, not persisted</em></div>
+   <div class="metric"><div class="label">RECORDED RUNS</div><b id="runsMetric">0</b><em id="runsScope">this server process · not persisted</em></div>
   </div>
   <section class="panel">
    <div class="ph"><h2>Experiment configuration</h2><span class="tag">NO HARDWARE ACCESS</span></div>
@@ -148,7 +148,7 @@
   <section class="panel">
    <div class="ph"><h2>Generic QEMU lab</h2><span class="tag">REAL EMULATOR OUTPUT · NOT BC-250</span></div>
    <div class="body">
-    <div class="qemuwarn">GENERIC QEMU q35 GUEST UNDER TCG. NOT BC-250 HARDWARE, NOT AN AMD ROBIN APU, NOT BC-250 FIRMWARE. Nothing shown here is evidence about the board.</div>
+    <div class="qemuwarn">GENERIC QEMU q35 GUEST UNDER TCG. NOT BC-250 HARDWARE, NOT AN AMD ROBIN APU, NOT BC-250 FIRMWARE. The Robin runs add a stub that presents only a PCI identity, BAR sizes and a synthetic discovery table. Nothing shown here is evidence about the board.</div>
     <div id="qemuStatus" class="status">Checking whether the local QEMU lab is enabled…</div>
     <div class="qemuctl" id="qemuButtons"></div>
     <pre class="serial" id="qemuConsole" aria-live="polite">No run yet.</pre>
@@ -165,7 +165,7 @@
    <div class="body cols2"><div id="qemuRuns" class="runlist"></div><div id="qemuRunDetail" class="detail"></div></div>
   </section>
   <section class="panel">
-   <div class="ph"><h2>Archived emulator runs</h2><span class="hint">COMMITTED RECORDS</span></div>
+   <div class="ph"><h2>Archived emulator and replay records</h2><span class="hint">COMMITTED RECORDS</span></div>
    <div class="body" id="qemuRecords"></div>
   </section>
   <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">VIRT</span></div><div class="body" id="tk-qemu"></div></section>
@@ -222,13 +222,13 @@
   </section>
  </div>
 
- <p class="footer">BC-250 research platform · All ticks, events, capabilities, and faults here are modeled. Neither source documents nor synthetic results establish wiring safety, firmware compatibility, physical recovery, game support, or console performance.</p>
+ <p class="footer">BC-250 research platform · Simulation ticks, events and faults are modeled; QEMU output comes from a generic guest; BIOS menus are decoded from firmware images; committed records are research artifacts. None of these establishes wiring safety, firmware compatibility, physical recovery, game support or console performance on a BC-250.</p>
 </main>
 <aside class="right">
  <section class="rightsection">
   <div class="rtop"><h2>Health &amp; limits</h2><span id="health" class="hint">Checking...</span></div>
   <div class="detail">
-   <div class="rowdetail"><span class="label">ENVIRONMENT</span>Public synthetic service · no physical device</div>
+   <div class="rowdetail"><span class="label">ENVIRONMENT</span><span id="envDetail">Checking…</span></div>
    <div class="rowdetail"><span class="label">SOURCE VALIDATION</span>GenCAD and community claims remain unverified on an installed board</div>
    <div class="rowdetail"><span class="label">SAFETY</span><span class="warning">Hardware execution disabled · no elevated permissions</span></div>
   </div>
@@ -275,7 +275,7 @@ async function run(){
 function simEvents(r){return r.events.map(e=>'<div class="event"><time>T + '+String(e.tick).padStart(2,"0")+'</time><span class="component">'+escapeHTML(e.component)+'</span><div><strong>'+escapeHTML(label(e.event))+'</strong><small>'+escapeHTML(e.detail)+'</small></div></div>').join("")||'<div class="empty">No virtual events.</div>'}
 function renderSim(r){
  $("stateMetric").textContent=r.final_state.system.toUpperCase().replaceAll("_"," ");
- $("assertionMetric").textContent=(r.modeled_assertions.length-r.missing_assertions.length)+" / "+r.expected_assertions.length+" expected";
+ $("assertionMetric").textContent=(r.expected_assertions.length-r.missing_assertions.length)+" of "+r.expected_assertions.length+" expected assertions met";
  $("traceLabel").textContent=r.events.length+" EVENTS · "+r.virtual_ticks_executed+" TICKS";
  $("timeline").innerHTML=simEvents(r);
  $("evidenceText").innerHTML='<span class="'+(r.success?"pass":"fail")+'">'+(r.success?"EXPECTED ASSERTIONS MET":"MISSING: "+escapeHTML(r.missing_assertions.join(", ")))+'</span> · MODEL_ONLY / L0 / UNVERIFIED<br>SHA-256 <span class="break">'+escapeHTML(r.trace_sha256)+'</span><br>Installed board verified: NO · Authorized hardware actions: 0';
@@ -327,7 +327,7 @@ async function init(){
  try{
   const [model,components,scenarios,scene,selftest]=await Promise.all([api("/v1/model"),api("/v1/components"),api("/v1/scenarios"),api("/v1/scene"),api("/v1/self-test")]);
   $("modelLabel").textContent=model.model_version.toUpperCase();
-  $("modelMetric").textContent="v0.1";
+  {const v=model.model_version,i=v.lastIndexOf("-");$("modelMetric").textContent=i>0?v.slice(i+1):v;$("modelMetricNote").textContent=(i>0?v.slice(0,i)+" ":"")+"synthetic state machine"}
   catalogue=components.component_models;sceneTiles=scene.tiles;
   $("scenario").innerHTML=scenarios.scenario_names.map(s=>'<option value="'+escapeHTML(s)+'">'+escapeHTML(label(s))+'</option>').join("");
   $("scenario").value="fan_tach_loss";setScenario();activeComponent="BIOS_A1";showComponents();showComponent();
@@ -375,6 +375,7 @@ async function qemuPoll(){try{qemuRender(await api("/v1/qemu/run?since="+qemuOff
 async function qemuInit(){
  try{
   const st=await api("/v1/qemu");
+  $("envDetail").textContent=st.enabled?"Local service · QEMU lab enabled · no physical device":"Simulation service · QEMU lab off · no physical device";
   if(!st.enabled){$("qemuStatus").textContent=st.reason;$("qemuButtons").innerHTML="";return}
   $("qemuStatus").textContent="Enabled locally · "+st.engine.version+" · image "+st.image.file_name+" ("+st.image.sha256.slice(0,12)+"…) · TCG, no network, snapshot, "+st.engine.timeout_seconds+" s timeout";
   $("qemuButtons").innerHTML=st.experiments.map(x=>'<button data-exp="'+escapeHTML(x.name)+'" data-blocked="'+(x.available?0:1)+'" title="'+escapeHTML(x.reason||x.description)+'"'+(x.available?"":" disabled")+'>'+escapeHTML(x.title)+' ↗</button>').join("");
@@ -400,12 +401,12 @@ async function fidInit(){
 // ---------------------------------------------------------------- pages, history and run log
 const REPO_ISSUES="https://github.com/zachshallbetter/bc250-platform/issues/";
 const PAGES={
- experiment:["LABORATORY / EXPERIMENT STUDIO","Experiment studio","Run controlled synthetic experiments on the Python state machine. Every run is kept in this server process's run history until it restarts; nothing is written to disk or to a board."],
+ experiment:["LABORATORY / EXPERIMENT STUDIO","Experiment studio","Run synthetic fault scenarios on the Python state machine. Each run is kept in this server process's run history, shared with everyone using it, until the process restarts; nothing is written to disk or sent to a board."],
  hardware:["LABORATORY / HARDWARE EXPLORER","Hardware explorer","Source-qualified component claims from the GenCAD design record and community sources, with the hardware conflicts that stay unresolved until a board is inspected."],
  console:["LABORATORY / CONSOLE PREVIEW","Console preview","Replay semantic inputs against the original console scene model. The scene is a mock: no title, decoder or display backend is connected."],
  evidence:["LABORATORY / EVIDENCE & TRACES","Evidence & traces","Every run this server process has answered, and the committed run and evidence records with their hashes and the commits that added them."],
  firmware:["LABORATORY / BIOS SETUP","BIOS setup","Menus, questions and NVRAM decoded from the stock and chipset-menu P3.00 images. Changes are evaluated on a copy; each evaluation is kept in this process's run history."],
- qemu:["LABORATORY / QEMU LAB","QEMU lab (local)","A generic q35 guest under TCG, runnable only on the machine serving the workbench. Finished runs keep their emulator-run reports in memory; archived runs come from committed records."],
+ qemu:["LABORATORY / QEMU LAB","QEMU lab (local)","A generic q35 guest under TCG, runnable only on the machine serving the workbench and only when the lab is enabled there. The Robin runs add a PCI stub with the board's identity, BAR sizes and a synthetic discovery table, with AMDGPU disabled. Finished runs keep their reports in memory; archived runs come from committed records."],
  fidelity:["LABORATORY / FIDELITY GATES","Fidelity gates","What the virtual Robin model can and cannot claim, gate by gate, with the record's revision history from git."],
  board:["ENVIRONMENT / PHYSICAL BOARD","Physical board","No BC-250 is connected. This page tracks what is waiting on the board: gates, milestones, commissioning stages and hardware conflicts."],
  profiles:["ENVIRONMENT / FIRMWARE PROFILES","Firmware profiles","Sanitized BIOS profile exports loaded by this service, with their source hashes, provenance and decode checks."],
@@ -505,14 +506,14 @@ function qemuRunRows(){
 async function refreshRuns(){
  try{RUNLOG=await api("/v1/runs")}catch(e){return}
  const sims=RUNLOG.runs.filter(r=>r.kind==="simulation"),fw=RUNLOG.runs.filter(r=>r.kind==="firmware_settings");
- $("runsMetric").textContent=String(RUNLOG.runs.length);$("runsScope").textContent="since "+fmtDate(RUNLOG.started_at).slice(0,16)+" · not persisted";
+ $("runsMetric").textContent=String(RUNLOG.runs.length);$("runsScope").textContent="since "+fmtDate(RUNLOG.started_at).slice(0,16)+" · this process · not persisted";
  runRows(sims,"simRuns",async id=>{const e=await api("/v1/runs/"+id);renderSim(e.result);const q=e.request;$("scenario").value=q.scenario;$("profile").value=q.variant_profile;$("maxTicks").value=q.max_ticks;setScenario();if(q.fault_tick!=null&&!$("faultTick").disabled)$("faultTick").value=q.fault_tick;$("runNote").textContent="Showing run #"+id+"; its settings are loaded, so Run repeats it.";$("runNote").className="status"});
  runRows(RUNLOG.runs,"allRuns",id=>openRun(id,"runDetail"));
  runRows(fw,"fwRuns",id=>openRun(id,"fwRunDetail"));
  qemuRunRows();
  const recent=[...RUNLOG.runs.slice(0,5).map(r=>{const [t,s,ok]=runLabel(r);return {at:r.at,t,ok}}),...(RUNLOG.qemu_runs||[]).slice(0,3).map(r=>({at:r.finished_at,t:"QEMU · "+r.experiment,ok:r.passed}))].sort((a,b)=>a.at<b.at?1:-1).slice(0,6);
  $("recentRuns").innerHTML=recent.length?recent.map(x=>'<div class="rowdetail"><span class="label">'+fmtDate(x.at)+'</span><span class="'+(x.ok?"pass":"fail")+'">'+(x.ok?"● ":"○ ")+"</span>"+escapeHTML(x.t)+"</div>").join(""):'<div class="empty">Nothing run since '+fmtDate(RUNLOG.started_at)+".</div>";
- $("recentScope").textContent=RUNLOG.capacity+" KEPT · IN MEMORY";
+ $("recentScope").textContent="THIS PROCESS · IN MEMORY";
 }
 function renderProfiles(fw){
  FWLIST=fw;
