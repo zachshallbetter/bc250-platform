@@ -52,4 +52,4 @@ python3 tools/robin_pci_boot.py --qemu "$scratch/qemu/build/qemu-system-x86_64" 
 python3 -m unittest discover -s tests -p test_robin_pci_boot.py -v
 ```
 
-The launcher supplies fixed guest arguments and uses the existing serial smoke harness with networking disabled. The archived serial file contains the marked inventory excerpt. The report carries separate digests for the excerpt and the full local transcript.
+The workbench's local QEMU lab runs the same boot as its `robin_pci_boot` experiment and shows it live ([Cloud workbench § Local QEMU lab](../../docs/CLOUD-WORKBENCH.md#local-qemu-lab-virt-009)). The launcher supplies fixed guest arguments and uses the existing serial smoke harness with networking disabled. The archived serial file contains the marked inventory excerpt. The report carries separate digests for the excerpt and the full local transcript.

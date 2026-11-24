@@ -3,6 +3,9 @@
 
 FAKE_QEMU_MODE selects the behavior: "ok" (default), "hang" (never shows a login prompt),
 "exit3" (exits with status 3 after poweroff). FAKE_QEMU_ARGV, if set, receives the argument list.
+FAKE_QEMU_VERSION overrides the reported version, FAKE_QEMU_ROBIN=1 lists the robin-pci-stub
+device for "-device help", and FAKE_QEMU_ROBIN_SERIAL names a recorded transcript to play back
+when the Robin enumeration script is typed.
 """
 import json
 import os
@@ -10,7 +13,12 @@ import sys
 import time
 
 if len(sys.argv) > 1 and sys.argv[1] == "--version":
-    print("QEMU emulator version 0.0.0 (fake test double)")
+    print(os.environ.get("FAKE_QEMU_VERSION", "QEMU emulator version 0.0.0 (fake test double)"))
+    raise SystemExit(0)
+if sys.argv[1:] == ["-device", "help"]:
+    print('name "edu", bus PCI')
+    if os.environ.get("FAKE_QEMU_ROBIN") == "1":
+        print('name "robin-pci-stub", bus PCI, desc "Robin PCI enumeration stub (AMDGPU stays disabled)"')
     raise SystemExit(0)
 if os.environ.get("FAKE_QEMU_ARGV"):
     with open(os.environ["FAKE_QEMU_ARGV"], "w", encoding="utf-8") as handle:
@@ -31,7 +39,10 @@ say("Welcome to Alpine Linux 3.24\nKernel 6.0.0-fake on x86_64 (/dev/ttyS0)\n\nl
 sys.stdin.readline()
 say("root\nWelcome to Alpine!\n\nlocalhost:~# ")
 script = sys.stdin.readline()
-if "SPIKE-BEGIN" in script:
+if "ROBIN-PCI-END" in script:
+    with open(os.environ["FAKE_QEMU_ROBIN_SERIAL"], encoding="utf-8") as handle:
+        say(handle.read() + "localhost:~# ")
+elif "SPIKE-BEGIN" in script:
     # Enumerates the device but reports no register accesses, so the trace must fail.
     say("@@SPIKE-BEGIN@@\nENUM 0000:00:01.0 0x1234 0x11e8 0x10 0x00ff00 0x00000000fea00000 "
         "0x00000000feafffff 0x0000000000040200\nPROBE-EXIT 0\n@@SPIKE-END@@\nlocalhost:~# ")

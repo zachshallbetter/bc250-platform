@@ -59,6 +59,8 @@ def main(argv=None):
     parser.add_argument("--experiment", required=True, choices=sorted(LAB.EXPERIMENTS))
     parser.add_argument("--image", type=Path, required=True, help="the pinned generic guest ISO (verified by SHA-256)")
     parser.add_argument("--qemu", default=None, help="qemu-system-x86_64 path (default: PATH)")
+    parser.add_argument("--robin-qemu", default=None,
+                        help="QEMU 11.1.3 build with the robin-pci-stub device (needed for robin_pci_boot)")
     parser.add_argument("--out", type=Path, required=True, help="new report file (never overwritten)")
     args = parser.parse_args(argv)
     if args.out.exists():
@@ -66,6 +68,8 @@ def main(argv=None):
     env = {LAB.ENV_ENABLED: "1", LAB.ENV_IMAGE: str(args.image)}
     if args.qemu:
         env[LAB.ENV_BINARY] = args.qemu
+    if args.robin_qemu:
+        env[LAB.ENV_ROBIN_BINARY] = args.robin_qemu
     lab = LAB.QemuLab(env)
     block = lab.reason if not lab.enabled else lab.experiment_blocks.get(args.experiment)
     if block:
