@@ -9,9 +9,9 @@
   },
   "qemu": {
     "version": "QEMU emulator version 11.1.3 (v11.1.3-dirty)",
-    "binary_sha256": "f7e84c68707592ce9b85a4f4ebbefd03c1a9788554116cc79391019343c8313b",
+    "binary_sha256": "f0947288fb1b5b0859db87315633b069986dfee75d6cf61e1e056b7adc9a5259",
     "declared_build_base": "005c61c0ef6f6ae615283440b4bb7be51b2c6ddd",
-    "stub_source_sha256": "b21ea6895790d0fe5b7069332f5e07cffc3fa4cd37fcdd640981ee156de97fce",
+    "stub_source_sha256": "0cf947af7086be2affa82863068b88a1e73febdb48f784056372e0af2121e88e",
     "machine": "q35",
     "accelerator": "tcg",
     "network": "none"
@@ -124,11 +124,11 @@
   "stop": "synthetic_discovery_read_driver_gated",
   "driver_binding": "gated",
   "physical_device_accessed": false,
-  "serial_sha256": "8571800f993af5c206648b6cc592bdb0377e15312323ad94300471383831470a",
+  "serial_sha256": "a0788966cacc4ccce4f8b9a6ed115663eb932243bd155469da905149bb22e904",
   "inventory_serial_sha256": "a61cc4812a78d48fab0b90dc4d0d2215b29a1c41411a7fb3be764b72bd3de14f",
   "discovery": "on",
-  "guest_probe_sha256": "cabb75482c8f1185f0e99289d39bae3e887827fc6f9bf40c27a46f8fee7e7ac4",
-  "guest_probe_source_sha256": "3cf473f94bfbccc3d546f2860ef3ae755fc632d1ec8225d454f3d2ddbec7a8b1",
+  "guest_probe_sha256": "b55a15c37941ef213dfc1a638484e8d82e53e588b05063a9e55356aeb05f4065",
+  "guest_probe_source_sha256": "b74475bc15195d24276d54b609c2beaf268c4b8e3d13bb573678995acddcd651",
   "generated_header_sha256": "4cba28ce9c090aa3a24ea368635a95bc7dcc9886ff22f45ee909f653469768af",
   "expected_outcome_observed": true
 }

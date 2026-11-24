@@ -6,12 +6,21 @@ import subprocess
 from pathlib import Path
 
 import pci_spike
-from robin_discovery_fixture import synthetic_discovery
+from robin_discovery_fixture import corrupt_checksum, synthetic_discovery
 
 PROBE = Path(__file__).resolve().parents[1] / "research/virt/robin-pci/discovery-probe.s"
 SIZE = 10240
 END = "@@ROBIN-DISCOVERY-END@@"
 NO_READY = 40
+BAD_CHECKSUM = 43
+RANGE_REJECTED = 45
+EXPECTED_STOPS = {
+    "on": "synthetic_discovery_read_driver_gated",
+    "off": "discovery_readiness_unavailable",
+    "bad-checksum": "discovery_checksum_rejected_driver_gated",
+    "out-of-range": "discovery_range_reads_rejected_driver_gated",
+}
+RANGE_REFUSALS = ["indexed read 0x1fffefffc", "indexed read 0x1ffff2800", "BAR5 read 0x8"]
 
 
 def build_probe(directory):
@@ -34,7 +43,8 @@ def build_probe(directory):
     return hashlib.sha256(binary).hexdigest()
 
 
-def guest_script(guards):
+def guest_script(guards, range_checks=False):
+    range_arg = " range" if range_checks else ""
     return (
         "guard=ok; for guard_arg in " + " ".join(guards) + "; do "
         "case \" $(cat /proc/cmdline) \" in *\" $guard_arg \"*) ;; *) guard=missing;; esac; done; "
@@ -44,9 +54,9 @@ def guest_script(guards):
         "[ ! -L \"$1/driver\" ] && [ ! -d /sys/module/amdgpu ]; then "
         "echo 1 > \"$1/enable\" && mkdir -p /mnt/probe && "
         "mount -t vfat -o ro /dev/vda1 /mnt/probe && "
-        "/mnt/probe/robinprobe \"$1/resource5\" > /tmp/robin-discovery.bin; status=$?; fi; "
+        f"/mnt/probe/robinprobe \"$1/resource5\"{range_arg} > /tmp/robin-discovery.bin; status=$?; fi; "
         "echo DISCOVERY_EXIT \"$status\"; "
-        "if [ \"$status\" -eq 0 ]; then "
+        f"if [ \"$status\" -eq 0 ] || [ \"$status\" -eq {BAD_CHECKSUM} ]; then "
         "echo DISCOVERY_BYTES $(wc -c < /tmp/robin-discovery.bin); "
         "echo DISCOVERY_SHA256 $(sha256sum /tmp/robin-discovery.bin | cut -d ' ' -f 1); fi; "
         "printf '@@%s@@\\n' ROBIN-DISCOVERY-END"
@@ -61,22 +71,34 @@ def parse_result(details):
     if len(rows) != 1:
         return None
     status = int(rows[0])
-    if status == 0 and len(announced) == 3 and len(counts) == len(hashes) == 1:
+    payload_expected = status in (0, BAD_CHECKSUM)
+    if payload_expected and len(announced) == 3 and len(counts) == len(hashes) == 1:
         return {"exit_code": status, "bytes_read": int(counts[0]), "sha256": hashes[0]}
-    if status != 0 and len(announced) == 1:
+    if not payload_expected and len(announced) == 1:
         return {"exit_code": status, "bytes_read": 0, "sha256": None}
     return None
 
 
-def evaluate(observed):
+def range_refusals(log):
+    _, sep, stderr = log.partition("\n--- qemu stderr ---\n")
+    return re.findall(r"^robin-pci-stub: refused (.+)$", stderr, re.M) if sep else []
+
+
+def evaluate(observed, refusals=None):
     if observed is None:
         return "discovery_report_incomplete"
     if observed["exit_code"] == NO_READY:
         return "discovery_readiness_unavailable"
-    if observed["exit_code"]:
+    if observed["exit_code"] == RANGE_REJECTED:
+        return (EXPECTED_STOPS["out-of-range"] if refusals == RANGE_REFUSALS
+                else "discovery_range_refusals_missing_or_unexpected")
+    if observed["exit_code"] not in (0, BAD_CHECKSUM):
         return "discovery_probe_failed"
     if observed["bytes_read"] != SIZE:
         return "discovery_size_mismatch"
-    if observed["sha256"] != hashlib.sha256(synthetic_discovery(SIZE)).hexdigest():
+    expected = synthetic_discovery(SIZE)
+    if observed["exit_code"] == BAD_CHECKSUM:
+        expected = corrupt_checksum(expected)
+    if observed["sha256"] != hashlib.sha256(expected).hexdigest():
         return "discovery_digest_mismatch"
-    return "synthetic_discovery_read_driver_gated"
+    return EXPECTED_STOPS["bad-checksum"] if observed["exit_code"] == BAD_CHECKSUM else EXPECTED_STOPS["on"]

@@ -66,6 +66,8 @@ class RobinPciBootTests(unittest.TestCase):
         expected = {
             "on": ("synthetic_discovery_read_driver_gated", 10240),
             "off": ("discovery_readiness_unavailable", 0),
+            "bad-checksum": ("discovery_checksum_rejected_driver_gated", 10240),
+            "out-of-range": ("discovery_range_reads_rejected_driver_gated", 0),
         }
         for mode, (stop, size) in expected.items():
             with self.subTest(mode=mode):
@@ -76,9 +78,16 @@ class RobinPciBootTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(serial).hexdigest(), report["inventory_serial_sha256"])
                 self.assertEqual(boot.boundary_stop(guest, report["boot_failure"], self.profile),
                                  "robin_enumerated_driver_gated")
-                self.assertEqual(boot.probe.evaluate(guest["discovery"]), stop)
+                refusals = None
+                if mode == "out-of-range":
+                    stderr = (ARCHIVE / f"discovery-{mode}-qemu.txt").read_text()
+                    refusals = boot.probe.range_refusals("\n--- qemu stderr ---\n" + stderr)
+                    self.assertEqual(refusals, boot.probe.RANGE_REFUSALS)
+                    self.assertEqual(refusals, report["qemu_refusals"])
+                self.assertEqual(boot.probe.evaluate(guest["discovery"], refusals), stop)
                 self.assertEqual(guest["discovery"]["bytes_read"], size)
                 self.assertEqual(report["stop"], stop)
+                self.assertTrue(report["expected_outcome_observed"])
                 self.assertEqual(report["driver_binding"], "gated")
                 self.assertEqual(report["generated_header_sha256"], hashlib.sha256(boot.qemu_header().encode()).hexdigest())
                 self.assertEqual(report["guest_probe_source_sha256"], hashlib.sha256(boot.probe.PROBE.read_bytes()).hexdigest())
@@ -90,3 +99,11 @@ class RobinPciBootTests(unittest.TestCase):
         observed = {"exit_code": 0, "bytes_read": 10240, "sha256": "0" * 64}
         self.assertEqual(boot.probe.evaluate(observed), "discovery_digest_mismatch")
         self.assertEqual(boot.probe.evaluate({**observed, "bytes_read": 4}), "discovery_size_mismatch")
+        self.assertEqual(boot.probe.evaluate({**observed, "exit_code": 43}), "discovery_digest_mismatch")
+
+    def test_range_pass_needs_device_side_refusals_in_order(self):
+        observed = boot.probe.parse_result("DISCOVERY_EXIT 45\n")
+        for refusals in (None, boot.probe.RANGE_REFUSALS[:-1], boot.probe.RANGE_REFUSALS[::-1]):
+            with self.subTest(refusals=refusals):
+                self.assertEqual(boot.probe.evaluate(observed, refusals),
+                                 "discovery_range_refusals_missing_or_unexpected")
