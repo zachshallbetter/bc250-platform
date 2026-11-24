@@ -16,7 +16,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import fidelity
 import firmware
+import history
 import qemu_lab
+import runs
 import smu
 
 MODEL_VERSION = "python-control-v0.4"
@@ -139,6 +141,8 @@ SMU_QUERY_PARAMS = frozenset(("interface",))
 QEMU_LAB = qemu_lab.QemuLab()
 # Virtual Robin fidelity gates (VIRT-010), bundled under data/virt/ with the negative records they cite.
 FIDELITY = fidelity.load()
+HISTORY = history.load()
+RUNS = runs.RunLog()
 LOOPBACK_CLIENTS = frozenset(("127.0.0.1", "::1", "::ffff:127.0.0.1"))
 
 
@@ -501,6 +505,12 @@ class Handler(BaseHTTPRequestHandler):
             self.firmware_get(path.split("/")[3:])
         elif path == "/v1/fidelity":
             self.reply(200, FIDELITY.view())
+        elif path == "/v1/history":
+            self.reply(200, HISTORY)
+        elif path == "/v1/runs":
+            self.runs_get()
+        elif path.startswith("/v1/runs/"):
+            self.run_get(path.split("/")[3:])
         elif path == "/v1/qemu":
             self.reply(200, QEMU_LAB.status())
         elif path == "/v1/qemu/run":
@@ -511,6 +521,21 @@ class Handler(BaseHTTPRequestHandler):
             self.smu_get(path.split("/")[3:], urlsplit(self.path).query)
         else:
             self.reply(404, {"error": "not found", "mode": "simulation"})
+
+    def runs_get(self) -> None:
+        view = RUNS.view()
+        # QEMU runs stay as private as their live routes: loopback clients of an enabled lab only.
+        local = QEMU_LAB.enabled and loopback_client(self.client_address[0])
+        view["qemu_runs"] = QEMU_LAB.finished_runs() if local else []
+        view["qemu_runs_visible"] = local
+        self.reply(200, view)
+
+    def run_get(self, parts: list) -> None:
+        entry = RUNS.get(int(parts[0])) if len(parts) == 1 and parts[0].isdecimal() and len(parts[0]) <= 9 else None
+        if entry is None:
+            self.reply(404, {"error": "run not in this process's history", "persisted": False})
+        else:
+            self.reply(200, {**entry, "persisted": False, "scope": runs.SCOPE})
 
     def qemu_results_allowed(self) -> bool:
         if not QEMU_LAB.enabled:
@@ -616,8 +641,12 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if settings_model is not None:
                 result = settings_model.apply_settings(body)
+                RUNS.record("firmware_settings", body, result, runs.settings_summary(parts[3], result))
+            elif path == "/v1/simulations":
+                result = simulate(body)
+                RUNS.record("simulation", result["request"], result, runs.simulation_summary(result))
             else:
-                result = simulate(body) if path == "/v1/simulations" else replay_scene(body)
+                result = replay_scene(body)
             self.reply(200, result)
         except (ValueError, UnicodeError, json.JSONDecodeError) as error:
             self.reply(400, {"error": str(error), "mode": "simulation",

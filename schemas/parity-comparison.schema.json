@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 paired comparison report v0.1",
+  "description": "Result of comparing one physical and one virtual observation record under a contract (VIRT-013). It keeps both record digests, never promotes a gate, and can count as evidence only for a match between a board capture and a QEMU run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "report_kind", "contract_id", "contract_version", "contract_sha256", "inputs", "admissibility", "verdict", "differing", "missing", "rows", "counts_as_evidence", "gates_promoted", "note"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "report_kind": {"const": "parity_comparison"},
+    "contract_id": {"type": "string", "minLength": 1},
+    "contract_version": {"type": "string", "minLength": 1},
+    "contract_sha256": {"$ref": "#/$defs/sha256"},
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["physical", "virtual"],
+      "properties": {"physical": {"$ref": "#/$defs/input"}, "virtual": {"$ref": "#/$defs/input"}}
+    },
+    "admissibility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["physical", "virtual"],
+      "properties": {
+        "physical": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "virtual": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "verdict": {"enum": ["match", "mismatch", "incomplete", "inadmissible"]},
+    "differing": {"type": "array", "items": {"type": "string"}},
+    "missing": {"type": "array", "items": {"type": "string"}},
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule", "physical", "virtual", "outcome"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "rule": {"enum": ["exact", "allowed_difference", "not_compared"]},
+          "physical": {},
+          "virtual": {},
+          "outcome": {"enum": ["equal", "differs", "allowed_difference", "missing", "not_observed", "not_compared"]}
+        }
+      }
+    },
+    "counts_as_evidence": {"type": "boolean"},
+    "gates_promoted": {"type": "array", "maxItems": 0},
+    "note": {"type": "string", "minLength": 1}
+  },
+  "allOf": [
+    {"if": {"properties": {"verdict": {"const": "match"}}}, "then": {"properties": {"differing": {"maxItems": 0}, "missing": {"maxItems": 0}}}},
+    {"if": {"properties": {"verdict": {"const": "mismatch"}}}, "then": {"properties": {"differing": {"minItems": 1}}}},
+    {"if": {"properties": {"verdict": {"const": "incomplete"}}}, "then": {"properties": {"differing": {"maxItems": 0}, "missing": {"minItems": 1}}}},
+    {
+      "if": {"properties": {"verdict": {"const": "inadmissible"}}},
+      "then": {
+        "properties": {"admissibility": {"anyOf": [
+          {"properties": {"physical": {"minItems": 1}}},
+          {"properties": {"virtual": {"minItems": 1}}}
+        ]}}
+      },
+      "else": {
+        "properties": {"admissibility": {"properties": {
+          "physical": {"maxItems": 0},
+          "virtual": {"maxItems": 0}
+        }}}
+      }
+    },
+    {
+      "if": {"properties": {"counts_as_evidence": {"const": true}}},
+      "then": {"properties": {
+        "verdict": {"const": "match"},
+        "inputs": {"properties": {
+          "physical": {"properties": {"origin": {"const": "board_capture"}}},
+          "virtual": {"properties": {"origin": {"const": "qemu_run"}}}
+        }}
+      }}
+    }
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["origin", "source", "record_sha256"],
+      "properties": {
+        "origin": {"enum": ["board_capture", "qemu_run", "synthetic_fixture", "community_capture"]},
+        "source": {"type": ["string", "null"]},
+        "record_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    }
+  }
+}

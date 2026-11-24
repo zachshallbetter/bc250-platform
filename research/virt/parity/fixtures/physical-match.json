@@ -1,0 +1,57 @@
+{
+  "contract_id": "robin-pci-enumeration-driver-gated",
+  "observations": {
+    "gpu.bar0.size_bytes": 268435456,
+    "gpu.bar0.type": "memory-64-prefetchable",
+    "gpu.bar1.present": false,
+    "gpu.bar2.size_bytes": 2097152,
+    "gpu.bar2.type": "memory-64-prefetchable",
+    "gpu.bar3.present": false,
+    "gpu.bar4.size_bytes": 256,
+    "gpu.bar4.type": "io",
+    "gpu.bar5.size_bytes": 524288,
+    "gpu.bar5.type": "memory-32",
+    "gpu.bar_addresses": {
+      "0": "0xc0000000",
+      "2": "0xd0000000",
+      "4": "0xe000",
+      "5": "0xfe900000"
+    },
+    "gpu.bdf": "0000:01:00.0",
+    "gpu.class": "030000",
+    "gpu.driver": "none",
+    "gpu.function_count": 1,
+    "gpu.revision": "00",
+    "gpu.subsystem": "1022:0000",
+    "gpu.vendor_device": "1002:13fe",
+    "guest.amdgpu_module": "absent",
+    "guest.driver_guards_present": true,
+    "guest.drm_nodes": [],
+    "guest.kernel_release": "6.18.60-0-virt"
+  },
+  "origin": "synthetic_fixture",
+  "provenance": {
+    "bios_label": "stock-p3.00",
+    "bios_settings_evidence_sha256": "6cd5d4f30389a8910a9c8bc91bfc184c347110a0088fc7c8623127e4bc979f71",
+    "bios_settings_state": "stock_unchanged",
+    "board_fingerprint": "synthetic-fixture-board",
+    "boot": "cold",
+    "guest_image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+    "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
+    "installed_bios_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+    "kernel_args": [
+      "console=ttyS0,115200",
+      "modules=loop,squashfs,sd-mod,usb-storage",
+      "quiet",
+      "nomodeset",
+      "module_blacklist=amdgpu",
+      "initcall_blacklist=amdgpu_init"
+    ],
+    "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
+    "source": "SYNTHETIC FIXTURE (every exact observation equals the archived virtual run; PCI address and BAR addresses differ as allowed); not a board observation",
+    "source_sha256": null
+  },
+  "reference_profile_id": "stock-p300-alpine-virt-driver-gated",
+  "schema_version": "0.1",
+  "side": "physical"
+}

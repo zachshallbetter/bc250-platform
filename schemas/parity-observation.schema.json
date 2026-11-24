@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 paired comparison observation record v0.1",
+  "description": "Normalized observations from one side of a paired comparison (VIRT-013), with the provenance the comparator checks against the reference profile. An absent key means the observation was not made. A synthetic_fixture or community_capture record is never board evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "reference_profile_id", "side", "origin", "provenance", "observations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "contract_id": {"type": "string", "minLength": 1},
+    "reference_profile_id": {"type": "string", "minLength": 1},
+    "side": {"enum": ["physical", "virtual"]},
+    "origin": {"enum": ["board_capture", "qemu_run", "synthetic_fixture", "community_capture"]},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kernel_args", "guest_image_sha256", "kernel_sha256", "initrd_sha256"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "guest_image_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "kernel_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "initrd_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "kernel_args": {"type": ["array", "null"], "items": {"type": "string"}},
+        "board_fingerprint": {"type": ["string", "null"]},
+        "installed_bios_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "bios_label": {"type": ["string", "null"]},
+        "bios_settings_state": {"enum": ["stock_unchanged", "modified", "unknown", null]},
+        "bios_settings_evidence_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "boot": {"enum": ["cold", "warm", null]},
+        "qemu_version": {"type": ["string", "null"]},
+        "qemu_binary_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "qemu_build_base": {"type": ["string", "null"]},
+        "qemu_machine": {"type": ["string", "null"]},
+        "qemu_accelerator": {"type": ["string", "null"]},
+        "qemu_network": {"type": ["string", "null"]},
+        "qemu_stop": {"type": ["string", "null"]},
+        "stub_source_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "stub_discovery": {"type": ["string", "null"]}
+      }
+    },
+    "observations": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+      "properties": {
+        "gpu.function_count": {"$ref": "#/$defs/nonnegative_integer"},
+        "gpu.vendor_device": {"$ref": "#/$defs/pci_id_pair"},
+        "gpu.subsystem": {"$ref": "#/$defs/pci_id_pair"},
+        "gpu.revision": {"type": "string", "pattern": "^[0-9a-f]{2}$", "maxLength": 2},
+        "gpu.class": {"type": "string", "pattern": "^[0-9a-f]{6}$", "maxLength": 6},
+        "gpu.driver": {"type": "string", "pattern": "^[-a-zA-Z0-9_]+$"},
+        "gpu.bdf": {"type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{2}:[01][0-9a-f]\\.[0-7]$", "maxLength": 12},
+        "gpu.bar_addresses": {
+          "type": "object",
+          "propertyNames": {"enum": ["0", "2", "4", "5"]},
+          "additionalProperties": {"type": "string", "pattern": "^0x[0-9a-f]{1,16}$"}
+        },
+        "guest.amdgpu_module": {"enum": ["absent", "present"]},
+        "guest.drm_nodes": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "guest.driver_guards_present": {"type": "boolean"},
+        "guest.kernel_release": {"type": "string", "pattern": "^\\S+$"}
+      },
+      "patternProperties": {
+        "^gpu\\.bar[0245]\\.size_bytes$": {"$ref": "#/$defs/nonnegative_integer"},
+        "^gpu\\.bar[0245]\\.type$": {"enum": ["io", "memory-32", "memory-32-prefetchable", "memory-64", "memory-64-prefetchable", "unimplemented", "unknown"]},
+        "^gpu\\.bar[13]\\.present$": {"type": "boolean"}
+      },
+      "additionalProperties": {"type": ["string", "integer", "boolean", "array", "object"]}
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"side": {"const": "physical"}}},
+     "then": {"properties": {"origin": {"enum": ["board_capture", "synthetic_fixture", "community_capture"]}}}},
+    {"if": {"properties": {"side": {"const": "virtual"}}},
+     "then": {"properties": {"origin": {"enum": ["qemu_run", "synthetic_fixture"]}}}}
+  ],
+  "$defs": {
+    "sha256_or_null": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$", "maxLength": 64}]},
+    "nonnegative_integer": {"type": "integer", "minimum": 0},
+    "pci_id_pair": {"type": "string", "pattern": "^[0-9a-f]{4}:[0-9a-f]{4}$", "maxLength": 9}
+  }
+}

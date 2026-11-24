@@ -228,7 +228,7 @@ class RobinStubTests(unittest.TestCase):
     def block(self, lab):
         return next(e for e in lab.status()["experiments"] if e["name"] == "robin_pci_boot")["reason"]
 
-    def run_robin(self, lab):
+    def run_robin(self, lab, experiment="robin_pci_boot"):
         def fake_kernel(run_dir):  # stands in for extracting the pinned kernel from the image
             kernel, initrd = run_dir / "vmlinuz-virt", run_dir / "initramfs-virt"
             kernel.write_bytes(b"k")
@@ -236,7 +236,7 @@ class RobinStubTests(unittest.TestCase):
             return kernel, initrd
 
         with mock.patch.object(lab, "_guest_kernel", side_effect=fake_kernel):
-            lab.start("robin_pci_boot")
+            lab.start(experiment)
             lab.wait(60)
         return lab.run_view()["run"]
 
@@ -281,11 +281,83 @@ class RobinStubTests(unittest.TestCase):
         self.assertEqual(report["engine"]["version"], "QEMU emulator version 11.1.3")
         self.assertIn(qemu_lab.ROBIN_LIMITATION, report["limitations"])
 
+    def run_discovery(self, experiment, transcript, stderr=None):
+        lab = self.lab()
+        for name in qemu_lab.ROBIN_EXPERIMENTS:
+            lab.experiment_blocks.pop(name, None)  # CI runners may lack LLVM; the probe build is faked below
+
+        def fake_probe(directory):
+            (directory / "robinprobe").write_bytes(b"\x7fELF")
+            return "0" * 64
+
+        env = {"FAKE_QEMU_DISCOVERY_SERIAL": str(ROBIN_ARCHIVE / transcript),
+               "FAKE_QEMU_STDERR": str(ROBIN_ARCHIVE / stderr) if stderr else ""}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(lab.robin.probe, "build_probe", fake_probe):
+            return lab, self.run_robin(lab, experiment)
+
+    def test_discovery_on_reads_the_synthetic_table(self):
+        lab, run = self.run_discovery("robin_discovery_on", "discovery-on.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        robin = run["robin_pci"]
+        self.assertEqual((robin["discovery_mode"], robin["stop"]), ("on", "synthetic_discovery_read_driver_gated"))
+        result = robin["discovery"]["guest_result"]
+        self.assertEqual((result["exit_code"], result["bytes_read"]), (0, 10240))
+        self.assertEqual(result["sha256"], robin["discovery"]["expected_sha256"])
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-device") + 1], "robin-pci-stub,discovery=on")
+        self.assertIn("virtio-blk-pci,drive=probe", args)
+        self.assertTrue(next(s for s in run["stages"] if s["id"] == "script_complete")["reached"])
+        self.assertIn(qemu_lab.DISCOVERY_LIMITATION, lab.report()["limitations"])
+
+    def test_discovery_off_reports_readiness_unavailable(self):
+        _, run = self.run_discovery("robin_discovery_off", "discovery-off.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        self.assertEqual(run["robin_pci"]["stop"], "discovery_readiness_unavailable")
+        self.assertIsNone(run["robin_pci"]["discovery"]["expected_sha256"])
+        self.assertEqual(json.loads(self.argv.read_text())[json.loads(self.argv.read_text()).index("-device") + 1],
+                         "robin-pci-stub,discovery=off")
+
+    def test_discovery_on_without_a_table_fails(self):
+        _, run = self.run_discovery("robin_discovery_on", "discovery-off.txt")
+        self.assertEqual(run["state"], "failed")
+        self.assertIn("robin boundary: discovery_readiness_unavailable (expected synthetic_discovery_read_driver_gated)",
+                      run["failures"])
+
+    def test_bad_checksum_table_is_rejected_by_the_guest(self):
+        lab, run = self.run_discovery("robin_discovery_bad_checksum", "discovery-bad-checksum.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        robin = run["robin_pci"]
+        self.assertEqual(robin["stop"], "discovery_checksum_rejected_driver_gated")
+        self.assertEqual(robin["discovery"]["guest_result"]["exit_code"], 43)
+        self.assertEqual(robin["discovery"]["guest_result"]["sha256"], robin["discovery"]["expected_sha256"])
+        self.assertNotEqual(robin["discovery"]["expected_sha256"], lab._expected_table_sha("on"))
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-device") + 1], "robin-pci-stub,discovery=on,discovery-bad-checksum=on")
+
+    def test_out_of_range_reads_need_the_three_qemu_refusals(self):
+        _, run = self.run_discovery("robin_discovery_out_of_range", "discovery-out-of-range.txt",
+                                    stderr="discovery-out-of-range-qemu.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        discovery = run["robin_pci"]["discovery"]
+        self.assertEqual(run["robin_pci"]["stop"], "discovery_range_reads_rejected_driver_gated")
+        self.assertEqual(discovery["qemu_refusals"], discovery["expected_refusals"])
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-d") + 1], "guest_errors")
+
+    def test_out_of_range_without_qemu_refusals_fails(self):
+        _, run = self.run_discovery("robin_discovery_out_of_range", "discovery-out-of-range.txt")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(run["robin_pci"]["discovery"]["qemu_refusals"], [])
+        self.assertIn("robin boundary: discovery_range_refusals_missing_or_unexpected "
+                      "(expected discovery_range_reads_rejected_driver_gated)", run["failures"])
+
     def test_control_transcript_without_the_stub_fails(self):
         with mock.patch.dict(os.environ, {"FAKE_QEMU_ROBIN_SERIAL": str(ROBIN_ARCHIVE / "control-serial.txt")}):
             run = self.run_robin(self.lab())
         self.assertEqual(run["state"], "failed")
-        self.assertIn("robin boundary: robin_identity_missing_or_ambiguous", run["failures"])
+        self.assertIn("robin boundary: robin_identity_missing_or_ambiguous (expected robin_enumerated_driver_gated)",
+                      run["failures"])
         self.assertIsNone(run["robin_pci"]["device"])
 
 

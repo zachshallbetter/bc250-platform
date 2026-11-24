@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 paired comparison contract v0.1",
+  "description": "One scenario, one stock reference profile and the rule for each observation when a physical and a virtual run are compared (VIRT-013). A contract is not evidence and promotes no gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "contract_version", "issue", "summary", "reference_profile", "observations", "verdicts", "evidence_rule", "limitations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "contract_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+    "contract_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "issue": {"type": "string", "pattern": "^[A-Z]+-[0-9]{3}$"},
+    "summary": {"type": "string", "minLength": 1},
+    "reference_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "bios", "guest", "qemu", "physical_requirements", "virtual_requirements"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "bios": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "image_file", "image_sha256", "settings", "export"],
+          "properties": {
+            "label": {"type": "string", "minLength": 1},
+            "image_file": {"type": "string", "minLength": 1},
+            "image_sha256": {"$ref": "#/$defs/sha256"},
+            "settings": {"type": "string", "minLength": 1},
+            "export": {"type": "string", "minLength": 1}
+          }
+        },
+        "guest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["image_file", "image_sha256", "kernel_sha256", "initrd_sha256", "kernel_args", "kernel_release", "pinned_by"],
+          "properties": {
+            "image_file": {"type": "string", "minLength": 1},
+            "image_sha256": {"$ref": "#/$defs/sha256"},
+            "kernel_sha256": {"$ref": "#/$defs/sha256"},
+            "initrd_sha256": {"$ref": "#/$defs/sha256"},
+            "kernel_args": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "kernel_release": {"type": "string", "minLength": 1},
+            "pinned_by": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "qemu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["version", "build_base", "machine", "accelerator", "network"],
+          "properties": {
+            "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+            "build_base": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+            "machine": {"type": "string", "minLength": 1},
+            "accelerator": {"type": "string", "minLength": 1},
+            "network": {"type": "string", "minLength": 1}
+          }
+        },
+        "physical_requirements": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "virtual_requirements": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "rule", "required"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+          "rule": {"enum": ["exact", "allowed_difference", "not_compared"]},
+          "required": {"type": "boolean"},
+          "description": {"type": "string", "minLength": 1},
+          "reason": {"type": "string", "minLength": 1}
+        },
+        "allOf": [
+          {"if": {"properties": {"rule": {"const": "exact"}}}, "then": {"required": ["description"]}},
+          {"if": {"properties": {"rule": {"enum": ["allowed_difference", "not_compared"]}}}, "then": {"required": ["reason"]}},
+          {"if": {"properties": {"rule": {"const": "not_compared"}}}, "then": {"properties": {"required": {"const": false}}}}
+        ]
+      }
+    },
+    "verdicts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inadmissible", "mismatch", "incomplete", "match"],
+      "properties": {
+        "inadmissible": {"type": "string", "minLength": 1},
+        "mismatch": {"type": "string", "minLength": 1},
+        "incomplete": {"type": "string", "minLength": 1},
+        "match": {"type": "string", "minLength": 1}
+      }
+    },
+    "evidence_rule": {"type": "string", "minLength": 1},
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

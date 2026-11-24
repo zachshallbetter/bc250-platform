@@ -1,0 +1,2149 @@
+{
+ "board": {
+  "conflicts": [
+   {
+    "claims": [
+     "GenCAD net PWR_SW",
+     "Community pinout PGD (power good)"
+    ],
+    "id": "j2001-pin4",
+    "state": "unresolved",
+    "subject": "J2001 pad 4",
+    "virtual_handling": "No virtual signal is wired to this pad, and a simulator must not treat PWR_SW and PGD as the same function."
+   },
+   {
+    "claims": [
+     "GenCAD MX25V4035FM2I",
+     "Community MX25L4006E",
+     "Second footprint SIO1_R_1 with a generic SOIC claim; population unverified"
+    ],
+    "id": "sio-flash-identity",
+    "state": "unresolved",
+    "subject": "SIO1_R / SIO1_R_1",
+    "virtual_handling": "No virtual flash is instantiated; the NCT6686D fixture does not model the MCU program."
+   },
+   {
+    "claims": [
+     "GenCAD pad 1 SMB0_DA_ISO (data), pad 2 SMB0_CL_ISO (clock), pad 3 GND",
+     "Community sketch [ SCL SDA GND ]"
+    ],
+    "id": "i2c-orientation",
+    "state": "unresolved",
+    "subject": "I2C_HEADER1 pin order",
+    "virtual_handling": "Header pads map to net labels only; no virtual SMBus endpoint is attached to a numbered physical pin."
+   },
+   {
+    "claims": [
+     "GenCAD labels suggest memory-I/O rail control (+VMEMIO_*)",
+     "Community: core supply PMIC"
+    ],
+    "id": "puio1-role",
+    "state": "unresolved",
+    "subject": "PUIO1 rail role",
+    "virtual_handling": "PUIO1 is not emulated and no rail is assigned to it in this map."
+   }
+  ],
+  "conflicts_source": "research/virt/peripheral-map.json",
+  "physical_board_connected": false,
+  "stages": [
+   {
+    "id": "A",
+    "source": "docs/HARDWARE-CHECK.md",
+    "status": "not_started",
+    "title": "Cold inspection, before any power"
+   },
+   {
+    "id": "B",
+    "source": "docs/HARDWARE-CHECK.md",
+    "status": "not_started",
+    "title": "Baseline inventory, after independently approved electrical commissioning"
+   },
+   {
+    "id": "C",
+    "source": "docs/HARDWARE-CHECK.md",
+    "status": "not_started",
+    "title": "Reconciliation and human review"
+   },
+   {
+    "id": "D",
+    "source": "docs/HARDWARE-CHECK.md",
+    "status": "not_started",
+    "title": "Adaptive setup planning"
+   }
+  ]
+ },
+ "fidelity_history": [
+  {
+   "as_of": "2026-11-22",
+   "changes": [],
+   "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
+   "date": "2026-11-23T17:04:15-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "feat(virt): boot Alpine with a Robin PCI enumeration stub (#151)"
+  },
+  {
+   "as_of": "2026-11-22",
+   "changes": [],
+   "commit": "17bcc47e895c79951872913e9b52e9b1a8d195be",
+   "date": "2026-11-23T12:30:13-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "docs: repoint CAP-019 and VIRT-008 at the merged firmware registry"
+  },
+  {
+   "as_of": "2026-11-22",
+   "changes": [],
+   "commit": "4b386df925fcfb8e583ead19649d2436940256a1",
+   "date": "2026-11-22T16:28:05-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "fix(virt): repin fidelity-gate artifacts updated by the BIOS version comparison"
+  },
+  {
+   "as_of": "2026-11-22",
+   "changes": [],
+   "commit": "ebf132e86b2efcd30bd9c61770a82c57188adabd",
+   "date": "2026-11-22T16:21:52-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "feat(cloud): show fidelity gates and negative experiments in the workbench (VIRT-010)"
+  },
+  {
+   "as_of": "2026-11-22",
+   "changes": [
+    {
+     "from": null,
+     "id": "G1.1",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G1.2",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G1.3",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G1.4",
+     "to": "partial"
+    },
+    {
+     "from": null,
+     "id": "G1.5",
+     "to": "blocked_on_board"
+    },
+    {
+     "from": null,
+     "id": "G2.1",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G2.2",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G2.3",
+     "to": "met"
+    },
+    {
+     "from": null,
+     "id": "G2.4",
+     "to": "partial"
+    },
+    {
+     "from": null,
+     "id": "G2.5",
+     "to": "not_met"
+    },
+    {
+     "from": null,
+     "id": "G2.6",
+     "to": "blocked_on_board"
+    },
+    {
+     "from": null,
+     "id": "G3.1",
+     "to": "partial"
+    },
+    {
+     "from": null,
+     "id": "G3.2",
+     "to": "not_met"
+    },
+    {
+     "from": null,
+     "id": "G3.3",
+     "to": "not_met"
+    },
+    {
+     "from": null,
+     "id": "G3.4",
+     "to": "not_met"
+    },
+    {
+     "from": null,
+     "id": "G3.5",
+     "to": "blocked_on_board"
+    },
+    {
+     "from": null,
+     "id": "G3.6",
+     "to": "blocked_on_board"
+    },
+    {
+     "from": null,
+     "id": "G4.1",
+     "to": "out_of_scope"
+    },
+    {
+     "from": null,
+     "id": "G4.2",
+     "to": "out_of_scope"
+    },
+    {
+     "from": null,
+     "id": "L1-configuration",
+     "to": "reached"
+    },
+    {
+     "from": null,
+     "id": "L2-interface",
+     "to": "partial"
+    },
+    {
+     "from": null,
+     "id": "L3-behavioral",
+     "to": "not_yet_validated"
+    },
+    {
+     "from": null,
+     "id": "L4-cycle-electrical",
+     "to": "out_of_scope"
+    },
+    {
+     "from": null,
+     "id": "M1",
+     "to": "go"
+    },
+    {
+     "from": null,
+     "id": "M2",
+     "to": "go"
+    },
+    {
+     "from": null,
+     "id": "M3",
+     "to": "blocked"
+    },
+    {
+     "from": null,
+     "id": "M4",
+     "to": "blocked"
+    },
+    {
+     "from": null,
+     "id": "M5",
+     "to": "no_go"
+    },
+    {
+     "from": null,
+     "id": "M6",
+     "to": "blocked"
+    },
+    {
+     "from": null,
+     "id": "M7",
+     "to": "blocked"
+    },
+    {
+     "from": null,
+     "id": "M8",
+     "to": "no_go"
+    },
+    {
+     "from": null,
+     "id": "M9",
+     "to": "no_go"
+    }
+   ],
+   "commit": "0981cafbfef2ad85c8174176b1c585b93bb2a6c7",
+   "date": "2026-11-22T16:11:03-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "feat(virt): virtual Robin fidelity gates and go/no-go milestones (VIRT-010)"
+  }
+ ],
+ "generated": {
+  "commit": "595727c61dfc72fb8b847c2c124f2d2d8aaeb302",
+  "commit_date": "2026-11-23T17:46:38-08:00",
+  "ticket_source": "GitHub issues of zachshallbetter/bc250-platform at export time",
+  "tool": "tools/export_workbench_history.py"
+ },
+ "records": [
+  {
+   "added": {
+    "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
+    "date": "2026-11-23T17:04:15-08:00"
+   },
+   "id": "robin-pci-report",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "note": "q35-robin-pci-enumeration-only",
+   "path": "research/virt/robin-pci/report.json",
+   "result": {
+    "stop": "robin_enumerated_driver_gated"
+   },
+   "sha256": "164a088ae5f1a2b9b9e4b310dd3a2a28342abef845070b00fcb6cc1053e608c1"
+  },
+  {
+   "added": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "id": "robin-pci-discovery-out-of-range",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 out-of-range",
+   "path": "research/virt/robin-pci/discovery-out-of-range.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "discovery_range_reads_rejected_driver_gated"
+   },
+   "sha256": "88a3b34bfe389ef8bbb04546b958809a3c51a238a63f0ca0c0a130e3db4504ec"
+  },
+  {
+   "added": {
+    "commit": "ebc9ee260c92a45dbf427315672ba5ed88e88949",
+    "date": "2026-11-23T17:14:13-08:00"
+   },
+   "id": "robin-pci-discovery-on",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 on",
+   "path": "research/virt/robin-pci/discovery-on.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "synthetic_discovery_read_driver_gated"
+   },
+   "sha256": "70d9ad5054d0d79f53f8dcea70737d280fc32545ba0bb6bfae59f8450cd99963"
+  },
+  {
+   "added": {
+    "commit": "ebc9ee260c92a45dbf427315672ba5ed88e88949",
+    "date": "2026-11-23T17:14:13-08:00"
+   },
+   "id": "robin-pci-discovery-off",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 off",
+   "path": "research/virt/robin-pci/discovery-off.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "discovery_readiness_unavailable"
+   },
+   "sha256": "71b881f6693a9de74a78b715a8e26eb80522de8a1f04739c6a9030042dc7a352"
+  },
+  {
+   "added": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "id": "robin-pci-discovery-bad-checksum",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
+    "date": "2026-11-23T17:19:59-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 bad-checksum",
+   "path": "research/virt/robin-pci/discovery-bad-checksum.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "discovery_checksum_rejected_driver_gated"
+   },
+   "sha256": "ccfc7c59e2f88e097378a074d179d997de71a97d0cab2a1c98bf2deeee603ffa"
+  },
+  {
+   "added": {
+    "commit": "a8d16ce291c418218c7efd720ee6cd8316f0a0c9",
+    "date": "2026-11-22T14:56:53-08:00"
+   },
+   "id": "boot-feasibility",
+   "issue": "VIRT-004",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
+    "date": "2026-11-23T17:04:15-08:00"
+   },
+   "note": "Boot stages classified: PSP/SMU/ABL unsupported, host AGESA blocked, two PEIMs runnable in isolation; ROM bootability not claimed.",
+   "path": "research/virt/boot-feasibility.json",
+   "result": {},
+   "sha256": "4689f0832f372739d2d587262c76764360d9e0fd49bf0a4117e275cb633cbb91"
+  },
+  {
+   "added": {
+    "commit": "093e2822df11e753f024a857cacef77c256570b7",
+    "date": "2026-11-23T15:58:07-08:00"
+   },
+   "id": "amdgpu-probe-inventory",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "093e2822df11e753f024a857cacef77c256570b7",
+    "date": "2026-11-23T15:58:07-08:00"
+   },
+   "note": "QEMU guest run report",
+   "path": "research/virt/amdgpu-probe/inventory.json",
+   "result": {
+    "stop": "robin_pci_function_absent"
+   },
+   "sha256": "f4056c598772a61d70a7f160d5c9b57cd8434908cf1e19c096ba6e6407259e95"
+  },
+  {
+   "added": {
+    "commit": "93801edb54726f6c174024e5aedaa86727daeb52",
+    "date": "2026-11-22T15:14:32-08:00"
+   },
+   "id": "peripheral-map",
+   "issue": "VIRT-008",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "17bcc47e895c79951872913e9b52e9b1a8d195be",
+    "date": "2026-11-23T12:30:13-08:00"
+   },
+   "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses.",
+   "path": "research/virt/peripheral-map.json",
+   "result": {},
+   "sha256": "000f351c504b06b1e5f5972b07a447ea88ac25fead630c3d1f14dd9f9afb8df9"
+  },
+  {
+   "added": {
+    "commit": "f46755a08506b5c68dc7a0d42470009be2ca36d3",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "nct6686d-static",
+   "issue": "CAP-019",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "17bcc47e895c79951872913e9b52e9b1a8d195be",
+    "date": "2026-11-23T12:30:13-08:00"
+   },
+   "note": "BIOS-side Super I/O writes recovered statically.",
+   "path": "research/firmware/NCT6686D-BIOS-INIT.md",
+   "result": {},
+   "sha256": "6fee6ecdc5181378f27c13a7df3517f2e51936ba1e1322f1947adbc5e79aa836"
+  },
+  {
+   "added": {
+    "commit": "07dda8c4d46fc0e1786da37c6cb151937a944b72",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "psp-directory",
+   "issue": "CAP-017",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "c1d771e23f5a39942f42f5cf37098d42654eb330",
+    "date": "2026-11-22T16:21:36-08:00"
+   },
+   "note": "Every PSP and BIOS directory entry inventoried and hashed, cross-checked with PSPTool.",
+   "path": "research/firmware/PSP-DIRECTORY-P3.00.md",
+   "result": {},
+   "sha256": "ae4a20b08b1e328ccdd09465ceb308e574de2321e1ab33deb4d08489d9aa0350"
+  },
+  {
+   "added": {
+    "commit": "51b36cc1a38a06b21b02d149ae4aac42eccf87ef",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "bios-p300-findings",
+   "issue": "CAP-016",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "c1d771e23f5a39942f42f5cf37098d42654eb330",
+    "date": "2026-11-22T16:21:36-08:00"
+   },
+   "note": "Setup menus, NVRAM and default consistency (1,133 AmdSetup + 141 Setup defaults match) decoded from the P3.00 images.",
+   "path": "research/firmware/BIOS-P3.00.md",
+   "result": {},
+   "sha256": "32c88195c6cc6ccad159d8d0d7eba7928b1480ddcc1c37b4bf7b63a795f33ae5"
+  },
+  {
+   "added": {
+    "commit": "0206801cfdf1eaecda6e7cdc56a08921b649cc5b",
+    "date": "2026-11-21T21:16:10-08:00"
+   },
+   "id": "apcb-memory-config",
+   "issue": "CAP-022",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "c1d771e23f5a39942f42f5cf37098d42654eb330",
+    "date": "2026-11-22T16:21:36-08:00"
+   },
+   "note": "APCB groups and tokens decoded into a source-qualified GDDR6 configuration model.",
+   "path": "research/firmware/memory-config.json",
+   "result": {},
+   "sha256": "15ad06e6309cfd5a152294d7597d88c004dde2a2d43f9de832bab743f9f2122e"
+  },
+  {
+   "added": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "id": "neg-unsupported-register",
+   "issue": "VIRT-005",
+   "kind": "negative_record",
+   "last_changed": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "note": "Unsupported register refused before running: NOT_ALLOWLISTED.",
+   "path": "research/virt/trace-replay/unsupported-register.json",
+   "result": {
+    "passed": false
+   },
+   "sha256": "2460d2c6c4c7f7954ab2d28941ad4a20a35886572432966cf304b5088c475e2e"
+  },
+  {
+   "added": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "id": "neg-missing-device",
+   "issue": "VIRT-005",
+   "kind": "negative_record",
+   "last_changed": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "note": "Run without the test device: DEVICE_MISSING, DEVICE_NOT_ENUMERATED.",
+   "path": "research/virt/trace-replay/missing-device.json",
+   "result": {
+    "passed": false
+   },
+   "sha256": "32a9084c704b04ac89f6a17f0f11e4d67fb528cba02680d0594bd10bdaa52174"
+  },
+  {
+   "added": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "id": "neg-malformed",
+   "issue": "VIRT-005",
+   "kind": "negative_record",
+   "last_changed": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "note": "Malformed fixture refused: MALFORMED_REQUEST.",
+   "path": "research/virt/trace-replay/malformed.json",
+   "result": {
+    "passed": false
+   },
+   "sha256": "8af2b83d2915fd1bd1da40b999ff9ace678ff75054a3609b02c176d96be8d0df"
+  },
+  {
+   "added": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "id": "neg-invalid-transition",
+   "issue": "VIRT-005",
+   "kind": "negative_record",
+   "last_changed": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "note": "Invalid edu state transition refused: INVALID_TRANSITION.",
+   "path": "research/virt/trace-replay/invalid-transition.json",
+   "result": {
+    "passed": false
+   },
+   "sha256": "d8462bb3cf27fbfe89802396c6d9ac299b1a1d2aecc05f4ce657950c65c29cde"
+  },
+  {
+   "added": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "id": "edu-bus-replay",
+   "issue": "VIRT-005",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "b8a70bb133502ac61e74aeb3e7f49cb094bdf7d5",
+    "date": "2026-11-22T16:03:51-08:00"
+   },
+   "note": "Two identical runs give equal normalized bus traces and hashes.",
+   "path": "research/virt/trace-replay/edu-replay.json",
+   "result": {
+    "passed": true
+   },
+   "sha256": "15e46799a4ef7fd25687987456b139db2b024da18da954f9ce35fdbfcdff517d"
+  },
+  {
+   "added": {
+    "commit": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+    "date": "2026-11-22T15:50:27-08:00"
+   },
+   "id": "edu-spike-trace",
+   "issue": "VIRT-003",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "50a238a6baf973ffbdf1b258e305ad00fbabd21f",
+    "date": "2026-11-22T15:50:27-08:00"
+   },
+   "note": "Guest drives QEMU's edu test device through an allowlisted sequence and negative probes.",
+   "path": "research/virt/pci-spike/edu-spike-trace.json",
+   "result": {},
+   "sha256": "da0ce8265d4cd38203d26eb6486db7ed3e447911db6d8cd86618d3aaf38862c1"
+  },
+  {
+   "added": {
+    "commit": "c9856a3e57bc35a52033fcec13fd966334f5eb33",
+    "date": "2026-11-22T15:33:50-08:00"
+   },
+   "id": "qemu-baseline",
+   "issue": "VIRT-001",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "c9856a3e57bc35a52033fcec13fd966334f5eb33",
+    "date": "2026-11-22T15:33:50-08:00"
+   },
+   "note": "Generic q35 TCG guest boots and powers off; labelled NOT BC-250.",
+   "path": "research/virt/qemu-baseline/generic-qemu-manifest.json",
+   "result": {},
+   "sha256": "265eaeea5b82a6af23fa5594bcb0e1caf21d2adb2ca08cfca0c7ed58807ed216"
+  },
+  {
+   "added": {
+    "commit": "1bbb25913da068b3d94d19ded98abd71cc4f89ba",
+    "date": "2026-11-22T15:02:13-08:00"
+   },
+   "id": "gfx1013-feasibility",
+   "issue": "VIRT-006",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "1bbb25913da068b3d94d19ded98abd71cc4f89ba",
+    "date": "2026-11-22T15:02:13-08:00"
+   },
+   "note": "gfx1013 ISA feasibility: LLVM defines the target, gem5 has no gfx10 ISA; decode only, no execution.",
+   "path": "research/virt/gfx1013-feasibility.json",
+   "result": {},
+   "sha256": "6223ade6ebf31138941c8015e94512f30d19733cf1b620250e4820889dee02d9"
+  },
+  {
+   "added": {
+    "commit": "bcd878f8505c20dc23a2028628389540be9f6f1c",
+    "date": "2026-11-21T20:46:43-08:00"
+   },
+   "id": "virt012-exec",
+   "issue": "VIRT-012",
+   "kind": "emulated_execution",
+   "last_changed": {
+    "commit": "ffedf4242898d92294bebdbd06a466b22e6a0f64",
+    "date": "2026-11-22T00:42:39-08:00"
+   },
+   "note": "Authentic FanTuningPei executed per Setup variant in the sandbox; EC program not executed.",
+   "path": "research/firmware/VIRT-012-FANTUNING-EXEC.md",
+   "result": {},
+   "sha256": "f178f7fb567432a45eb94160642027ae30f5f3258a59fb8d4ad6b0d306ba2c96"
+  },
+  {
+   "added": {
+    "commit": "29fd027cb35d99f0855b6920211de808e2d0c9c8",
+    "date": "2026-11-21T21:48:51-08:00"
+   },
+   "id": "robin-contract",
+   "issue": "VIRT-002",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "29fd027cb35d99f0855b6920211de808e2d0c9c8",
+    "date": "2026-11-21T21:48:51-08:00"
+   },
+   "note": "Per-field Robin device contract; gpu.bars and the IP discovery table unknown; PCI IDs community-reported.",
+   "path": "research/virt/robin-device-contract.json",
+   "result": {},
+   "sha256": "b97ec7d2932292b94bcdabb75ce2c0d98204bdb653d4f6ef8c1c256db55e4b9e"
+  },
+  {
+   "added": {
+    "commit": "19e948de1c72fc225125251c10e1dfe4387a14d2",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "virt011-exec",
+   "issue": "VIRT-011",
+   "kind": "emulated_execution",
+   "last_changed": {
+    "commit": "bcd878f8505c20dc23a2028628389540be9f6f1c",
+    "date": "2026-11-21T20:46:43-08:00"
+   },
+   "note": "Authentic NCT6686DPeiInit executed in a sandboxed emulator against a modeled Super I/O; agrees with the static reference; emulated and unverified.",
+   "path": "research/firmware/VIRT-011-NCT6686D-EXEC.md",
+   "result": {},
+   "sha256": "3db6af9987f2701d0752a0588fb0b14403bf5326a44c0dd77f6278f09f983fc6"
+  },
+  {
+   "added": {
+    "commit": "6fca26514724ad8183c401aeefe25512e7b2ef5f",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "smu-model",
+   "issue": "CAP-020",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "6fca26514724ad8183c401aeefe25512e7b2ef5f",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "note": "Source-qualified SMU behavior model; no message sent or observed.",
+   "path": "research/firmware/smu-model.json",
+   "result": {},
+   "sha256": "15552ef2d0e134b5f3e06175af949851f39673aa45fa4740b2e7b81e855831b8"
+  },
+  {
+   "added": {
+    "commit": "1de572ef3930aca718502513e8e513cc3d786cc0",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "setting-dependencies",
+   "issue": "CAP-018",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "4cd303e0e40ff3639ee035f0a1ba02a0da7c6534",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "note": "Setup questions traced to the firmware code that reads them; every effect is hypothesis or source-claimed.",
+   "path": "research/firmware/SETTING-DEPENDENCIES.md",
+   "result": {},
+   "sha256": "c4b26d7822fc4e7f2b82ee0da230795dedd267619d4f3dd9ee09874377c6f1c8"
+  },
+  {
+   "added": {
+    "commit": "09de1481da2ba06792ccf19495f0477d2ab4096a",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "psp-boot-chain",
+   "issue": "CAP-021",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "04d5930d265a0ff619cad8e3023bffc68dd0137e",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "note": "Source-qualified PSP boot-stage graph; no stage observed.",
+   "path": "research/firmware/psp-boot-chain.json",
+   "result": {},
+   "sha256": "e8e0085589a7123bf2ade20532bdbf4a36f5b35a7e5c2eee1529addcc56eac52"
+  },
+  {
+   "added": {
+    "commit": "a57e5d55554f7b5c55905d1eb150f2e48eca1725",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "id": "bios-p300-profile",
+   "issue": "CAP-016",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "fa3823ca1eb4c6c0c11f89fee2461ae1630e768c",
+    "date": "2026-11-21T20:25:40-08:00"
+   },
+   "note": "Reviewed workbench export of the stock P3.00 setup configuration.",
+   "path": "apps/bc250-cloud/python/profiles/stock-p3.00.json",
+   "result": {},
+   "sha256": "60a315081961e03152bf2f35be3f84033e50fe118936aee2e6beabdff8fca172"
+  }
+ ],
+ "schema_version": "0.1",
+ "tickets": [
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:46Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-001",
+   "number": 36,
+   "priority": "P0",
+   "state": "open",
+   "title": "Establish capability inventory schema and evidence grading",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:48Z",
+   "execution_stage": "integrate",
+   "id": "CAP-002",
+   "number": 37,
+   "priority": "P0",
+   "state": "open",
+   "title": "Build read-only BIOS, ACPI, SMU and PSP capability inventory",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:49Z",
+   "execution_stage": "research",
+   "id": "CAP-003",
+   "number": 38,
+   "priority": "P1",
+   "state": "open",
+   "title": "Map power domains, firmware clocks and SMU mailbox interfaces",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:51Z",
+   "execution_stage": "integrate",
+   "id": "CAP-004",
+   "number": 39,
+   "priority": "P1",
+   "state": "open",
+   "title": "Characterize CPU performance states and sleep support",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:52Z",
+   "execution_stage": "research",
+   "id": "CAP-005",
+   "number": 40,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build per-board GDDR6 temperature and thermal-sensor evidence matrix",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:53Z",
+   "execution_stage": "research",
+   "id": "CAP-006",
+   "number": 41,
+   "priority": "P2",
+   "state": "open",
+   "title": "Research GDDR6 training and cold-boot stability",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:55Z",
+   "execution_stage": "integrate",
+   "id": "CAP-007",
+   "number": 42,
+   "priority": "P1",
+   "state": "open",
+   "title": "Investigate memory errors and correctness instrumentation",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:56Z",
+   "execution_stage": "research",
+   "id": "CAP-008",
+   "number": 43,
+   "priority": "P2",
+   "state": "open",
+   "title": "Assess firmware-integrated governor feasibility",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:58Z",
+   "execution_stage": "release",
+   "id": "CAP-009",
+   "number": 44,
+   "priority": "P2",
+   "state": "open",
+   "title": "Map IOMMU, virtualization, TPM and secure boot feature states",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:10:59Z",
+   "execution_stage": "integrate",
+   "id": "CAP-010",
+   "number": 45,
+   "priority": "P1",
+   "state": "open",
+   "title": "Characterize DSC, HDR, VRR and display adapter chain",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:00Z",
+   "execution_stage": "research",
+   "id": "CAP-011",
+   "number": 46,
+   "priority": "P1",
+   "state": "open",
+   "title": "Explore GPU fault/reset dependencies across SMU, PSP and AMDGPU",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:01Z",
+   "execution_stage": "integrate",
+   "id": "CAP-012",
+   "number": 47,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build capability discovery report and research hypothesis queue",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:03Z",
+   "execution_stage": "release",
+   "id": "CAP-013",
+   "number": 48,
+   "priority": "P2",
+   "state": "open",
+   "title": "Create cross-board compatibility and feature validation registry",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:04Z",
+   "execution_stage": "research",
+   "id": "CAP-014",
+   "number": 49,
+   "priority": "P2",
+   "state": "open",
+   "title": "Investigate deeper CPU/GPU gating and idle power limits",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-21T16:18:04Z",
+   "created": "2026-11-21T16:11:28Z",
+   "execution_stage": "research",
+   "id": "CAP-015",
+   "number": 55,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Establish firmware research toolchain and offline firmware provenance",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:05Z",
+   "execution_stage": "research",
+   "id": "CAP-015",
+   "number": 50,
+   "priority": "P1",
+   "state": "open",
+   "title": "Establish firmware research toolchain and offline firmware provenance",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T04:25:42Z",
+   "created": "2026-11-22T03:12:00Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-016",
+   "number": 92,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Profile BIOS images offline: flash layout, setup menus and NVRAM decoding",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-23T00:22:53Z",
+   "created": "2026-11-22T03:12:02Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-017",
+   "number": 93,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Inventory PSP, SMU and APCB entries in BC-250 BIOS images",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T04:27:39Z",
+   "created": "2026-11-22T03:12:03Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-018",
+   "number": 94,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Map setup settings to firmware consumers with graded evidence",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T05:48:25Z",
+   "created": "2026-11-22T03:12:04Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-019",
+   "number": 95,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Extract NCT6686D initialization and fan tuning from BIOS modules",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T23:16:17Z",
+   "created": "2026-11-22T03:35:37Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-020",
+   "number": 108,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Source-qualified SMU behavior model for the simulator",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T04:41:37Z",
+   "created": "2026-11-22T03:35:38Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-021",
+   "number": 109,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Source-qualified PSP boot-chain model for the simulator",
+   "workstream": "CAP"
+  },
+  {
+   "closed": "2026-11-22T23:58:50Z",
+   "created": "2026-11-22T04:32:27Z",
+   "execution_stage": "prehardware",
+   "id": "CAP-022",
+   "number": 117,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Decode APCB memory configuration into a source-qualified GDDR6 model",
+   "workstream": "CAP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:22Z",
+   "execution_stage": "integrate",
+   "id": "COMP-001",
+   "number": 16,
+   "priority": "P0",
+   "state": "open",
+   "title": "Reproduce Vulkan llama.cpp inference",
+   "workstream": "COMP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:25Z",
+   "execution_stage": "integrate",
+   "id": "COMP-002",
+   "number": 18,
+   "priority": "P1",
+   "state": "open",
+   "title": "Reproduce patched ROCm reference results",
+   "workstream": "COMP"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:20Z",
+   "execution_stage": "prehardware",
+   "id": "CONSOLE-001",
+   "number": 21,
+   "priority": "P0",
+   "state": "open",
+   "title": "Audit BC5, KytyPS5-Native and upstream compatibility projects",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:21Z",
+   "execution_stage": "prehardware",
+   "id": "CONSOLE-002",
+   "number": 22,
+   "priority": "P0",
+   "state": "open",
+   "title": "Map PS5 versus BC-250 platform and hardware dependencies",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:23Z",
+   "execution_stage": "prehardware",
+   "id": "CONSOLE-003",
+   "number": 23,
+   "priority": "P0",
+   "state": "open",
+   "title": "Create lawful open/homebrew compatibility test fixtures",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:25Z",
+   "execution_stage": "research",
+   "id": "CONSOLE-004",
+   "number": 24,
+   "priority": "P1",
+   "state": "open",
+   "title": "Investigate native GPU command decoding and submission",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:26Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-005",
+   "number": 25,
+   "priority": "P1",
+   "state": "open",
+   "title": "Define independent loader, syscall and service compatibility layer",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:27Z",
+   "execution_stage": "research",
+   "id": "CONSOLE-006",
+   "number": 26,
+   "priority": "P1",
+   "state": "open",
+   "title": "Characterize GPU memory, synchronization and queue behavior",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:29Z",
+   "execution_stage": "release",
+   "id": "CONSOLE-007",
+   "number": 27,
+   "priority": "P2",
+   "state": "open",
+   "title": "Integrate tested compatibility changes with graphics platform",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:30Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-008",
+   "number": 28,
+   "priority": "P1",
+   "state": "open",
+   "title": "Implement original controller-first console interface",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:32Z",
+   "execution_stage": "release",
+   "id": "CONSOLE-009",
+   "number": 29,
+   "priority": "P2",
+   "state": "open",
+   "title": "Build reproducible per-title compatibility reporting",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:33Z",
+   "execution_stage": "prehardware",
+   "id": "CONSOLE-010",
+   "number": 30,
+   "priority": "P0",
+   "state": "open",
+   "title": "Establish GTA VI feasibility gate G0 and legal prerequisites",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:35Z",
+   "execution_stage": "release",
+   "id": "CONSOLE-011",
+   "number": 31,
+   "priority": "P3",
+   "state": "open",
+   "title": "Build staged GTA VI feasibility and performance assessment",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:39Z",
+   "execution_stage": "prehardware",
+   "id": "CONSOLE-012",
+   "number": 32,
+   "priority": "P0",
+   "state": "open",
+   "title": "Document security, copyright, provenance and distribution constraints",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:40Z",
+   "execution_stage": "release",
+   "id": "CONSOLE-013",
+   "number": 33,
+   "priority": "P2",
+   "state": "open",
+   "title": "Develop compatible audio, input and storage service fixtures",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:41Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-014",
+   "number": 34,
+   "priority": "P1",
+   "state": "open",
+   "title": "Benchmark BC-250 runtime headroom and blockers",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:02:43Z",
+   "execution_stage": "release",
+   "id": "CONSOLE-015",
+   "number": 35,
+   "priority": "P2",
+   "state": "open",
+   "title": "Define release support matrix and capability labels",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:20Z",
+   "execution_stage": "commission",
+   "id": "GPU-001",
+   "number": 15,
+   "priority": "P0",
+   "state": "open",
+   "title": "Stock RADV/Vulkan baseline",
+   "workstream": "GPU"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:53:59Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-001",
+   "number": 1,
+   "priority": "P0",
+   "state": "open",
+   "title": "Off-device agent development environment",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:06Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-002",
+   "number": 6,
+   "priority": "P0",
+   "state": "open",
+   "title": "Secure on-device test worker",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:00Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-003",
+   "number": 2,
+   "priority": "P0",
+   "state": "open",
+   "title": "Experiment manifest schema",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:05Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-004",
+   "number": 5,
+   "priority": "P0",
+   "state": "open",
+   "title": "Artifact registry and immutable test logs",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:02Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-005",
+   "number": 3,
+   "priority": "P0",
+   "state": "open",
+   "title": "Agent role and permission policies",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:07Z",
+   "execution_stage": "recover",
+   "id": "LAB-007",
+   "number": 7,
+   "priority": "P1",
+   "state": "open",
+   "title": "Benchmark and correctness harness",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:26Z",
+   "execution_stage": "recover",
+   "id": "LAB-008",
+   "number": 19,
+   "priority": "P1",
+   "state": "open",
+   "title": "Autonomous hypothesis/experiment cycle",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:27Z",
+   "execution_stage": "recover",
+   "id": "LAB-009",
+   "number": 20,
+   "priority": "P1",
+   "state": "open",
+   "title": "GitHub issue, PR and upstream tracking",
+   "workstream": "LAB"
+  },
+  {
+   "closed": "2026-11-22T08:42:13Z",
+   "created": "2026-11-22T04:37:23Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-014",
+   "number": 121,
+   "priority": "P2",
+   "state": "closed",
+   "title": "Align remaining simulator outcome labels and legacy runners with the cited boot model",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:23Z",
+   "execution_stage": "prehardware",
+   "id": "MEDIA-001",
+   "number": 17,
+   "priority": "P0",
+   "state": "open",
+   "title": "Review and reproduce existing VCN findings",
+   "workstream": "MEDIA"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:46Z",
+   "execution_stage": "prehardware",
+   "id": "MEDIA2-001",
+   "number": 66,
+   "priority": "P0",
+   "state": "open",
+   "title": "Audit software and compute media codec options and licenses",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:49Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA2-002",
+   "number": 67,
+   "priority": "P0",
+   "state": "open",
+   "title": "Measure CPU software encode/decode baseline",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:51Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA2-003",
+   "number": 68,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build safe PipeWire/Wayland game capture and audio pipeline",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:52Z",
+   "execution_stage": "research",
+   "id": "MEDIA2-004",
+   "number": 69,
+   "priority": "P1",
+   "state": "open",
+   "title": "Investigate Vulkan compute video processing kernels",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:53Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA2-005",
+   "number": 70,
+   "priority": "P1",
+   "state": "open",
+   "title": "Prove one end-to-end low-resolution streaming path",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:55Z",
+   "execution_stage": "research",
+   "id": "MEDIA2-006",
+   "number": 71,
+   "priority": "P2",
+   "state": "open",
+   "title": "Evaluate GPU-assisted encode versus CPU alternative",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:56Z",
+   "execution_stage": "release",
+   "id": "MEDIA2-007",
+   "number": 72,
+   "priority": "P2",
+   "state": "open",
+   "title": "Integrate streaming server and client protocol interoperability",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:58Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA2-008",
+   "number": 73,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build codec capability selection and safe fallback layer",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:59Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA2-009",
+   "number": 74,
+   "priority": "P1",
+   "state": "open",
+   "title": "Establish continuous media correctness and regression suite",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:12:03Z",
+   "execution_stage": "release",
+   "id": "MEDIA2-010",
+   "number": 75,
+   "priority": "P2",
+   "state": "open",
+   "title": "Evaluate 1080p60 target and sustained quality",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:12:05Z",
+   "execution_stage": "release",
+   "id": "MEDIA2-011",
+   "number": 76,
+   "priority": "P2",
+   "state": "open",
+   "title": "Integrate opt-in streaming profile with console UX",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:12:06Z",
+   "execution_stage": "research",
+   "id": "MEDIA2-012",
+   "number": 77,
+   "priority": "P3",
+   "state": "open",
+   "title": "Link native VCN path as optional backend after independent validation",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:12:07Z",
+   "execution_stage": "prehardware",
+   "id": "MEDIA2-013",
+   "number": 78,
+   "priority": "P0",
+   "state": "open",
+   "title": "Design privacy-safe capture, protected-content and security policy",
+   "workstream": "MEDIA2"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:09Z",
+   "execution_stage": "commission",
+   "id": "PLAT-001",
+   "number": 8,
+   "priority": "P0",
+   "state": "open",
+   "title": "Read-only hardware and firmware inventory",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:10Z",
+   "execution_stage": "commission",
+   "id": "PLAT-002",
+   "number": 9,
+   "priority": "P0",
+   "state": "open",
+   "title": "Baseline Linux installation and reproducible configuration",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:15Z",
+   "execution_stage": "commission",
+   "id": "PLAT-003",
+   "number": 12,
+   "priority": "P0",
+   "state": "open",
+   "title": "Stable/experimental boot separation",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:19Z",
+   "execution_stage": "commission",
+   "id": "PLAT-004",
+   "number": 14,
+   "priority": "P0",
+   "state": "open",
+   "title": "Boot health checks and rollback",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:17Z",
+   "execution_stage": "commission",
+   "id": "PLAT-005",
+   "number": 13,
+   "priority": "P0",
+   "state": "open",
+   "title": "Persistent kernel crash and journal collection",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:03Z",
+   "execution_stage": "prehardware",
+   "id": "PLAT-006",
+   "number": 4,
+   "priority": "P1",
+   "state": "open",
+   "title": "OS/kernel/firmware compatibility matrix",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:48Z",
+   "execution_stage": "prehardware",
+   "id": "PLAT-010",
+   "number": 79,
+   "priority": "P0",
+   "state": "open",
+   "title": "Establish Rust workspace and renderer-neutral application contracts",
+   "workstream": "PLAT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:12Z",
+   "execution_stage": "commission",
+   "id": "PWR-001",
+   "number": 10,
+   "priority": "P0",
+   "state": "open",
+   "title": "PSU, fan and power-switch electrical verification",
+   "workstream": "PWR"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T15:54:13Z",
+   "execution_stage": "commission",
+   "id": "PWR-002",
+   "number": 11,
+   "priority": "P0",
+   "state": "open",
+   "title": "Temperature and fan sensor discovery",
+   "workstream": "PWR"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:07Z",
+   "execution_stage": "prehardware",
+   "id": "SDK-001",
+   "number": 51,
+   "priority": "P0",
+   "state": "open",
+   "title": "Pin reproducible kernel Mesa LLVM and ROCm toolchain matrix",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:08Z",
+   "execution_stage": "prehardware",
+   "id": "SDK-002",
+   "number": 52,
+   "priority": "P0",
+   "state": "open",
+   "title": "Build compile-only CI for driver and compute components",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:10Z",
+   "execution_stage": "integrate",
+   "id": "SDK-003",
+   "number": 53,
+   "priority": "P1",
+   "state": "open",
+   "title": "Implement numerical correctness reference suite",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:11Z",
+   "execution_stage": "integrate",
+   "id": "SDK-004",
+   "number": 54,
+   "priority": "P1",
+   "state": "open",
+   "title": "Create Vulkan shader and feature compliance fixtures",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:30Z",
+   "execution_stage": "research",
+   "id": "SDK-005",
+   "number": 56,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build GPU fault capture and replay-friendly diagnostics",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:31Z",
+   "execution_stage": "integrate",
+   "id": "SDK-006",
+   "number": 57,
+   "priority": "P1",
+   "state": "open",
+   "title": "Package experimental HIP/ROCm toolchain with provenance",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:33Z",
+   "execution_stage": "integrate",
+   "id": "SDK-007",
+   "number": 58,
+   "priority": "P1",
+   "state": "open",
+   "title": "Develop compute and graphics performance profiling suite",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:34Z",
+   "execution_stage": "integrate",
+   "id": "SDK-008",
+   "number": 59,
+   "priority": "P1",
+   "state": "open",
+   "title": "Implement validated BC-250 feature/capability query API",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:35Z",
+   "execution_stage": "integrate",
+   "id": "SDK-009",
+   "number": 60,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build contributor one-command simulation test harness",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:37Z",
+   "execution_stage": "integrate",
+   "id": "SDK-010",
+   "number": 61,
+   "priority": "P1",
+   "state": "open",
+   "title": "Create artifact signing and stable/research channel policy",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:38Z",
+   "execution_stage": "release",
+   "id": "SDK-011",
+   "number": 62,
+   "priority": "P2",
+   "state": "open",
+   "title": "Investigate GPU performance counter and profiler availability",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:40Z",
+   "execution_stage": "release",
+   "id": "SDK-012",
+   "number": 63,
+   "priority": "P2",
+   "state": "open",
+   "title": "Prepare upstream-sized patch series and compatibility tracking",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:41Z",
+   "execution_stage": "release",
+   "id": "SDK-013",
+   "number": 64,
+   "priority": "P2",
+   "state": "open",
+   "title": "Create reproducible small-model training and inference SDK examples",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-21T16:11:45Z",
+   "execution_stage": "integrate",
+   "id": "SDK-014",
+   "number": 65,
+   "priority": "P1",
+   "state": "open",
+   "title": "Define contributor-facing security and firmware licensing audit",
+   "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:49Z",
+   "execution_stage": "prehardware",
+   "id": "UX-010",
+   "number": 80,
+   "priority": "P0",
+   "state": "open",
+   "title": "Evaluate egui, wgpu and alternative Rust UI strategies for lab and TV",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:51Z",
+   "execution_stage": "prehardware",
+   "id": "UX-011",
+   "number": 81,
+   "priority": "P0",
+   "state": "open",
+   "title": "Define instrumentable scenes, widgets, state and event provenance",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:53Z",
+   "execution_stage": "prehardware",
+   "id": "UX-012",
+   "number": 82,
+   "priority": "P1",
+   "state": "open",
+   "title": "Embed the real console scene inside the engineering workbench",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:54Z",
+   "execution_stage": "prehardware",
+   "id": "UX-013",
+   "number": 83,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build native engineering workbench shell and panel framework",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:04:56Z",
+   "execution_stage": "prehardware",
+   "id": "UX-014",
+   "number": 84,
+   "priority": "P1",
+   "state": "open",
+   "title": "Create hardware graph and source-variant explorer panel",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:03Z",
+   "execution_stage": "prehardware",
+   "id": "UX-015",
+   "number": 85,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build simulation-first experiment studio client and safety display",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:04Z",
+   "execution_stage": "prehardware",
+   "id": "UX-016",
+   "number": 86,
+   "priority": "P1",
+   "state": "open",
+   "title": "Build trace timeline, differential run viewer and replay controls",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:06Z",
+   "execution_stage": "prehardware",
+   "id": "UX-017",
+   "number": 87,
+   "priority": "P1",
+   "state": "open",
+   "title": "Unify semantic controller, keyboard, pointer and focus navigation",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:08Z",
+   "execution_stage": "prehardware",
+   "id": "UX-018",
+   "number": 88,
+   "priority": "P1",
+   "state": "open",
+   "title": "Automate UI event replay, golden scenes and accessibility regressions",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:10Z",
+   "execution_stage": "integrate",
+   "id": "UX-019",
+   "number": 89,
+   "priority": "P1",
+   "state": "open",
+   "title": "Promote instrumented scenes to controller-first TV presentation",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T00:05:11Z",
+   "execution_stage": "integrate",
+   "id": "UX-020",
+   "number": 90,
+   "priority": "P2",
+   "state": "open",
+   "title": "Host game/media components with optional engineering instrumentation",
+   "workstream": "UX"
+  },
+  {
+   "closed": "2026-11-22T23:34:21Z",
+   "created": "2026-11-22T03:32:57Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-001",
+   "number": 98,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Establish a pinned QEMU x86 guest baseline and reproducible Linux boot",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T07:04:37Z",
+   "created": "2026-11-22T03:32:59Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-002",
+   "number": 99,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Build a provenance-graded Robin APU virtual-device contract",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T23:51:03Z",
+   "created": "2026-11-22T03:33:00Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-003",
+   "number": 100,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Implement the smallest safe QEMU Robin-facing PCI/MMIO device spike",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T23:16:30Z",
+   "created": "2026-11-22T03:33:02Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-004",
+   "number": 101,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Map authentic BC-250 BIOS/PSP/SMU/AGESA boot dependencies and QEMU feasibility gates",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-23T00:04:30Z",
+   "created": "2026-11-22T03:33:03Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-005",
+   "number": 102,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Create deterministic QEMU bus/register tracing and negative-contract replay",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T23:02:49Z",
+   "created": "2026-11-22T03:33:05Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-006",
+   "number": 103,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Evaluate gfx1013 ISA feasibility using LLVM and gem5 without claiming a ready-made Robin GPU",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-22T03:33:06Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-007",
+   "number": 104,
+   "priority": "P1",
+   "state": "open",
+   "title": "Spike AMDGPU driver/device handshake against virtual Robin interfaces",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T23:16:25Z",
+   "created": "2026-11-22T03:33:08Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-008",
+   "number": 105,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Map virtual board peripherals, firmware-generated ACPI and power/SIO boundaries",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-23T20:39:19Z",
+   "created": "2026-11-22T03:33:09Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-009",
+   "number": 106,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Connect a sandboxed local QEMU experiment harness to the Python cloud workbench",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-23T20:19:58Z",
+   "created": "2026-11-22T03:33:11Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-010",
+   "number": 107,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Establish virtual Robin fidelity gates, comparison evidence and go/no-go milestones",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T04:27:33Z",
+   "created": "2026-11-22T03:46:44Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-011",
+   "number": 112,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Execute BIOS NCT6686D init code against a modeled Super I/O interface",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-22T04:46:45Z",
+   "created": "2026-11-22T04:32:25Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-012",
+   "number": 116,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Execute BIOS FanTuningPei against a modeled Super I/O with a Setup variable fixture",
+   "workstream": "VIRT"
+  }
+ ]
+}

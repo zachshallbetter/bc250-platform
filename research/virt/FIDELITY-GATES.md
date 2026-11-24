@@ -42,6 +42,8 @@ G3.2 and G3.4 link their feasibility reports as the negative finding behind the 
 
 To mark G3.6 met, link artifacts of kinds `calibration_samples` and `held_out_validation` with separate paths and SHA-256 digests and the same commissioned board's `board_fingerprint`. Evidence review still checks the underlying samples and verifies that the held-out data was reserved for validation.
 
+How a board run and a virtual run of the same scenario are compared is defined by [VIRT-013's paired comparison contract](parity/PAIRED-COMPARISON.md): a stock reference profile, per-observation `exact`, `allowed_difference` and `not_compared` rules, and `match`, `mismatch`, `incomplete` and `inadmissible` verdicts. Its comparator promotes no gate; a board-capture match is an input to this review, not a substitute for it.
+
 ## Reporting categories (kept separate)
 
 | Category | Status | Evidence |

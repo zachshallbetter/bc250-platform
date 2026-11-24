@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 workbench project history v0.1",
+  "description": "Export written by tools/export_workbench_history.py from committed repository records and GitHub issue state, bundled as apps/bc250-cloud/python/data/history.json. It records what the repository said at each commit; it is not board evidence and does not promote any gate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "generated", "fidelity_history", "records", "tickets", "board"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "generated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "commit_date", "tool", "ticket_source"],
+      "properties": {
+        "commit": {"$ref": "#/$defs/commit"},
+        "commit_date": {"$ref": "#/$defs/date"},
+        "tool": {"const": "tools/export_workbench_history.py"},
+        "ticket_source": {"type": "string", "minLength": 1}
+      }
+    },
+    "fidelity_history": {
+      "description": "One entry per commit that changed research/virt/fidelity-gates.json, newest first.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["commit", "date", "subject", "as_of", "statuses", "changes"],
+        "properties": {
+          "commit": {"$ref": "#/$defs/commit"},
+          "date": {"$ref": "#/$defs/date"},
+          "subject": {"type": "string", "minLength": 1},
+          "as_of": {"type": ["string", "null"]},
+          "statuses": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string", "minLength": 1}},
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "from", "to"],
+              "properties": {
+                "id": {"type": "string", "minLength": 1},
+                "from": {"type": ["string", "null"]},
+                "to": {"type": ["string", "null"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "issue", "path", "note", "sha256", "added", "last_changed", "result"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "kind": {"enum": ["derived_analysis", "emulated_execution", "synthetic_run", "negative_record", "specification", "physical_observation", "calibration_samples", "held_out_validation"]},
+          "issue": {"type": ["string", "null"]},
+          "path": {"type": "string", "minLength": 1},
+          "note": {"type": "string"},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "added": {"$ref": "#/$defs/revision"},
+          "last_changed": {"$ref": "#/$defs/revision"},
+          "result": {"type": "object", "additionalProperties": {"type": ["string", "boolean", "integer"]}}
+        }
+      }
+    },
+    "tickets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "number", "title", "workstream", "priority", "execution_stage", "state", "created", "closed"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[0-9]{3}$"},
+          "number": {"type": "integer", "minimum": 1},
+          "title": {"type": "string", "minLength": 1},
+          "workstream": {"type": "string", "minLength": 1},
+          "priority": {"type": "string", "minLength": 1},
+          "execution_stage": {"type": ["string", "null"]},
+          "state": {"enum": ["open", "closed"]},
+          "created": {"type": "string", "minLength": 1},
+          "closed": {"type": ["string", "null"]}
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["physical_board_connected", "stages", "conflicts", "conflicts_source"],
+      "properties": {
+        "physical_board_connected": {"const": false},
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "title", "status", "source"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "title": {"type": "string", "minLength": 1},
+              "status": {"enum": ["not_started", "in_progress", "complete", "blocked"]},
+              "source": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "subject", "state", "claims", "virtual_handling"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1},
+              "subject": {"type": "string", "minLength": 1},
+              "state": {"type": "string", "minLength": 1},
+              "claims": {"type": "array", "minItems": 2, "items": {"type": "string", "minLength": 1}},
+              "virtual_handling": {"type": "string"}
+            }
+          }
+        },
+        "conflicts_source": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "$defs": {
+    "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T"},
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "date"],
+      "properties": {"commit": {"$ref": "#/$defs/commit"}, "date": {"$ref": "#/$defs/date"}}
+    }
+  }
+}

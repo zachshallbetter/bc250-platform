@@ -16,17 +16,23 @@
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}@media(max-width:900px){.qgrid{grid-template-columns:1fr}}
 .qlist{list-style:none;margin:8px 0 0;padding:0;font-family:var(--mono);font-size:12px;line-height:1.8}.qlist .on{color:var(--hi)}.qlist .off{color:var(--muted)}
 .qtable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin-top:8px}.qtable td,.qtable th{border-bottom:1px solid var(--edge);padding:4px 6px;text-align:left}
+.page{display:none}.page.on{display:block}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.runlist{max-height:360px;overflow:auto}.runrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #252b35;background:transparent;color:var(--ink);text-align:left;padding:9px 4px;font-size:12px}.runrow:hover,.runrow.on{background:#1b2623}.runrow time,.runrow .rid{font:11px var(--mono);color:var(--muted)}.runrow small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
+.mini{border:1px solid #36404d;background:#0d1117;color:#c4ccd6;border-radius:6px;padding:5px 8px;font:10px var(--mono)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:12px;overflow-wrap:anywhere}.kv span{color:var(--muted);font:11px var(--mono)}
+.navbtn:not(.active):hover{background:#171c22}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top">
  <div class="brand"><span class="glyph">B/</span> BC-250 <small>/ engineering workbench</small></div>
- <div class="topright"><span id="modelLabel">SYNTHETIC MODEL</span><span class="live"><span class="dot"></span> MODEL ONLY</span></div>
+ <div class="topright"><span id="modelLabel">SYNTHETIC MODEL</span><span class="live"><span class="dot"></span> NO BOARD CONNECTED</span></div>
 </header>
 <aside class="left">
  <section><div class="navtitle">WORKSPACES</div><div class="navitems">
-  <button class="navbtn active" data-nav="experiment"><span>◉</span> Experiment studio</button>
+  <button class="navbtn" data-nav="experiment"><span>◉</span> Experiment studio</button>
   <button class="navbtn" data-nav="hardware"><span>▦</span> Hardware explorer</button>
   <button class="navbtn" data-nav="console"><span>▣</span> Console preview</button>
   <button class="navbtn" data-nav="evidence"><span>◷</span> Evidence &amp; traces</button>
@@ -34,102 +40,206 @@
   <button class="navbtn" data-nav="qemu"><span>▶</span> QEMU lab (local)</button>
   <button class="navbtn" data-nav="fidelity"><span>◈</span> Fidelity gates</button>
  </div></section>
- <section><div class="navtitle">ENVIRONMENT</div><button class="navbtn" disabled><span>◎</span> Physical board — offline</button><button class="navbtn" disabled><span>◇</span> <span id="firmwareEnv" style="width:auto">Firmware profiles — none</span></button></section>
- <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Simulation · L0</strong><p>No firmware, driver, hardware adapter, or privileged commands. All responses are fictional laboratory data.</p></div>
+ <section><div class="navtitle">ENVIRONMENT</div><div class="navitems">
+  <button class="navbtn" data-nav="board"><span>◎</span> <span id="boardEnv" style="width:auto">Physical board — offline</span></button>
+  <button class="navbtn" data-nav="profiles"><span>◇</span> <span id="firmwareEnv" style="width:auto">Firmware profiles — loading</span></button>
+ </div></section>
+ <div class="minipanel"><div class="label">EXECUTION BOUNDARY</div><strong>Off-device · L0</strong><p>No board, hardware adapter, firmware write or privileged command. Simulations are synthetic; BIOS menus are decoded from real images and changed only on copies; the QEMU lab, where enabled, runs a generic guest on this machine.</p></div>
 </aside>
 <main class="main">
- <div class="eyebrow"><span class="dot"></span> LABORATORY / SESSION 001</div>
- <h1>Observe the system.</h1>
- <p class="intro">Run controlled synthetic experiments, inspect modeled component behavior, and replay the original console scene. No physical BC-250 is connected.</p>
- <div class="metricrow">
-  <div class="metric"><div class="label">MODEL</div><b id="modelMetric">Loading</b><em>synthetic state machine</em></div>
-  <div class="metric"><div class="label">LAST RUN</div><b id="stateMetric">Not run</b><em id="assertionMetric">0 assertions</em></div>
-  <div class="metric"><div class="label">EVENTS</div><b id="eventsMetric">0</b><em>virtual clock ticks</em></div>
+ <div class="eyebrow"><span class="dot"></span> <span id="pageEyebrow">LABORATORY</span></div>
+ <h1 id="pageTitle">Experiment studio</h1>
+ <p class="intro" id="pageIntro"></p>
+
+ <div class="page" data-page="experiment">
+  <div class="metricrow">
+   <div class="metric"><div class="label">MODEL</div><b id="modelMetric">Loading</b><em id="modelMetricNote">synthetic state machine</em></div>
+   <div class="metric"><div class="label">LAST RUN</div><b id="stateMetric">Not run</b><em id="assertionMetric">0 assertions</em></div>
+   <div class="metric"><div class="label">RECORDED RUNS</div><b id="runsMetric">0</b><em id="runsScope">this server process · not persisted</em></div>
+  </div>
+  <section class="panel">
+   <div class="ph"><h2>Experiment configuration</h2><span class="tag">NO HARDWARE ACCESS</span></div>
+   <div class="body">
+    <div class="formgrid">
+     <label class="field"><span>SCENARIO</span><select id="scenario"></select></label>
+     <label class="field"><span>SOURCE PROFILE</span><select id="profile"><option value="gencad">GenCAD</option><option value="community">Community</option></select></label>
+     <label class="field"><span>FAULT TICK</span><input id="faultTick" type="number" min="1" max="32" placeholder="Default"></label>
+     <label class="field"><span>MAX TICKS</span><input id="maxTicks" type="number" min="1" max="32" value="12"></label>
+    </div>
+    <div class="controls"><span id="runNote" class="status">Choose a scenario to begin.</span><button class="run" id="runBtn">Run experiment ↗</button></div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Execution timeline</h2><span class="hint" id="traceLabel">NO TRACE</span></div>
+   <div id="timeline" class="trace"><div class="empty">Run an experiment, or open an earlier run below, to inspect its event sequence.</div></div>
+   <div class="body" style="border-top:1px solid var(--edge)">
+    <div class="label">EVIDENCE</div><div id="evidenceText" class="status" style="margin-top:10px;line-height:1.7">No observations recorded. Simulated runs are never evidence of working physical silicon.</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Simulation runs</h2><span class="hint" id="simRunsScope">THIS SERVER PROCESS</span></div>
+   <div class="body"><div id="simRuns" class="runlist"><div class="empty">No simulations yet.</div></div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">LAB</span></div><div class="body" id="tk-experiment"></div></section>
  </div>
- <section class="panel" id="experiment">
-  <div class="ph"><h2>Experiment configuration</h2><span class="tag">NO HARDWARE ACCESS</span></div>
-  <div class="body">
-   <div class="formgrid">
-    <label class="field"><span>SCENARIO</span><select id="scenario"></select></label>
-    <label class="field"><span>SOURCE PROFILE</span><select id="profile"><option value="gencad">GenCAD</option><option value="community">Community</option></select></label>
-    <label class="field"><span>FAULT TICK</span><input id="faultTick" type="number" min="1" max="32" placeholder="Default"></label>
-    <label class="field"><span>MAX TICKS</span><input id="maxTicks" type="number" min="1" max="32" value="12"></label>
+
+ <div class="page" data-page="hardware">
+  <section class="panel">
+   <div class="ph"><h2>Source-qualified components</h2><span class="tag">SOURCE CLAIMS</span></div>
+   <div class="body cols2">
+    <div><input id="search" class="search" placeholder="Search components..." aria-label="Search component list"><div id="components" class="chips"><div class="empty">Loading source-qualified parts...</div></div></div>
+    <div><div class="label" style="margin-bottom:8px">COMPONENT INSPECTOR · READ ONLY</div><div id="componentDetail" class="detail">Select a component to inspect alternative source descriptions.</div></div>
    </div>
-   <div class="controls"><span id="runNote" class="status">Choose a scenario to begin.</span><button class="run" id="runBtn">Run experiment ↗</button></div>
-  </div>
- </section>
- <section class="panel" id="evidence">
-  <div class="ph"><h2>Execution timeline</h2><span class="hint" id="traceLabel">NO TRACE</span></div>
-  <div id="timeline" class="trace"><div class="empty">Run an experiment to inspect its event sequence.</div></div>
-  <div class="body" style="border-top:1px solid var(--edge)">
-   <div class="label">EVIDENCE</div><div id="evidenceText" class="status" style="margin-top:10px;line-height:1.7">No observations recorded. Simulated runs are never evidence of working physical silicon.</div>
-  </div>
- </section>
- <section class="panel" id="firmware">
-  <div class="ph"><h2>BIOS setup model</h2><span class="tag">AUTHENTIC FIRMWARE CONFIGURATION — HARDWARE BEHAVIOR UNVERIFIED</span></div>
-  <div class="body">
-   <div class="formgrid" style="grid-template-columns:1fr"><label class="field"><span>FIRMWARE PROFILE</span><select id="fwProfile"></select></label></div>
-   <div class="tabs" id="fwTabs"></div>
-   <div class="crumbs" id="fwCrumbs"></div>
-   <div class="setup" id="fwForm"><div class="empty">No firmware profile is loaded on this service.</div></div>
-   <div id="fwStatus" class="status" style="margin-top:12px;line-height:1.6">Menus are extracted from a firmware image. Matching defaults show the values were decoded correctly, not that a setting has its intended physical effect. Changes are evaluated on a copy and never written.</div>
-  </div>
- </section>
- <section class="panel" id="console">
-  <div class="ph"><h2>Console scene / instrumented preview</h2><span class="hint">SAME SEMANTIC STATE</span></div>
-  <div class="body"><div class="scene">
-    <div class="sceneHead"><b>Home</b><span class="hint">ORIGINAL SCENE · MOCK</span></div>
-    <div class="scenetiles" id="sceneTiles"><div class="scenetile">Loading</div></div>
-    <div class="sceneControls"><button data-action="navigate_left">← Left</button><button data-action="navigate_right">Right →</button><button data-action="confirm">Confirm</button><button data-action="back">Back</button></div>
-    <div id="sceneStatus" class="scenedetail">Semantic scene inputs are replayed on the Python model API.</div>
-   </div></div>
- </section>
- <section class="panel" id="qemu">
-  <div class="ph"><h2>Generic QEMU lab</h2><span class="tag">REAL EMULATOR OUTPUT · NOT BC-250</span></div>
-  <div class="body">
-   <div class="qemuwarn">GENERIC QEMU q35 GUEST UNDER TCG. NOT BC-250 HARDWARE, NOT AN AMD ROBIN APU, NOT BC-250 FIRMWARE. Nothing shown here is evidence about the board.</div>
-   <div id="qemuStatus" class="status">Checking whether the local QEMU lab is enabled…</div>
-   <div class="qemuctl" id="qemuButtons"></div>
-   <pre class="serial" id="qemuConsole" aria-live="polite">No run yet.</pre>
-   <div class="qgrid">
-    <div><div class="label">BOOT STAGES (SERIAL CONSOLE)</div><ul class="qlist" id="qemuStages"></ul></div>
-    <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Unresolved hardware conflicts</h2><span class="hint" id="hwConflictSource"></span></div>
+   <div class="body" id="hwConflicts"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">PLAT · COMP · PWR</span></div><div class="body" id="tk-hardware"></div></section>
+ </div>
+
+ <div class="page" data-page="console">
+  <section class="panel">
+   <div class="ph"><h2>Console scene / instrumented preview</h2><span class="hint">SAME SEMANTIC STATE</span></div>
+   <div class="body"><div class="scene">
+     <div class="sceneHead"><b>Home</b><span class="hint">ORIGINAL SCENE · MOCK</span></div>
+     <div class="scenetiles" id="sceneTiles"><div class="scenetile">Loading</div></div>
+     <div class="sceneControls"><button data-action="navigate_left">← Left</button><button data-action="navigate_right">Right →</button><button data-action="confirm">Confirm</button><button data-action="back">Back</button></div>
+     <div id="sceneStatus" class="scenedetail">Semantic scene inputs are replayed on the Python model API.</div>
+    </div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">CONSOLE · UX</span></div><div class="body" id="tk-console"></div></section>
+ </div>
+
+ <div class="page" data-page="evidence">
+  <section class="panel">
+   <div class="ph"><h2>Run history</h2><span class="hint" id="allRunsScope">THIS SERVER PROCESS</span></div>
+   <div class="body cols2">
+    <div id="allRuns" class="runlist"><div class="empty">No runs yet.</div></div>
+    <div id="runDetail" class="detail"><div class="empty">Select a run to see its result.</div></div>
    </div>
-   <div style="margin-top:14px"><div class="label">EDU TEST-DEVICE TRACE</div><div id="qemuEdu" class="status">Run "Trace QEMU edu test device" to see the register trace.</div></div>
-   <div style="margin-top:14px"><div class="label">ROBIN PCI ENUMERATION STUB (VIRT-007)</div><div id="qemuRobin" class="status">Run "Boot with Robin PCI stub" to check the guest's view of the Robin PCI identity and BARs.</div></div>
-  </div>
- </section>
- <section class="panel" id="fidelity">
-  <div class="ph"><h2>Virtual Robin fidelity gates</h2><span class="tag">NO 1:1, CYCLE-ACCURATE OR HARDWARE-FIDELITY CLAIM</span></div>
-  <div class="body">
-   <div id="fidStatus" class="status">Loading fidelity gates…</div>
-   <div class="label" style="margin-top:14px">LEVELS AND GATES</div><div id="fidLevels"></div>
-   <div class="qgrid">
-    <div><div class="label">REPORTING CATEGORIES (KEPT SEPARATE)</div><div id="fidCategories"></div></div>
-    <div><div class="label">GO / NO-GO MILESTONES</div><div id="fidMilestones"></div></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Committed run and evidence records</h2><span class="hint" id="recordsExport"></span></div>
+   <div class="body" id="records"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Ticket state by workstream</h2><span class="hint">GITHUB AT EXPORT</span></div><div class="body" id="ticketSummary"></div></section>
+ </div>
+
+ <div class="page" data-page="firmware">
+  <section class="panel">
+   <div class="ph"><h2>BIOS setup model</h2><span class="tag">AUTHENTIC FIRMWARE CONFIGURATION — HARDWARE BEHAVIOR UNVERIFIED</span></div>
+   <div class="body">
+    <div class="formgrid" style="grid-template-columns:1fr"><label class="field"><span>FIRMWARE PROFILE</span><select id="fwProfile"></select></label></div>
+    <div class="tabs" id="fwTabs"></div>
+    <div class="crumbs" id="fwCrumbs"></div>
+    <div class="setup" id="fwForm"><div class="empty">No firmware profile is loaded on this service.</div></div>
+    <div id="fwStatus" class="status" style="margin-top:12px;line-height:1.6">Menus are extracted from a firmware image. Matching defaults show the values were decoded correctly, not that a setting has its intended physical effect. Changes are evaluated on a copy and never written.</div>
    </div>
-   <div style="margin-top:14px"><div class="label">RECORDED NEGATIVE EXPERIMENTS</div><div id="fidNegatives"></div></div>
-  </div>
- </section>
- <p class="footer">BC-250 research platform · All ticks, events, capabilities, and faults here are modeled. Neither source documents nor synthetic results establish wiring safety, firmware compatibility, physical recovery, game support, or console performance.</p>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Setting evaluations</h2><span class="hint">THIS SERVER PROCESS</span></div>
+   <div class="body cols2"><div id="fwRuns" class="runlist"><div class="empty">No setting changes evaluated yet.</div></div><div id="fwRunDetail" class="detail"></div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">CAP</span></div><div class="body" id="tk-firmware"></div></section>
+ </div>
+
+ <div class="page" data-page="qemu">
+  <section class="panel">
+   <div class="ph"><h2>Generic QEMU lab</h2><span class="tag">REAL EMULATOR OUTPUT · NOT BC-250</span></div>
+   <div class="body">
+    <div class="qemuwarn">GENERIC QEMU q35 GUEST UNDER TCG. NOT BC-250 HARDWARE, NOT AN AMD ROBIN APU, NOT BC-250 FIRMWARE. The Robin runs add a stub that presents only a PCI identity, BAR sizes and a synthetic discovery table. Nothing shown here is evidence about the board.</div>
+    <div id="qemuStatus" class="status">Checking whether the local QEMU lab is enabled…</div>
+    <div class="qemuctl" id="qemuButtons"></div>
+    <pre class="serial" id="qemuConsole" aria-live="polite">No run yet.</pre>
+    <div class="qgrid">
+     <div><div class="label">BOOT STAGES (SERIAL CONSOLE)</div><ul class="qlist" id="qemuStages"></ul></div>
+     <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
+    </div>
+    <div style="margin-top:14px"><div class="label">EDU TEST-DEVICE TRACE</div><div id="qemuEdu" class="status">Run "Trace QEMU edu test device" to see the register trace.</div></div>
+    <div style="margin-top:14px"><div class="label">ROBIN PCI STUB (VIRT-007)</div><div id="qemuRobin" class="status">Run "Boot with Robin PCI stub" to check the guest's view of the Robin PCI identity and BARs, or a discovery run to read the synthetic table through BAR5.</div></div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Finished lab runs</h2><span class="hint">THIS SERVER PROCESS · LOCAL ONLY</span></div>
+   <div class="body cols2"><div id="qemuRuns" class="runlist"></div><div id="qemuRunDetail" class="detail"></div></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Archived emulator and replay records</h2><span class="hint">COMMITTED RECORDS</span></div>
+   <div class="body" id="qemuRecords"></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">VIRT</span></div><div class="body" id="tk-qemu"></div></section>
+ </div>
+
+ <div class="page" data-page="fidelity">
+  <section class="panel">
+   <div class="ph"><h2>Virtual Robin fidelity gates</h2><span class="tag">NO 1:1, CYCLE-ACCURATE OR HARDWARE-FIDELITY CLAIM</span></div>
+   <div class="body">
+    <div id="fidStatus" class="status">Loading fidelity gates…</div>
+    <div class="label" style="margin-top:14px">LEVELS AND GATES</div><div id="fidLevels"></div>
+    <div class="qgrid">
+     <div><div class="label">REPORTING CATEGORIES (KEPT SEPARATE)</div><div id="fidCategories"></div></div>
+     <div><div class="label">GO / NO-GO MILESTONES</div><div id="fidMilestones"></div></div>
+    </div>
+    <div style="margin-top:14px"><div class="label">RECORDED NEGATIVE EXPERIMENTS</div><div id="fidNegatives"></div></div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Revision history</h2><span class="hint">GIT HISTORY OF THE GATE RECORD</span></div>
+   <div class="body" id="fidHistory"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Related tickets</h2><span class="hint">VIRT</span></div><div class="body" id="tk-fidelity"></div></section>
+ </div>
+
+ <div class="page" data-page="board">
+  <section class="panel">
+   <div class="ph"><h2>Board status</h2><span class="tag">NO BOARD CONNECTED</span></div>
+   <div class="body" id="boardStatus"></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Gates and milestones waiting on the board</h2><span class="hint">LIVE FROM THE GATE RECORD</span></div>
+   <div class="body" id="boardGates"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Commissioning stages</h2><span class="hint">DOCS/HARDWARE-CHECK.MD</span></div>
+   <div class="body" id="boardStages"></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Unresolved hardware conflicts to check on the board</h2><span class="hint" id="boardConflictSource"></span></div>
+   <div class="body" id="boardConflicts"></div>
+  </section>
+  <section class="panel"><div class="ph"><h2>Commissioning and recovery tickets</h2><span class="hint">STAGE COMMISSION · RECOVER</span></div><div class="body" id="tk-board"></div></section>
+ </div>
+
+ <div class="page" data-page="profiles">
+  <section class="panel">
+   <div class="ph"><h2>Loaded firmware profiles</h2><span class="tag">SANITIZED EXPORTS · NO ROM BYTES</span></div>
+   <div class="body" id="profilesTable"><div class="empty">Loading…</div></div>
+  </section>
+  <section class="panel">
+   <div class="ph"><h2>Firmware research records</h2><span class="hint">COMMITTED RECORDS</span></div>
+   <div class="body" id="profileRecords"></div>
+  </section>
+ </div>
+
+ <p class="footer">BC-250 research platform · Simulation ticks, events and faults are modeled; QEMU output comes from a generic guest; BIOS menus are decoded from firmware images; committed records are research artifacts. None of these establishes wiring safety, firmware compatibility, physical recovery, game support or console performance on a BC-250.</p>
 </main>
 <aside class="right">
- <section class="rightsection" id="hardware">
-  <div class="rtop"><h2>Hardware graph</h2><span class="tag">SOURCE CLAIMS</span></div>
-  <input id="search" class="search" placeholder="Search components..." aria-label="Search component list">
-  <div id="components" class="chips"><div class="empty">Loading source-qualified parts...</div></div>
- </section>
- <section class="rightsection">
-  <div class="rtop"><h2>Component inspector</h2><span class="hint">READ ONLY</span></div>
-  <div id="componentDetail" class="detail">Select a component to inspect alternative source descriptions.</div>
- </section>
  <section class="rightsection">
   <div class="rtop"><h2>Health &amp; limits</h2><span id="health" class="hint">Checking...</span></div>
   <div class="detail">
-   <div class="rowdetail"><span class="label">ENVIRONMENT</span>Public synthetic service · no physical device</div>
+   <div class="rowdetail"><span class="label">ENVIRONMENT</span><span id="envDetail">Checking…</span></div>
    <div class="rowdetail"><span class="label">SOURCE VALIDATION</span>GenCAD and community claims remain unverified on an installed board</div>
    <div class="rowdetail"><span class="label">SAFETY</span><span class="warning">Hardware execution disabled · no elevated permissions</span></div>
   </div>
+ </section>
+ <section class="rightsection">
+  <div class="rtop"><h2>Recent activity</h2><span class="hint" id="recentScope">SESSION</span></div>
+  <div id="recentRuns" class="detail"><div class="empty">Nothing run yet.</div></div>
+ </section>
+ <section class="rightsection">
+  <div class="rtop"><h2>Project history</h2><span class="hint">EXPORT</span></div>
+  <div id="exportInfo" class="detail">Loading…</div>
  </section>
 </aside>
 </div>
@@ -155,16 +265,20 @@ async function run(){
  if($("faultTick").value)request.fault_tick=Number($("faultTick").value);
  try{
   const r=await api("/v1/simulations",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
-  $("stateMetric").textContent=r.final_state.system.toUpperCase().replaceAll("_"," ");
-  $("eventsMetric").textContent=String(r.events.length);
-  $("assertionMetric").textContent=(r.modeled_assertions.length-r.missing_assertions.length)+" / "+r.expected_assertions.length+" expected";
-  $("traceLabel").textContent=r.events.length+" EVENTS · "+r.virtual_ticks_executed+" TICKS";
+  renderSim(r);
   $("runNote").textContent=r.success?"Synthetic checks passed":"Expected condition not observed";
   $("runNote").className="status "+(r.success?"pass":"fail");
-  $("timeline").innerHTML=r.events.map((e,i)=>'<div class="event"><time>T + '+String(e.tick).padStart(2,"0")+'</time><span class="component">'+escapeHTML(e.component)+'</span><div><strong>'+escapeHTML(label(e.event))+'</strong><small>'+escapeHTML(e.detail)+'</small></div></div>').join("")||'<div class="empty">No virtual events.</div>';
-  $("evidenceText").innerHTML='<span class="'+(r.success?"pass":"fail")+'">'+(r.success?"EXPECTED ASSERTIONS MET":"MISSING: "+escapeHTML(r.missing_assertions.join(", ")))+'</span> · MODEL_ONLY / L0 / UNVERIFIED<br>SHA-256 <span class="break">'+escapeHTML(r.trace_sha256)+'</span><br>Installed board verified: NO · Authorized hardware actions: 0';
+  refreshRuns();
  }catch(e){$("runNote").textContent=e.message;$("runNote").className="status fail"}
  finally{button.disabled=false}
+}
+function simEvents(r){return r.events.map(e=>'<div class="event"><time>T + '+String(e.tick).padStart(2,"0")+'</time><span class="component">'+escapeHTML(e.component)+'</span><div><strong>'+escapeHTML(label(e.event))+'</strong><small>'+escapeHTML(e.detail)+'</small></div></div>').join("")||'<div class="empty">No virtual events.</div>'}
+function renderSim(r){
+ $("stateMetric").textContent=r.final_state.system.toUpperCase().replaceAll("_"," ");
+ $("assertionMetric").textContent=(r.expected_assertions.length-r.missing_assertions.length)+" of "+r.expected_assertions.length+" expected assertions met";
+ $("traceLabel").textContent=r.events.length+" EVENTS · "+r.virtual_ticks_executed+" TICKS";
+ $("timeline").innerHTML=simEvents(r);
+ $("evidenceText").innerHTML='<span class="'+(r.success?"pass":"fail")+'">'+(r.success?"EXPECTED ASSERTIONS MET":"MISSING: "+escapeHTML(r.missing_assertions.join(", ")))+'</span> · MODEL_ONLY / L0 / UNVERIFIED<br>SHA-256 <span class="break">'+escapeHTML(r.trace_sha256)+'</span><br>Installed board verified: NO · Authorized hardware actions: 0';
 }
 function renderScene(result){
  const focus=result.final_state.focus_id;
@@ -203,6 +317,7 @@ async function fwOpen(formset,formId){
   fwChanges.push({formset_guid:formset,question_id:it.question_id,value:Number(sel.value)});
   try{const r=await api("/v1/firmware/"+encodeURIComponent(fwProfile.label)+"/settings",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({changes:fwChanges.slice(-64)})});
    const last=r.results[r.results.length-1];
+   refreshRuns();
    $("fwStatus").innerHTML=(last.accepted?'<span class="pass">STORED (COPY)</span> '+escapeHTML(last.variable)+" @"+last.offset+": "+last.before+" → "+last.after:'<span class="fail">REJECTED</span> '+escapeHTML(last.reason))+" · "+r.variable_changes.reduce((n,v)=>n+v.changed_bytes.length,0)+" byte(s) differ from image · persisted: no";
   }catch(e){$("fwStatus").textContent=e.message}
  }));
@@ -212,14 +327,14 @@ async function init(){
  try{
   const [model,components,scenarios,scene,selftest]=await Promise.all([api("/v1/model"),api("/v1/components"),api("/v1/scenarios"),api("/v1/scene"),api("/v1/self-test")]);
   $("modelLabel").textContent=model.model_version.toUpperCase();
-  $("modelMetric").textContent="v0.1";
+  {const v=model.model_version,i=v.lastIndexOf("-");$("modelMetric").textContent=i>0?v.slice(i+1):v;$("modelMetricNote").textContent=(i>0?v.slice(0,i)+" ":"")+"synthetic state machine"}
   catalogue=components.component_models;sceneTiles=scene.tiles;
   $("scenario").innerHTML=scenarios.scenario_names.map(s=>'<option value="'+escapeHTML(s)+'">'+escapeHTML(label(s))+'</option>').join("");
   $("scenario").value="fan_tach_loss";setScenario();activeComponent="BIOS_A1";showComponents();showComponent();
   $("health").textContent=selftest.passed?selftest.test_count+" / "+selftest.test_count+" PASS":"SELF-TEST FAILED";
   await sendScene();
   const fw=await api("/v1/firmware");
-  $("firmwareEnv").textContent="Firmware profiles — "+(fw.profiles.length||"none");
+  renderProfiles(fw);
   $("fwProfile").innerHTML=fw.profiles.map(p=>'<option>'+escapeHTML(p.label)+'</option>').join("");
   $("fwProfile").addEventListener("change",e=>fwLoad(e.target.value));
   if(fw.profiles.length)await fwLoad(fw.profiles[0].label);
@@ -228,7 +343,6 @@ async function init(){
 $("runBtn").addEventListener("click",run);$("scenario").addEventListener("change",setScenario);
 $("search").addEventListener("input",e=>showComponents(e.target.value));
 document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",async()=>{sceneActions.push(button.dataset.action);if(sceneActions.length>64)sceneActions=sceneActions.slice(-64);await sendScene()}));
-document.querySelectorAll("[data-nav]").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("active",x===button));$(button.dataset.nav).scrollIntoView({behavior:"smooth",block:"start"})}));
 let qemuOffset=0,qemuRunId=null,qemuTimer=null;
 function qemuRender(view){
  const r=view.run;if(!r)return;
@@ -245,11 +359,12 @@ function qemuRender(view){
   $("qemuRobin").innerHTML=escapeHTML(rb.label)+"<br>"+(d?"Enumerated at "+escapeHTML(d.bdf)+" · 1002:13fe · subsystem "+escapeHTML(d.subsystem)+" · rev "+escapeHTML(d.revision)+" · driver "+escapeHTML(d.driver):"Robin function not found")+" (expected subsystem "+escapeHTML(e.subsystem)+", rev "+escapeHTML(e.revision)+", class "+escapeHTML(e.class)+")"
    +"<br>AMDGPU module "+escapeHTML(String(rb.amdgpu_module))+" · DRM nodes "+((rb.drm_nodes||[]).length||"none")+" · guards on kernel command line: "+(rb.guards_on_cmdline?"yes":'<span class="fail">no</span>')+" ("+escapeHTML(rb.driver_guards.join(" "))+")"
    +'<table class="qtable"><tr><th>BAR</th><th>expected</th><th>observed size</th><th>flags</th><th></th></tr>'+rb.bars.map(b=>"<tr><td>"+b.index+"</td><td>"+(b.expected_size_bytes?sz(b.expected_size_bytes)+" "+escapeHTML(b.expected_type||""):"none")+"</td><td>"+sz(b.size_bytes)+"</td><td>"+escapeHTML(b.flags)+'</td><td class="'+(b.ok?"pass":"fail")+'">'+(b.ok?"OK":"MISMATCH")+"</td></tr>").join("")+"</table>"
-   +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span></div>"}
+   +(rb.discovery_mode?(()=>{const g=rb.discovery.guest_result,x=rb.discovery;return '<div class="label" style="margin-top:12px">SYNTHETIC DISCOVERY WINDOW · '+escapeHTML(rb.discovery_mode.toUpperCase())+'</div><table class="qtable"><tr><th>guest probe exit</th><th>bytes read</th><th>table SHA-256</th><th>expected</th></tr><tr><td>'+(g?g.exit_code:"—")+"</td><td>"+(g?g.bytes_read+" / "+x.expected_bytes:"—")+'</td><td class="hint">'+escapeHTML(g&&g.sha256?g.sha256.slice(0,16)+"…":"none")+"</td><td>"+(x.expected_sha256?(g&&g.sha256===x.expected_sha256?'<span class="pass">matches the '+(rb.discovery_mode==="bad-checksum"?"corrupted":"synthetic")+" fixture</span>":'<span class="fail">'+escapeHTML(x.expected_sha256.slice(0,16))+"…</span>"):(rb.discovery_mode==="out-of-range"?"table read refused by the probe":"no table (readiness unavailable)"))+"</td></tr></table>"+(x.expected_refusals?'<div class="label" style="margin-top:10px">QEMU REFUSALS (GUEST_ERRORS LOG)</div><table class="qtable"><tr><th>expected</th><th>logged</th><th></th></tr>'+x.expected_refusals.map((e,i)=>{const got=(x.qemu_refusals||[])[i];return "<tr><td>"+escapeHTML(e)+"</td><td>"+escapeHTML(got||"—")+'</td><td class="'+(got===e?"pass":"fail")+'">'+(got===e?"OK":"MISSING")+"</td></tr>"}).join("")+((x.qemu_refusals||[]).length>x.expected_refusals.length?'<tr><td colspan="3" class="fail">'+((x.qemu_refusals.length-x.expected_refusals.length))+" unexpected refusal(s)</td></tr>":"")+"</table>":"")+'<div class="status">Guest probe '+escapeHTML(String(x.probe_sha256||"").slice(0,12))+"… reads BAR5 with AMDGPU disabled. The table is the project's synthetic fixture, not a BC-250 table.</div>"})():"")
+   +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span>"+(rb.stop===rb.expected_stop?"":" (expected "+escapeHTML(rb.expected_stop.replaceAll("_"," "))+")")+"</div>"}
  const done=r.state!=="running";
- $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+" · run "+r.id;
+ $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+(done&&!r.passed&&r.qemu_stderr_tail?' · QEMU: <span class="fail">'+escapeHTML(r.qemu_stderr_tail.trim().split("\n")[0].slice(0,240))+"</span>":"")+" · run "+r.id;
  document.querySelectorAll("#qemuButtons button").forEach(b=>b.disabled=!done||b.dataset.blocked==="1");
- if(done&&qemuTimer){clearInterval(qemuTimer);qemuTimer=null}
+ if(done&&qemuTimer){clearInterval(qemuTimer);qemuTimer=null;refreshRuns()}
 }
 function qemuBus(bus){
  if(!bus)return '<div class="status" style="margin-top:8px">QEMU bus trace not captured (tools/qemu_trace.py not present).</div>';
@@ -260,6 +375,7 @@ async function qemuPoll(){try{qemuRender(await api("/v1/qemu/run?since="+qemuOff
 async function qemuInit(){
  try{
   const st=await api("/v1/qemu");
+  $("envDetail").textContent=st.enabled?"Local service · QEMU lab enabled · no physical device":"Simulation service · QEMU lab off · no physical device";
   if(!st.enabled){$("qemuStatus").textContent=st.reason;$("qemuButtons").innerHTML="";return}
   $("qemuStatus").textContent="Enabled locally · "+st.engine.version+" · image "+st.image.file_name+" ("+st.image.sha256.slice(0,12)+"…) · TCG, no network, snapshot, "+st.engine.timeout_seconds+" s timeout";
   $("qemuButtons").innerHTML=st.experiments.map(x=>'<button data-exp="'+escapeHTML(x.name)+'" data-blocked="'+(x.available?0:1)+'" title="'+escapeHTML(x.reason||x.description)+'"'+(x.available?"":" disabled")+'>'+escapeHTML(x.title)+' ↗</button>').join("");
@@ -274,7 +390,7 @@ const fidBadge=s=>'<span class="'+fidTone(s)+'">'+escapeHTML(String(s).replaceAl
 const fidLinks=ev=>ev.length?ev.map(e=>'<a href="'+escapeHTML(e.link)+'" target="_blank" rel="noopener" title="'+escapeHTML(e.kind+" · sha256 "+e.sha256)+'" style="color:var(--teal)">'+escapeHTML(e.id)+"</a>").join(", "):"—";
 async function fidInit(){
  try{
-  const f=await api("/v1/fidelity");
+  const f=await api("/v1/fidelity");FID=f;renderBoard();
   $("fidStatus").innerHTML="Planning record "+escapeHTML(f.record.path)+" as of "+escapeHTML(f.as_of)+" (artifacts pinned at "+escapeHTML(f.base_commit.slice(0,7))+"). 1:1 claimed: "+f.claims.one_to_one_claimed+" · cycle-accurate claimed: "+f.claims.cycle_accurate_claimed+" · hardware fidelity claimed: "+f.claims.hardware_fidelity_claimed+". "+escapeHTML(f.claims.promotion_rule);
   $("fidLevels").innerHTML=f.levels.map(l=>'<div style="margin-top:10px"><b>'+escapeHTML(l.id.split("-")[0])+" "+escapeHTML(l.name)+"</b> · "+fidBadge(l.status)+'<div class="status">'+escapeHTML(l.scope)+'</div><table class="qtable"><tr><th>gate</th><th>statement</th><th>needs</th><th>status</th><th>evidence / blocked on</th></tr>'+l.gates.map(g=>"<tr><td>"+escapeHTML(g.id)+"</td><td>"+escapeHTML(g.statement)+(g.notes?'<br><span class="status">'+escapeHTML(g.notes)+"</span>":"")+"</td><td>"+escapeHTML(g.evidence_required.join(", "))+"</td><td>"+fidBadge(g.status)+"</td><td>"+fidLinks(g.evidence)+(g.blocked_on.length?"<br>blocked on: "+escapeHTML(g.blocked_on.join("; ")):"")+"</td></tr>").join("")+"</table></div>").join("");
   $("fidCategories").innerHTML='<table class="qtable">'+f.report_categories.map(c=>"<tr><td>"+escapeHTML(label(c.id))+"</td><td>"+fidBadge(c.status)+"</td><td>"+fidLinks(c.evidence)+'<br><span class="status">'+escapeHTML(c.note)+"</span></td></tr>").join("")+"</table>";
@@ -282,7 +398,137 @@ async function fidInit(){
   $("fidNegatives").innerHTML='<table class="qtable"><tr><th>experiment</th><th>codes</th><th>record</th><th>integrity</th><th>result</th></tr>'+f.negative_experiments.map(n=>"<tr><td>"+escapeHTML(n.id)+"</td><td>"+escapeHTML(n.codes.join(", "))+"</td><td>"+fidLinks([n.record])+"</td><td>"+escapeHTML(n.trace_integrity.replaceAll("_"," "))+(n.record_sha256_matches_pin?" · hash matches pin":"")+'</td><td class="fail">NEGATIVE (passed: '+n.passed+")</td></tr>").join("")+"</table>";
  }catch(e){$("fidStatus").textContent="Fidelity gates unavailable: "+e.message}
 }
-init();qemuInit();fidInit();
+// ---------------------------------------------------------------- pages, history and run log
+const REPO_ISSUES="https://github.com/zachshallbetter/bc250-platform/issues/";
+const PAGES={
+ experiment:["LABORATORY / EXPERIMENT STUDIO","Experiment studio","Run synthetic fault scenarios on the Python state machine. Each run is kept in this server process's run history, shared with everyone using it, until the process restarts; nothing is written to disk or sent to a board."],
+ hardware:["LABORATORY / HARDWARE EXPLORER","Hardware explorer","Source-qualified component claims from the GenCAD design record and community sources, with the hardware conflicts that stay unresolved until a board is inspected."],
+ console:["LABORATORY / CONSOLE PREVIEW","Console preview","Replay semantic inputs against the original console scene model. The scene is a mock: no title, decoder or display backend is connected."],
+ evidence:["LABORATORY / EVIDENCE & TRACES","Evidence & traces","Every run this server process has answered, and the committed run and evidence records with their hashes and the commits that added them."],
+ firmware:["LABORATORY / BIOS SETUP","BIOS setup","Menus, questions and NVRAM decoded from the stock and chipset-menu P3.00 images. Changes are evaluated on a copy; each evaluation is kept in this process's run history."],
+ qemu:["LABORATORY / QEMU LAB","QEMU lab (local)","A generic q35 guest under TCG, runnable only on the machine serving the workbench and only when the lab is enabled there. The Robin runs add a PCI stub with the board's identity, BAR sizes and a synthetic discovery table, with AMDGPU disabled. Finished runs keep their reports in memory; archived runs come from committed records."],
+ fidelity:["LABORATORY / FIDELITY GATES","Fidelity gates","What the virtual Robin model can and cannot claim, gate by gate, with the record's revision history from git."],
+ board:["ENVIRONMENT / PHYSICAL BOARD","Physical board","No BC-250 is connected. This page tracks what is waiting on the board: gates, milestones, commissioning stages and hardware conflicts."],
+ profiles:["ENVIRONMENT / FIRMWARE PROFILES","Firmware profiles","Sanitized BIOS profile exports loaded by this service, with their source hashes, provenance and decode checks."],
+};
+let HIST=null, RUNLOG=null, FID=null, FWLIST=null;
+const fmtDate=d=>d?escapeHTML(String(d).replace("T"," ").replace(/(:\d\d)([+-]\d\d:\d\d|Z)$/,"$1")):"—";
+const short=s=>escapeHTML(String(s||"").slice(0,7));
+const commitLink=c=>'<span class="hint" title="'+escapeHTML(c)+'">'+short(c)+"</span>";
+function showPage(name){
+ if(!PAGES[name])name="experiment";
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.dataset.page===name));
+ document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===name));
+ const [eyebrow,title,intro]=PAGES[name];$("pageEyebrow").textContent=eyebrow;$("pageTitle").textContent=title;$("pageIntro").textContent=intro;
+ document.title=title+" — BC-250 workbench";window.scrollTo(0,0);
+ if(name==="evidence"||name==="qemu"||name==="firmware"||name==="experiment")refreshRuns();
+}
+function route(){showPage((location.hash.match(/^#\/([a-z]+)/)||[])[1])}
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{location.hash="#/"+b.dataset.nav}));
+window.addEventListener("hashchange",route);
+
+function ticketTable(filter,target){
+ const el=$(target);if(!el)return;
+ if(!HIST){el.innerHTML='<div class="empty">History export unavailable.</div>';return}
+ const rows=HIST.tickets.filter(filter);
+ if(!rows.length){el.innerHTML='<div class="empty">No matching tickets in the export.</div>';return}
+ const open=rows.filter(t=>t.state==="open").length;
+ el.innerHTML='<div class="status">'+open+" open · "+(rows.length-open)+" closed · GitHub state at export "+commitLink(HIST.generated.commit)+'</div><table class="qtable"><tr><th>ticket</th><th>title</th><th>stage</th><th>state</th><th>closed</th></tr>'+rows.sort((a,b)=>(a.state>b.state?-1:a.state<b.state?1:a.id.localeCompare(b.id))).map(t=>'<tr><td><a href="'+REPO_ISSUES+t.number+'" target="_blank" rel="noopener" style="color:var(--teal)">'+escapeHTML(t.id)+"</a></td><td>"+escapeHTML(t.title)+"</td><td>"+escapeHTML(t.execution_stage||"—")+'</td><td class="'+(t.state==="closed"?"pass":"")+'">'+escapeHTML(t.state.toUpperCase())+"</td><td>"+fmtDate(t.closed)+"</td></tr>").join("")+"</table>";
+}
+function recordTable(rows,target){
+ const el=$(target);if(!el)return;
+ if(!rows.length){el.innerHTML='<div class="empty">No committed records of this kind.</div>';return}
+ el.innerHTML='<table class="qtable"><tr><th>record</th><th>kind</th><th>issue</th><th>result</th><th>added</th><th>last changed</th><th>sha256 at export</th></tr>'+rows.map(r=>{const res=Object.entries(r.result||{}).map(([k,v])=>escapeHTML(k)+": "+escapeHTML(String(v).replaceAll("_"," "))).join("<br>")||"—";
+  return '<tr><td title="'+escapeHTML(r.note)+'">'+escapeHTML(r.id)+'<br><span class="hint">'+escapeHTML(r.path)+"</span></td><td>"+escapeHTML(r.kind.replaceAll("_"," "))+"</td><td>"+escapeHTML(r.issue||"—")+"</td><td>"+res+"</td><td>"+fmtDate(r.added.date)+"<br>"+commitLink(r.added.commit)+"</td><td>"+fmtDate(r.last_changed.date)+"<br>"+commitLink(r.last_changed.commit)+'</td><td class="hint">'+escapeHTML(r.sha256.slice(0,12))+"…</td></tr>"}).join("")+"</table>";
+}
+function conflictTable(target){
+ const el=$(target);if(!el||!HIST)return;
+ const c=HIST.board.conflicts;
+ el.innerHTML=c.length?'<table class="qtable"><tr><th>conflict</th><th>subject</th><th>claims kept side by side</th><th>state</th><th>virtual handling</th></tr>'+c.map(x=>"<tr><td>"+escapeHTML(x.id)+"</td><td>"+escapeHTML(x.subject)+"</td><td>"+x.claims.map(escapeHTML).join("<br>vs ")+'</td><td class="fail">'+escapeHTML(x.state.toUpperCase())+'</td><td class="status">'+escapeHTML(x.virtual_handling)+"</td></tr>").join("")+"</table>":'<div class="empty">No unresolved conflicts recorded.</div>';
+}
+function renderHistory(){
+ if(!HIST)return;
+ const g=HIST.generated;
+ $("exportInfo").innerHTML='<div class="rowdetail"><span class="label">EXPORTED FROM</span>'+commitLink(g.commit)+" · "+fmtDate(g.commit_date)+'</div><div class="rowdetail"><span class="label">CONTENTS</span>'+HIST.fidelity_history.length+" gate-record revisions · "+HIST.records.length+" records · "+HIST.tickets.length+" tickets"+'</div><div class="rowdetail"><span class="label">REGENERATE</span><span class="hint">'+escapeHTML(g.tool)+"</span></div>";
+ recordTable(HIST.records,"records");$("recordsExport").textContent="AS OF "+String(g.commit).slice(0,7).toUpperCase();
+ recordTable(HIST.records.filter(r=>r.kind==="synthetic_run"||r.kind==="negative_record"||r.kind==="emulated_execution"),"qemuRecords");
+ recordTable(HIST.records.filter(r=>/^CAP-/.test(r.issue||"")),"profileRecords");
+ conflictTable("hwConflicts");conflictTable("boardConflicts");
+ $("hwConflictSource").textContent=$("boardConflictSource").textContent=HIST.board.conflicts_source.toUpperCase();
+ $("boardStages").innerHTML='<table class="qtable"><tr><th>stage</th><th>scope</th><th>status</th></tr>'+HIST.board.stages.map(s=>"<tr><td>"+escapeHTML(s.id)+"</td><td>"+escapeHTML(s.title)+"</td><td>"+escapeHTML(s.status.replaceAll("_"," ").toUpperCase())+"</td></tr>").join("")+'</table><div class="status" style="margin-top:8px">Stage A must pass before any power is applied; stage B needs separately approved electrical commissioning. None has started because no board has arrived.</div>';
+ const ws=w=>t=>w.includes(t.workstream);
+ ticketTable(ws(["LAB"]),"tk-experiment");ticketTable(ws(["PLAT","COMP","PWR"]),"tk-hardware");ticketTable(ws(["CONSOLE","UX"]),"tk-console");
+ ticketTable(ws(["CAP"]),"tk-firmware");ticketTable(ws(["VIRT"]),"tk-qemu");ticketTable(ws(["VIRT"]),"tk-fidelity");
+ ticketTable(t=>t.execution_stage==="commission"||t.execution_stage==="recover","tk-board");
+ const sum=$("ticketSummary");
+ {const by={};HIST.tickets.forEach(t=>{const w=by[t.workstream]||(by[t.workstream]={open:0,closed:0,last:null});w[t.state]++;if(t.closed&&(!w.last||t.closed>w.last))w.last=t.closed});
+  sum.innerHTML='<table class="qtable"><tr><th>workstream</th><th>open</th><th>closed</th><th>last closed</th></tr>'+Object.keys(by).sort().map(k=>"<tr><td>"+escapeHTML(k)+"</td><td>"+by[k].open+'</td><td class="pass">'+by[k].closed+"</td><td>"+fmtDate(by[k].last)+"</td></tr>").join("")+"</table>"}
+ renderFidHistory();
+}
+function renderFidHistory(){
+ if(!HIST)return;
+ $("fidHistory").innerHTML='<table class="qtable"><tr><th>date</th><th>commit</th><th>change</th><th>status changes</th></tr>'+HIST.fidelity_history.map(e=>"<tr><td>"+fmtDate(e.date)+"</td><td>"+commitLink(e.commit)+"</td><td>"+escapeHTML(e.subject)+"</td><td>"+(e.changes.length?(e.changes.length>8&&e.changes.every(c=>c.from===null)?"record created with "+e.changes.length+" statuses":e.changes.map(c=>escapeHTML(c.id)+": "+escapeHTML(c.from||"—")+" → "+fidBadge(c.to||"removed")).join("<br>")):'<span class="status">statuses unchanged (evidence or pins refreshed)</span>')+"</td></tr>").join("")+"</table>";
+}
+function renderBoard(){
+ const st=$("boardStatus");
+ const gates=FID?FID.levels.flatMap(l=>l.gates.map(g=>({...g,level:l.id}))).filter(g=>g.status==="blocked_on_board"):[];
+ const miles=FID?FID.milestones.filter(m=>m.decision!=="go"):[];
+ $("boardEnv").textContent="Physical board — offline"+(gates.length?" · "+gates.length+" gates waiting":"");
+ st.innerHTML='<div class="kv"><span>CONNECTED</span><b class="fail">No</b><span>BOARD FINGERPRINT</span><div>None recorded. The schema and offline advisor exist (schemas/board-fingerprint.schema.json, tools/fingerprint_plan.py); no installed board has been fingerprinted.</div><span>HARDWARE EVIDENCE</span><div>None. Every gate needing physical observation, calibration samples or held-out validation stays open.</div><span>WHAT UNBLOCKS IT</span><div>Board arrival, stage A cold inspection, then separately approved electrical commissioning.</div></div>';
+ $("boardGates").innerHTML=FID?'<table class="qtable"><tr><th>gate</th><th>statement</th><th>needs</th><th>blocked on</th></tr>'+gates.map(g=>"<tr><td>"+escapeHTML(g.id)+"</td><td>"+escapeHTML(g.statement)+"</td><td>"+escapeHTML(g.evidence_required.join(", "))+'</td><td class="status">'+escapeHTML((g.blocked_on||[]).join("; ")||"physical board")+"</td></tr>").join("")+'</table><div class="label" style="margin-top:14px">MILESTONES NOT YET GO</div><table class="qtable">'+miles.map(m=>"<tr><td>"+escapeHTML(m.id)+"</td><td>"+escapeHTML(m.model)+"</td><td>"+fidBadge(m.decision)+"</td></tr>").join("")+"</table>":'<div class="empty">Gate record unavailable.</div>';
+}
+function runLabel(r){
+ const s=r.summary;
+ if(r.kind==="simulation")return [label(s.scenario)+" · "+s.variant_profile,s.events+" events · "+s.virtual_ticks+" ticks · final "+s.final_state,s.success];
+ return ["BIOS settings · "+s.profile,s.accepted+" accepted · "+s.rejected+" rejected · "+s.changed_bytes+" byte(s) differ",s.rejected===0];
+}
+function runRows(list,target,onOpen,extra){
+ const el=$(target);if(!el)return;
+ el.innerHTML=list.length?list.map(r=>{const [title,sub,ok]=runLabel(r);return '<button class="runrow" data-run="'+r.id+'"><span class="rid">#'+r.id+"</span><div>"+escapeHTML(title)+"<small>"+fmtDate(r.at)+" · "+escapeHTML(sub)+'</small></div><span class="'+(ok?"pass":"fail")+'">'+(ok?"OK":"CHECK")+"</span></button>"}).join(""):'<div class="empty">Nothing recorded since this server process started ('+fmtDate(RUNLOG.started_at)+").</div>";
+ el.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>{el.querySelectorAll(".runrow").forEach(x=>x.classList.toggle("on",x===b));onOpen(Number(b.dataset.run))}));
+}
+async function runDetailHTML(id){
+ const e=await api("/v1/runs/"+id);
+ if(e.kind==="simulation"){const r=e.result;
+  return '<div class="kv"><span>RUN</span><div>#'+e.id+" · "+fmtDate(e.at)+'</div><span>REQUEST</span><div class="hint">'+escapeHTML(JSON.stringify(e.request))+'</div><span>RESULT</span><div class="'+(r.success?"pass":"fail")+'">'+(r.success?"Expected assertions met":"Missing: "+escapeHTML(r.missing_assertions.join(", ")))+"</div><span>FINAL STATE</span><div>"+escapeHTML(r.final_state.system)+'</div><span>TRACE SHA-256</span><div class="break hint">'+escapeHTML(r.trace_sha256)+'</div></div><div class="trace" style="padding:0;margin-top:10px">'+simEvents(r)+"</div>"}
+ const r=e.result;
+ return '<div class="kv"><span>RUN</span><div>#'+e.id+" · "+fmtDate(e.at)+"</div><span>PROFILE</span><div>"+escapeHTML(r.profile)+'</div><span>PERSISTED</span><div>No. Evaluated on a copy of the image NVRAM.</div></div><table class="qtable"><tr><th>question</th><th>variable</th><th>before → after</th><th></th></tr>'+r.results.map(x=>"<tr><td>"+escapeHTML(x.question_id)+"</td><td>"+escapeHTML(x.variable||"—")+(x.offset!=null?" @"+x.offset:"")+"</td><td>"+(x.accepted?escapeHTML(x.before)+" → "+escapeHTML(x.after):escapeHTML(x.reason||""))+'</td><td class="'+(x.accepted?"pass":"fail")+'">'+(x.accepted?"STORED (COPY)":"REJECTED")+"</td></tr>").join("")+"</table>";
+}
+async function openRun(id,target){try{$(target).innerHTML=await runDetailHTML(id)}catch(e){$(target).innerHTML='<div class="fail">'+escapeHTML(e.message)+"</div>"}}
+function qemuRunRows(){
+ const el=$("qemuRuns");
+ if(!RUNLOG.qemu_runs_visible){el.innerHTML='<div class="status">Lab runs are listed only on the machine serving the workbench while the lab is enabled.</div>';$("qemuRunDetail").innerHTML="";return}
+ const list=RUNLOG.qemu_runs;
+ el.innerHTML=list.length?list.map(r=>'<button class="runrow" data-qrun="'+r.id+'"><span class="rid">#'+r.id+"</span><div>"+escapeHTML(r.experiment)+"<small>"+fmtDate(r.finished_at)+(r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+'</small></div><span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span></button>").join(""):'<div class="empty">No lab run has finished in this server process.</div>';
+ el.querySelectorAll("[data-qrun]").forEach(b=>b.addEventListener("click",()=>{el.querySelectorAll(".runrow").forEach(x=>x.classList.toggle("on",x===b));const r=list.find(x=>x.id===Number(b.dataset.qrun)),rep=r.report||{};
+  $("qemuRunDetail").innerHTML='<div class="kv"><span>EXPERIMENT</span><div>'+escapeHTML(rep.experiment?rep.experiment.title+" ("+rep.experiment.issue+")":r.experiment)+"</div><span>ENGINE</span><div>"+escapeHTML(rep.engine?rep.engine.version:"—")+'</div><span>CONSOLE SHA-256</span><div class="hint break">'+escapeHTML(rep.console?rep.console.sha256:"—")+"</div><span>STAGES</span><div>"+(rep.stages||[]).map(s=>(s.reached?"● ":"○ ")+escapeHTML(s.label)).join("<br>")+"</div><span>GUEST PCI</span><div>"+((rep.inventory&&rep.inventory.pci)||[]).map(p=>escapeHTML(p.bdf+" "+p.vendor+":"+p.device)).join("<br>")+"</div><span>LIMITATIONS</span><div class=\"status\">"+(rep.limitations||[]).map(escapeHTML).join("<br>")+"</div></div>"}));
+}
+async function refreshRuns(){
+ try{RUNLOG=await api("/v1/runs")}catch(e){return}
+ const sims=RUNLOG.runs.filter(r=>r.kind==="simulation"),fw=RUNLOG.runs.filter(r=>r.kind==="firmware_settings");
+ $("runsMetric").textContent=String(RUNLOG.runs.length);$("runsScope").textContent="since "+fmtDate(RUNLOG.started_at).slice(0,16)+" · this process · not persisted";
+ runRows(sims,"simRuns",async id=>{const e=await api("/v1/runs/"+id);renderSim(e.result);const q=e.request;$("scenario").value=q.scenario;$("profile").value=q.variant_profile;$("maxTicks").value=q.max_ticks;setScenario();if(q.fault_tick!=null&&!$("faultTick").disabled)$("faultTick").value=q.fault_tick;$("runNote").textContent="Showing run #"+id+"; its settings are loaded, so Run repeats it.";$("runNote").className="status"});
+ runRows(RUNLOG.runs,"allRuns",id=>openRun(id,"runDetail"));
+ runRows(fw,"fwRuns",id=>openRun(id,"fwRunDetail"));
+ qemuRunRows();
+ const recent=[...RUNLOG.runs.slice(0,5).map(r=>{const [t,s,ok]=runLabel(r);return {at:r.at,t,ok}}),...(RUNLOG.qemu_runs||[]).slice(0,3).map(r=>({at:r.finished_at,t:"QEMU · "+r.experiment,ok:r.passed}))].sort((a,b)=>a.at<b.at?1:-1).slice(0,6);
+ $("recentRuns").innerHTML=recent.length?recent.map(x=>'<div class="rowdetail"><span class="label">'+fmtDate(x.at)+'</span><span class="'+(x.ok?"pass":"fail")+'">'+(x.ok?"● ":"○ ")+"</span>"+escapeHTML(x.t)+"</div>").join(""):'<div class="empty">Nothing run since '+fmtDate(RUNLOG.started_at)+".</div>";
+ $("recentScope").textContent="THIS PROCESS · IN MEMORY";
+}
+function renderProfiles(fw){
+ FWLIST=fw;
+ $("firmwareEnv").textContent="Firmware profiles — "+(fw.profiles.length||"none");
+ $("profilesTable").innerHTML=fw.profiles.length?'<table class="qtable"><tr><th>profile</th><th>source image</th><th>values</th><th>menus</th><th>default check</th><th>differs from</th><th></th></tr>'+fw.profiles.map(p=>{const dc=p.default_consistency||[],match=dc.reduce((n,v)=>n+v.matching,0),diff=dc.reduce((n,v)=>n+v.differing,0);
+  return "<tr><td>"+escapeHTML(p.label)+"</td><td>"+escapeHTML(p.source_file)+'<br><span class="hint">'+escapeHTML(p.source_sha256.slice(0,16))+"… · "+Math.round(p.source_size/1048576)+" MiB</span></td><td>"+escapeHTML(p.value_source==="image_nvram"?"image NVRAM":"IFR defaults")+"</td><td>"+p.formsets.map(f=>escapeHTML(f.title)+" "+f.question_count+"q").join("<br>")+"</td><td>"+(dc.length?match+' match · <span class="'+(diff?"fail":"pass")+'">'+diff+" differ</span>":"—")+"</td><td>"+(p.modification?escapeHTML(p.modification.base_label)+"<br>"+escapeHTML(p.modification.changed_modules.join(", ")):"—")+'</td><td><button class="mini" data-openfw="'+escapeHTML(p.label)+'">Open in BIOS setup ↗</button></td></tr>'}).join("")+'</table><div class="status" style="margin-top:8px">Exports carry menus, defaults and NVRAM values only; ROM bytes stay private. Matching defaults show the decode is right, not that a setting has its physical effect.</div>':'<div class="empty">No firmware profile is loaded on this service (BC250_FIRMWARE_PROFILE_DIR is unset or empty).</div>';
+ document.querySelectorAll("[data-openfw]").forEach(b=>b.addEventListener("click",async()=>{$("fwProfile").value=b.dataset.openfw;await fwLoad(b.dataset.openfw);location.hash="#/firmware"}));
+}
+async function historyInit(){
+ try{HIST=await api("/v1/history");renderHistory()}catch(e){$("exportInfo").textContent="History export unavailable: "+e.message}
+ try{FID=FID||await api("/v1/fidelity")}catch(e){}
+ renderBoard();refreshRuns();
+}
+
+route();init();qemuInit();fidInit();historyInit();
 </script>
 </body>
 </html>
