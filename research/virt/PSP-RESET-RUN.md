@@ -26,6 +26,8 @@ The updated observer counted completed reads through PSPEmu's modeled SMN flash 
 
 The run establishes that changing these two SPI inputs does not move the first blocker in the current model. It leaves physical flash behavior and firmware authentication unverified. The pinned Zen 2 profile defines separate status, version and flash locations. A source search of the pinned PSPEmu model, Recon atlas and project research found no assignment for `0x03210000`. Keep the stop at that address until a Robin-specific source establishes the region and the effect of this write. [Pinned PSP profile](https://github.com/cachenetics/PSPEmu/blob/02ec67b95cec401104cec513e569e36da7bb2d48/profiles/amd-psp-zen-2.h) · [Pinned flash model](https://github.com/cachenetics/PSPEmu/blob/02ec67b95cec401104cec513e569e36da7bb2d48/psp-dev-flash.c) · [Recon atlas](https://github.com/cachenetics/recon/tree/803cde4a3f2ffa7e1471822e6a1321fc0d30549c/data/atlas/bc250)
 
+A private, read-only check with the pinned Capstone revision classified the instruction at the stop as a 32-bit ARM store. The early ARM region contains one PC-relative load of the exact `0x03210000` literal into the store's address register. A 4-byte-aligned little-endian literal scan found one occurrence in the Boot ROM and none in either supplied IPL. This supports a deliberate early Boot ROM access. A literal scan can miss computed addresses, and it establishes neither the device identity nor the write's effect. Firmware bytes and disassembly remain private.
+
 ## Inputs and build
 
 | Item | Pin |
