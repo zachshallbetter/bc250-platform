@@ -90,7 +90,7 @@
   },
   "boot-feasibility": {
    "path": "research/virt/boot-feasibility.json",
-   "sha256": "1744c29c9006d8a9b5c20af4808296f1bfc82a32f21f65616b5130dbd1a9282f",
+   "sha256": "4689f0832f372739d2d587262c76764360d9e0fd49bf0a4117e275cb633cbb91",
    "kind": "derived_analysis",
    "issue": "VIRT-004",
    "note": "Boot stages classified: PSP/SMU/ABL unsupported, host AGESA blocked, two PEIMs runnable in isolation; ROM bootability not claimed."

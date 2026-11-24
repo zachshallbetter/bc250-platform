@@ -1,0 +1,23 @@
+@@BC250-SMOKE-BEGIN@@
+x86_64
+6.18.60-0-virt
+vendor_id	: AuthenticAMD
+cpu family	: 15
+model name	: QEMU Virtual CPU version 2.5+
+flags		: fpu de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 syscall nx lm rep_good nopl xtopology cpuid extd_apicid pni cx16 hypervisor lahf_lm svm 3dnowprefetch vmmcall
+PCI 0000:00:00.0 0x8086 0x29c0 0x060000
+PCI 0000:00:1f.0 0x8086 0x2918 0x060100
+PCI 0000:00:1f.2 0x8086 0x2922 0x010601
+PCI 0000:00:1f.3 0x8086 0x2930 0x0c0500
+ACPI APIC
+ACPI DSDT
+ACPI FACP
+ACPI FACS
+ACPI HPET
+ACPI MCFG
+ACPI WAET
+@@BC250-SMOKE-END@@
+AMDGPU_MODULE absent
+@@VIRT007-END@@
+CMDLINE console=ttyS0,115200 modules=loop,squashfs,sd-mod,usb-storage quiet nomodeset module_blacklist=amdgpu initcall_blacklist=amdgpu_init
+@@ROBIN-PCI-END@@
