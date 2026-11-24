@@ -428,7 +428,7 @@
       "stage": "abl-silicon-init",
       "origin_graph": "psp-boot-chain",
       "classification": "unsupported",
-      "reason": "Compressed, signed ABLs executed by the PSP; DRAM training cannot be emulated. APCB is parsed (CAP-022), which is not execution.",
+      "reason": "The current platform model lacks PSP-side ABL execution and a functional model of DRAM training. CAP-022 supplies parsed APCB metadata. Feasibility of a future behavioral model remains open.",
       "artifacts": [
         {
           "kind": "directory_entry",

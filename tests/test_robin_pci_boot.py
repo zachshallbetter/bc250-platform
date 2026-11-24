@@ -1,0 +1,63 @@
+"""VIRT-007 archived QEMU inventory and driver exclusion regressions."""
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[1]
+with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
+    import robin_pci_boot as boot
+
+ARCHIVE = ROOT / "research/virt/robin-pci"
+
+
+class RobinPciBootTests(unittest.TestCase):
+    def setUp(self):
+        evidence = boot.EVIDENCE.read_bytes()
+        self.assertEqual(hashlib.sha256(evidence).hexdigest(), boot.EVIDENCE_SHA256)
+        self.profile = json.loads(evidence)["pci_capture"]
+        self.serial = (ARCHIVE / "serial.txt").read_bytes()
+        self.report = json.loads((ARCHIVE / "report.json").read_text(encoding="utf-8"))
+        self.guest = boot.parse_guest(self.serial.decode())
+        self.assertIsNotNone(self.guest)
+
+    def test_archived_guest_enumerated_without_binding(self):
+        self.assertEqual(self.report["guest"], self.guest)
+        self.assertEqual(self.report["inventory_serial_sha256"], hashlib.sha256(self.serial).hexdigest())
+        self.assertEqual(self.report["qemu"]["stub_source_sha256"],
+                         hashlib.sha256(boot.MODEL_SOURCE.read_bytes()).hexdigest())
+        self.assertEqual(self.report["qemu"]["declared_build_base"], boot.QEMU_REVISION)
+        self.assertEqual(self.report["driver_binding"], "gated")
+        self.assertFalse(self.report["physical_device_accessed"])
+        self.assertEqual(self.report["stop"], "robin_enumerated_driver_gated")
+        self.assertEqual(boot.boundary_stop(self.guest, self.report["boot_failure"], self.profile),
+                         self.report["stop"])
+
+    def test_missing_guards_module_or_binding_fail(self):
+        for guard in boot.DRIVER_GUARDS:
+            with self.subTest(guard=guard):
+                cmdline = [item for item in self.guest["cmdline"] if item != guard]
+                self.assertEqual(boot.boundary_stop(self.guest | {"cmdline": cmdline}, None, self.profile),
+                                 "driver_guards_missing")
+        self.assertEqual(boot.boundary_stop(self.guest | {"amdgpu_sysfs_module": "present"}, None, self.profile),
+                         "unexpected_graphics_driver_activity")
+        self.guest["robin_devices"][0]["driver"] = "amdgpu"
+        self.assertEqual(boot.boundary_stop(self.guest, None, self.profile), "unexpected_driver_binding")
+
+    def test_lacks_device_or_complete_transcript(self):
+        self.assertIsNone(boot.parse_guest(self.serial.decode().replace(boot.END, "")))
+        self.assertEqual(boot.boundary_stop(self.guest, "timeout", self.profile), "guest_inventory_unavailable")
+        control = boot.parse_guest((ARCHIVE / "control-serial.txt").read_text(encoding="utf-8"))
+        self.assertIsNotNone(control)
+        self.assertEqual(boot.boundary_stop(control, None, self.profile), "robin_identity_missing_or_ambiguous")
+
+    def test_wrong_bar_type_or_size_fails(self):
+        bar5 = self.guest["resources"][5]
+        bar5[2] ^= 0x2000
+        self.assertEqual(boot.boundary_stop(self.guest, None, self.profile), "bar_type_mismatch")
+        bar5[2] ^= 0x2000
+        bar5[1] -= 1
+        self.assertEqual(boot.boundary_stop(self.guest, None, self.profile), "bar_size_mismatch")

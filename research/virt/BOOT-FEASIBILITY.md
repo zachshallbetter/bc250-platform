@@ -4,6 +4,8 @@
 
 **No ROM is claimed bootable, and no PSP or SMU firmware execution is claimed.** The schema fixes `rom_bootable_claimed`, `whole_boot_runnable` and `psp_or_smu_execution_claimed` to `false`. Two host PEIMs have run in a sandboxed emulator against device models. That is the only execution evidence here, and it says nothing about a whole boot or about hardware.
 
+Full authentic boot remains undemonstrated. The current platform model lacks the early boot interfaces, the memory-training behavior and the APOB handoff needed by the host BIOS. Signed AMD payloads and the current execution policy constrain which stages can run. Whether a future model can reproduce the required inputs, outputs and failure behavior remains an open question.
+
 ## Graph
 
 The PSP portion is the CAP-021 [boot-chain graph](../firmware/psp-boot-chain.json), with its stages, edges, unknown edges, artifacts and interfaces. It is referenced by path and SHA-256, not copied, and a test fails if the two drift. This report adds four stages:
@@ -31,7 +33,7 @@ These sit alongside CAP-021's five unknown edges.
 | `psp-bootloader` | unsupported | PSP code; header undecodable; no PSP core model; executing PSP firmware is out of policy | Static header format; verifying key |
 | `psp-secure-os` | unsupported | Signed PSP OS; out of policy | Host-side CPU/BIOS-PSP interface behavior from a capture |
 | `smu-firmware-load` | unsupported | Signed SMU firmware for a reported Xtensa core; out of policy | Running SMU version and slot; responses only from `smu-model.json` |
-| `abl-silicon-init` | unsupported | Compressed, signed ABLs; DRAM training can't be emulated; APCB is parsed only | APOB and memory-topology capture; CAP-022 token readers |
+| `abl-silicon-init` | unsupported | Current model lacks PSP-side ABL execution and a functional DRAM-training model. APCB evidence covers parsed data | APOB and memory-topology capture; CAP-022 token readers |
 | `apob-handoff` | blocked | APOB exists only at run time | APOB capture or documented layout |
 | `x86-reset-release` | blocked | Reset image expects PSP-placed, initialized DRAM at `0x9e02000` and AMD devices | VIRT-003 device spike; custom machine; APOB |
 | `host-agesa-pei` | blocked | Needs SMU, PSP mailbox, data fabric and APOB models | VIRT-002 device models; notify-PPI provider |
