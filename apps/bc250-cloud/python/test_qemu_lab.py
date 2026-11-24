@@ -213,6 +213,11 @@ class RobinStubTests(unittest.TestCase):
             "FAKE_QEMU_ROBIN_SERIAL": str(ROBIN_ARCHIVE / "serial.txt")})
         patcher.start()
         self.addCleanup(patcher.stop)
+        which = qemu_lab.shutil.which  # CI runners lack bsdtar; the kernel extraction itself is faked below
+        self.bsdtar = mock.patch.object(qemu_lab.shutil, "which",
+                                        side_effect=lambda name: "/usr/bin/bsdtar" if name == "bsdtar" else which(name))
+        self.bsdtar.start()
+        self.addCleanup(self.bsdtar.stop)
 
     def lab(self, env=None):
         lab = qemu_lab.QemuLab(env or self.env,
@@ -245,6 +250,11 @@ class RobinStubTests(unittest.TestCase):
         lab = self.lab(env)
         with self.assertRaises(qemu_lab.LabUnavailable):
             lab.start("robin_pci_boot")
+        self.bsdtar.stop()
+        with mock.patch.object(qemu_lab.shutil, "which", return_value=None):
+            self.assertIn("bsdtar", self.block(qemu_lab.QemuLab(
+                self.env, expected_image_sha256=hashlib.sha256(self.image.read_bytes()).hexdigest())))
+        self.bsdtar.start()
 
     def test_recorded_enumeration_passes_with_four_matching_bars(self):
         lab = self.lab()
