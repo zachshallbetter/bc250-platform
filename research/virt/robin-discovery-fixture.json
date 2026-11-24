@@ -1,0 +1,15 @@
+{
+  "issue": "VIRT-007",
+  "profile": "synthetic-v6.18.52-unit-a-discovery",
+  "hypothesis": "The pinned Linux indexed-read sequence can transport and validate an original discovery record using only the sampled readiness and memory-size inputs.",
+  "acquisition_evidence_sha256": "de84adf293d7af57ea278a32ed865eb1cfa3bdab9c26837153ee9e0021969967",
+  "linux_reference": "8f3741e6feb045da5b406df0a80b42a1adfb289b",
+  "discovery_bytes": 10240,
+  "distance_from_vram_end_bytes": 65536,
+  "expected_stop": {
+    "nominal": "discovery_validated_driver_binding_gated",
+    "not-ready": "readiness_unmodeled",
+    "bad-checksum": "invalid_discovery_checksum"
+  },
+  "driver_binding": "gated"
+}

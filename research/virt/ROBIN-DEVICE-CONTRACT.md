@@ -1,5 +1,7 @@
 # BC-250 Robin APU (U25): provenance-graded virtual-device contract
 
+[VIRT-007 acquisition evidence](ROBIN-ACQUISITION.md) provides later community observations and an offline ROM comparison. The contract below retains its v0.1.0 provenance and commissioned-board validation scope.
+
 **Status:** contract v0.1.0, offline research only. Ticket: [VIRT-002](https://github.com/zachshallbetter/bc250-platform/issues/99). Data: [`robin-device-contract.json`](robin-device-contract.json), validated by [`schemas/virtual-device-contract.schema.json`](../../schemas/virtual-device-contract.schema.json). Sample fixture: [`fixtures/virtual-device-contract.example.json`](../../fixtures/virtual-device-contract.example.json). Tests: [`tests/test_virtual_device_contract.py`](../../tests/test_virtual_device_contract.py).
 
 **No field has been observed on a board by this project.** The schema fixes `physical_silicon_verified`, `bios_version_verified` and `fuse_state_verified` to `false`, and the classification to `unverified` / `not_assessed` / L0. The contract defines no PCI, CPUID or register behavior beyond what its cited sources state.
