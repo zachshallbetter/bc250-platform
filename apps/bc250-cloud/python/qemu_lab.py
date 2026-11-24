@@ -12,9 +12,11 @@ The lab is off unless all of these hold, and every route says why when it is off
 * the harness files exist next to this app (they are not in the deployed image);
 * a qemu-system-x86_64 binary is found (BC250_QEMU_BINARY or PATH).
 
-The robin_pci_boot experiment (VIRT-007) also needs BC250_QEMU_ROBIN_BINARY: a QEMU
-11.1.3 build patched with research/virt/robin-pci/robin-pci-stub.c. That stub presents
-only the Robin PCI identity and BAR sizes; it is not a Robin device model.
+The Robin experiments (VIRT-007) also need BC250_QEMU_ROBIN_BINARY: a QEMU 11.1.3 build
+patched with research/virt/robin-pci/robin-pci-stub.c. That stub presents the Robin PCI
+identity and BAR sizes and, with discovery=on, a synthetic IP discovery table behind BAR5;
+it is not a Robin device model. The discovery runs also need llvm-mc, llvm-objcopy and
+llvm-readelf to build the fixed guest probe.
 
 Requests choose only an experiment name from EXPERIMENTS. No request text reaches a
 command line, the guest or a shell; the harness types its own fixed scripts.
@@ -73,6 +75,10 @@ REPORT_LIMITATIONS = (
 ROBIN_LIMITATION = ("The robin_pci_boot stub presents only the PCI identity and BAR sizes from one community capture; "
                     "every BAR access is rejected, AMDGPU is disabled and no driver binds.")
 ROBIN_PASS = "robin_enumerated_driver_gated"
+DISCOVERY_LIMITATION = ("The discovery table behind BAR5 is the project's synthetic fixture, not a BC-250 table; "
+                        "a successful read shows the transport and checks work, not that AMDGPU would bind.")
+# Robin experiments and the stub's discovery mode for each (None: enumeration only).
+ROBIN_EXPERIMENTS = {"robin_pci_boot": None, "robin_discovery_on": "on", "robin_discovery_off": "off"}
 EXPERIMENTS = {
     "alpine_boot": {
         "title": "Boot generic Linux guest",
@@ -89,6 +95,18 @@ EXPERIMENTS = {
         "description": "Boot the same guest's kernel with the Robin PCI enumeration stub (1002:13fe, four BARs) "
                        "and AMDGPU disabled; check identity, BAR sizes and that no driver binds.",
         "issue": "VIRT-007", "needs_probe_builder": False,
+    },
+    "robin_discovery_on": {
+        "title": "Robin stub: discovery on",
+        "description": "Boot with the stub's synthetic discovery window on; a fixed guest probe reads the 10 KiB table "
+                       "through BAR5 and the host checks its size and SHA-256. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
+    },
+    "robin_discovery_off": {
+        "title": "Robin stub: discovery off",
+        "description": "Same guest probe with the discovery window off; the probe must report readiness unavailable "
+                       "rather than a table. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
     },
 }
 # Boot stages recognised in the guest's serial console, in boot order. QEMU's firmware and the
@@ -107,6 +125,10 @@ STAGES = (
 ROBIN_STAGE_OVERRIDES = {
     "bootloader": None,
     "script_complete": ("Harness script output complete", re.compile(r"@@ROBIN-PCI-END@@")),
+}
+DISCOVERY_STAGE_OVERRIDES = {
+    **ROBIN_STAGE_OVERRIDES,
+    "script_complete": ("Guest discovery probe finished", re.compile(r"@@ROBIN-DISCOVERY-END@@")),
 }
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -153,9 +175,10 @@ def pinned_bus_hash(path: Path = REPLAY_PATH) -> str | None:
 
 def stages_reached(console: str, result: dict | None = None, experiment: str | None = None) -> list:
     table = STAGES
-    if experiment == "robin_pci_boot":
-        table = [(sid, *ROBIN_STAGE_OVERRIDES[sid]) if sid in ROBIN_STAGE_OVERRIDES else (sid, label, rx)
-                 for sid, label, rx in STAGES if ROBIN_STAGE_OVERRIDES.get(sid, True) is not None]
+    if experiment in ROBIN_EXPERIMENTS:
+        overrides = DISCOVERY_STAGE_OVERRIDES if ROBIN_EXPERIMENTS[experiment] else ROBIN_STAGE_OVERRIDES
+        table = [(sid, *overrides[sid]) if sid in overrides else (sid, label, rx)
+                 for sid, label, rx in STAGES if overrides.get(sid, True) is not None]
     stages = [{"id": sid, "label": label, "reached": bool(rx.search(console)),
                "basis": "text seen in generic QEMU guest serial output"} for sid, label, rx in table]
     result = result or {}
@@ -204,8 +227,13 @@ class QemuLab:
         self.enabled, self.reason = self._configure(env, expected_image_sha256, smoke_path, spike_path, trace_path)
         if self.enabled:
             block = self._configure_robin(env, Path(robin_path))
-            if block:
-                self.experiment_blocks["robin_pci_boot"] = block
+            for name, mode in ROBIN_EXPERIMENTS.items():
+                if block:
+                    self.experiment_blocks[name] = block
+                elif mode and not self.spike:
+                    self.experiment_blocks[name] = "blocked: tools/pci_spike.py is not present"
+                elif mode and not all(self.spike.find_llvm_tool(t) for t in ("llvm-mc", "llvm-objcopy", "llvm-readelf")):
+                    self.experiment_blocks[name] = "blocked: llvm-mc, llvm-objcopy and llvm-readelf are needed to build the guest probe"
 
     def _configure(self, env, expected_sha, smoke_path, spike_path, trace_path) -> tuple:
         if env.get(ENV_ENABLED) != "1":
@@ -241,7 +269,7 @@ class QemuLab:
         return True, None
 
     def _configure_robin(self, env, robin_path: Path) -> str | None:
-        """Why robin_pci_boot is blocked, or None when the patched build and its inputs are usable."""
+        """Why the Robin experiments are blocked, or None when the patched build and its inputs are usable."""
         if not robin_path.is_file():
             return "blocked: tools/robin_pci_boot.py is not present"
         binary = env.get(ENV_ROBIN_BINARY)
@@ -351,9 +379,11 @@ class QemuLab:
         meta = EXPERIMENTS[run.experiment]
         engine = dict(status["engine"])
         limitations = list(REPORT_LIMITATIONS)
-        if run.experiment == "robin_pci_boot":
+        if run.experiment in ROBIN_EXPERIMENTS:
             engine["version"] = self.robin_qemu_version or engine["version"]
             limitations.append(ROBIN_LIMITATION)
+            if ROBIN_EXPERIMENTS[run.experiment]:
+                limitations.append(DISCOVERY_LIMITATION)
         edu = result.get("edu_trace")
         edu_report = None
         if edu is not None:
@@ -446,16 +476,35 @@ class QemuLab:
         return kernel, initrd
 
     def _robin_boot(self, run: _Run, tmp: Path, log: Path, result: dict) -> tuple:
-        """Run VIRT-007's Robin enumeration boot on the patched build and summarize it for the panel."""
+        """Run a VIRT-007 Robin boot on the patched build, with the stub's discovery mode for the experiment,
+        through tools/robin_pci_boot.py's script, parsers and checks, and summarize it for the panel."""
         robin = self.robin
+        mode = ROBIN_EXPERIMENTS[run.experiment]
         kernel, initrd = self._guest_kernel(tmp)
-        session = self._session(run, script=robin.GUEST_SCRIPT, end=robin.END, parse=robin.parse_guest)
+        script, marker, parse, qemu_device, drive_args, probe_sha = robin.GUEST_SCRIPT, robin.END, robin.parse_guest, \
+            "robin-pci-stub", [], None
+        if mode:
+            probe = robin.probe
+            probe_dir = tmp / "probe"
+            probe_dir.mkdir()
+            probe_sha = probe.build_probe(probe_dir)
+            qemu_device += f",discovery={mode}"
+            drive_args = ["-drive", f"file=fat:ro:{probe_dir},if=none,id=probe,format=raw",
+                          "-device", "virtio-blk-pci,drive=probe"]
+            script += "; " + probe.guest_script(robin.DRIVER_GUARDS)
+            marker, parse = probe.END, robin.parse_guest_discovery
+        session = self._session(run, script=script, end=marker, parse=parse)
         outcome, _ = self.smoke.run(self.robin_qemu, self.image, RUN_TIMEOUT_SECONDS, log, session=session,
-                                    extra_args=("-device", "robin-pci-stub", "-kernel", str(kernel),
-                                                "-initrd", str(initrd), "-append", " ".join(robin.KERNEL_ARGS)))
+                                    extra_args=("-device", qemu_device, "-kernel", str(kernel), "-initrd", str(initrd),
+                                                "-append", " ".join(robin.KERNEL_ARGS), *drive_args))
         profile = json.loads(robin.EVIDENCE.read_text(encoding="utf-8"))["pci_capture"]
         guest = outcome["inventory"]
         stop = robin.boundary_stop(guest, outcome["failure"], profile)
+        expected_stop = ROBIN_PASS
+        if mode:
+            expected_stop = robin.probe.EXPECTED_STOPS[mode]
+            if stop == ROBIN_PASS:
+                stop = robin.probe.evaluate(guest.get("discovery"))
         expected = {bar["index"]: bar for bar in profile["bars"]}
         bars = []
         for index, (start, end, flags) in enumerate((guest or {}).get("resources") or []):
@@ -475,7 +524,12 @@ class QemuLab:
         result["robin_pci"] = {
             "label": "Robin PCI enumeration stub: identity and BAR sizes only, from one community capture. "
                      "BAR bodies reject every access; AMDGPU is disabled; not a Robin device model.",
-            "stop": stop, "expected_stop": ROBIN_PASS, "device": device,
+            "stop": stop, "expected_stop": expected_stop, "device": device, "discovery_mode": mode,
+            "discovery": None if not mode else {
+                "guest_result": (guest or {}).get("discovery"), "probe_sha256": probe_sha,
+                "expected_bytes": robin.probe.SIZE,
+                "expected_sha256": hashlib.sha256(robin.probe.synthetic_discovery(robin.probe.SIZE)).hexdigest()
+                if mode == "on" else None},
             "expected_identity": {"vendor_device": "1002:13fe", "subsystem": profile["subsystem"],
                                   "revision": profile["revision_id"], "class": profile["class"]},
             "bars": bars, "driver_guards": list(robin.DRIVER_GUARDS),
@@ -484,7 +538,7 @@ class QemuLab:
             "stub_source": "research/virt/robin-pci/robin-pci-stub.c",
             "evidence": "research/virt/robin-acquisition-evidence.json",
         }
-        failures = [] if stop == ROBIN_PASS else [f"robin boundary: {stop}"]
+        failures = [] if stop == expected_stop else [f"robin boundary: {stop} (expected {expected_stop})"]
         if outcome["failure"] and not failures:
             failures.append(outcome["failure"])
         return outcome, failures
@@ -499,7 +553,7 @@ class QemuLab:
                     outcome, _ = self.smoke.run(self.qemu, self.image, RUN_TIMEOUT_SECONDS, log, session=session)
                     result["inventory"] = outcome["inventory"]
                     failures = [] if outcome["passed"] else [outcome["failure"]]
-                elif run.experiment == "robin_pci_boot":
+                elif run.experiment in ROBIN_EXPERIMENTS:
                     outcome, failures = self._robin_boot(run, Path(tmp), log, result)
                 else:
                     spike = self.spike
