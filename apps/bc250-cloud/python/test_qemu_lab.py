@@ -192,5 +192,92 @@ class FakeQemuTests(unittest.TestCase):
             lab.start("edu_device_trace")
 
 
+ROBIN_ARCHIVE = qemu_lab.REPO_ROOT / "research" / "virt" / "robin-pci"
+
+
+@unittest.skipUnless(HARNESS_PRESENT and qemu_lab.ROBIN_PATH.is_file(), "harness is not shipped in the deployed image")
+class RobinStubTests(unittest.TestCase):
+    """robin_pci_boot runs only on a patched 11.1.3 build and fails closed on any boundary mismatch."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.image = Path(self.tmp.name) / "guest.iso"
+        self.image.write_bytes(b"fake guest image")
+        self.argv = Path(self.tmp.name) / "argv.json"
+        self.env = {"BC250_QEMU_ENABLED": "1", "BC250_QEMU_IMAGE": str(self.image),
+                    "BC250_QEMU_BINARY": str(FAKE_QEMU), "BC250_QEMU_ROBIN_BINARY": str(FAKE_QEMU)}
+        patcher = mock.patch.dict(os.environ, {
+            "FAKE_QEMU_ARGV": str(self.argv), "FAKE_QEMU_MODE": "ok", "FAKE_QEMU_ROBIN": "1",
+            "FAKE_QEMU_VERSION": "QEMU emulator version 11.1.3",
+            "FAKE_QEMU_ROBIN_SERIAL": str(ROBIN_ARCHIVE / "serial.txt")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def lab(self, env=None):
+        lab = qemu_lab.QemuLab(env or self.env,
+                               expected_image_sha256=hashlib.sha256(self.image.read_bytes()).hexdigest())
+        self.assertTrue(lab.enabled, lab.reason)
+        return lab
+
+    def block(self, lab):
+        return next(e for e in lab.status()["experiments"] if e["name"] == "robin_pci_boot")["reason"]
+
+    def run_robin(self, lab):
+        def fake_kernel(run_dir):  # stands in for extracting the pinned kernel from the image
+            kernel, initrd = run_dir / "vmlinuz-virt", run_dir / "initramfs-virt"
+            kernel.write_bytes(b"k")
+            initrd.write_bytes(b"i")
+            return kernel, initrd
+
+        with mock.patch.object(lab, "_guest_kernel", side_effect=fake_kernel):
+            lab.start("robin_pci_boot")
+            lab.wait(60)
+        return lab.run_view()["run"]
+
+    def test_blocked_until_a_patched_11_1_3_build_is_named(self):
+        env = {k: v for k, v in self.env.items() if k != "BC250_QEMU_ROBIN_BINARY"}
+        self.assertIn("BC250_QEMU_ROBIN_BINARY", self.block(self.lab(env)))
+        with mock.patch.dict(os.environ, {"FAKE_QEMU_ROBIN": "0"}):
+            self.assertIn("does not provide the robin-pci-stub", self.block(self.lab()))
+        with mock.patch.dict(os.environ, {"FAKE_QEMU_VERSION": "QEMU emulator version 11.0.0"}):
+            self.assertIn("11.1.3", self.block(self.lab()))
+        lab = self.lab(env)
+        with self.assertRaises(qemu_lab.LabUnavailable):
+            lab.start("robin_pci_boot")
+
+    def test_recorded_enumeration_passes_with_four_matching_bars(self):
+        lab = self.lab()
+        self.assertIsNone(self.block(lab))
+        run = self.run_robin(lab)
+        self.assertEqual(run["state"], "passed", run["failures"])
+        robin = run["robin_pci"]
+        self.assertEqual(robin["stop"], "robin_enumerated_driver_gated")
+        self.assertEqual(robin["device"]["driver"], "none")
+        self.assertEqual([b["index"] for b in robin["bars"]], [0, 2, 4, 5])
+        self.assertTrue(all(b["ok"] for b in robin["bars"]))
+        self.assertTrue(robin["guards_on_cmdline"])
+        self.assertIn("0x13fe", {p["device"] for p in run["inventory"]["pci"]})
+        stages = {s["id"]: s["reached"] for s in run["stages"]}
+        self.assertNotIn("bootloader", stages)
+        self.assertTrue(stages["script_complete"] and stages["powered_off"])
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-device") + 1], "robin-pci-stub")
+        for guard in ("nomodeset", "module_blacklist=amdgpu", "initcall_blacklist=amdgpu_init"):
+            self.assertIn(guard, args[args.index("-append") + 1].split())
+        self.assertIn("<run-dir>/vmlinuz-virt", run["command"])
+        report = lab.report()
+        self.assertEqual(report["experiment"]["name"], "robin_pci_boot")
+        self.assertEqual(report["engine"]["version"], "QEMU emulator version 11.1.3")
+        self.assertIn(qemu_lab.ROBIN_LIMITATION, report["limitations"])
+
+    def test_control_transcript_without_the_stub_fails(self):
+        with mock.patch.dict(os.environ, {"FAKE_QEMU_ROBIN_SERIAL": str(ROBIN_ARCHIVE / "control-serial.txt")}):
+            run = self.run_robin(self.lab())
+        self.assertEqual(run["state"], "failed")
+        self.assertIn("robin boundary: robin_identity_missing_or_ambiguous", run["failures"])
+        self.assertIsNone(run["robin_pci"]["device"])
+
+
 if __name__ == "__main__":
     unittest.main()

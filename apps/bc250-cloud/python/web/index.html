@@ -96,6 +96,7 @@
     <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
    </div>
    <div style="margin-top:14px"><div class="label">EDU TEST-DEVICE TRACE</div><div id="qemuEdu" class="status">Run "Trace QEMU edu test device" to see the register trace.</div></div>
+   <div style="margin-top:14px"><div class="label">ROBIN PCI ENUMERATION STUB (VIRT-007)</div><div id="qemuRobin" class="status">Run "Boot with Robin PCI stub" to check the guest's view of the Robin PCI identity and BARs.</div></div>
   </div>
  </section>
  <section class="panel" id="fidelity">
@@ -236,9 +237,15 @@ function qemuRender(view){
  qemuOffset=r.console.next_offset;
  $("qemuStages").innerHTML=r.stages.map(s=>'<li class="'+(s.reached?"on":"off")+'">'+(s.reached?"● ":"○ ")+escapeHTML(s.label)+'</li>').join("");
  const inv=r.inventory;
- if(inv)$("qemuInventory").innerHTML="Arch "+escapeHTML(inv.arch)+" · kernel "+escapeHTML(inv.kernel)+"<br>CPU "+escapeHTML(inv.cpu.model_name||"")+" ("+escapeHTML(inv.cpu.vendor_id||"")+")<br>ACPI "+escapeHTML(inv.acpi_tables.join(" "))+'<table class="qtable"><tr><th>PCI</th><th>vendor</th><th>device</th><th>class</th></tr>'+inv.pci.map(p=>"<tr><td>"+escapeHTML(p.bdf)+"</td><td>"+escapeHTML(p.vendor)+"</td><td>"+escapeHTML(p.device)+"</td><td>"+escapeHTML(p.class)+"</td></tr>").join("")+"</table>";
+ if(inv)$("qemuInventory").innerHTML="Arch "+escapeHTML(inv.arch)+" · kernel "+escapeHTML(inv.kernel)+(inv.cpu?"<br>CPU "+escapeHTML(inv.cpu.model_name||"")+" ("+escapeHTML(inv.cpu.vendor_id||"")+")":"")+(inv.acpi_tables?"<br>ACPI "+escapeHTML(inv.acpi_tables.join(" ")):"")+'<table class="qtable"><tr><th>PCI</th><th>vendor</th><th>device</th><th>class</th></tr>'+inv.pci.map(p=>"<tr><td>"+escapeHTML(p.bdf)+"</td><td>"+escapeHTML(p.vendor)+"</td><td>"+escapeHTML(p.device)+"</td><td>"+escapeHTML(p.class)+"</td></tr>").join("")+"</table>";
  const edu=r.edu_trace;
  if(edu)$("qemuEdu").innerHTML=escapeHTML(edu.label)+(edu.enumeration?"<br>Enumerated at "+escapeHTML(edu.enumeration.bdf)+" ("+escapeHTML(edu.enumeration.vendor)+":"+escapeHTML(edu.enumeration.device)+")":"<br>Device not enumerated")+'<table class="qtable"><tr><th>step</th><th>kind</th><th>offset</th><th>expected</th><th>observed</th><th></th></tr>'+edu.operations.map(o=>"<tr><td>"+escapeHTML(o.id)+"</td><td>"+escapeHTML(o.kind)+"</td><td>0x"+o.offset.toString(16)+"</td><td>"+(o.expected==null?"—":"0x"+o.expected.toString(16))+"</td><td>"+(o.observed==null?"—":"0x"+o.observed.toString(16))+'</td><td class="'+(o.ok?"pass":"fail")+'">'+(o.ok?"OK":"MISMATCH")+"</td></tr>").join("")+"</table>"+qemuBus(edu.bus_trace);
+ const rb=r.robin_pci;
+ if(rb){const d=rb.device,e=rb.expected_identity,sz=n=>n>=1048576?(n/1048576)+" MiB":n>=1024?(n/1024)+" KiB":n+" bytes";
+  $("qemuRobin").innerHTML=escapeHTML(rb.label)+"<br>"+(d?"Enumerated at "+escapeHTML(d.bdf)+" · 1002:13fe · subsystem "+escapeHTML(d.subsystem)+" · rev "+escapeHTML(d.revision)+" · driver "+escapeHTML(d.driver):"Robin function not found")+" (expected subsystem "+escapeHTML(e.subsystem)+", rev "+escapeHTML(e.revision)+", class "+escapeHTML(e.class)+")"
+   +"<br>AMDGPU module "+escapeHTML(String(rb.amdgpu_module))+" · DRM nodes "+((rb.drm_nodes||[]).length||"none")+" · guards on kernel command line: "+(rb.guards_on_cmdline?"yes":'<span class="fail">no</span>')+" ("+escapeHTML(rb.driver_guards.join(" "))+")"
+   +'<table class="qtable"><tr><th>BAR</th><th>expected</th><th>observed size</th><th>flags</th><th></th></tr>'+rb.bars.map(b=>"<tr><td>"+b.index+"</td><td>"+(b.expected_size_bytes?sz(b.expected_size_bytes)+" "+escapeHTML(b.expected_type||""):"none")+"</td><td>"+sz(b.size_bytes)+"</td><td>"+escapeHTML(b.flags)+'</td><td class="'+(b.ok?"pass":"fail")+'">'+(b.ok?"OK":"MISMATCH")+"</td></tr>").join("")+"</table>"
+   +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span></div>"}
  const done=r.state!=="running";
  $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+" · run "+r.id;
  document.querySelectorAll("#qemuButtons button").forEach(b=>b.disabled=!done||b.dataset.blocked==="1");
