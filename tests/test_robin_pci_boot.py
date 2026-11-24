@@ -61,3 +61,32 @@ class RobinPciBootTests(unittest.TestCase):
         bar5[2] ^= 0x2000
         bar5[1] -= 1
         self.assertEqual(boot.boundary_stop(self.guest, None, self.profile), "bar_size_mismatch")
+
+    def test_archived_guest_reads_fixture_only_when_window_enabled(self):
+        expected = {
+            "on": ("synthetic_discovery_read_driver_gated", 10240),
+            "off": ("discovery_readiness_unavailable", 0),
+        }
+        for mode, (stop, size) in expected.items():
+            with self.subTest(mode=mode):
+                report = json.loads((ARCHIVE / f"discovery-{mode}.json").read_text())
+                serial = (ARCHIVE / f"discovery-{mode}.txt").read_bytes()
+                guest = boot.parse_guest_discovery(serial.decode())
+                self.assertEqual(guest, report["guest"])
+                self.assertEqual(hashlib.sha256(serial).hexdigest(), report["inventory_serial_sha256"])
+                self.assertEqual(boot.boundary_stop(guest, report["boot_failure"], self.profile),
+                                 "robin_enumerated_driver_gated")
+                self.assertEqual(boot.probe.evaluate(guest["discovery"]), stop)
+                self.assertEqual(guest["discovery"]["bytes_read"], size)
+                self.assertEqual(report["stop"], stop)
+                self.assertEqual(report["driver_binding"], "gated")
+                self.assertEqual(report["generated_header_sha256"], hashlib.sha256(boot.qemu_header().encode()).hexdigest())
+                self.assertEqual(report["guest_probe_source_sha256"], hashlib.sha256(boot.probe.PROBE.read_bytes()).hexdigest())
+                self.assertEqual(report["qemu"]["stub_source_sha256"], self.report["qemu"]["stub_source_sha256"])
+
+    def test_discovery_result_rejects_missing_or_corrupt_output(self):
+        self.assertIsNone(boot.probe.parse_result("DISCOVERY_EXIT 0\nDISCOVERY_BYTES 10240\n"))
+        self.assertIsNone(boot.probe.parse_result("DISCOVERY_EXIT 40\nDISCOVERY_BYTES invalid\n"))
+        observed = {"exit_code": 0, "bytes_read": 10240, "sha256": "0" * 64}
+        self.assertEqual(boot.probe.evaluate(observed), "discovery_digest_mismatch")
+        self.assertEqual(boot.probe.evaluate({**observed, "bytes_read": 4}), "discovery_size_mismatch")

@@ -1,13 +1,17 @@
-"""Boot the pinned Alpine guest with the VIRT-007 Robin enumeration stub."""
+"""Boot the pinned Alpine guest with the VIRT-007 Robin PCI and discovery stub."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import json
 from pathlib import Path
 import re
+import tempfile
 
 import amdgpu_probe_boundary as boundary
 import qemu_smoke
+from robin_discovery_fixture import qemu_header
+import robin_pci_guest_probe as probe
 
 RESEARCH = Path(__file__).resolve().parents[1] / "research" / "virt"
 MODEL_SOURCE = RESEARCH / "robin-pci" / "robin-pci-stub.c"
@@ -60,8 +64,17 @@ def parse_guest(text):
     return guest | {"cmdline": cmdlines[0], "robin_devices": devices, "resources": resources}
 
 
-def inventory_serial(text):
-    before_end, end, _ = text.rpartition(END)
+def parse_guest_discovery(text):
+    before_end, end, _ = text.rpartition(probe.END)
+    inventory, split, details = before_end.rpartition(END)
+    guest = parse_guest(inventory + split)
+    if guest is None or not end:
+        return None
+    return guest | {"discovery": probe.parse_result(details)}
+
+
+def inventory_serial(text, marker=END):
+    before_end, end, _ = text.rpartition(marker)
     _, begin, payload = before_end.rpartition(qemu_smoke.BEGIN)
     return begin + payload + end + "\n" if begin and end else ""
 
@@ -103,6 +116,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("qemu", "image", "kernel", "initrd", "log", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--discovery", choices=("on", "off"),
+                        help="run the guarded guest probe with the synthetic BAR5 window on or off")
     args = parser.parse_args()
     if args.output.exists() or args.log.exists() or args.output.resolve() == args.log.resolve():
         parser.error("choose separate new paths for the log and report")
@@ -121,13 +136,30 @@ def main():
     if version.split()[:4] != ["QEMU", "emulator", "version", "11.1.3"]:
         parser.error("use the patched QEMU v11.1.3 build described in the research note")
     profile = json.loads(evidence)["pci_capture"]
-    session = qemu_smoke.SerialSession(script=GUEST_SCRIPT, end=END, parse=parse_guest)
-    result, _ = qemu_smoke.run(binary, args.image, boundary.TIMEOUT_SECONDS, args.log, session=session, extra_args=(
-        "-device", "robin-pci-stub", "-kernel", str(args.kernel), "-initrd", str(args.initrd),
-        "-append", " ".join(KERNEL_ARGS),
-    ))
+    guest_script, marker, parse = GUEST_SCRIPT, END, parse_guest
+    expected_stop = "robin_enumerated_driver_gated"
+    probe_sha256 = None
+    device = "robin-pci-stub"
+    with (tempfile.TemporaryDirectory() if args.discovery else nullcontext()) as drive:
+        drive_args = []
+        if args.discovery:
+            device += f",discovery={args.discovery}"
+            probe_sha256 = probe.build_probe(Path(drive))
+            drive_args = ["-drive", f"file=fat:ro:{drive},if=none,id=probe,format=raw",
+                          "-device", "virtio-blk-pci,drive=probe"]
+            guest_script += "; " + probe.guest_script(DRIVER_GUARDS)
+            marker, parse = probe.END, parse_guest_discovery
+            expected_stop = ("synthetic_discovery_read_driver_gated" if args.discovery == "on"
+                             else "discovery_readiness_unavailable")
+        session = qemu_smoke.SerialSession(script=guest_script, end=marker, parse=parse)
+        result, _ = qemu_smoke.run(binary, args.image, boundary.TIMEOUT_SECONDS, args.log, session=session, extra_args=(
+            "-device", device, "-kernel", str(args.kernel), "-initrd", str(args.initrd),
+            "-append", " ".join(KERNEL_ARGS), *drive_args,
+        ))
     stop = boundary_stop(result["inventory"], result["failure"], profile)
-    excerpt = inventory_serial(args.log.read_text(encoding="utf-8"))
+    if args.discovery and stop == "robin_enumerated_driver_gated":
+        stop = probe.evaluate(result["inventory"]["discovery"])
+    excerpt = inventory_serial(args.log.read_text(encoding="utf-8"), marker)
     report = {
         "issue": "VIRT-007", "profile": "q35-robin-pci-enumeration-only",
         "classification": {"origin": "derived_analysis", "verification": "unverified",
@@ -142,11 +174,17 @@ def main():
         "physical_device_accessed": False, "serial_sha256": qemu_smoke.sha256_file(args.log),
         "inventory_serial_sha256": hashlib.sha256(excerpt.encode()).hexdigest() if excerpt else None,
     }
+    if args.discovery:
+        report.update(profile="q35-robin-synthetic-discovery", discovery=args.discovery,
+                      guest_probe_sha256=probe_sha256,
+                      guest_probe_source_sha256=qemu_smoke.sha256_file(probe.PROBE),
+                      generated_header_sha256=hashlib.sha256(qemu_header().encode()).hexdigest(),
+                      expected_outcome_observed=stop == expected_stop)
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
         handle.write("\n")
     print(stop)
-    return 0 if stop == "robin_enumerated_driver_gated" else 1
+    return 0 if stop == expected_stop else 1
 
 
 if __name__ == "__main__":
