@@ -29,6 +29,8 @@
   "origin": "synthetic_fixture",
   "provenance": {
     "bios_label": "stock-p3.00",
+    "bios_settings_evidence_sha256": "6cd5d4f30389a8910a9c8bc91bfc184c347110a0088fc7c8623127e4bc979f71",
+    "bios_settings_state": "stock_unchanged",
     "board_fingerprint": "synthetic-fixture-board",
     "boot": "cold",
     "guest_image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
