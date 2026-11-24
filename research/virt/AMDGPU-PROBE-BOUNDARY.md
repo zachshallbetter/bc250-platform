@@ -1,5 +1,7 @@
 # AMDGPU probe boundary (VIRT-007)
 
+Follow-up evidence and the synthetic indexed-read experiment are in [Robin acquisition](ROBIN-ACQUISITION.md) and [Robin discovery fixture](ROBIN-DISCOVERY-FIXTURE.md). This report retains the original QEMU inventory result.
+
 [Issue #104](https://github.com/zachshallbetter/bc250-platform/issues/104) · **L0, off-device** · project base `da677122468a39f3e6202e4801b39c42da9d0281`.
 
 The pinned guest enumerated QEMU's `edu` PCI function at `0000:00:01.0` (`1234:11e8`, class `00ff00`). The same inventory contained neither `1002:13fe` nor the other Skillfish2 ID, `1002:143f`. Two independent boots agreed on the inventory and stop reason, `robin_pci_function_absent`. The last observed stage was **generic PCI enumeration**. The first unavailable interface was a **Robin PCI function**. No AMDGPU request was observed, so a particular register or firmware request cannot be named as a runtime failure.

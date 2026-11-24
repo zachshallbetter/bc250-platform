@@ -1,0 +1,443 @@
+{
+  "issue": "VIRT-007",
+  "classification": "community_capture_cross_checked_offline",
+  "project_board_observed": false,
+  "pci_capture": {
+    "source": "D-Ogi amdgpu-wddm E01 recon, unit A",
+    "revision": "1b924f9864194b74f4e5c5323ae29227b507b665",
+    "kernel": "6.18.52-0-lts",
+    "reported_bios": "P3.00",
+    "installed_bios_sha256": null,
+    "bdf": "0000:01:00.0",
+    "vendor_device": "1002:13fe",
+    "subsystem": "1022:0000",
+    "revision_id": "00",
+    "class": "030000",
+    "driver": "amdgpu",
+    "bars": [
+      {
+        "index": 0,
+        "kind": "memory",
+        "width_bits": 64,
+        "prefetchable": true,
+        "observed_host_start": "0xc0000000",
+        "size_bytes": 268435456,
+        "raw_linux_flags": "0x14220c"
+      },
+      {
+        "index": 2,
+        "kind": "memory",
+        "width_bits": 64,
+        "prefetchable": true,
+        "observed_host_start": "0xd0000000",
+        "size_bytes": 2097152,
+        "raw_linux_flags": "0x14220c"
+      },
+      {
+        "index": 4,
+        "kind": "io",
+        "width_bits": null,
+        "prefetchable": null,
+        "observed_host_start": "0xe000",
+        "size_bytes": 256,
+        "raw_linux_flags": "0x40101"
+      },
+      {
+        "index": 5,
+        "kind": "memory",
+        "width_bits": 32,
+        "prefetchable": false,
+        "observed_host_start": "0xfe900000",
+        "size_bytes": 524288,
+        "raw_linux_flags": "0x40200"
+      }
+    ],
+    "sources": {
+      "lspci-gpu-vvv.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/lspci-gpu-vvv.txt",
+        "sha256": "25b94e00b10fc1a47414027b81cbe5a7930241e369c28663d43b3b2a163b1a0d"
+      },
+      "gpu-resources.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/gpu-resources.txt",
+        "sha256": "e260fc5b92757fa4b3d937d12fef860dcd9540c86862f9b64b1fb780395a32c2"
+      },
+      "dmesg-full.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/dmesg-full.txt",
+        "sha256": "31b26ca2375c98dcbc726c26a4fe1859e6cac9d6627965d5c1c9388360cba9fb"
+      },
+      "amdgpu-params.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/amdgpu-params.txt",
+        "sha256": "47992e239368ec43a6dff3c1290c4f2dcf8876bef07219c4e6ccadeff6330f0e"
+      },
+      "amdgpu-modinfo.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/amdgpu-modinfo.txt",
+        "sha256": "e24101eca2b5a3c59a2516456b9a8c50a71f4271aea1c95aec8fb5ef698ad1be"
+      },
+      "binaries-sha256.txt": {
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-09-21-E01-recon/binaries-sha256.txt",
+        "sha256": "5503fdc1d3218610929fd8e4fda9f3af31132d642cc191e5ac3ef0cb7362f16a"
+      }
+    }
+  },
+  "discovery": {
+    "community_capture_bytes": 10240,
+    "community_capture_sha256": "3d5f69370523b1d84fbbe926ab72a5a287b9ff7ce74484c8a79677efc8677965",
+    "declared_payload_bytes": 1100,
+    "declared_payload_sha256": "9fa33a91ec50ecd124690450ad7f92247657cc681b6e0d219139d7a46f4d1360",
+    "signature_and_byte_sums_valid": true,
+    "tables": {
+      "IP_DISCOVERY": {
+        "offset": 60,
+        "length": 804,
+        "checksum": 18652
+      },
+      "GC": {
+        "offset": 864,
+        "length": 100,
+        "checksum": 575
+      },
+      "HARVEST": {
+        "offset": 964,
+        "length": 136,
+        "checksum": 305
+      },
+      "VCN_INFO": null,
+      "MALL": null,
+      "NPS": null
+    },
+    "ipds_version": 2,
+    "die0_records": [
+      {
+        "hw_id": 14,
+        "instance": 0,
+        "version": "4.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 35,
+        "instance": 0,
+        "version": "2.0.3",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 6,
+        "instance": 0,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 6,
+        "instance": 1,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 6,
+        "instance": 2,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 47,
+        "instance": 0,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 36,
+        "instance": 0,
+        "version": "3.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 46,
+        "instance": 0,
+        "version": "3.5.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 37,
+        "instance": 0,
+        "version": "2.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 49,
+        "instance": 0,
+        "version": "2.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 272,
+        "instance": 0,
+        "version": "127.127.63",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 271,
+        "instance": 0,
+        "version": "2.0.3",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 5,
+        "instance": 0,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 11,
+        "instance": 0,
+        "version": "10.1.3",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 274,
+        "instance": 0,
+        "version": "127.127.63",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 41,
+        "instance": 0,
+        "version": "5.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 34,
+        "instance": 0,
+        "version": "2.0.3",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 255,
+        "instance": 0,
+        "version": "11.0.8",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 1,
+        "instance": 0,
+        "version": "11.0.8",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 0,
+        "instance": 0,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 0,
+        "instance": 1,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 108,
+        "instance": 0,
+        "version": "2.1.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 40,
+        "instance": 0,
+        "version": "5.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 70,
+        "instance": 0,
+        "version": "4.2.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 80,
+        "instance": 0,
+        "version": "3.6.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 42,
+        "instance": 0,
+        "version": "5.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 43,
+        "instance": 0,
+        "version": "5.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 4,
+        "instance": 0,
+        "version": "11.0.8",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 128,
+        "instance": 0,
+        "version": "2.1.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 3,
+        "instance": 0,
+        "version": "11.0.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 150,
+        "instance": 0,
+        "version": "8.1.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 150,
+        "instance": 1,
+        "version": "8.1.1",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 170,
+        "instance": 0,
+        "version": "4.5.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 170,
+        "instance": 1,
+        "version": "4.5.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 12,
+        "instance": 0,
+        "version": "2.0.3",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 45,
+        "instance": 0,
+        "version": "3.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 28,
+        "instance": 0,
+        "version": "0.0.0",
+        "harvest_nibble": 0
+      },
+      {
+        "hw_id": 24,
+        "instance": 0,
+        "version": "0.0.0",
+        "harvest_nibble": 0
+      }
+    ],
+    "image_matches": [
+      {
+        "label": "BC250_3.00.ROM",
+        "image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+        "offset": 9968128,
+        "exact_declared_payload_match": true
+      },
+      {
+        "label": "BC250_3.00_CHIPSETMENU.ROM",
+        "image_sha256": "48fbe5d366e6a56e2fdffdca848426216ba1f083610dab63db89d2f4e6c940b5",
+        "offset": 9968128,
+        "exact_declared_payload_match": true
+      },
+      {
+        "label": "BC250_2.00.bin",
+        "image_sha256": "ee6150dfed33bd05ea46063a352549416fdf3f45fa0e5edac2a68ef78d71083c",
+        "offset": 9968128,
+        "exact_declared_payload_match": true
+      },
+      {
+        "label": "Robin5.00",
+        "image_sha256": "0d6f136cb120cf3b2de26d5c4d7f255604fdbf4b9442af5ba55419b95b89aa82",
+        "offset": 9968128,
+        "exact_declared_payload_match": true
+      }
+    ],
+    "discovery_module_parameter_observed": -1,
+    "stable_upstream_reference": {
+      "tag": "v6.18.52",
+      "revision": "8f3741e6feb045da5b406df0a80b42a1adfb289b",
+      "sources": {
+        "amdgpu_discovery.c": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c",
+          "sha256": "051ab12354e7ea4ec53dd25ba8d58239718c45d302c812314362c72c4a8f220e"
+        },
+        "amdgpu_discovery.h": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.h",
+          "sha256": "5db7653163840c2391e65fccc53c1b6b38a23579f4c06f542bf0b0a4b4cab136"
+        },
+        "amdgpu_debugfs.c": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/amdgpu_debugfs.c",
+          "sha256": "57aab9fe0b6256a67bd18da3db3d93c46e4b5bad4d8500087f53fa8bea638af9"
+        },
+        "amdgpu_device.c": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/amdgpu_device.c",
+          "sha256": "f54c388fcc69b549b3e5d139869fcf59c11b204d03fde2c16330b9ec1b5fe2fd"
+        },
+        "gmc_v10_0.c": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/gmc_v10_0.c",
+          "sha256": "6e241479c7766d18637dd4cb0c71c954805762254bc6ce7cb8f171b6bbb10198"
+        },
+        "amdgpu_ttm.c": {
+          "url": "https://github.com/gregkh/linux/blob/8f3741e6feb045da5b406df0a80b42a1adfb289b/drivers/gpu/drm/amd/amdgpu/amdgpu_ttm.c",
+          "sha256": "faf6cb5edb3c3d205b5994d1a124f85ce318920f45eb5ff94c6bb555d4424c1e"
+        }
+      }
+    },
+    "transport_inference": "Pinned upstream v6.18.52 reads near the end of the reported VRAM size. Discovery precedes the full aperture setup, so indexed MMIO is expected. Exact distribution module equivalence and driver transactions are unverified.",
+    "observed_driver_transaction_sequence": false,
+    "inferred_vram_relative_offset_for_captured_8192_mib": "0x1ffff0000"
+  },
+  "register_observations": {
+    "phase": "community Linux captures before amdgpu bind",
+    "samples": [
+      {
+        "boot": "cold1",
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-10-06-L1-L12-cold-starts/boots/cold1/collect/sweep-pre.log",
+        "sha256": "f292f0dbfae7b6b73e99245d39cccc471eafe4bd5cdc1eede7e08b50d9d9ac12"
+      },
+      {
+        "boot": "cold2",
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-10-06-L1-L12-cold-starts/boots/cold2/collect/sweep-pre.log",
+        "sha256": "a758e89210718c5371aae3ed040fd6b228f418f1fc2c6cb2f5daddfc80c16602"
+      },
+      {
+        "boot": "cold3",
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-10-06-L1-L12-cold-starts/boots/cold3/collect/sweep-pre.log",
+        "sha256": "c1356df809890fc438e579ba45083de50ae9d7961a6dc38097b359f03260e39c"
+      },
+      {
+        "boot": "warm-after-amdgpu",
+        "url": "https://github.com/D-Ogi/amdgpu-wddm/blob/1b924f9864194b74f4e5c5323ae29227b507b665/evidence/linux/2026-10-06-L1-L12-cold-starts/boots/warm-after-amdgpu/collect/sweep-pre.log",
+        "sha256": "74a4d2f0533c445e1a9b326a475dcecd95c34eeb94a0496c8a11ead142ad7c59"
+      }
+    ],
+    "repeated_values": [
+      {
+        "name": "MP0.MP0_SMN_C2PMSG_33",
+        "bar5_offset": "0x58184",
+        "value": "0x80000000"
+      },
+      {
+        "name": "NBIO.RCC_DEV0_EPF0_RCC_CONFIG_MEMSIZE",
+        "bar5_offset": "0x378c",
+        "value": "0x2000"
+      },
+      {
+        "name": "GC.GRBM_STATUS",
+        "bar5_offset": "0x8010",
+        "value": "0x3028"
+      }
+    ],
+    "transition_semantics_verified": false
+  }
+}
