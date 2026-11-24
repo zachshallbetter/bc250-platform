@@ -1,0 +1,15 @@
+branch,reference,elapsed_ms,post_codes,milestone
+shared,abl_start,0,EA00E0FC,PSP bootloader hands off to ABL
+shared,abl_start,117,EA00E0D4,ABL1 enters memory initialization
+shared,abl_start,118,EA00E013,Before GDDR6 training
+shared,abl_start,235,EA00E0E8,ABL1 memory P-state synchronization
+shared,abl_start,412,EA00E0FB,Memory phase 2 ends
+shared,abl_start,500,EA00E0C0,ABL3 initialization begins
+shared,abl_start,523,EA00E050,Memory phase 3 ends
+shared,abl_start,541,EA00E0D3,ABL3 end marker
+shared,abl_start,632,EA00E0C1,UMC key programming marker
+post_key_halt,umc_key_marker,79.5,EA00EE40,Undocumented halt before ABL4 memory test
+success,umc_key_marker,357,EA000000-EA0000FF,ABL4 memory test progress
+success,umc_key_marker,405,EA00E0D0 EA00E0FD,ABL4 end and x86 release
+success,umc_key_marker,3100,B000xxxx,AMI BIOS status codes
+mrs3_halt,abl_start,,EA00DDFF,Halt during MRS3 test path

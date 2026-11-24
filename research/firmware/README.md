@@ -6,6 +6,8 @@ The P3.00 pair contains inspectable host firmware and board configuration. The s
 
 The [P3.00 consumer trace](P3-CONSUMER-TRACE.md) adds code references for the APCB directory readers, AMD CBS field serialization and Nuvoton host initialization. It also records the bounded search for the separate EC program. The [memory consumer trace](P3-MEMORY-CONSUMERS.md) identifies two x86 record readers and four ARM MEMG lookup paths.
 
+See [Robin PSP boot and GDDR6 initialization evidence](ROBIN-BOOT-EVIDENCE.md) for public emulator, SPI and measured POST sources and the follow-up tickets.
+
 ## Merged evidence since this pass
 
 This research was first written against `main` at `2173ff9` and has been rebased onto `main` at `50a238a`. Work merged in between closes or narrows several gaps below, and the registry cites each record as a source:
