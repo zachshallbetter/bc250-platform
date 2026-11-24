@@ -5298,5 +5298,64 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "No physical capability or parity claimed from synthetic or community inputs"
     ]
+  },
+  {
+    "id": "VIRT-014",
+    "title": "Qualify the Robin PSP boot handoff for offline emulation",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nDetermine the earliest BC-250 PSP start point that can be reproduced off-device and record the boot handoff evidence required to move earlier.\n\n## Dependencies\n\n- VIRT-004 (#101)\n\n## Acceptance criteria\n\n- [ ] Pin the BC-250 PSPEmu fork and its inputs by revision or digest. Record the Robin BIOS and PSP firmware profile for each result.\n- [ ] Describe on-chip ROM, SPI bootloader, generated Boot ROM Service Page and trusted OS as distinct inputs or stages. Record ROM provenance and reuse terms if a verified artifact surfaces.\n- [ ] Compare available cold and warm SPI read sequences against the selected flash directory and document dropped captures and revision limits.\n- [ ] Produce a bounded offline result or a reproducible no-go. Record the last evidenced stage, the first unsupported dependency and the rollback or cleanup path.\n\n## Scope\n\nSource review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.\n\n**Priority** P1 · **Workstream** VIRT · **Stage** prehardware · **Risk** L0\n\nInternal ID `VIRT-014`. Canonical planning record `backlog/issues.json`.\n\n[Evidence and source pins](https://github.com/zachshallbetter/bc250-platform/blob/codex/robin-boot-evidence/research/firmware/ROBIN-BOOT-EVIDENCE.md)",
+    "depends_on": [
+      "VIRT-004"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/170",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Pin the BC-250 PSPEmu fork and its inputs by revision or digest. Record the Robin BIOS and PSP firmware profile for each result.",
+      "Describe on-chip ROM, SPI bootloader, generated Boot ROM Service Page and trusted OS as distinct inputs or stages. Record ROM provenance and reuse terms if a verified artifact surfaces.",
+      "Compare available cold and warm SPI read sequences against the selected flash directory and document dropped captures and revision limits.",
+      "Produce a bounded offline result or a reproducible no-go. Record the last evidenced stage, the first unsupported dependency and the rollback or cleanup path."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ]
+  },
+  {
+    "id": "VIRT-015",
+    "title": "Model BC-250 GDDR6 boot milestones and characterize the ABL-to-UMC handoff",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nBuild a source-qualified virtual memory-init sequence from the measured POST milestones and identify the first unsupported memory-controller interaction in the stock P3.00 ABL handoff.\n\n## Dependencies\n\n- VIRT-004 (#101)\n- CAP-022 (#117)\n\n## Acceptance criteria\n\n- [ ] Pin and transcribe the published success and failure milestones with one-board provenance. Preserve the distinction between the MRS3 DDFF failure and post-key EE40 halt.\n- [ ] Test synthetic success and both failure branches against the cited stage ordering. Keep the reported timings as source observations and record the expected stop for missing inputs.\n- [ ] Match the ABL1 plaintext digest and investigate ABL2's different digest before applying its details to P3.00. Record the evidence for PSP entry 0x4f and the unresolved relation between its ARM32-marked body and ABL2's LM32 reference.\n- [ ] Document the known handoff inputs, the first unknown controller response, and missing UMC/PHY, DRAM command and APOB evidence. Store test inputs, digests and a repeatable outcome or explicit no-go.\n\n## Scope\n\nOffline static analysis and synthetic fixtures. CAP-022 remains the configuration evidence owner. Physical capture stays with PLAT/FW and the existing lab process.\n\n**Priority** P1 · **Workstream** VIRT · **Stage** prehardware · **Risk** L0\n\nInternal ID `VIRT-015`. Canonical planning record `backlog/issues.json`.\n\n[Evidence and source pins](https://github.com/zachshallbetter/bc250-platform/blob/codex/robin-boot-evidence/research/firmware/ROBIN-BOOT-EVIDENCE.md)",
+    "depends_on": [
+      "VIRT-004",
+      "CAP-022"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline static analysis and synthetic fixtures. CAP-022 remains the configuration evidence owner. Physical capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Offline static analysis and synthetic fixtures. CAP-022 remains the configuration evidence owner. Physical capture stays with PLAT/FW and the existing lab process. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/169",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "Pin and transcribe the published success and failure milestones with one-board provenance. Preserve the distinction between the MRS3 DDFF failure and post-key EE40 halt.",
+      "Test synthetic success and both failure branches against the cited stage ordering. Keep the reported timings as source observations and record the expected stop for missing inputs.",
+      "Match the ABL1 plaintext digest and investigate ABL2's different digest before applying its details to P3.00. Record the evidence for PSP entry 0x4f and the unresolved relation between its ARM32-marked body and ABL2's LM32 reference.",
+      "Document the known handoff inputs, the first unknown controller response, and missing UMC/PHY, DRAM command and APOB evidence. Store test inputs, digests and a repeatable outcome or explicit no-go."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ]
   }
 ]
