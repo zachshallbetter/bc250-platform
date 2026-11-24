@@ -16,6 +16,12 @@ The sender identified the first four files in the BC-250 ROM correspondence. Loc
 
 The sender describes a cross-platform Boot ROM match. This set contains one file identified as the on-die ROM, so an independent match still needs another digest or sample. The BC-250 loader's BIOS revision, the ROM's capture scope, and the silicon revisions still need confirmation. The 4700S loader and its analysis are comparison evidence. Keep the files in private storage.
 
+## Researcher board SPI image
+
+The researcher later supplied `bc250_clean.7z` (2,003,228 bytes, SHA-256 `995456bdfac436dbb0a371d618f3ddf737d2173b4f1b755b74d556810b065fdc`) as the BIOS believed to be from the BC-250 used for his work. It contained one regular file, `bc250_clean.bin` (16,777,216 bytes, SHA-256 `25081aa6427de5e596286abbba794d8a3792b6360a93fde8255b8a6432bff237`).
+
+The read-only profiler found the same 23 directory slots as the stock P3.00 profile, at the same offsets and sizes. All 19 PSP entry digests agree, including the 43,008-byte off-chip loader slot (type `0x01`, SHA-256 `9c428e418aed5b1b37937704e39efb587e7576a7b92340cdcf6ec75d3109e766`). Of the four BIOS directory entries, the primary APCB (`0x60`) and BIOS region (`0x62`) differ. The researcher image and stock P3.00 therefore share the recorded PSP directory payloads while retaining distinct whole-image hashes. This comparison leaves the relationship between the on-flash loader slot and the separately supplied 65,536-byte loader capture unverified. [Stock directory audit](../firmware/PSP-DIRECTORY-P3.00.md)
+
 ## Verify a local copy
 
 ```sh
@@ -29,3 +35,5 @@ The command records the observed SHA-256 and length without printing file bytes 
 ## Configuration result
 
 Two runs of the pinned [configuration probe](PSP-HANDOFF-PREFLIGHT.md#reproduce-locally) opened the local `rom250.bin` and hash-verified stock `BC250_3.00.ROM` in `on-chip-bl` mode with `zen2-standard`. Both exited successfully before creating a PSP core. The probe uses a generic profile. The local digest fingerprints the supplied ROM, and provenance and compatibility with the selected stock image remain open. The P3.00 image is a source-qualified community copy. A corresponding board capture and the start conditions in #176 remain pending.
+
+The same configuration-only probe also accepted the researcher SPI image with the supplied ROM in two runs. These runs did not establish actual PSP execution, native authentication, or transfer into the off-chip loader.
