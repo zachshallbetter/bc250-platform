@@ -441,8 +441,8 @@
   }
  ],
  "generated": {
-  "commit": "595727c61dfc72fb8b847c2c124f2d2d8aaeb302",
-  "commit_date": "2026-11-23T17:46:38-08:00",
+  "commit": "05bbbdad4e56ee0637cf2df3b42858d301a2aaea",
+  "commit_date": "2026-11-23T19:39:54-08:00",
   "ticket_source": "GitHub issues of zachshallbetter/bc250-platform at export time",
   "tool": "tools/export_workbench_history.py"
  },
@@ -456,15 +456,15 @@
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
-    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
-    "date": "2026-11-23T17:19:59-08:00"
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
    },
    "note": "q35-robin-pci-enumeration-only",
    "path": "research/virt/robin-pci/report.json",
    "result": {
     "stop": "robin_enumerated_driver_gated"
    },
-   "sha256": "164a088ae5f1a2b9b9e4b310dd3a2a28342abef845070b00fcb6cc1053e608c1"
+   "sha256": "38a5fd06d6f039a4825f935b9c92b65496277d3f4421ab65617c1603a602d476"
   },
   {
    "added": {
@@ -475,8 +475,8 @@
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
-    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
-    "date": "2026-11-23T17:19:59-08:00"
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
    },
    "note": "q35-robin-synthetic-discovery \u00b7 out-of-range",
    "path": "research/virt/robin-pci/discovery-out-of-range.json",
@@ -484,7 +484,7 @@
     "expected_outcome_observed": true,
     "stop": "discovery_range_reads_rejected_driver_gated"
    },
-   "sha256": "88a3b34bfe389ef8bbb04546b958809a3c51a238a63f0ca0c0a130e3db4504ec"
+   "sha256": "8f7568e45a123d543b97fd783a58bd37abb0c63d9d20cb99c3474c7a6532e91f"
   },
   {
    "added": {
@@ -495,8 +495,8 @@
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
-    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
-    "date": "2026-11-23T17:19:59-08:00"
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
    },
    "note": "q35-robin-synthetic-discovery \u00b7 on",
    "path": "research/virt/robin-pci/discovery-on.json",
@@ -504,7 +504,7 @@
     "expected_outcome_observed": true,
     "stop": "synthetic_discovery_read_driver_gated"
    },
-   "sha256": "70d9ad5054d0d79f53f8dcea70737d280fc32545ba0bb6bfae59f8450cd99963"
+   "sha256": "03cf0d9b88dbf6ddbee08936bff40b2d56ffa6dc10cabe56ba9c5a1ddbde709f"
   },
   {
    "added": {
@@ -515,8 +515,8 @@
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
-    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
-    "date": "2026-11-23T17:19:59-08:00"
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
    },
    "note": "q35-robin-synthetic-discovery \u00b7 off",
    "path": "research/virt/robin-pci/discovery-off.json",
@@ -524,7 +524,47 @@
     "expected_outcome_observed": true,
     "stop": "discovery_readiness_unavailable"
    },
-   "sha256": "71b881f6693a9de74a78b715a8e26eb80522de8a1f04739c6a9030042dc7a352"
+   "sha256": "f30700008a4f6c74798035503205fd85fc247f1a29ab69ab03e0f142ab05568b"
+  },
+  {
+   "added": {
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
+   },
+   "id": "robin-pci-discovery-bad-ipds-checksum",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 bad-ipds-checksum",
+   "path": "research/virt/robin-pci/discovery-bad-ipds-checksum.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "discovery_ipds_checksum_rejected_driver_gated"
+   },
+   "sha256": "b0d9003c23d488432d01d50033fd49e0d6c72796465a2e2801c8932d049d8fc8"
+  },
+  {
+   "added": {
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
+   },
+   "id": "robin-pci-discovery-bad-ipds-bounds",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 bad-ipds-bounds",
+   "path": "research/virt/robin-pci/discovery-bad-ipds-bounds.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "discovery_ipds_bounds_rejected_driver_gated"
+   },
+   "sha256": "cc446c59d3fb3c0ca8bd4946a06c4f7e59128d4aa0bbe719129a5736da06245f"
   },
   {
    "added": {
@@ -535,8 +575,8 @@
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
-    "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
-    "date": "2026-11-23T17:19:59-08:00"
+    "commit": "1dd3099fee6d9b5e63bc2dca674cc2a4dd775a62",
+    "date": "2026-11-23T19:31:56-08:00"
    },
    "note": "q35-robin-synthetic-discovery \u00b7 bad-checksum",
    "path": "research/virt/robin-pci/discovery-bad-checksum.json",
@@ -544,7 +584,7 @@
     "expected_outcome_observed": true,
     "stop": "discovery_checksum_rejected_driver_gated"
    },
-   "sha256": "ccfc7c59e2f88e097378a074d179d997de71a97d0cab2a1c98bf2deeee603ffa"
+   "sha256": "2a0a05a07691c93324f598404193de454f67f72320e2980c6b6558ada4255a3b"
   },
   {
    "added": {
@@ -2143,6 +2183,17 @@
    "priority": "P1",
    "state": "closed",
    "title": "Execute BIOS FanTuningPei against a modeled Super I/O with a Setup variable fixture",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-24T03:04:46Z",
+   "created": "2026-11-24T02:55:20Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-013",
+   "number": 162,
+   "priority": "P0",
+   "state": "closed",
+   "title": "Define the paired physical/virtual comparison contract and offline comparator",
    "workstream": "VIRT"
   }
  ]
