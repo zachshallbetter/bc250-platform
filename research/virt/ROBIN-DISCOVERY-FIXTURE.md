@@ -29,3 +29,22 @@ python3 -m unittest discover -s tests -p test_robin_discovery_fixture.py -v
 | Bad checksum | `invalid_discovery_checksum` | 10,240 |
 
 A zero exit code means the selected scenario reached its expected stop, including the two expected refusals. The nominal run reports 5,123 modeled accesses and trace SHA-256 `a422db3110d7fb597cd4c0993564cb5a1ca61a9c3bd21887955e06300a80e0e0`. The trace digest covers ordered operation, byte offset, and value tuples serialized as compact JSON. The runner executes locally without networking, writes its report to standard output, and leaves no device state to roll back.
+
+## QEMU guest test
+
+**Hypothesis.** On the pinned Alpine guest with AMDGPU disabled, a fixed userspace probe can retrieve the Python fixture's full 10 KiB over the PCI stub's opt-in indexed BAR5 path. The same probe should stop at readiness with the window disabled.
+
+The [stub build](ROBIN-PCI-STUB.md#reproduce) generates a C header from the Python fixture. The C device exposes two read-only inputs for readiness and memory size, two index latches, and read-only indexed data. Only aligned 32-bit accesses to these registers are modeled. Other operations and out-of-range data requests return a memory transaction error. The index latches clear on reset. The default enumeration profile leaves the whole window disabled.
+
+The [fixed guest probe](robin-pci/discovery-probe.s) is assembled locally and delivered via a read-only virtual FAT drive. The launcher boots the pinned Alpine kernel with the same AMDGPU guards as the enumeration experiment. Inside the guest, the launch script checks those guards again, requires exactly one matching PCI function and an absent AMDGPU module and driver symlink, then enables PCI decoding for the stub and opens its BAR5 resource. The probe reads the synthetic data into guest memory, and Alpine reports its byte count and SHA-256. The host compares both to the Python generator. The test uses a 90-second boot bound, no guest network, and requires a clean shutdown. Stopping QEMU discards all modeled state.
+
+| Case | Observed outcome | Guest byte count |
+|---|---|---:|
+| `--discovery on` | `synthetic_discovery_read_driver_gated`, matching the Python buffer SHA-256 | 10,240 |
+| `--discovery off` | `discovery_readiness_unavailable`, probe exit 40 | 0 |
+
+[Enabled report](robin-pci/discovery-on.json) · [Enabled serial inventory](robin-pci/discovery-on.txt) · [Disabled report](robin-pci/discovery-off.json) · [Disabled serial inventory](robin-pci/discovery-off.txt)
+
+Use the launcher from the build instructions with `--discovery on` or `--discovery off` and fresh log and report paths. Both modes need `llvm-mc`, `llvm-objcopy`, and `llvm-readelf`. A zero launcher exit means the selected case reached its expected stop. The archives pin the guest probe source and binary, QEMU binary, fixture header, guest inputs, and marked guest transcripts by SHA-256.
+
+**Gate.** This is a userspace read of an original synthetic payload. G3.3 and M5 remain gated. The experiment leaves kernel binding, production device access, vendor payloads, firmware startup, and real hardware behavior outside its scope.

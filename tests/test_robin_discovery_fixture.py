@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -14,6 +15,13 @@ with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
 
 
 class RobinDiscoveryFixtureTests(unittest.TestCase):
+    def test_qemu_header_contains_the_same_generated_buffer(self):
+        header = fixture.qemu_header()
+        data = header.split(" = {\n", 1)[1]
+        initializers = bytes(int(token, 16) for token in re.findall(r"0x([0-9a-f]{2}),", data))
+        self.assertIn("robin_discovery[10240]", header)
+        self.assertEqual(initializers.ljust(10240, b"\0"), fixture.synthetic_discovery(10240))
+
     def test_nominal_is_reproducible_and_stops_before_binding(self):
         report = fixture.run("nominal")
         self.assertEqual(report, fixture.run("nominal"))

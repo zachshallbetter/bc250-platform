@@ -1,0 +1,134 @@
+{
+  "issue": "VIRT-007",
+  "profile": "q35-robin-synthetic-discovery",
+  "classification": {
+    "origin": "derived_analysis",
+    "verification": "unverified",
+    "availability": "not_assessed",
+    "risk_level": "L0"
+  },
+  "qemu": {
+    "version": "QEMU emulator version 11.1.3 (v11.1.3-dirty)",
+    "binary_sha256": "f7e84c68707592ce9b85a4f4ebbefd03c1a9788554116cc79391019343c8313b",
+    "declared_build_base": "005c61c0ef6f6ae615283440b4bb7be51b2c6ddd",
+    "stub_source_sha256": "b21ea6895790d0fe5b7069332f5e07cffc3fa4cd37fcdd640981ee156de97fce",
+    "machine": "q35",
+    "accelerator": "tcg",
+    "network": "none"
+  },
+  "inputs": {
+    "image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+    "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
+    "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
+    "acquisition_sha256": "de84adf293d7af57ea278a32ed865eb1cfa3bdab9c26837153ee9e0021969967"
+  },
+  "timeout_seconds": 90,
+  "boot_failure": null,
+  "guest": {
+    "kernel": "6.18.60-0-virt",
+    "arch": "x86_64",
+    "pci": [
+      {
+        "bdf": "0000:00:00.0",
+        "vendor": "0x8086",
+        "device": "0x29c0",
+        "class": "0x060000"
+      },
+      {
+        "bdf": "0000:00:01.0",
+        "vendor": "0x1002",
+        "device": "0x13fe",
+        "class": "0x030000"
+      },
+      {
+        "bdf": "0000:00:02.0",
+        "vendor": "0x1af4",
+        "device": "0x1001",
+        "class": "0x010000"
+      },
+      {
+        "bdf": "0000:00:1f.0",
+        "vendor": "0x8086",
+        "device": "0x2918",
+        "class": "0x060100"
+      },
+      {
+        "bdf": "0000:00:1f.2",
+        "vendor": "0x8086",
+        "device": "0x2922",
+        "class": "0x010601"
+      },
+      {
+        "bdf": "0000:00:1f.3",
+        "vendor": "0x8086",
+        "device": "0x2930",
+        "class": "0x0c0500"
+      }
+    ],
+    "amdgpu_sysfs_module": "absent",
+    "drm_nodes": [],
+    "cmdline": [
+      "console=ttyS0,115200",
+      "modules=loop,squashfs,sd-mod,usb-storage",
+      "quiet",
+      "nomodeset",
+      "module_blacklist=amdgpu",
+      "initcall_blacklist=amdgpu_init"
+    ],
+    "robin_devices": [
+      {
+        "bdf": "0000:00:01.0",
+        "subsystem": "1022:0000",
+        "revision": "00",
+        "driver": "none"
+      }
+    ],
+    "resources": [
+      [
+        3758096384,
+        4026531839,
+        1319436
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        4026531840,
+        4028628991,
+        1319436
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        49152,
+        49407,
+        262401
+      ],
+      [
+        4272947200,
+        4273471487,
+        262656
+      ]
+    ],
+    "discovery": {
+      "exit_code": 0,
+      "bytes_read": 10240,
+      "sha256": "0ebb011b9e1a705a9ac63c81d85bf14a0ecfb918e85d52f6668b0e46e87872a6"
+    }
+  },
+  "stop": "synthetic_discovery_read_driver_gated",
+  "driver_binding": "gated",
+  "physical_device_accessed": false,
+  "serial_sha256": "8571800f993af5c206648b6cc592bdb0377e15312323ad94300471383831470a",
+  "inventory_serial_sha256": "a61cc4812a78d48fab0b90dc4d0d2215b29a1c41411a7fb3be764b72bd3de14f",
+  "discovery": "on",
+  "guest_probe_sha256": "cabb75482c8f1185f0e99289d39bae3e887827fc6f9bf40c27a46f8fee7e7ac4",
+  "guest_probe_source_sha256": "3cf473f94bfbccc3d546f2860ef3ae755fc632d1ec8225d454f3d2ddbec7a8b1",
+  "generated_header_sha256": "4cba28ce9c090aa3a24ea368635a95bc7dcc9886ff22f45ee909f653469768af",
+  "expected_outcome_observed": true
+}
