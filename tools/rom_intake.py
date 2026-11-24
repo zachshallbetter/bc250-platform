@@ -10,7 +10,7 @@ import sys
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("file", type=Path)
-    parser.add_argument("--kind", required=True, choices=("boot-rom", "off-chip-loader", "analysis"))
+    parser.add_argument("--kind", required=True, choices=("boot-rom", "spi-image", "off-chip-loader", "analysis"))
     parser.add_argument("--source", help="Use a source label suitable for the intended audience")
     parser.add_argument("--board-revision")
     parser.add_argument("--silicon-revision")
@@ -60,7 +60,7 @@ def main(argv=None):
     ]
     if args.scope == "unknown":
         missing.append("scope")
-    if args.kind in ("off-chip-loader", "analysis") and not (args.bios_version or "").strip():
+    if args.kind in ("spi-image", "off-chip-loader", "analysis") and not (args.bios_version or "").strip():
         missing.append("bios_version")
     print(json.dumps({
         "kind": args.kind,
