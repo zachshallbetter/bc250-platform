@@ -5,8 +5,9 @@ Writes apps/bc250-cloud/python/data/history.json (schemas/workbench-history.sche
 * fidelity_history: every commit that changed research/virt/fidelity-gates.json, with the
   level, gate and milestone statuses it left and the status changes it made (an empty
   list when the commit only refreshed evidence or pins);
-* records: the fidelity-gate artifacts plus the VIRT-007 run records, each with its
-  SHA-256 at export and the commits that added and last changed it;
+* records: the fidelity-gate artifacts plus every committed QEMU guest run report found
+  under research/ (see is_run_report), each with its SHA-256 at export and the commits
+  that added and last changed it;
 * tickets: backlog issues with their GitHub state (the backlog file's own status field
   is not maintained, so GitHub is the source for open/closed);
 * board: commissioning stages from docs/HARDWARE-CHECK.md and the unresolved hardware
@@ -28,21 +29,6 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "apps" / "bc250-cloud" / "python" / "data" / "history.json"
 GATES = "research/virt/fidelity-gates.json"
 REPO = "zachshallbetter/bc250-platform"
-# Run records added after the fidelity-gate artifact list was written (VIRT-007).
-EXTRA_RECORDS = (
-    ("amdgpu-probe-boundary", "synthetic_run", "VIRT-007", "research/virt/amdgpu-probe/inventory.json",
-     "Pinned guest with QEMU edu only: Robin PCI function absent, AMDGPU unreached."),
-    ("robin-pci-enumeration", "synthetic_run", "VIRT-007", "research/virt/robin-pci/report.json",
-     "Robin PCI enumeration stub: identity and BAR sizes seen by the guest, AMDGPU disabled."),
-    ("robin-discovery-on", "synthetic_run", "VIRT-007", "research/virt/robin-pci/discovery-on.json",
-     "Synthetic discovery table read through the stub's BAR5 window."),
-    ("robin-discovery-off", "synthetic_run", "VIRT-007", "research/virt/robin-pci/discovery-off.json",
-     "Discovery window off: readiness unavailable."),
-    ("robin-discovery-bad-checksum", "negative_record", "VIRT-007", "research/virt/robin-pci/discovery-bad-checksum.json",
-     "Corrupted synthetic table rejected by checksum."),
-    ("robin-discovery-out-of-range", "negative_record", "VIRT-007", "research/virt/robin-pci/discovery-out-of-range.json",
-     "Out-of-range discovery read refused."),
-)
 RESULT_KEYS = ("passed", "stop", "expected_outcome_observed", "decision", "result")
 # docs/HARDWARE-CHECK.md, "Two stages, with a strict gate between them".
 BOARD_STAGES = (
@@ -100,9 +86,33 @@ def record_result(path: Path) -> dict:
     return {k: doc[k] for k in RESULT_KEYS if isinstance(doc, dict) and isinstance(doc.get(k), (str, bool, int))}
 
 
+def is_run_report(doc: object) -> bool:
+    """A QEMU guest run report: the shape tools/amdgpu_probe_boundary.py and tools/robin_pci_boot.py write."""
+    return (isinstance(doc, dict) and isinstance(doc.get("issue"), str) and isinstance(doc.get("stop"), str)
+            and isinstance(doc.get("qemu"), dict) and isinstance(doc.get("guest"), (dict, type(None))))
+
+
+def run_report_rows(known_paths: set) -> list:
+    """Committed run reports not already listed as fidelity-gate artifacts, found by shape, not by name."""
+    rows = []
+    for rel in sorted(git("ls-files", "research/**/*.json").splitlines()):
+        if rel in known_paths:
+            continue
+        try:
+            doc = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if is_run_report(doc):
+            rel_path = Path(rel)
+            rid = f"{rel_path.parent.name}-{rel_path.stem}"
+            note = " · ".join(str(doc[k]) for k in ("profile", "discovery") if isinstance(doc.get(k), str))
+            rows.append((rid, "synthetic_run", doc["issue"], rel, note or "QEMU guest run report"))
+    return rows
+
+
 def records(gates_doc: dict) -> list:
     rows = [(rid, a["kind"], a.get("issue"), a["path"], a.get("note", "")) for rid, a in gates_doc["artifacts"].items()]
-    rows += list(EXTRA_RECORDS)
+    rows += run_report_rows({row[3] for row in rows})
     out = []
     for rid, kind, issue, rel, note in rows:
         path = ROOT / rel
