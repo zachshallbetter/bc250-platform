@@ -441,8 +441,8 @@
   }
  ],
  "generated": {
-  "commit": "94f8ee95feef01bb789be5f780a1c964b66e74d4",
-  "commit_date": "2026-11-23T17:20:41-08:00",
+  "commit": "595727c61dfc72fb8b847c2c124f2d2d8aaeb302",
+  "commit_date": "2026-11-23T17:46:38-08:00",
   "ticket_source": "GitHub issues of zachshallbetter/bc250-platform at export time",
   "tool": "tools/export_workbench_history.py"
  },
@@ -452,14 +452,14 @@
     "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
     "date": "2026-11-23T17:04:15-08:00"
    },
-   "id": "robin-pci-enumeration",
+   "id": "robin-pci-report",
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "note": "Robin PCI enumeration stub: identity and BAR sizes seen by the guest, AMDGPU disabled.",
+   "note": "q35-robin-pci-enumeration-only",
    "path": "research/virt/robin-pci/report.json",
    "result": {
     "stop": "robin_enumerated_driver_gated"
@@ -471,14 +471,14 @@
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "id": "robin-discovery-out-of-range",
+   "id": "robin-pci-discovery-out-of-range",
    "issue": "VIRT-007",
-   "kind": "negative_record",
+   "kind": "synthetic_run",
    "last_changed": {
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "note": "Out-of-range discovery read refused.",
+   "note": "q35-robin-synthetic-discovery \u00b7 out-of-range",
    "path": "research/virt/robin-pci/discovery-out-of-range.json",
    "result": {
     "expected_outcome_observed": true,
@@ -491,14 +491,14 @@
     "commit": "ebc9ee260c92a45dbf427315672ba5ed88e88949",
     "date": "2026-11-23T17:14:13-08:00"
    },
-   "id": "robin-discovery-on",
+   "id": "robin-pci-discovery-on",
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "note": "Synthetic discovery table read through the stub's BAR5 window.",
+   "note": "q35-robin-synthetic-discovery \u00b7 on",
    "path": "research/virt/robin-pci/discovery-on.json",
    "result": {
     "expected_outcome_observed": true,
@@ -511,14 +511,14 @@
     "commit": "ebc9ee260c92a45dbf427315672ba5ed88e88949",
     "date": "2026-11-23T17:14:13-08:00"
    },
-   "id": "robin-discovery-off",
+   "id": "robin-pci-discovery-off",
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "note": "Discovery window off: readiness unavailable.",
+   "note": "q35-robin-synthetic-discovery \u00b7 off",
    "path": "research/virt/robin-pci/discovery-off.json",
    "result": {
     "expected_outcome_observed": true,
@@ -531,14 +531,14 @@
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "id": "robin-discovery-bad-checksum",
+   "id": "robin-pci-discovery-bad-checksum",
    "issue": "VIRT-007",
-   "kind": "negative_record",
+   "kind": "synthetic_run",
    "last_changed": {
     "commit": "f1cf4dbb45e1dd9359adbd75aedb88d700e4dfb5",
     "date": "2026-11-23T17:19:59-08:00"
    },
-   "note": "Corrupted synthetic table rejected by checksum.",
+   "note": "q35-robin-synthetic-discovery \u00b7 bad-checksum",
    "path": "research/virt/robin-pci/discovery-bad-checksum.json",
    "result": {
     "expected_outcome_observed": true,
@@ -568,14 +568,14 @@
     "commit": "093e2822df11e753f024a857cacef77c256570b7",
     "date": "2026-11-23T15:58:07-08:00"
    },
-   "id": "amdgpu-probe-boundary",
+   "id": "amdgpu-probe-inventory",
    "issue": "VIRT-007",
    "kind": "synthetic_run",
    "last_changed": {
     "commit": "093e2822df11e753f024a857cacef77c256570b7",
     "date": "2026-11-23T15:58:07-08:00"
    },
-   "note": "Pinned guest with QEMU edu only: Robin PCI function absent, AMDGPU unreached.",
+   "note": "QEMU guest run report",
    "path": "research/virt/amdgpu-probe/inventory.json",
    "result": {
     "stop": "robin_pci_function_absent"

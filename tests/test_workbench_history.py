@@ -29,6 +29,7 @@ class BundledExportTests(unittest.TestCase):
         self.assertEqual(sorted(e.message for e in Draft202012Validator(SCHEMA).iter_errors(self.doc)), [])
 
     def test_records_name_committed_files(self):
+        self.assertEqual(len({r["id"] for r in self.doc["records"]}), len(self.doc["records"]))
         for record in self.doc["records"]:
             with self.subTest(record=record["id"]):
                 self.assertTrue((ROOT / record["path"]).is_file())
@@ -72,6 +73,20 @@ class ExportRuleTests(unittest.TestCase):
         tickets = export.tickets(issues)
         self.assertEqual([(t["id"], t["number"], t["state"]) for t in tickets], [("VIRT-009", 106, "closed")])
         self.assertEqual(tickets[0]["workstream"], "VIRT")
+
+    def test_run_reports_are_found_by_shape(self):
+        report = {"issue": "VIRT-007", "stop": "robin_enumerated_driver_gated", "qemu": {}, "guest": None}
+        self.assertTrue(export.is_run_report(report))
+        for missing in ("issue", "stop", "qemu"):
+            with self.subTest(missing=missing):
+                self.assertFalse(export.is_run_report({k: v for k, v in report.items() if k != missing}))
+        self.assertFalse(export.is_run_report([report]))
+        rows = export.run_report_rows({"research/virt/robin-pci/report.json"})
+        paths = {row[3] for row in rows}
+        self.assertIn("research/virt/amdgpu-probe/inventory.json", paths)
+        self.assertNotIn("research/virt/robin-pci/report.json", paths)
+        self.assertNotIn("research/virt/fidelity-gates.json", paths)
+        self.assertTrue(all(row[1] == "synthetic_run" and row[2] for row in rows))
 
     def test_record_results_keep_only_scalar_outcomes(self):
         path = ROOT / "research/virt/robin-pci/report.json"
