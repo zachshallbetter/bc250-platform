@@ -428,7 +428,6 @@ window.addEventListener("hashchange",route);
 function ticketTable(filter,target){
  const el=$(target);if(!el)return;
  if(!HIST){el.innerHTML='<div class="empty">History export unavailable.</div>';return}
- if(!HIST.tickets_visible){el.innerHTML='<div class="status">Ticket titles come from the private GitHub repository and are shown only when the workbench is opened on the machine serving it.</div>';return}
  const rows=HIST.tickets.filter(filter);
  if(!rows.length){el.innerHTML='<div class="empty">No matching tickets in the export.</div>';return}
  const open=rows.filter(t=>t.state==="open").length;
@@ -448,7 +447,7 @@ function conflictTable(target){
 function renderHistory(){
  if(!HIST)return;
  const g=HIST.generated;
- $("exportInfo").innerHTML='<div class="rowdetail"><span class="label">EXPORTED FROM</span>'+commitLink(g.commit)+" · "+fmtDate(g.commit_date)+'</div><div class="rowdetail"><span class="label">CONTENTS</span>'+HIST.fidelity_history.length+" gate-record revisions · "+HIST.records.length+" records · "+(HIST.tickets_visible?HIST.tickets.length+" tickets":"tickets local only")+'</div><div class="rowdetail"><span class="label">REGENERATE</span><span class="hint">'+escapeHTML(g.tool)+"</span></div>";
+ $("exportInfo").innerHTML='<div class="rowdetail"><span class="label">EXPORTED FROM</span>'+commitLink(g.commit)+" · "+fmtDate(g.commit_date)+'</div><div class="rowdetail"><span class="label">CONTENTS</span>'+HIST.fidelity_history.length+" gate-record revisions · "+HIST.records.length+" records · "+HIST.tickets.length+" tickets"+'</div><div class="rowdetail"><span class="label">REGENERATE</span><span class="hint">'+escapeHTML(g.tool)+"</span></div>";
  recordTable(HIST.records,"records");$("recordsExport").textContent="AS OF "+String(g.commit).slice(0,7).toUpperCase();
  recordTable(HIST.records.filter(r=>r.kind==="synthetic_run"||r.kind==="negative_record"||r.kind==="emulated_execution"),"qemuRecords");
  recordTable(HIST.records.filter(r=>/^CAP-/.test(r.issue||"")),"profileRecords");
@@ -460,8 +459,7 @@ function renderHistory(){
  ticketTable(ws(["CAP"]),"tk-firmware");ticketTable(ws(["VIRT"]),"tk-qemu");ticketTable(ws(["VIRT"]),"tk-fidelity");
  ticketTable(t=>t.execution_stage==="commission"||t.execution_stage==="recover","tk-board");
  const sum=$("ticketSummary");
- if(!HIST.tickets_visible)sum.innerHTML='<div class="status">Ticket titles are shown only on the machine serving the workbench.</div>';
- else{const by={};HIST.tickets.forEach(t=>{const w=by[t.workstream]||(by[t.workstream]={open:0,closed:0,last:null});w[t.state]++;if(t.closed&&(!w.last||t.closed>w.last))w.last=t.closed});
+ {const by={};HIST.tickets.forEach(t=>{const w=by[t.workstream]||(by[t.workstream]={open:0,closed:0,last:null});w[t.state]++;if(t.closed&&(!w.last||t.closed>w.last))w.last=t.closed});
   sum.innerHTML='<table class="qtable"><tr><th>workstream</th><th>open</th><th>closed</th><th>last closed</th></tr>'+Object.keys(by).sort().map(k=>"<tr><td>"+escapeHTML(k)+"</td><td>"+by[k].open+'</td><td class="pass">'+by[k].closed+"</td><td>"+fmtDate(by[k].last)+"</td></tr>").join("")+"</table>"}
  renderFidHistory();
 }

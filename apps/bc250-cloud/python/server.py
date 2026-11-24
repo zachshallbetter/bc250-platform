@@ -506,9 +506,7 @@ class Handler(BaseHTTPRequestHandler):
         elif path == "/v1/fidelity":
             self.reply(200, FIDELITY.view())
         elif path == "/v1/history":
-            # Ticket titles come from the private GitHub repository: shown only to loopback clients.
-            local = loopback_client(self.client_address[0])
-            self.reply(200, {**HISTORY, "tickets": HISTORY["tickets"] if local else [], "tickets_visible": local})
+            self.reply(200, HISTORY)
         elif path == "/v1/runs":
             self.runs_get()
         elif path.startswith("/v1/runs/"):

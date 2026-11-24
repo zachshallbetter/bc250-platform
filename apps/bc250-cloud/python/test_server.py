@@ -476,15 +476,12 @@ class HttpTests(unittest.TestCase):
                 self.get(path)
             self.assertEqual(err.exception.code, 404)
 
-    def test_http_project_history_hides_tickets_from_remote_clients(self):
+    def test_http_project_history_is_the_bundled_export(self):
         local = json.loads(self.get("/v1/history")[2])
-        self.assertTrue(local["tickets_visible"])
-        self.assertEqual(local["tickets"], server.HISTORY["tickets"])
-        self.assertTrue(local["fidelity_history"] and local["records"])
+        self.assertEqual(local, server.HISTORY)
+        self.assertTrue(local["fidelity_history"] and local["records"] and local["tickets"])
         with patch.object(server, "loopback_client", return_value=False):
-            remote = json.loads(self.get("/v1/history")[2])
-        self.assertEqual((remote["tickets"], remote["tickets_visible"]), ([], False))
-        self.assertEqual(remote["records"], local["records"])
+            self.assertEqual(json.loads(self.get("/v1/history")[2]), local)
 
     def test_workbench_routes_every_workspace_to_its_own_page(self):
         html = self.get("/")[2].decode()
