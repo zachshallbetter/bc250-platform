@@ -65,3 +65,18 @@ Two boots produced identical parsed guest inventories and marked transcript SHA-
 Use the launcher from the build instructions with any `--discovery` case above and fresh log and report paths. These cases need `llvm-mc`, `llvm-objcopy`, and `llvm-readelf`. A zero launcher exit means the selected case reached its expected stop. The archives pin the guest probe source and binary, QEMU binary, fixture header, guest inputs, and marked guest transcripts by SHA-256.
 
 **Gate.** This is a userspace read of an original synthetic payload. G3.3 and M5 remain gated. The experiment leaves kernel binding, production device access, vendor payloads, firmware startup, and real hardware behavior outside its scope.
+
+## BAR5 reset regression
+
+**Hypothesis.** A QEMU machine reset invalidates both synthetic index latches. Before reset, programming both indices should expose the discovery signature. After reset, programming only one should return all ones, and adding the other should restore the signature. A second reset checks the opposite order.
+
+The [reset harness](../../tools/robin_pci_reset.py) uses local QTest and QMP sockets with q35/TCG and stopped virtual CPUs. It verifies the PCI ID, reassigns BAR5 and checks the readiness value after each reset so an unmapped BAR cannot satisfy the refusal check. Each reset requires the QMP acknowledgment and host reset event. The runner checks for stopped CPUs before and after resets. The QTest read records the value returned to the bus client. It does not expose the device's internal transaction status. This tests the synthetic QEMU reset callback. Physical Robin reset behavior remains unverified. [Pinned QEMU test client](https://github.com/qemu/qemu/blob/005c61c0ef6f6ae615283440b4bb7be51b2c6ddd/tests/qtest/libqtest.c#L223-L233)
+
+Two local runs against the existing pinned QEMU binary produced byte-identical reports. Both one-latch reads returned `0xffffffff`, and both two-latch reads returned `0x28211407`. There was no guest OS, firmware execution, networking, or passthrough. The runner terminates QEMU and removes its private sockets at exit. [Archived result](robin-pci/index-reset.json)
+
+```sh
+python3 tools/robin_pci_reset.py --qemu /path/to/pinned/qemu-system-x86_64
+python3 -m unittest discover -s tests -p test_robin_pci_reset.py -v
+```
+
+See the [ten follow-up goals](ROBIN-NEXT-GOALS.md) for the evidence required at each step.
