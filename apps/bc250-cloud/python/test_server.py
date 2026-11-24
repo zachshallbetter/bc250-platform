@@ -450,6 +450,51 @@ class HttpTests(unittest.TestCase):
             self.post("/v1/firmware/synthetic-stock/settings", {"changes": [], "flash": True})
         self.assertEqual(err.exception.code, 400)
 
+    def test_http_run_history_records_simulations_and_settings(self):
+        before = json.loads(self.get("/v1/runs")[2])
+        self.assertIs(before["persisted"], False)
+        with self.post("/v1/simulations", {"scenario": "watchdog_timeout", "variant_profile": "community"}) as response:
+            sim = json.loads(response.read())
+        change = {"changes": [{"formset_guid": FORMSET, "question_id": 16, "value": 0}]}
+        with self.post("/v1/firmware/synthetic-stock/settings", change) as response:
+            response.read()
+        with self.post("/v1/scene/replay", {"actions": ["confirm"]}) as response:
+            response.read()
+        view = json.loads(self.get("/v1/runs")[2])
+        newest, previous = view["runs"][0], view["runs"][1]
+        self.assertEqual((newest["kind"], previous["kind"]), ("firmware_settings", "simulation"))
+        self.assertEqual(len(view["runs"]), min(len(before["runs"]) + 2, view["capacity"]))  # scene replays are not runs
+        self.assertEqual(previous["summary"]["scenario"], "watchdog_timeout")
+        self.assertEqual(previous["summary"]["trace_sha256"], sim["trace_sha256"])
+        self.assertEqual(newest["summary"]["accepted"], 1)
+        self.assertEqual(view["qemu_runs"], [])
+        detail = json.loads(self.get(f"/v1/runs/{previous['id']}")[2])
+        self.assertEqual(detail["result"], sim)
+        self.assertEqual(detail["request"]["variant_profile"], "community")
+        for path in ("/v1/runs/999999999", "/v1/runs/x", "/v1/runs/1/extra"):
+            with self.subTest(path=path), self.assertRaises(HTTPError) as err:
+                self.get(path)
+            self.assertEqual(err.exception.code, 404)
+
+    def test_http_project_history_hides_tickets_from_remote_clients(self):
+        local = json.loads(self.get("/v1/history")[2])
+        self.assertTrue(local["tickets_visible"])
+        self.assertEqual(local["tickets"], server.HISTORY["tickets"])
+        self.assertTrue(local["fidelity_history"] and local["records"])
+        with patch.object(server, "loopback_client", return_value=False):
+            remote = json.loads(self.get("/v1/history")[2])
+        self.assertEqual((remote["tickets"], remote["tickets_visible"]), ([], False))
+        self.assertEqual(remote["records"], local["records"])
+
+    def test_workbench_routes_every_workspace_to_its_own_page(self):
+        html = self.get("/")[2].decode()
+        for page in ("experiment", "hardware", "console", "evidence", "firmware", "qemu", "fidelity", "board", "profiles"):
+            with self.subTest(page=page):
+                self.assertIn(f'data-nav="{page}"', html)
+                self.assertIn(f'data-page="{page}"', html)
+        self.assertNotIn("scrollIntoView({behavior", html)
+        self.assertNotIn('class="navbtn" disabled', html)
+
 
 if __name__ == "__main__":
     unittest.main()
