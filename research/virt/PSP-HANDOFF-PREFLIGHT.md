@@ -60,10 +60,13 @@ None of the filtered reads overlaps the four-byte Embedded Firmware Structure si
 
 ## Reproduce locally
 
-Run from the repository root with Git, cc, curl and Python 3. The temporary directory holds only open source, trace metadata and synthetic bytes. No firmware is needed. Delete the temporary directory after comparing results.
+Run from the repository root with Git, cc, curl and Python 3. The temporary directory holds only open source, trace metadata and synthetic bytes. No firmware is needed. The script prints the temporary directory so you can remove it after comparing the results.
 
 ```sh
+(
+set -eu
 work=$(mktemp -d)
+printf 'Preflight files: %s\n' "$work"
 git clone -q https://github.com/cachenetics/PSPEmu.git "$work/PSPEmu"
 git -C "$work/PSPEmu" checkout -q --detach 02ec67b95cec401104cec513e569e36da7bb2d48
 git -C "$work/PSPEmu" submodule update --init --depth 1 psp-includes
@@ -127,7 +130,11 @@ import json
 import sys
 from pathlib import Path
 
-profile = json.loads(Path(sys.argv[1]).read_text())
+profile_raw = Path(sys.argv[1]).read_bytes()
+expected_profile = "60a315081961e03152bf2f35be3f84033e50fe118936aee2e6beabdff8fca172"
+if hashlib.sha256(profile_raw).hexdigest() != expected_profile:
+    raise SystemExit("P3.00 profile SHA-256 differs from the pinned export")
+profile = json.loads(profile_raw)
 layout = profile["amd_layout"]
 directories = {item["signature"]: item for item in layout["directories"]}
 psp = {item["type"]: item for item in directories["$PSP"]["entries"]}
@@ -138,8 +145,19 @@ for name, directory in directories.items():
 for name, item in (("BL", psp[1]), ("tOS", psp[2]), ("APCB", bios[0x60])):
     entries.append((name, item["offset"], item["size"]))
 
-for path in sorted(Path(sys.argv[2]).glob("boot*.csv")):
+trace_digests = {
+    "boot11-cold-dryrun.csv": "4021a7f9a1a8f23cb4af2bf7f54258555953b745e1b390cc7239b4b4680145bc",
+    "boot7-cold.csv": "db5473431d6cc58296354a001b61e13b74d3fcf0a9134698a348b87938dd369b",
+    "boot8-warm.csv": "856a378052f86e8fc20eb7a77873b8fb1371b5a2a250131e5f23fd752beec0e2",
+    "boot9-cold.csv": "0ce97f00114303f1bf973fc70eff1e498ed52f251edfb03a60ba0e259a6c58ad",
+}
+
+for name, expected_digest in trace_digests.items():
+    path = Path(sys.argv[2]) / name
     raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_digest:
+        raise SystemExit(f"{name}: SHA-256 differs from the pinned trace")
     lines = raw.decode().splitlines()
     reads = []
     for line in lines:
@@ -147,7 +165,7 @@ for path in sorted(Path(sys.argv[2]).glob("boot*.csv")):
             ts, opcode, address, size = (int(field, 0) for field in line.split(","))
             if opcode == 3 and size and address + size <= profile["source"]["size"]:
                 reads.append((ts, address, size))
-    print(path.name, hashlib.sha256(raw).hexdigest(), len(reads))
+    print(path.name, digest, len(reads))
     for name, start, size in entries:
         hits = [(index, address, length) for index, (_, address, length) in
                 enumerate(reads, start=1) if address < start + size and start < address + length]
@@ -161,11 +179,5 @@ for path in sorted(Path(sys.argv[2]).glob("boot*.csv")):
     stats = [line for line in lines if line.startswith("# stats:")]
     print(" ", stats[-1] if stats else "(no counters)")
 PY
+)
 ```
-
-| Trace | SHA-256 |
-|---|---|
-| boot11-cold-dryrun.csv | `4021a7f9a1a8f23cb4af2bf7f54258555953b745e1b390cc7239b4b4680145bc` |
-| boot7-cold.csv | `db5473431d6cc58296354a001b61e13b74d3fcf0a9134698a348b87938dd369b` |
-| boot8-warm.csv | `856a378052f86e8fc20eb7a77873b8fb1371b5a2a250131e5f23fd752beec0e2` |
-| boot9-cold.csv | `0ce97f00114303f1bf973fc70eff1e498ed52f251edfb03a60ba0e259a6c58ad` |
