@@ -13,10 +13,23 @@ Booting the proprietary PS5 OS is **out of scope**. Shared APU lineage does not 
 ## Reference implementations to audit
 
 - [BC5](https://github.com/RedMadKnight/BC5) describes a Linux user-space native GPU pathway on BC-250 and reports progress with selected titles. Claims are maintainer-reported, not validated here.
-- [KytyPS5-Native](https://github.com/stephenvalente/kytyps5-native) describes a Kyty-derived BC-250 native backend with a Vulkan fallback. Claimed title support is not validated here.
+- [KytyPS5-Native](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/README.md) documents a Kyty-derived BC-250 native backend and a Vulkan fallback. The hardware evidence subsection below records specific observations.
 - [Kyty](https://github.com/InoriRus/Kyty) is a separate upstream reference; inspect provenance and licensing.
 
 These projects may overlap; perform architectural and commit-level comparison before selecting a base. Do not conflate demonstrations, promotional claims, recorded benchmarks and independent reproduction.
+
+### KytyPS5-Native as BC-250 hardware evidence
+
+The upstream source at `a5e09ee426944ffc21c52fae208f075b75c65897` describes a Linux runtime that submits adapted graphics command buffers and shaders to gfx1013 under AMDGPU. Vulkan handles presentation and provides a fallback. The repository includes a GPLv2 license. Hardware and game observations below are upstream reports. [Pinned project README](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/README.md) · [License](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/LICENSE)
+
+| Upstream observation | BC-250 research question |
+|---|---|
+| The native path uses KFD queues for asynchronous compute in the documented scheduler mode. The stock compute-ring fallback reports CPU-mediated cross-queue waits. The patched path reports two graphics rings and GPU end-of-pipe notifications. [Queue and driver notes](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/tools/bc250-amdgpu/README.md) | Can an original fixture reproduce ordered graphics and compute completion, fence visibility and notification delivery with each driver profile? |
+| The upstream report associates large guest-memory loading stalls with a constrained GTT configuration and distinguishes the patched shared-memory mapping from the stock mapping. [Memory and driver notes](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/tools/bc250-amdgpu/README.md) | Record GTT limits, UMA allocation, cache/coherence behavior and buffer remapping independently. A loading stall alone cannot identify a physical GDDR6 limit. |
+| Upstream reports GPU initialization failing on BC-250 when it attempts host-side command-processor firmware loading. Its related PS5-under-Linux test reached a different outcome. [Firmware dependency observations](https://github.com/superkeka/KytyPS5-Native/blob/a5e09ee426944ffc21c52fae208f075b75c65897/tools/bc250-amdgpu/README.md) | Preserve this as a firmware-handoff difference to investigate. Model only the command-processor readiness and failure behavior supported by evidence for our BC-250 profile. |
+| The downstream November 19 beta reports HDR behavior that depends on the Gamescope presentation path and display capability. [Beta 10 hardware report](https://github.com/dmorazasanchez/KytyPS5-Native-beta/releases/tag/2026.11.19-beta10) | Record render backend and presentation path separately when assessing a demonstration. Track HDR, rendered frames and generated frames independently. |
+
+Use these leads in CONSOLE-001 (upstream audit), CONSOLE-002 (platform dependencies) and CONSOLE-006 (memory, synchronization and queues). For emulator work, carry forward the hardware-facing observations as hypotheses and test them with original workloads. Record board, BIOS, kernel, driver, queue mode, memory settings and observed outputs before treating a result as reproduced. The existing supervised L2 gate applies to GPU submission on the board.
 
 ## Research architecture
 
