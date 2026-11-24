@@ -28,6 +28,12 @@ The run establishes that changing these two SPI inputs does not move the first b
 
 A private, read-only check with the pinned Capstone revision classified the instruction at the stop as a 32-bit ARM store. The early ARM region contains one PC-relative load of the exact `0x03210000` literal into the store's address register. A 4-byte-aligned little-endian literal scan found one occurrence in the Boot ROM and none in either supplied IPL. This supports a deliberate early Boot ROM access. A literal scan can miss computed addresses, and it establishes neither the device identity nor the write's effect. Firmware bytes and disassembly remain private.
 
+## Immediate successors of the first write
+
+A bounded static pass followed the first block after the store and both immediate successors of its first conditional branch. It resolved direct, PC-relative address loads with pinned Capstone and dropped register constants when an instruction overwrote them. The first block reads and then writes a second register within the same 4 KiB page as the stopped write. It performs an OR between those two accesses. Before reaching the first conditional branch it also issues four stores and one load on other MMIO pages. In the two immediate successor blocks, the resolved accesses stay on other MMIO pages. No direct readback of the originally written address was found in the examined blocks.
+
+These are static observations. In the executed baseline, the probe still stops at the original write. The evidence points to a peripheral block with both read and write behavior. The initial write's effect and the meaning of the adjacent register remain unresolved. No register response was injected.
+
 ## Inputs and build
 
 | Item | Pin |
