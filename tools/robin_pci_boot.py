@@ -116,8 +116,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("qemu", "image", "kernel", "initrd", "log", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--discovery", choices=("on", "off"),
-                        help="run the guarded guest probe with the synthetic BAR5 window on or off")
+    parser.add_argument("--discovery", choices=tuple(probe.EXPECTED_STOPS),
+                        help="select the guarded synthetic BAR5 guest experiment")
     args = parser.parse_args()
     if args.output.exists() or args.log.exists() or args.output.resolve() == args.log.resolve():
         parser.error("choose separate new paths for the log and report")
@@ -143,23 +143,29 @@ def main():
     with (tempfile.TemporaryDirectory() if args.discovery else nullcontext()) as drive:
         drive_args = []
         if args.discovery:
-            device += f",discovery={args.discovery}"
+            device += ",discovery=off" if args.discovery == "off" else ",discovery=on"
+            if args.discovery == "bad-checksum":
+                device += ",discovery-bad-checksum=on"
             probe_sha256 = probe.build_probe(Path(drive))
             drive_args = ["-drive", f"file=fat:ro:{drive},if=none,id=probe,format=raw",
                           "-device", "virtio-blk-pci,drive=probe"]
-            guest_script += "; " + probe.guest_script(DRIVER_GUARDS)
+            range_checks = args.discovery == "out-of-range"
+            if range_checks:
+                drive_args += ["-d", "guest_errors"]
+            guest_script += "; " + probe.guest_script(DRIVER_GUARDS, range_checks=range_checks)
             marker, parse = probe.END, parse_guest_discovery
-            expected_stop = ("synthetic_discovery_read_driver_gated" if args.discovery == "on"
-                             else "discovery_readiness_unavailable")
+            expected_stop = probe.EXPECTED_STOPS[args.discovery]
         session = qemu_smoke.SerialSession(script=guest_script, end=marker, parse=parse)
         result, _ = qemu_smoke.run(binary, args.image, boundary.TIMEOUT_SECONDS, args.log, session=session, extra_args=(
             "-device", device, "-kernel", str(args.kernel), "-initrd", str(args.initrd),
             "-append", " ".join(KERNEL_ARGS), *drive_args,
         ))
     stop = boundary_stop(result["inventory"], result["failure"], profile)
+    serial = args.log.read_text(encoding="utf-8")
+    refusals = probe.range_refusals(serial) if args.discovery == "out-of-range" else None
     if args.discovery and stop == "robin_enumerated_driver_gated":
-        stop = probe.evaluate(result["inventory"]["discovery"])
-    excerpt = inventory_serial(args.log.read_text(encoding="utf-8"), marker)
+        stop = probe.evaluate(result["inventory"]["discovery"], refusals)
+    excerpt = inventory_serial(serial, marker)
     report = {
         "issue": "VIRT-007", "profile": "q35-robin-pci-enumeration-only",
         "classification": {"origin": "derived_analysis", "verification": "unverified",
@@ -180,6 +186,8 @@ def main():
                       guest_probe_source_sha256=qemu_smoke.sha256_file(probe.PROBE),
                       generated_header_sha256=hashlib.sha256(qemu_header().encode()).hexdigest(),
                       expected_outcome_observed=stop == expected_stop)
+    if refusals is not None:
+        report["qemu_refusals"] = refusals
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
         handle.write("\n")

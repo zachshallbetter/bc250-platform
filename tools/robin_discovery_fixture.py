@@ -49,6 +49,10 @@ def synthetic_discovery(buffer_size):
     return (header + body).ljust(buffer_size, b"\0")
 
 
+def corrupt_checksum(buffer):
+    return buffer[:8] + bytes([buffer[8] ^ 1]) + buffer[9:]
+
+
 def validate_discovery(buf):
     """Check the signatures, bounds and sums for the fixture's one-table format."""
     if len(buf) < TABLE_OFFSET:
@@ -162,7 +166,7 @@ def run(scenario):
     start = int(evidence["discovery"]["inferred_vram_relative_offset_for_captured_8192_mib"], 16)
     buffer = synthetic_discovery(read_size)
     if scenario == "bad-checksum":
-        buffer = buffer[:8] + bytes([buffer[8] ^ 1]) + buffer[9:]
+        buffer = corrupt_checksum(buffer)
     device = IndexedDiscovery({ready_offset: ready if scenario != "not-ready" else 0,
                                size_offset: size_mib}, start, buffer)
 

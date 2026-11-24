@@ -1,0 +1,3 @@
+robin-pci-stub: refused indexed read 0x1fffefffc
+robin-pci-stub: refused indexed read 0x1ffff2800
+robin-pci-stub: refused BAR5 read 0x8

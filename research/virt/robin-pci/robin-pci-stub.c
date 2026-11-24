@@ -4,6 +4,7 @@
 #include "hw/core/qdev-properties.h"
 #include "hw/pci/pci_device.h"
 #include "qemu/bswap.h"
+#include "qemu/log.h"
 #include "qemu/module.h"
 #include "qemu/units.h"
 #include "system/memory.h"
@@ -13,6 +14,7 @@ typedef struct RobinPciStub {
     PCIDevice parent_obj;
     MemoryRegion bars[4];
     bool discovery;
+    bool bad_checksum;
     bool index_valid;
     bool index_hi_valid;
     uint32_t index;
@@ -64,9 +66,20 @@ static MemTxResult robin_discovery_read(void *opaque, hwaddr addr,
             if (pos >= ROBIN_DISCOVERY_START &&
                 pos - ROBIN_DISCOVERY_START <= sizeof(robin_discovery) - 4) {
                 *value = ldl_le_p(robin_discovery + pos - ROBIN_DISCOVERY_START);
+                if (stub->bad_checksum && pos == ROBIN_DISCOVERY_START + 8) {
+                    *value ^= 1;
+                }
                 return MEMTX_OK;
             }
+            qemu_log_mask(LOG_GUEST_ERROR,
+                          "robin-pci-stub: refused indexed read 0x%" PRIx64 "\n",
+                          pos);
         }
+        break;
+    default:
+        qemu_log_mask(LOG_GUEST_ERROR,
+                      "robin-pci-stub: refused BAR5 read 0x%" HWADDR_PRIx "\n",
+                      addr);
         break;
     }
     return robin_reject_read(opaque, addr, value, size, attrs);
@@ -139,6 +152,7 @@ static void robin_pci_realize(PCIDevice *dev, Error **errp)
 
 static const Property robin_pci_properties[] = {
     DEFINE_PROP_BOOL("discovery", RobinPciStub, discovery, false),
+    DEFINE_PROP_BOOL("discovery-bad-checksum", RobinPciStub, bad_checksum, false),
 };
 
 static void robin_pci_class_init(ObjectClass *klass, const void *data)
