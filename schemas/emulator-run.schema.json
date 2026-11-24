@@ -48,7 +48,7 @@
       "additionalProperties": false,
       "required": ["name", "title", "issue"],
       "properties": {
-        "name": {"enum": ["alpine_boot", "edu_device_trace", "robin_pci_boot", "robin_discovery_on", "robin_discovery_off"]},
+        "name": {"enum": ["alpine_boot", "edu_device_trace", "robin_pci_boot", "robin_discovery_on", "robin_discovery_off", "robin_discovery_bad_checksum", "robin_discovery_out_of_range"]},
         "title": {"type": "string", "minLength": 1},
         "issue": {"type": "string", "pattern": "^VIRT-[0-9]{3}$"}
       }
