@@ -79,4 +79,6 @@ python3 tools/robin_pci_reset.py --qemu /path/to/pinned/qemu-system-x86_64
 python3 -m unittest discover -s tests -p test_robin_pci_reset.py -v
 ```
 
+Archive replay requires a QEMU executable with the exact SHA-256 in the archived result. The source build instructions pin the source revision and model. A fresh build may produce a different executable digest, especially on another host, and the harness will stop before launch. The Python regression tests exercise latch sequencing and QMP responses with simulated inputs and can run without the archived executable.
+
 See the [ten follow-up goals](ROBIN-NEXT-GOALS.md) for the evidence required at each step.
