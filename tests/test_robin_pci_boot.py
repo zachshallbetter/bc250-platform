@@ -68,6 +68,8 @@ class RobinPciBootTests(unittest.TestCase):
             "off": ("discovery_readiness_unavailable", 0),
             "bad-checksum": ("discovery_checksum_rejected_driver_gated", 10240),
             "out-of-range": ("discovery_range_reads_rejected_driver_gated", 0),
+            "bad-ipds-checksum": ("discovery_ipds_checksum_rejected_driver_gated", 10240),
+            "bad-ipds-bounds": ("discovery_ipds_bounds_rejected_driver_gated", 10240),
         }
         for mode, (stop, size) in expected.items():
             with self.subTest(mode=mode):
@@ -100,6 +102,13 @@ class RobinPciBootTests(unittest.TestCase):
         self.assertEqual(boot.probe.evaluate(observed), "discovery_digest_mismatch")
         self.assertEqual(boot.probe.evaluate({**observed, "bytes_read": 4}), "discovery_size_mismatch")
         self.assertEqual(boot.probe.evaluate({**observed, "exit_code": 43}), "discovery_digest_mismatch")
+
+    def test_distinct_ipds_stops_require_the_matching_fault_digest(self):
+        for status, other_mode in ((47, "bad-ipds-bounds"), (48, "bad-ipds-checksum")):
+            with self.subTest(status=status):
+                report = json.loads((ARCHIVE / f"discovery-{other_mode}.json").read_text())
+                observed = {**report["guest"]["discovery"], "exit_code": status}
+                self.assertEqual(boot.probe.evaluate(observed), "discovery_digest_mismatch")
 
     def test_range_pass_needs_device_side_refusals_in_order(self):
         observed = boot.probe.parse_result("DISCOVERY_EXIT 45\n")

@@ -32,7 +32,7 @@ A zero exit code means the selected scenario reached its expected stop, includin
 
 ## QEMU guest test
 
-**Hypothesis.** On the pinned Alpine guest with AMDGPU disabled, a fixed userspace probe can retrieve the Python fixture's full 10 KiB over the PCI stub's opt-in indexed BAR5 path. Disabling the window should stop at readiness. Flipping one checksum bit should yield a guest checksum rejection. Indexed reads outside the synthetic buffer and direct reads of an unsupported BAR5 offset should be refused by the modeled device.
+**Hypothesis.** On the pinned Alpine guest with AMDGPU disabled, a fixed userspace probe can retrieve the Python fixture's full 10 KiB over the PCI stub's opt-in indexed BAR5 path. Disabling the window should stop at readiness. Corrupting the outer checksum, the IP discovery structure (IPDS) checksum, or the IPDS table bounds should produce distinct rejections. Indexed reads outside the synthetic buffer and direct reads of an unsupported BAR5 offset should be refused by the modeled device.
 
 The [stub build](ROBIN-PCI-STUB.md#reproduce) generates a C header from the Python fixture. The C device exposes two read-only inputs for readiness and memory size, two index latches, and read-only indexed data. Only aligned 32-bit accesses to these registers are modeled. Other operations and out-of-range data requests return a memory transaction error. The index latches clear on reset. The default enumeration profile leaves the whole window disabled.
 
@@ -44,11 +44,15 @@ The [fixed guest probe](robin-pci/discovery-probe.s) is assembled locally and de
 | `--discovery off` | `discovery_readiness_unavailable`, probe exit 40 | 0 |
 | `--discovery bad-checksum` | `discovery_checksum_rejected_driver_gated`, probe exit 43 with the expected changed digest | 10,240 |
 | `--discovery out-of-range` | `discovery_range_reads_rejected_driver_gated`, probe exit 45 with three corroborating QEMU refusal records | 0 |
+| `--discovery bad-ipds-checksum` | `discovery_ipds_checksum_rejected_driver_gated`, probe exit 47 | 10,240 |
+| `--discovery bad-ipds-bounds` | `discovery_ipds_bounds_rejected_driver_gated`, probe exit 48 | 10,240 |
+
+For the IPDS cases, the header generator preserves the table body and recomputes the outer checksum. The checksum case alters the stored IPDS checksum. The bounds case moves the directory offset to the last word of the generated buffer while retaining the original table length. The guest verifies the outer header and checksum first, then bounds the IPDS extent before dereferencing it. It checks the inner checksum, signature, version and declared length on the valid path. The host compares the reported SHA-256 with the exact fault-specific buffer. [IPDS checksum report](robin-pci/discovery-bad-ipds-checksum.json) · [IPDS bounds report](robin-pci/discovery-bad-ipds-bounds.json)
 
 [Enabled report](robin-pci/discovery-on.json) · [Enabled serial inventory](robin-pci/discovery-on.txt) · [Disabled report](robin-pci/discovery-off.json) · [Disabled serial inventory](robin-pci/discovery-off.txt)
 
 The range probe first checks a valid indexed read, then checks the aligned word immediately before the buffer, the word at its exclusive end, and direct BAR5 byte offset `0x8`. The three refused reads returned all ones in this guest. The host requires the modeled device's three refusal records in order, so the guest values alone cannot pass the experiment. [Range report](robin-pci/discovery-out-of-range.json) · [QEMU refusals](robin-pci/discovery-out-of-range-qemu.txt) · [Checksum report](robin-pci/discovery-bad-checksum.json)
 
-Use the launcher from the build instructions with any `--discovery` case above and fresh log and report paths. All four cases need `llvm-mc`, `llvm-objcopy`, and `llvm-readelf`. A zero launcher exit means the selected case reached its expected stop. The archives pin the guest probe source and binary, QEMU binary, fixture header, guest inputs, and marked guest transcripts by SHA-256.
+Use the launcher from the build instructions with any `--discovery` case above and fresh log and report paths. These cases need `llvm-mc`, `llvm-objcopy`, and `llvm-readelf`. A zero launcher exit means the selected case reached its expected stop. The archives pin the guest probe source and binary, QEMU binary, fixture header, guest inputs, and marked guest transcripts by SHA-256.
 
 **Gate.** This is a userspace read of an original synthetic payload. G3.3 and M5 remain gated. The experiment leaves kernel binding, production device access, vendor payloads, firmware startup, and real hardware behavior outside its scope.

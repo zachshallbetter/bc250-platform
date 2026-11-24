@@ -7,6 +7,7 @@
 #include "qemu/log.h"
 #include "qemu/module.h"
 #include "qemu/units.h"
+#include "qapi/error.h"
 #include "system/memory.h"
 #include "robin-discovery-data.h"
 
@@ -15,6 +16,8 @@ typedef struct RobinPciStub {
     MemoryRegion bars[4];
     bool discovery;
     bool bad_checksum;
+    bool bad_ipds_checksum;
+    bool bad_ipds_bounds;
     bool index_valid;
     bool index_hi_valid;
     uint32_t index;
@@ -46,6 +49,30 @@ static const MemoryRegionOps robin_bar_ops = {
     },
 };
 
+static uint32_t robin_discovery_word(RobinPciStub *stub, uint32_t offset)
+{
+    uint32_t value = ldl_le_p(robin_discovery + offset);
+    const RobinDiscoveryPatch *patches = NULL;
+    size_t count = 0;
+
+    if (stub->bad_checksum && offset == 8) {
+        return value ^ 1;
+    }
+    if (stub->bad_ipds_checksum) {
+        patches = robin_ipds_bad_checksum;
+        count = ARRAY_SIZE(robin_ipds_bad_checksum);
+    } else if (stub->bad_ipds_bounds) {
+        patches = robin_ipds_bad_bounds;
+        count = ARRAY_SIZE(robin_ipds_bad_bounds);
+    }
+    for (size_t i = 0; i < count; i++) {
+        if (patches[i].offset == offset) {
+            return value ^ patches[i].mask;
+        }
+    }
+    return value;
+}
+
 static MemTxResult robin_discovery_read(void *opaque, hwaddr addr,
                                        uint64_t *value, unsigned size,
                                        MemTxAttrs attrs)
@@ -65,10 +92,7 @@ static MemTxResult robin_discovery_read(void *opaque, hwaddr addr,
             pos = ((uint64_t)stub->index_hi << 31) | stub->index;
             if (pos >= ROBIN_DISCOVERY_START &&
                 pos - ROBIN_DISCOVERY_START <= sizeof(robin_discovery) - 4) {
-                *value = ldl_le_p(robin_discovery + pos - ROBIN_DISCOVERY_START);
-                if (stub->bad_checksum && pos == ROBIN_DISCOVERY_START + 8) {
-                    *value ^= 1;
-                }
+                *value = robin_discovery_word(stub, pos - ROBIN_DISCOVERY_START);
                 return MEMTX_OK;
             }
             qemu_log_mask(LOG_GUEST_ERROR,
@@ -141,6 +165,13 @@ static void robin_pci_realize(PCIDevice *dev, Error **errp)
         PCI_BASE_ADDRESS_SPACE_MEMORY,
     };
 
+    unsigned faults = stub->bad_checksum + stub->bad_ipds_checksum +
+                      stub->bad_ipds_bounds;
+    if (faults > 1 || (faults && !stub->discovery)) {
+        error_setg(errp, "select at most one fault with discovery enabled");
+        return;
+    }
+
     for (size_t i = 0; i < ARRAY_SIZE(bars); i++) {
         const MemoryRegionOps *ops = stub->discovery && bars[i].index == 5 ?
                                      &robin_discovery_ops : &robin_bar_ops;
@@ -153,6 +184,8 @@ static void robin_pci_realize(PCIDevice *dev, Error **errp)
 static const Property robin_pci_properties[] = {
     DEFINE_PROP_BOOL("discovery", RobinPciStub, discovery, false),
     DEFINE_PROP_BOOL("discovery-bad-checksum", RobinPciStub, bad_checksum, false),
+    DEFINE_PROP_BOOL("discovery-bad-ipds-checksum", RobinPciStub, bad_ipds_checksum, false),
+    DEFINE_PROP_BOOL("discovery-bad-ipds-bounds", RobinPciStub, bad_ipds_bounds, false),
 };
 
 static void robin_pci_class_init(ObjectClass *klass, const void *data)
