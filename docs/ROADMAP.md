@@ -32,7 +32,7 @@ Never advance to unattended destabilizing tests without demonstrated independent
 
 **Cross-track dependencies:** CAP underpins SDK capability reporting and firmware risk decisions; SDK correctness and instrumentation underpin GPU/COMP/MEDIA2; MEDIA2 complements but does not replace VCN. Existing M0–M2 recovery/safety gates precede destabilizing experiments. The CONSOLE track may consume verified SDK capabilities but must not block routine platform releases.
 
-The canonical engineering tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](../../issues). The exact roadmap is contingent on the received board and independent hardware measurements.
+The canonical engineering tasks are tracked in [backlog](../backlog/issues.json) and [GitHub issues](https://github.com/zachshallbetter/bc250-platform/issues). The exact roadmap is contingent on the received board and independent hardware measurements.
 
 
 ## Review refinement (2026-11-21)

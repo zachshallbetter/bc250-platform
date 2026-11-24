@@ -6,3 +6,5 @@ __pycache__/
 artifacts/
 crash-dumps/
 firmware-dumps/
+
+.venv/
