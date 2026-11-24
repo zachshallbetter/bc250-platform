@@ -78,7 +78,8 @@ ROBIN_PASS = "robin_enumerated_driver_gated"
 DISCOVERY_LIMITATION = ("The discovery table behind BAR5 is the project's synthetic fixture, not a BC-250 table; "
                         "a successful read shows the transport and checks work, not that AMDGPU would bind.")
 # Robin experiments and the stub's discovery mode for each (None: enumeration only).
-ROBIN_EXPERIMENTS = {"robin_pci_boot": None, "robin_discovery_on": "on", "robin_discovery_off": "off"}
+ROBIN_EXPERIMENTS = {"robin_pci_boot": None, "robin_discovery_on": "on", "robin_discovery_off": "off",
+                     "robin_discovery_bad_checksum": "bad-checksum", "robin_discovery_out_of_range": "out-of-range"}
 EXPERIMENTS = {
     "alpine_boot": {
         "title": "Boot generic Linux guest",
@@ -106,6 +107,18 @@ EXPERIMENTS = {
         "title": "Robin stub: discovery off",
         "description": "Same guest probe with the discovery window off; the probe must report readiness unavailable "
                        "rather than a table. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
+    },
+    "robin_discovery_bad_checksum": {
+        "title": "Robin stub: bad checksum",
+        "description": "Discovery window on with a corrupted table checksum; the guest probe must reject the table, and "
+                       "the host checks the 10 KiB it read equals the corrupted fixture. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
+    },
+    "robin_discovery_out_of_range": {
+        "title": "Robin stub: out-of-range reads",
+        "description": "Discovery window on; the guest probe also tries three reads outside the table and BAR5. The probe "
+                       "must report them rejected and QEMU must log exactly those three refusals. AMDGPU stays disabled.",
         "issue": "VIRT-007", "needs_probe_builder": True,
     },
 }
@@ -475,6 +488,14 @@ class QemuLab:
                 raise ValueError(f"{path.name} from the image does not match its pin in tools/robin_pci_boot.py")
         return kernel, initrd
 
+    def _expected_table_sha(self, mode: str) -> str | None:
+        """SHA-256 of the table the guest should read in ``mode`` (the corrupted fixture for bad-checksum)."""
+        probe = self.robin.probe
+        if mode not in ("on", "bad-checksum"):
+            return None
+        table = probe.synthetic_discovery(probe.SIZE)
+        return hashlib.sha256(probe.corrupt_checksum(table) if mode == "bad-checksum" else table).hexdigest()
+
     def _robin_boot(self, run: _Run, tmp: Path, log: Path, result: dict) -> tuple:
         """Run a VIRT-007 Robin boot on the patched build, with the stub's discovery mode for the experiment,
         through tools/robin_pci_boot.py's script, parsers and checks, and summarize it for the panel."""
@@ -488,10 +509,15 @@ class QemuLab:
             probe_dir = tmp / "probe"
             probe_dir.mkdir()
             probe_sha = probe.build_probe(probe_dir)
-            qemu_device += f",discovery={mode}"
+            # Same device and guest flags as tools/robin_pci_boot.py uses for each --discovery mode.
+            qemu_device += ",discovery=off" if mode == "off" else ",discovery=on"
+            if mode == "bad-checksum":
+                qemu_device += ",discovery-bad-checksum=on"
             drive_args = ["-drive", f"file=fat:ro:{probe_dir},if=none,id=probe,format=raw",
                           "-device", "virtio-blk-pci,drive=probe"]
-            script += "; " + probe.guest_script(robin.DRIVER_GUARDS)
+            if mode == "out-of-range":
+                drive_args += ["-d", "guest_errors"]
+            script += "; " + probe.guest_script(robin.DRIVER_GUARDS, range_checks=mode == "out-of-range")
             marker, parse = probe.END, robin.parse_guest_discovery
         session = self._session(run, script=script, end=marker, parse=parse)
         outcome, _ = self.smoke.run(self.robin_qemu, self.image, RUN_TIMEOUT_SECONDS, log, session=session,
@@ -500,11 +526,13 @@ class QemuLab:
         profile = json.loads(robin.EVIDENCE.read_text(encoding="utf-8"))["pci_capture"]
         guest = outcome["inventory"]
         stop = robin.boundary_stop(guest, outcome["failure"], profile)
-        expected_stop = ROBIN_PASS
+        expected_stop, refusals = ROBIN_PASS, None
         if mode:
             expected_stop = robin.probe.EXPECTED_STOPS[mode]
+            if mode == "out-of-range":
+                refusals = robin.probe.range_refusals(log.read_text(encoding="utf-8", errors="replace"))
             if stop == ROBIN_PASS:
-                stop = robin.probe.evaluate(guest.get("discovery"))
+                stop = robin.probe.evaluate(guest.get("discovery"), refusals)
         expected = {bar["index"]: bar for bar in profile["bars"]}
         bars = []
         for index, (start, end, flags) in enumerate((guest or {}).get("resources") or []):
@@ -527,9 +555,9 @@ class QemuLab:
             "stop": stop, "expected_stop": expected_stop, "device": device, "discovery_mode": mode,
             "discovery": None if not mode else {
                 "guest_result": (guest or {}).get("discovery"), "probe_sha256": probe_sha,
-                "expected_bytes": robin.probe.SIZE,
-                "expected_sha256": hashlib.sha256(robin.probe.synthetic_discovery(robin.probe.SIZE)).hexdigest()
-                if mode == "on" else None},
+                "expected_bytes": robin.probe.SIZE, "expected_sha256": self._expected_table_sha(mode),
+                "qemu_refusals": refusals, "expected_refusals": list(robin.probe.RANGE_REFUSALS)
+                if mode == "out-of-range" else None},
             "expected_identity": {"vendor_device": "1002:13fe", "subsystem": profile["subsystem"],
                                   "revision": profile["revision_id"], "class": profile["class"]},
             "bars": bars, "driver_guards": list(robin.DRIVER_GUARDS),

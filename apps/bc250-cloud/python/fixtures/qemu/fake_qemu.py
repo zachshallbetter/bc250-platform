@@ -6,7 +6,7 @@ FAKE_QEMU_MODE selects the behavior: "ok" (default), "hang" (never shows a login
 FAKE_QEMU_VERSION overrides the reported version, FAKE_QEMU_ROBIN=1 lists the robin-pci-stub
 device for "-device help", and FAKE_QEMU_ROBIN_SERIAL names a recorded transcript to play back
 when the Robin enumeration script is typed; FAKE_QEMU_DISCOVERY_SERIAL does the same for
-the discovery probe script.
+the discovery probe script. FAKE_QEMU_STDERR names a file written to stderr before exit.
 """
 import json
 import os
@@ -55,4 +55,7 @@ else:
         "model name\t: QEMU Virtual CPU version 2.5+\nflags\t\t: fpu sse sse2\x1b[6n\n"
         "PCI 0000:00:00.0 0x8086 0x29c0 0x060000\nACPI DSDT\n@@BC250-SMOKE-END@@\nlocalhost:~# ")
 sys.stdin.readline()
+if os.environ.get("FAKE_QEMU_STDERR"):
+    with open(os.environ["FAKE_QEMU_STDERR"], encoding="utf-8") as handle:
+        sys.stderr.write(handle.read())
 raise SystemExit(3 if mode == "exit3" else 0)

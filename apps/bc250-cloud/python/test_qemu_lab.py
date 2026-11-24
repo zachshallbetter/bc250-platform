@@ -281,16 +281,18 @@ class RobinStubTests(unittest.TestCase):
         self.assertEqual(report["engine"]["version"], "QEMU emulator version 11.1.3")
         self.assertIn(qemu_lab.ROBIN_LIMITATION, report["limitations"])
 
-    def run_discovery(self, experiment, transcript):
+    def run_discovery(self, experiment, transcript, stderr=None):
         lab = self.lab()
-        for name in ("robin_discovery_on", "robin_discovery_off"):
+        for name in qemu_lab.ROBIN_EXPERIMENTS:
             lab.experiment_blocks.pop(name, None)  # CI runners may lack LLVM; the probe build is faked below
 
         def fake_probe(directory):
             (directory / "robinprobe").write_bytes(b"\x7fELF")
             return "0" * 64
 
-        with mock.patch.dict(os.environ, {"FAKE_QEMU_DISCOVERY_SERIAL": str(ROBIN_ARCHIVE / transcript)}), \
+        env = {"FAKE_QEMU_DISCOVERY_SERIAL": str(ROBIN_ARCHIVE / transcript),
+               "FAKE_QEMU_STDERR": str(ROBIN_ARCHIVE / stderr) if stderr else ""}
+        with mock.patch.dict(os.environ, env), \
                 mock.patch.object(lab.robin.probe, "build_probe", fake_probe):
             return lab, self.run_robin(lab, experiment)
 
@@ -321,6 +323,34 @@ class RobinStubTests(unittest.TestCase):
         self.assertEqual(run["state"], "failed")
         self.assertIn("robin boundary: discovery_readiness_unavailable (expected synthetic_discovery_read_driver_gated)",
                       run["failures"])
+
+    def test_bad_checksum_table_is_rejected_by_the_guest(self):
+        lab, run = self.run_discovery("robin_discovery_bad_checksum", "discovery-bad-checksum.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        robin = run["robin_pci"]
+        self.assertEqual(robin["stop"], "discovery_checksum_rejected_driver_gated")
+        self.assertEqual(robin["discovery"]["guest_result"]["exit_code"], 43)
+        self.assertEqual(robin["discovery"]["guest_result"]["sha256"], robin["discovery"]["expected_sha256"])
+        self.assertNotEqual(robin["discovery"]["expected_sha256"], lab._expected_table_sha("on"))
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-device") + 1], "robin-pci-stub,discovery=on,discovery-bad-checksum=on")
+
+    def test_out_of_range_reads_need_the_three_qemu_refusals(self):
+        _, run = self.run_discovery("robin_discovery_out_of_range", "discovery-out-of-range.txt",
+                                    stderr="discovery-out-of-range-qemu.txt")
+        self.assertEqual(run["state"], "passed", run["failures"])
+        discovery = run["robin_pci"]["discovery"]
+        self.assertEqual(run["robin_pci"]["stop"], "discovery_range_reads_rejected_driver_gated")
+        self.assertEqual(discovery["qemu_refusals"], discovery["expected_refusals"])
+        args = json.loads(self.argv.read_text())
+        self.assertEqual(args[args.index("-d") + 1], "guest_errors")
+
+    def test_out_of_range_without_qemu_refusals_fails(self):
+        _, run = self.run_discovery("robin_discovery_out_of_range", "discovery-out-of-range.txt")
+        self.assertEqual(run["state"], "failed")
+        self.assertEqual(run["robin_pci"]["discovery"]["qemu_refusals"], [])
+        self.assertIn("robin boundary: discovery_range_refusals_missing_or_unexpected "
+                      "(expected discovery_range_reads_rejected_driver_gated)", run["failures"])
 
     def test_control_transcript_without_the_stub_fails(self):
         with mock.patch.dict(os.environ, {"FAKE_QEMU_ROBIN_SERIAL": str(ROBIN_ARCHIVE / "control-serial.txt")}):
