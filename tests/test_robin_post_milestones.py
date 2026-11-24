@@ -43,6 +43,7 @@ class RobinPostMilestoneTests(unittest.TestCase):
         progress = next(row for row in self.rows if row["branch"] == "success")
         self.assertEqual(halt["reference"], "umc_key_marker")
         self.assertEqual(progress["reference"], "umc_key_marker")
+        self.assertEqual(Decimal(halt["elapsed_ms"]), Decimal("79.5"))
         self.assertLess(Decimal(halt["elapsed_ms"]), Decimal(progress["elapsed_ms"]))
 
     def test_mrs3_halt_has_no_general_timing_or_later_milestones(self):
@@ -53,10 +54,12 @@ class RobinPostMilestoneTests(unittest.TestCase):
 
     def test_timing_is_ordered_within_each_measured_branch(self):
         self.assertEqual(len(self.rows), 14)
-        for branch, reference in (("shared", "abl_start"), ("success", "umc_key_marker")):
+        for branch, reference, expected in (
+            ("shared", "abl_start", (0, 117, 118, 235, 412, 500, 523, 541, 632)),
+            ("success", "umc_key_marker", (357, 405, 3100)),
+        ):
             with self.subTest(branch=branch):
                 rows = [row for row in self.rows if row["branch"] == branch]
                 self.assertTrue(all(row["reference"] == reference for row in rows))
                 times = [Decimal(row["elapsed_ms"]) for row in rows]
-                self.assertEqual(times, sorted(set(times)))
-                self.assertGreaterEqual(times[0], 0)
+                self.assertEqual(times, list(expected))
