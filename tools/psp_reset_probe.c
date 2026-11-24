@@ -7,9 +7,12 @@
 #include <psp-cfg.h>
 #include <psp-ccd.h>
 #include <psp-core.h>
+#include <psp-iom.h>
+#include <psp-profile.h>
 
-enum { STEP_BUDGET = 4096 };
+enum { STEP_BUDGET = 4096, FLASH_BYTES = 16 * 1024 * 1024 };
 static unsigned instructions_reached;
+static unsigned flash_reads;
 static uint32_t first_pc;
 static uint32_t last_pc;
 static bool unassigned;
@@ -39,6 +42,12 @@ static void observe_instruction(PSPCORE core, PSPCORETP trace, uint32_t flags,
     last_pc = address;
 }
 
+static void observe_flash_read(SMNADDR address, const char *device, SMNADDR offset,
+                               size_t width, const void *value, uint32_t flags, void *user)
+{
+    flash_reads++;
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 3)
@@ -57,12 +66,22 @@ int main(int argc, char **argv)
     PSPCCD ccd = NULL;
     PSPCORE core = NULL;
     PSPCORETP trace = NULL;
+    PSPIOM io = NULL;
+    PSPIOMTP flash_trace = NULL;
     status = PSPEmuCcdCreate(&ccd, 0, 0, &config);
     if (!status)
         status = PSPEmuCcdQueryCore(ccd, &core);
     if (!status)
         status = PSPEmuCoreTraceRegister(core, 0, UINT32_MAX, PSPEMU_CORE_TRACE_F_EXEC,
                                          ARMASID_ANY, observe_instruction, NULL, &trace);
+    if (!status)
+        status = PSPEmuCcdQueryIoMgr(ccd, &io);
+    if (!status) {
+        SMNADDR start = config.pPspProfile->SmnAddrFlashStart;
+        status = PSPEmuIoMgrSmnTraceRegister(io, start, start + FLASH_BYTES - 1, 0,
+                                           PSPEMU_IOM_TRACE_F_READ | PSPEMU_IOM_TRACE_F_AFTER,
+                                           observe_flash_read, NULL, &flash_trace);
+    }
     printf("BC250 core_setup_status=%d\n", status);
     if (!status) {
         unsigned steps = 0;
@@ -97,10 +116,13 @@ int main(int argc, char **argv)
                stop, status, steps, instructions_reached);
         if (instructions_reached)
             printf("BC250 first_pc=%08" PRIx32 " last_reached_pc=%08" PRIx32 "\n", first_pc, last_pc);
+        printf("BC250 modeled_flash_reads=%u\n", flash_reads);
         if (unassigned)
             printf("BC250 io_origin=%u io_direction=%s io_address=%" PRIx64 " io_width=%zu\n",
                    io_origin, io_write ? "write" : "read", io_address, io_width);
     }
+    if (flash_trace)
+        PSPEmuIoMgrTpDeregister(flash_trace);
     if (trace)
         PSPEmuCoreTraceDeregister(trace);
     if (ccd)

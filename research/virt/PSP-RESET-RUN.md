@@ -20,6 +20,12 @@ The instruction hook is invoked before the instruction is completed. The final i
 
 The synthetic control used an original one-instruction ARM loop and an all-zero flash fixture of the same input sizes. It completed exactly 4,096 steps at the reset address, establishing the instruction budget and validating that the hook records execution. Each run also had a ten-second host timeout. Both firmware inputs were mounted read-only, with no network namespace access, proxy connection, debugger port, or physical device passthrough.
 
+## Flash-image control and register map
+
+The updated observer counted completed reads through PSPEmu's modeled SMN flash aperture without retaining the read data. Two runs each with the researcher SPI image and the pinned stock P3.00 SPI image produced identical checkpoint records. All four stopped at the same unassigned write and reported zero reads through the modeled aperture before the stop. The stock image SHA-256 was `07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c`. The updated executable SHA-256 was `f4746733dee8d9f5b3489ed2780d9dcca4c213c43f8c05e61259dc5b7ad8f1c0`. The synthetic loop still completed its 4,096 steps with zero modeled flash reads.
+
+The run establishes that changing these two SPI inputs does not move the first blocker in the current model. It leaves physical flash behavior and firmware authentication unverified. The pinned Zen 2 profile defines separate status, version and flash locations. A source search of the pinned PSPEmu model, Recon atlas and project research found no assignment for `0x03210000`. Keep the stop at that address until a Robin-specific source establishes the region and the effect of this write. [Pinned PSP profile](https://github.com/cachenetics/PSPEmu/blob/02ec67b95cec401104cec513e569e36da7bb2d48/profiles/amd-psp-zen-2.h) · [Pinned flash model](https://github.com/cachenetics/PSPEmu/blob/02ec67b95cec401104cec513e569e36da7bb2d48/psp-dev-flash.c) · [Recon atlas](https://github.com/cachenetics/recon/tree/803cde4a3f2ffa7e1471822e6a1321fc0d30549c/data/atlas/bc250)
+
 ## Inputs and build
 
 | Item | Pin |
@@ -28,7 +34,7 @@ The synthetic control used an original one-instruction ARM loop and an all-zero 
 | Core and disassembler | Unicorn `a92f86fa7a46c6f8e2c9c0ae254a425557ad1f6b`, Capstone `aed212b618bedbbd2b02ca7773a89e50e039ab0a`, PSP headers `6fce7ed412fe8678d1f7bea7ee3ae079bde056a7` |
 | Linked proxy library, unused in the run | `999c25377d2f04f6de790a1c016fed4688a29436`, shared object SHA-256 `f3f9e05c1ffa4d253df536f4d7a9c7fdd6d45e89585ab35082ccc635891a15b9` |
 | Runtime | GCC 14.2.0, CMake 4.4.5, bubblewrap 0.12.0, `zen2-standard` |
-| Observed executable SHA-256 | `45c325e4b1a3badf9bd1d026e8c4740d1b8807ec248f07e949975730b775c75a` |
+| First observed executable SHA-256 | `45c325e4b1a3badf9bd1d026e8c4740d1b8807ec248f07e949975730b775c75a` |
 | Boot ROM SHA-256 | `3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf` |
 | Researcher SPI image SHA-256 | `25081aa6427de5e596286abbba794d8a3792b6360a93fde8255b8a6432bff237` |
 
@@ -96,7 +102,7 @@ timeout 10 bwrap --unshare-all --die-with-parent --new-session --clearenv \
     --ro-bind "$work/build/PSPEmu" /pspemu --ro-bind "$work/deps/lib" /libraries \
     --setenv LD_LIBRARY_PATH /libraries \
     --ro-bind "$rom" /rom.bin --ro-bind "$spi" /spi.bin \
-    -- /pspemu /rom.bin /spi.bin 2>/dev/null | grep -E '^BC250 (configuration_status|core_setup_status|stop|first_pc|next_pc|io_origin)='
+    -- /pspemu /rom.bin /spi.bin 2>/dev/null | grep -E '^BC250 (configuration_status|core_setup_status|stop|first_pc|next_pc|modeled_flash_reads|io_origin)='
 ```
 
-The startup record should report core status 0, then `stop=unassigned_io`, `completed_steps=27`, and `instructions_reached=28`. The process exit code reflects whether the harness completed its measurement. The `stop` field is the firmware checkpoint result. Remove the disposable build afterwards.
+The startup record should report core status 0, then `stop=unassigned_io`, `completed_steps=27`, `instructions_reached=28`, and `modeled_flash_reads=0`. The process exit code reflects whether the harness completed its measurement. The `stop` field is the firmware checkpoint result. Remove the disposable build afterwards.
