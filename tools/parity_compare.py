@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 from jsonschema import Draft202012Validator
@@ -27,6 +28,8 @@ SCHEMAS = {name: ROOT / "schemas" / f"parity-{name}.schema.json" for name in ("c
 COMMUNITY_EVIDENCE = ROOT / "research" / "virt" / "robin-acquisition-evidence.json"
 GUARDS = ("nomodeset", "module_blacklist=amdgpu", "initcall_blacklist=amdgpu_init")
 ROBIN = ("0x1002", "0x13fe")
+ENUMERATION_PROFILE = "q35-robin-pci-enumeration-only"
+ENUMERATION_STOP = "robin_enumerated_driver_gated"
 # Linux struct resource flags (include/linux/ioport.h).
 IORESOURCE_IO, IORESOURCE_MEM, IORESOURCE_PREFETCH, IORESOURCE_MEM_64 = 0x100, 0x200, 0x2000, 0x100000
 PHYSICAL_ORIGINS = ("board_capture", "synthetic_fixture")
@@ -35,7 +38,7 @@ NOT_PROMOTED = "This comparison promotes no fidelity gate; G2.6 and G3.6 need th
 
 
 class ParityError(ValueError):
-    """An input does not validate against its schema."""
+    """An input failed structural or source validation."""
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -90,23 +93,30 @@ def observe_robin_report(path: Path, contract: dict) -> dict:
     """Observation record for an archived VIRT-007 enumeration report (tools/robin_pci_boot.py)."""
     raw = Path(path).read_bytes()
     report = json.loads(raw)
+    expected = {"issue": "VIRT-007", "profile": ENUMERATION_PROFILE, "boot_failure": None,
+                "stop": ENUMERATION_STOP, "driver_binding": "gated", "physical_device_accessed": False}
+    for key, value in expected.items():
+        if key not in report or type(report[key]) is not type(value) or report[key] != value:
+            raise ParityError(f"VIRT-007 report requires {key}={value!r}, got {report.get(key, '<missing>')!r}")
+    if report.get("discovery", "off") != "off":
+        raise ParityError("VIRT-007 enumeration report requires discovery off")
     guest, qemu, inputs = report.get("guest") or {}, report.get("qemu") or {}, report.get("inputs") or {}
-    obs = {}
-    if guest:
-        targets = [p for p in guest.get("pci", []) if (p["vendor"], p["device"]) == ROBIN]
-        obs["gpu.function_count"] = len(targets)
-        if len(targets) == 1 and len(guest.get("robin_devices", [])) == 1:
-            pci, dev = targets[0], guest["robin_devices"][0]
-            obs.update({"gpu.vendor_device": "1002:13fe", "gpu.subsystem": dev["subsystem"],
-                        "gpu.revision": dev["revision"], "gpu.class": pci["class"].removeprefix("0x"),
-                        "gpu.driver": dev["driver"], "gpu.bdf": dev["bdf"]})
-            if len(guest.get("resources", [])) >= 6:
-                obs.update(bar_observations(guest["resources"]))
-        obs.update({"guest.amdgpu_module": guest.get("amdgpu_sysfs_module"), "guest.drm_nodes": guest.get("drm_nodes"),
-                    "guest.driver_guards_present": set(GUARDS).issubset(guest.get("cmdline", [])),
-                    "guest.kernel_release": guest.get("kernel"),
-                    "platform.other_pci_functions": sorted(f"{p['vendor']}:{p['device']}" for p in guest.get("pci", [])
-                                                          if (p["vendor"], p["device"]) != ROBIN)})
+    targets = [p for p in guest.get("pci", []) if (p["vendor"], p["device"]) == ROBIN]
+    devices = guest.get("robin_devices", [])
+    if len(targets) != 1 or len(devices) != 1 or targets[0]["bdf"] != devices[0]["bdf"]:
+        raise ParityError("VIRT-007 report lacks a single consistent Robin inventory")
+    pci, dev = targets[0], devices[0]
+    cmdline = guest.get("cmdline")
+    obs = {"gpu.function_count": len(targets), "gpu.vendor_device": ":".join(part[2:] for part in ROBIN),
+           "gpu.subsystem": dev["subsystem"], "gpu.revision": dev["revision"], "gpu.class": pci["class"].removeprefix("0x"),
+           "gpu.driver": dev["driver"], "gpu.bdf": dev["bdf"],
+           "guest.amdgpu_module": guest.get("amdgpu_sysfs_module"), "guest.drm_nodes": guest.get("drm_nodes"),
+           "guest.driver_guards_present": set(GUARDS).issubset(cmdline) if cmdline is not None else None,
+           "guest.kernel_release": guest.get("kernel"),
+           "platform.other_pci_functions": sorted(f"{p['vendor']}:{p['device']}" for p in guest["pci"]
+                                                 if (p["vendor"], p["device"]) != ROBIN)}
+    if len(guest.get("resources", [])) == 6:
+        obs.update(bar_observations(guest["resources"]))
     obs = {k: v for k, v in obs.items() if v is not None}
     record = {
         "schema_version": "0.1", "contract_id": contract["contract_id"],
@@ -114,13 +124,18 @@ def observe_robin_report(path: Path, contract: dict) -> dict:
         "provenance": {"source": str(Path(path).resolve().relative_to(ROOT)) if Path(path).resolve().is_relative_to(ROOT)
                        else Path(path).name, "source_sha256": sha256_bytes(raw),
                        "guest_image_sha256": inputs.get("image_sha256"), "kernel_sha256": inputs.get("kernel_sha256"),
-                       "initrd_sha256": inputs.get("initrd_sha256"), "kernel_args": guest.get("cmdline"),
+                       "initrd_sha256": inputs.get("initrd_sha256"), "kernel_args": cmdline,
                        "qemu_version": qemu.get("version"), "qemu_binary_sha256": qemu.get("binary_sha256"),
+                       "qemu_build_base": qemu.get("declared_build_base"), "qemu_machine": qemu.get("machine"),
+                       "qemu_accelerator": qemu.get("accelerator"), "qemu_network": qemu.get("network"),
                        "stub_source_sha256": qemu.get("stub_source_sha256"),
-                       "stub_discovery": report.get("discovery") or "off"},
+                       "stub_discovery": report.get("discovery", "off"), "qemu_stop": report["stop"]},
         "observations": obs,
     }
     validate(record, "observation")
+    problems = admissibility(record, contract)
+    if problems:
+        raise ParityError("VIRT-007 report is inadmissible: " + "; ".join(problems))
     return record
 
 
@@ -151,7 +166,7 @@ def observe_community_capture(contract: dict, path: Path = COMMUNITY_EVIDENCE) -
 
 
 def admissibility(record: dict, contract: dict) -> list:
-    """Reasons the record does not meet the reference profile; empty when admissible."""
+    """Reasons the record does not meet the profile or scenario."""
     profile, prov, problems = contract["reference_profile"], record["provenance"], []
     if record["contract_id"] != contract["contract_id"] or record["reference_profile_id"] != profile["id"]:
         problems.append("record names a different contract or reference profile")
@@ -162,27 +177,48 @@ def admissibility(record: dict, contract: dict) -> list:
             problems.append(f"{key} {'unknown' if prov.get(key) is None else 'differs from the profile'}")
     if prov.get("kernel_args") != guest["kernel_args"]:
         problems.append("kernel arguments " + ("unknown" if prov.get("kernel_args") is None else "differ from the profile"))
+    if record["origin"] in ("board_capture", "qemu_run"):
+        if not prov["source"].strip() or not prov.get("source_sha256"):
+            problems.append("source artifact reference or SHA-256 missing")
     if record["side"] == "physical":
         if record["origin"] not in PHYSICAL_ORIGINS:
             problems.append(f"origin {record['origin']} is not a project board capture")
-        if not prov.get("board_fingerprint"):
+        if not re.fullmatch(r"[A-Za-z0-9_-]{6,48}", prov.get("board_fingerprint") or ""):
             problems.append("no project board fingerprint")
         if prov.get("installed_bios_sha256") != profile["bios"]["image_sha256"]:
             problems.append("installed BIOS hash " + ("unknown" if prov.get("installed_bios_sha256") is None
                                                        else "differs from stock P3.00"))
+        if prov.get("bios_settings_state") != "stock_unchanged" or not prov.get("bios_settings_evidence_sha256"):
+            problems.append("unchanged stock BIOS settings require a reviewed settings artifact and its SHA-256")
         if prov.get("boot") != "cold":
             problems.append("boot is not recorded as cold")
     else:
         if record["origin"] not in VIRTUAL_ORIGINS:
             problems.append(f"origin {record['origin']} is not a virtual run")
-        if not str(prov.get("qemu_version", "")).startswith("QEMU emulator version 11.1.3"):
-            problems.append("QEMU build is not 11.1.3")
+        qemu = profile["qemu"]
+        version = f"QEMU emulator version {qemu['version']}"
+        if not re.fullmatch(re.escape(version) + r"(?: \([^()\r\n]+\))?", prov.get("qemu_version") or ""):
+            problems.append(f"QEMU build is not {qemu['version']}")
+        if not prov.get("qemu_binary_sha256"):
+            problems.append("QEMU binary hash missing")
+        for field in ("build_base", "machine", "accelerator", "network"):
+            if prov.get(f"qemu_{field}") != qemu[field]:
+                problems.append(f"QEMU {field} differs from the profile or is unknown")
         if not prov.get("stub_source_sha256"):
             problems.append("stub source hash missing")
+        if prov.get("qemu_stop") != ENUMERATION_STOP:
+            problems.append("QEMU successful enumeration boundary missing")
         if prov.get("stub_discovery") != "off":
             problems.append("stub discovery must be off for this scenario")
-    if record["observations"].get("gpu.driver") not in (None, "none"):
-        problems.append(f"driver {record['observations']['gpu.driver']} bound; the scenario requires AMDGPU disabled")
+    observations = record["observations"]
+    if observations.get("gpu.driver") not in (None, "none"):
+        problems.append(f"driver {observations['gpu.driver']} bound; the scenario requires AMDGPU disabled")
+    expected = {"gpu.function_count": 1, "gpu.vendor_device": ":".join(part[2:] for part in ROBIN),
+                "guest.amdgpu_module": "absent", "guest.drm_nodes": [], "guest.driver_guards_present": True,
+                "guest.kernel_release": guest["kernel_release"]}
+    for key, value in expected.items():
+        if key in observations and observations[key] != value:
+            problems.append(f"{key} contradicts the scenario (expected {value!r})")
     return problems
 
 

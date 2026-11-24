@@ -53,7 +53,31 @@
     {"if": {"properties": {"verdict": {"const": "match"}}}, "then": {"properties": {"differing": {"maxItems": 0}, "missing": {"maxItems": 0}}}},
     {"if": {"properties": {"verdict": {"const": "mismatch"}}}, "then": {"properties": {"differing": {"minItems": 1}}}},
     {"if": {"properties": {"verdict": {"const": "incomplete"}}}, "then": {"properties": {"differing": {"maxItems": 0}, "missing": {"minItems": 1}}}},
-    {"if": {"properties": {"verdict": {"not": {"const": "match"}}}}, "then": {"properties": {"counts_as_evidence": {"const": false}}}}
+    {
+      "if": {"properties": {"verdict": {"const": "inadmissible"}}},
+      "then": {
+        "properties": {"admissibility": {"anyOf": [
+          {"properties": {"physical": {"minItems": 1}}},
+          {"properties": {"virtual": {"minItems": 1}}}
+        ]}}
+      },
+      "else": {
+        "properties": {"admissibility": {"properties": {
+          "physical": {"maxItems": 0},
+          "virtual": {"maxItems": 0}
+        }}}
+      }
+    },
+    {
+      "if": {"properties": {"counts_as_evidence": {"const": true}}},
+      "then": {"properties": {
+        "verdict": {"const": "match"},
+        "inputs": {"properties": {
+          "physical": {"properties": {"origin": {"const": "board_capture"}}},
+          "virtual": {"properties": {"origin": {"const": "qemu_run"}}}
+        }}
+      }}
+    }
   ],
   "$defs": {
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},

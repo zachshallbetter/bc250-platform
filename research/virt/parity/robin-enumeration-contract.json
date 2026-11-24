@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1",
   "contract_id": "robin-pci-enumeration-driver-gated",
-  "contract_version": "0.1.0",
+  "contract_version": "0.2.0",
   "issue": "VIRT-013",
   "summary": "Boot the stock reference configuration to a serial shell with AMDGPU disabled, inventory the Robin PCI function and confirm no driver binds. The same scenario runs on a commissioned BC-250 and on the virtual platform, and the two observation records are compared field by field.",
   "reference_profile": {
@@ -19,16 +19,27 @@
       "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
       "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
       "kernel_args": ["console=ttyS0,115200", "modules=loop,squashfs,sd-mod,usb-storage", "quiet", "nomodeset", "module_blacklist=amdgpu", "initcall_blacklist=amdgpu_init"],
+      "kernel_release": "6.18.60-0-virt",
       "pinned_by": ["research/virt/qemu-baseline/generic-qemu-manifest.json", "tools/robin_pci_boot.py"]
+    },
+    "qemu": {
+      "version": "11.1.3",
+      "build_base": "005c61c0ef6f6ae615283440b4bb7be51b2c6ddd",
+      "machine": "q35",
+      "accelerator": "tcg",
+      "network": "none"
     },
     "physical_requirements": [
       "origin board_capture from a commissioned board with a project board fingerprint (schemas/board-fingerprint.schema.json, PLAT-001)",
       "installed BIOS image SHA-256 equal to the stock P3.00 image above (read-only evidence, as G1.5 requires)",
+      "reviewed evidence that the active setup configuration is unchanged from stock, with the SHA-256 of the evidence artifact",
+      "source capture artifact reference and SHA-256",
       "guest image, kernel, initramfs and kernel arguments exactly as above",
       "cold boot; capture method and operator authorization recorded under LAB-003 and LAB-004"
     ],
     "virtual_requirements": [
       "origin qemu_run from QEMU 11.1.3 patched with research/virt/robin-pci/robin-pci-stub.c, q35 under TCG, discovery off",
+      "source report, QEMU binary and stub source SHA-256; successful enumeration with driver binding gated and networking disabled",
       "the same guest image, kernel, initramfs and kernel arguments"
     ]
   },
@@ -60,7 +71,7 @@
     {"id": "platform.acpi_tables", "rule": "not_compared", "required": false, "reason": "The virtual platform's ACPI tables come from QEMU's firmware, not the BC-250 BIOS."}
   ],
   "verdicts": {
-    "inadmissible": "Either record's provenance fails the reference profile. Checked first; no field comparison is reported as a result.",
+    "inadmissible": "Either record's provenance or observed scenario state fails the reference profile. Field diagnostics do not qualify as a paired result.",
     "mismatch": "Every input is admissible and at least one exact observation differs.",
     "incomplete": "No exact observation differs, but a required observation is missing on either side. Never a match.",
     "match": "Every required observation is present on both sides and every exact observation is equal."
