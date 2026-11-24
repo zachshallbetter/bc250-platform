@@ -1,0 +1,23 @@
+{
+  "issue": "VIRT-007",
+  "profile": "q35-robin-synthetic-index-reset",
+  "qemu_revision": "005c61c0ef6f6ae615283440b4bb7be51b2c6ddd",
+  "qemu_version": "QEMU emulator version 11.1.3 (v11.1.3-dirty)",
+  "qemu_binary_sha256": "a687f6f1799a5aee84592d05f95c3ac0aa8adfa3aea19114976f269323ad1140",
+  "stub_source_sha256": "1db0f0ae6b5018f5d0ac1a0d47b0c72651f78b6e8b8166d626d3803df9572022",
+  "virtual_cpus": "stopped",
+  "driver_binding": "gated",
+  "physical_device_accessed": false,
+  "observations": {
+    "ready_before_reset": 2147483648,
+    "unlatched_at_start": 4294967295,
+    "both_latches_before_reset": 673256455,
+    "ready_after_low_test_reset": 2147483648,
+    "only_low_after_reset": 4294967295,
+    "both_latches_after_low_test_reset": 673256455,
+    "ready_after_high_test_reset": 2147483648,
+    "only_high_after_reset": 4294967295,
+    "both_latches_after_high_test_reset": 673256455
+  },
+  "stop": "synthetic_index_reset_verified_driver_gated"
+}
