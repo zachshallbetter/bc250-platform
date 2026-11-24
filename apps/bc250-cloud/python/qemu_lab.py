@@ -32,6 +32,8 @@ import sys
 import tempfile
 import threading
 import time
+from collections import deque
+from datetime import datetime, timezone
 from pathlib import Path
 
 ENV_ENABLED, ENV_IMAGE, ENV_BINARY = "BC250_QEMU_ENABLED", "BC250_QEMU_IMAGE", "BC250_QEMU_BINARY"
@@ -56,6 +58,7 @@ LABEL = "Generic QEMU q35 guest under TCG. NOT BC-250 hardware, NOT an AMD Robin
 RUN_TIMEOUT_SECONDS = 180
 MAX_CONSOLE_BYTES = 256 * 1024
 MAX_CHUNK_BYTES = 64 * 1024
+FINISHED_RUNS_KEPT = 20  # finished-run reports kept in memory for the workspace history; never persisted
 EVIDENCE = {"origin": "derived_analysis", "verification": "unverified",
             "availability": "not_assessed", "risk_level": "L0"}
 # Emulator-run report (schemas/emulator-run.schema.json): kept apart from the MODEL_ONLY simulation
@@ -192,6 +195,7 @@ class QemuLab:
         self._run: _Run | None = None
         self._next_id = 1
         self._thread: threading.Thread | None = None
+        self._finished: deque = deque(maxlen=FINISHED_RUNS_KEPT)
         self.smoke = self.spike = self.trace = self.robin = None
         self.robin_qemu = self.robin_qemu_version = None
         self.image = self.qemu = None
@@ -539,3 +543,14 @@ class QemuLab:
             state = "error"
         with run.lock:
             run.result, run.state = result, state
+        report = self.report()
+        with self._lock:
+            self._finished.append({
+                "id": run.id, "experiment": run.experiment, "state": state, "passed": result.get("passed") is True,
+                "duration_seconds": result.get("duration_seconds"), "failures": list(result.get("failures") or []),
+                "finished_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "report": report})
+
+    def finished_runs(self) -> list:
+        """Finished runs of this process, newest first, each with its emulator-run report."""
+        with self._lock:
+            return list(reversed(self._finished))

@@ -34,6 +34,9 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `GET /v1/smu/messages/{interface}/{message_id}` | Public read | One message with argument/response shape, claims and linked disagreements |
 | `GET /v1/smu/disagreements` | Public read | Every recorded source disagreement with all positions |
 | `GET /v1/fidelity` | Public read | Virtual Robin fidelity gates (VIRT-010): levels L1–L4, gates with pinned evidence links, reporting categories, go/no-go milestones and the recorded negative experiments, from a bundled copy of `research/virt/fidelity-gates.json`; no 1:1, cycle-accurate or hardware-fidelity claim |
+| `GET /v1/runs` | Public read | Run history of this server process: the last 50 simulations and BIOS setting evaluations, newest first, with summaries. In memory only, shared by every client and cleared on restart (`persisted: false`). Finished QEMU lab runs and their reports are added only for loopback clients of an enabled lab |
+| `GET /v1/runs/{id}` | Public read | One recorded run: its request and full MODEL_ONLY result; 404 once it has left the history |
+| `GET /v1/history` | Public read | Bundled project history (`data/history.json`, [schema](../schemas/workbench-history.schema.json)): fidelity-gate revisions from git, committed run and evidence records with hashes and commits, board commissioning stages and unresolved conflicts, and ticket state from GitHub. Ticket titles come from the private repository, so they are returned only to loopback clients |
 | `GET /v1/qemu` | Public read | Local QEMU lab status. On the public deployment: `enabled: false` and the reason ("not available in this deployment") |
 | `GET /v1/qemu/run?since={offset}` | Local only, loopback clients | Current run: serial console from an offset, boot stages, guest inventory, edu trace. Returns 503 when the lab is off and 403 for non-loopback clients when enabled |
 | `POST /v1/qemu/runs` | Local only, loopback clients | Start one allowlisted experiment (`alpine_boot`, `edu_device_trace`, `robin_pci_boot`); 409 while one runs, 503 when off |
@@ -41,6 +44,15 @@ The Python runtime is deliberately isolated under `apps/bc250-cloud/python/`, an
 | `POST /v1/firmware/{label}/settings` | Public write to ephemeral computation | Apply up to 64 setup changes to a copy of the image's NVRAM under the menu's own rules; nothing persisted |
 
 The API has **no authentication or persistent database**. It is safe only because all effects remain bounded and synthetic: there are no physical-device adapters, firmware operations, shell execution, uploads or job schedulers. It is not a general-purpose privileged agent or a production-quality public API; introduce rate limiting and proper auth before larger workloads or user-specific records. Public requests can still consume resources.
+
+### Workspace pages and history
+
+Each workspace in the left rail is its own page (`#/experiment`, `#/hardware`, `#/console`, `#/evidence`, `#/firmware`, `#/qemu`, `#/fidelity`), and the two environment entries open `#/board` and `#/profiles`. Every page opens with its current state from the live API and lists its history:
+
+- **Session runs:** simulations, BIOS setting evaluations and finished QEMU lab runs from `GET /v1/runs`. They show which server process answered them and are lost on restart; nothing is persisted.
+- **Project history:** `GET /v1/history`, exported by `tools/export_workbench_history.py` from a full clone with an authenticated `gh` (it reads git history and GitHub issue state; the backlog file's own status field is not maintained). Regenerate it after changing the fidelity-gate record, a run record or ticket state; the sidebar shows the commit it was exported from. `tests/test_workbench_history.py` checks it against its schema and the repository.
+- **Physical board:** gates and milestones waiting on the board (live from the gate record), the `docs/HARDWARE-CHECK.md` commissioning stages and the unresolved hardware conflicts. Nothing on it is a board observation.
+- **Firmware profiles:** the loaded exports with source hashes, decode checks and modifications, linking into BIOS setup.
 
 ### Test procedures
 
