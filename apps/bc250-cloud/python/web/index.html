@@ -17,10 +17,10 @@
 .qlist{list-style:none;margin:8px 0 0;padding:0;font-family:var(--mono);font-size:12px;line-height:1.8}.qlist .on{color:var(--hi)}.qlist .off{color:var(--muted)}
 .qtable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin-top:8px}.qtable td,.qtable th{border-bottom:1px solid var(--edge);padding:4px 6px;text-align:left}
 .page{display:none}.page.on{display:block}
-.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:900px){.cols2{grid-template-columns:1fr}}
-.runlist{max-height:360px;overflow:auto}.runrow{display:grid;grid-template-columns:44px 132px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #252b35;background:transparent;color:var(--ink);text-align:left;padding:9px 4px;font-size:12px}.runrow:hover,.runrow.on{background:#1b2623}.runrow time,.runrow .rid{font:11px var(--mono);color:var(--muted)}.runrow small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.runlist{max-height:360px;overflow:auto}.runrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #252b35;background:transparent;color:var(--ink);text-align:left;padding:9px 4px;font-size:12px}.runrow:hover,.runrow.on{background:#1b2623}.runrow time,.runrow .rid{font:11px var(--mono);color:var(--muted)}.runrow small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
 .mini{border:1px solid #36404d;background:#0d1117;color:#c4ccd6;border-radius:6px;padding:5px 8px;font:10px var(--mono)}
-.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:6px 12px;font-size:12px}.kv span{color:var(--muted);font:11px var(--mono)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px;font-size:12px;overflow-wrap:anywhere}.kv span{color:var(--muted);font:11px var(--mono)}
 .navbtn:not(.active):hover{background:#171c22}
 </style>
 </head>
@@ -157,7 +157,7 @@
      <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
     </div>
     <div style="margin-top:14px"><div class="label">EDU TEST-DEVICE TRACE</div><div id="qemuEdu" class="status">Run "Trace QEMU edu test device" to see the register trace.</div></div>
-    <div style="margin-top:14px"><div class="label">ROBIN PCI ENUMERATION STUB (VIRT-007)</div><div id="qemuRobin" class="status">Run "Boot with Robin PCI stub" to check the guest's view of the Robin PCI identity and BARs.</div></div>
+    <div style="margin-top:14px"><div class="label">ROBIN PCI STUB (VIRT-007)</div><div id="qemuRobin" class="status">Run "Boot with Robin PCI stub" to check the guest's view of the Robin PCI identity and BARs, or a discovery run to read the synthetic table through BAR5.</div></div>
    </div>
   </section>
   <section class="panel">
@@ -359,9 +359,10 @@ function qemuRender(view){
   $("qemuRobin").innerHTML=escapeHTML(rb.label)+"<br>"+(d?"Enumerated at "+escapeHTML(d.bdf)+" · 1002:13fe · subsystem "+escapeHTML(d.subsystem)+" · rev "+escapeHTML(d.revision)+" · driver "+escapeHTML(d.driver):"Robin function not found")+" (expected subsystem "+escapeHTML(e.subsystem)+", rev "+escapeHTML(e.revision)+", class "+escapeHTML(e.class)+")"
    +"<br>AMDGPU module "+escapeHTML(String(rb.amdgpu_module))+" · DRM nodes "+((rb.drm_nodes||[]).length||"none")+" · guards on kernel command line: "+(rb.guards_on_cmdline?"yes":'<span class="fail">no</span>')+" ("+escapeHTML(rb.driver_guards.join(" "))+")"
    +'<table class="qtable"><tr><th>BAR</th><th>expected</th><th>observed size</th><th>flags</th><th></th></tr>'+rb.bars.map(b=>"<tr><td>"+b.index+"</td><td>"+(b.expected_size_bytes?sz(b.expected_size_bytes)+" "+escapeHTML(b.expected_type||""):"none")+"</td><td>"+sz(b.size_bytes)+"</td><td>"+escapeHTML(b.flags)+'</td><td class="'+(b.ok?"pass":"fail")+'">'+(b.ok?"OK":"MISMATCH")+"</td></tr>").join("")+"</table>"
-   +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span></div>"}
+   +(rb.discovery_mode?(()=>{const g=rb.discovery.guest_result,x=rb.discovery;return '<div class="label" style="margin-top:12px">SYNTHETIC DISCOVERY WINDOW · '+escapeHTML(rb.discovery_mode.toUpperCase())+'</div><table class="qtable"><tr><th>guest probe exit</th><th>bytes read</th><th>table SHA-256</th><th>expected</th></tr><tr><td>'+(g?g.exit_code:"—")+"</td><td>"+(g?g.bytes_read+" / "+x.expected_bytes:"—")+'</td><td class="hint">'+escapeHTML(g&&g.sha256?g.sha256.slice(0,16)+"…":"none")+"</td><td>"+(x.expected_sha256?(g&&g.sha256===x.expected_sha256?'<span class="pass">matches the synthetic fixture</span>':'<span class="fail">'+escapeHTML(x.expected_sha256.slice(0,16))+"…</span>"):"no table (readiness unavailable)")+'</td></tr></table><div class="status">Guest probe '+escapeHTML(String(x.probe_sha256||"").slice(0,12))+"… reads BAR5 with AMDGPU disabled. The table is the project's synthetic fixture, not a BC-250 table.</div>"})():"")
+   +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span>"+(rb.stop===rb.expected_stop?"":" (expected "+escapeHTML(rb.expected_stop.replaceAll("_"," "))+")")+"</div>"}
  const done=r.state!=="running";
- $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+" · run "+r.id;
+ $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+(done&&!r.passed&&r.qemu_stderr_tail?' · QEMU: <span class="fail">'+escapeHTML(r.qemu_stderr_tail.trim().split("\n")[0].slice(0,240))+"</span>":"")+" · run "+r.id;
  document.querySelectorAll("#qemuButtons button").forEach(b=>b.disabled=!done||b.dataset.blocked==="1");
  if(done&&qemuTimer){clearInterval(qemuTimer);qemuTimer=null;refreshRuns()}
 }
@@ -482,7 +483,7 @@ function runLabel(r){
 }
 function runRows(list,target,onOpen,extra){
  const el=$(target);if(!el)return;
- el.innerHTML=list.length?list.map(r=>{const [title,sub,ok]=runLabel(r);return '<button class="runrow" data-run="'+r.id+'"><span class="rid">#'+r.id+"</span><time>"+fmtDate(r.at)+"</time><div>"+escapeHTML(title)+"<small>"+escapeHTML(sub)+'</small></div><span class="'+(ok?"pass":"fail")+'">'+(ok?"OK":"CHECK")+"</span></button>"}).join(""):'<div class="empty">Nothing recorded since this server process started ('+fmtDate(RUNLOG.started_at)+").</div>";
+ el.innerHTML=list.length?list.map(r=>{const [title,sub,ok]=runLabel(r);return '<button class="runrow" data-run="'+r.id+'"><span class="rid">#'+r.id+"</span><div>"+escapeHTML(title)+"<small>"+fmtDate(r.at)+" · "+escapeHTML(sub)+'</small></div><span class="'+(ok?"pass":"fail")+'">'+(ok?"OK":"CHECK")+"</span></button>"}).join(""):'<div class="empty">Nothing recorded since this server process started ('+fmtDate(RUNLOG.started_at)+").</div>";
  el.querySelectorAll("[data-run]").forEach(b=>b.addEventListener("click",()=>{el.querySelectorAll(".runrow").forEach(x=>x.classList.toggle("on",x===b));onOpen(Number(b.dataset.run))}));
 }
 async function runDetailHTML(id){
@@ -497,7 +498,7 @@ function qemuRunRows(){
  const el=$("qemuRuns");
  if(!RUNLOG.qemu_runs_visible){el.innerHTML='<div class="status">Lab runs are listed only on the machine serving the workbench while the lab is enabled.</div>';$("qemuRunDetail").innerHTML="";return}
  const list=RUNLOG.qemu_runs;
- el.innerHTML=list.length?list.map(r=>'<button class="runrow" data-qrun="'+r.id+'"><span class="rid">#'+r.id+"</span><time>"+fmtDate(r.finished_at)+"</time><div>"+escapeHTML(r.experiment)+"<small>"+(r.duration_seconds!=null?r.duration_seconds+" s":"")+(r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+'</small></div><span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span></button>").join(""):'<div class="empty">No lab run has finished in this server process.</div>';
+ el.innerHTML=list.length?list.map(r=>'<button class="runrow" data-qrun="'+r.id+'"><span class="rid">#'+r.id+"</span><div>"+escapeHTML(r.experiment)+"<small>"+fmtDate(r.finished_at)+(r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+'</small></div><span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span></button>").join(""):'<div class="empty">No lab run has finished in this server process.</div>';
  el.querySelectorAll("[data-qrun]").forEach(b=>b.addEventListener("click",()=>{el.querySelectorAll(".runrow").forEach(x=>x.classList.toggle("on",x===b));const r=list.find(x=>x.id===Number(b.dataset.qrun)),rep=r.report||{};
   $("qemuRunDetail").innerHTML='<div class="kv"><span>EXPERIMENT</span><div>'+escapeHTML(rep.experiment?rep.experiment.title+" ("+rep.experiment.issue+")":r.experiment)+"</div><span>ENGINE</span><div>"+escapeHTML(rep.engine?rep.engine.version:"—")+'</div><span>CONSOLE SHA-256</span><div class="hint break">'+escapeHTML(rep.console?rep.console.sha256:"—")+"</div><span>STAGES</span><div>"+(rep.stages||[]).map(s=>(s.reached?"● ":"○ ")+escapeHTML(s.label)).join("<br>")+"</div><span>GUEST PCI</span><div>"+((rep.inventory&&rep.inventory.pci)||[]).map(p=>escapeHTML(p.bdf+" "+p.vendor+":"+p.device)).join("<br>")+"</div><span>LIMITATIONS</span><div class=\"status\">"+(rep.limitations||[]).map(escapeHTML).join("<br>")+"</div></div>"}));
 }
