@@ -139,6 +139,7 @@ def main():
     guest_script, marker, parse = GUEST_SCRIPT, END, parse_guest
     expected_stop = "robin_enumerated_driver_gated"
     probe_sha256 = None
+    decode_record = args.discovery == "ipds-record"
     device = "robin-pci-stub"
     with (tempfile.TemporaryDirectory() if args.discovery else nullcontext()) as drive:
         drive_args = []
@@ -146,13 +147,14 @@ def main():
             device += ",discovery=off" if args.discovery == "off" else ",discovery=on"
             if args.discovery.startswith("bad-"):
                 device += f",discovery-{args.discovery}=on"
-            probe_sha256 = probe.build_probe(Path(drive))
+            probe_sha256 = probe.build_probe(Path(drive), decode_record=decode_record)
             drive_args = ["-drive", f"file=fat:ro:{drive},if=none,id=probe,format=raw",
                           "-device", "virtio-blk-pci,drive=probe"]
             range_checks = args.discovery == "out-of-range"
             if range_checks:
                 drive_args += ["-d", "guest_errors"]
-            guest_script += "; " + probe.guest_script(DRIVER_GUARDS, range_checks=range_checks)
+            guest_script += "; " + probe.guest_script(DRIVER_GUARDS, range_checks=range_checks,
+                                                      decode_record=decode_record)
             marker, parse = probe.END, parse_guest_discovery
             expected_stop = probe.EXPECTED_STOPS[args.discovery]
         session = qemu_smoke.SerialSession(script=guest_script, end=marker, parse=parse)
@@ -164,7 +166,7 @@ def main():
     serial = args.log.read_text(encoding="utf-8")
     refusals = probe.range_refusals(serial) if args.discovery == "out-of-range" else None
     if args.discovery and stop == "robin_enumerated_driver_gated":
-        stop = probe.evaluate(result["inventory"]["discovery"], refusals)
+        stop = probe.evaluate(result["inventory"]["discovery"], refusals, require_ip_record=decode_record)
     excerpt = inventory_serial(serial, marker)
     report = {
         "issue": "VIRT-007", "profile": "q35-robin-pci-enumeration-only",
@@ -188,6 +190,8 @@ def main():
                       expected_outcome_observed=stop == expected_stop)
     if refusals is not None:
         report["qemu_refusals"] = refusals
+    if decode_record:
+        report["guest_record_decoder_sha256"] = qemu_smoke.sha256_file(probe.RECORD_DECODER)
     with args.output.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2)
         handle.write("\n")
