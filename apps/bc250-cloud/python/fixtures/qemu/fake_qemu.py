@@ -2,7 +2,7 @@
 """Test double for qemu-system-x86_64: plays a fixed serial transcript. Runs nothing it reads.
 
 FAKE_QEMU_MODE selects the behavior: "ok" (default), "hang" (never shows a login prompt),
-"exit3" (exits with status 3 after poweroff). FAKE_QEMU_ARGV, if set, receives the argument list.
+"exit3" (exits with status 3 after poweroff), "interactive" (echoes typed lines until poweroff). FAKE_QEMU_ARGV, if set, receives the argument list.
 FAKE_QEMU_VERSION overrides the reported version, FAKE_QEMU_ROBIN=1 lists the robin-pci-stub
 device for "-device help", and FAKE_QEMU_ROBIN_SERIAL names a recorded transcript to play back
 when the Robin enumeration script is typed; FAKE_QEMU_DISCOVERY_SERIAL does the same for
@@ -39,6 +39,12 @@ if mode == "hang":
 say("Welcome to Alpine Linux 3.24\nKernel 6.0.0-fake on x86_64 (/dev/ttyS0)\n\nlocalhost login: ")
 sys.stdin.readline()
 say("root\nWelcome to Alpine!\n\nlocalhost:~# ")
+if mode == "interactive":  # echo typed lines like a shell until poweroff
+    while True:
+        line = sys.stdin.readline()
+        if not line or "poweroff" in line:
+            raise SystemExit(0)
+        say(line.strip("\x03\n") + "\nout: " + line.strip("\x03\n") + "\n\x1b[1;34mlocalhost:~# \x1b[m")
 script = sys.stdin.readline()
 if "ROBIN-DISCOVERY-END" in script:
     with open(os.environ["FAKE_QEMU_DISCOVERY_SERIAL"], encoding="utf-8") as handle:

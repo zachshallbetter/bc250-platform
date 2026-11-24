@@ -115,11 +115,26 @@ def parse_inventory(text):
     return out if complete else None
 
 
+def _type(proc, reply):
+    """Write ``reply`` to the guest's serial input, if there is any."""
+    if reply and proc.stdin:
+        try:
+            proc.stdin.write(reply.encode("ascii"))
+            proc.stdin.flush()
+        except BrokenPipeError:
+            pass  # QEMU exited before reading; the checks after the run report why
+
+
 def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extra_args=()):
-    """Boot, drive the session, and return (result dict, exit code). Always writes the serial log."""
+    """Boot, drive the session, and return (result dict, exit code). Always writes the serial log.
+
+    A session may also define ``tick()``, called about once a second and after every read; whatever text
+    it returns is typed into the guest. The workbench's interactive shell uses it to send typed input.
+    """
     command = qemu_command(qemu, image, extra_args=extra_args)
     started = clock()
     session = session or SerialSession()
+    tick = getattr(session, "tick", None)
     reason = None
     stderr = bytearray()
     stderr_truncated = False
@@ -147,13 +162,9 @@ def run(qemu, image, timeout, log_path, clock=time.monotonic, session=None, extr
                         stderr.extend(chunk[:available])
                         stderr_truncated |= len(chunk) > available
                         continue
-                    reply = session.feed(chunk.decode("utf-8", "replace"))
-                    if reply and proc.stdin:
-                        try:
-                            proc.stdin.write(reply.encode("ascii"))
-                            proc.stdin.flush()
-                        except BrokenPipeError:
-                            pass  # QEMU exited before reading; the checks below report why
+                    _type(proc, session.feed(chunk.decode("utf-8", "replace")))
+                if tick:
+                    _type(proc, tick())
                 if proc.poll() is not None and not selector.get_map():
                     break
         finally:

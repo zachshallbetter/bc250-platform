@@ -621,7 +621,7 @@ class Handler(BaseHTTPRequestHandler):
             if settings_model is None:
                 self.reply(404, {"error": "firmware profile not loaded", "mode": "MODEL_ONLY"})
                 return
-        elif path not in ("/v1/simulations", "/v1/scene/replay", "/v1/qemu/runs"):
+        elif path not in ("/v1/simulations", "/v1/scene/replay", "/v1/qemu/runs", "/v1/qemu/input", "/v1/qemu/stop"):
             self.reply(404, {"error": "not found", "mode": "simulation"})
             return
         try:
@@ -639,6 +639,9 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/v1/qemu/runs":
                 self.qemu_start(body)
                 return
+            if path in ("/v1/qemu/input", "/v1/qemu/stop"):
+                self.qemu_interact(path, body)
+                return
             if settings_model is not None:
                 result = settings_model.apply_settings(body)
                 RUNS.record("firmware_settings", body, result, runs.settings_summary(parts[3], result))
@@ -652,6 +655,22 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(400, {"error": str(error), "mode": "simulation",
                              "authorized_hardware_operations": []})
 
+
+    def qemu_interact(self, path: str, body: object) -> None:
+        """Typed input or Stop for the running interactive shell: loopback clients of an enabled lab only."""
+        if not self.qemu_results_allowed():
+            return
+        try:
+            if path == "/v1/qemu/input":
+                if not isinstance(body, dict) or set(body) != {"text"}:
+                    raise ValueError("input accepts only a text field")
+                self.reply(202, QEMU_LAB.send_input(body["text"]))
+            else:
+                if body != {}:
+                    raise ValueError("stop takes an empty object")
+                self.reply(202, QEMU_LAB.stop_interactive())
+        except qemu_lab.LabBusy as error:
+            self.reply(409, {"error": str(error), "label": qemu_lab.LABEL})
 
     def qemu_start(self, body: object) -> None:
         if not isinstance(body, dict) or set(body) != {"experiment"}:

@@ -192,6 +192,70 @@ class FakeQemuTests(unittest.TestCase):
             lab.start("edu_device_trace")
 
 
+@unittest.skipUnless(HARNESS_PRESENT, "harness is not shipped in the deployed image")
+class InteractiveShellTests(unittest.TestCase):
+    """Typed input reaches only the guest console, within limits, and Stop powers the guest off."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.image = Path(self.tmp.name) / "guest.iso"
+        self.image.write_bytes(b"fake guest image")
+        patcher = mock.patch.dict(os.environ, {"FAKE_QEMU_MODE": "interactive",
+                                               "FAKE_QEMU_ARGV": str(Path(self.tmp.name) / "argv.json")})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.lab = qemu_lab.QemuLab({"BC250_QEMU_ENABLED": "1", "BC250_QEMU_IMAGE": str(self.image),
+                                     "BC250_QEMU_BINARY": str(FAKE_QEMU)},
+                                    expected_image_sha256=hashlib.sha256(self.image.read_bytes()).hexdigest())
+
+    def wait_for(self, check, seconds=20):
+        import time
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            view = self.lab.run_view()["run"]
+            if check(view):
+                return view
+            time.sleep(0.1)
+        self.fail("condition not reached")
+
+    def test_typed_lines_reach_the_guest_and_stop_ends_the_session(self):
+        with self.assertRaises(qemu_lab.LabBusy):
+            self.lab.send_input("ls\n")
+        self.lab.start("interactive_shell")
+        view = self.wait_for(lambda v: (v.get("interactive") or {}).get("accepting_input"))
+        self.assertEqual(view["interactive"]["limit_seconds"], qemu_lab.INTERACTIVE_TIMEOUT_SECONDS)
+        self.assertEqual(self.lab.send_input("echo hi\n"), {"queued": 8})
+        view = self.wait_for(lambda v: "out: echo hi" in v["console"]["text"])
+        self.assertNotIn("[1;34m", view["console"]["text"])
+        self.assertNotIn("\x1b", view["console"]["text"])
+        self.lab.stop_interactive()
+        self.lab.wait(20)
+        run = self.lab.run_view()["run"]
+        self.assertEqual((run["state"], run["failures"]), ("ended", []))
+        self.assertEqual(run["interactive"]["state"], "poweroff_sent")
+        self.assertIsNone(self.lab.report())
+        self.assertEqual(self.lab.finished_runs()[0]["state"], "ended")
+        with self.assertRaises(qemu_lab.LabBusy):
+            self.lab.send_input("ls\n")
+
+    def test_input_is_limited_to_safe_characters_and_size(self):
+        self.lab.start("interactive_shell")
+        self.wait_for(lambda v: (v.get("interactive") or {}).get("accepting_input"))
+        for bad in ("", "x" * (qemu_lab.MAX_INPUT_CHARS + 1), "\x1b[A", "caf\u00e9\n", b"ls", None):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.lab.send_input(bad)
+        self.assertEqual(self.lab.send_input("\x03"), {"queued": 1})
+        self.lab.stop_interactive()
+        self.lab.wait(20)
+
+    def test_interactive_runs_are_listed_but_not_experiments(self):
+        names = {e["name"]: e for e in self.lab.status()["experiments"]}
+        self.assertTrue(names["interactive_shell"]["interactive"])
+        self.assertFalse(names["alpine_boot"]["interactive"])
+        self.assertIn("interactive_robin", names)
+
+
 ROBIN_ARCHIVE = qemu_lab.REPO_ROOT / "research" / "virt" / "robin-pci"
 
 

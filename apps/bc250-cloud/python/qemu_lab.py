@@ -18,8 +18,11 @@ identity and BAR sizes and, with discovery=on, a synthetic IP discovery table be
 it is not a Robin device model. The discovery runs also need llvm-mc, llvm-objcopy and
 llvm-readelf to build the fixed guest probe.
 
-Requests choose only an experiment name from EXPERIMENTS. No request text reaches a
-command line, the guest or a shell; the harness types its own fixed scripts.
+Requests choose only an experiment name from EXPERIMENTS. No request text reaches a host
+command line or shell. Scripted experiments type only their own fixed scripts. The two
+interactive shell sessions also pass typed text, limited to printable ASCII and a few
+control keys, to the guest's serial console and nowhere else: the guest has no network,
+its disks are snapshots or read-only, and the QEMU monitor is off.
 """
 from __future__ import annotations
 
@@ -60,6 +63,13 @@ LABEL = "Generic QEMU q35 guest under TCG. NOT BC-250 hardware, NOT an AMD Robin
 RUN_TIMEOUT_SECONDS = 180
 MAX_CONSOLE_BYTES = 256 * 1024
 MAX_CHUNK_BYTES = 64 * 1024
+INTERACTIVE_TIMEOUT_SECONDS = 30 * 60
+INTERACTIVE_IDLE_SECONDS = 10 * 60
+INTERACTIVE_CONSOLE_BYTES = 1024 * 1024
+MAX_INPUT_CHARS = 1024
+MAX_PENDING_INPUT = 16 * 1024
+# Printable ASCII plus newline, tab, Ctrl-C (interrupt), Ctrl-D (end of input) and DEL (backspace).
+INPUT_ALLOWED = frozenset(chr(c) for c in range(0x20, 0x7f)) | {"\n", "\t", "\x03", "\x04", "\x7f"}
 FINISHED_RUNS_KEPT = 20  # finished-run reports kept in memory for the workspace history; never persisted
 EVIDENCE = {"origin": "derived_analysis", "verification": "unverified",
             "availability": "not_assessed", "risk_level": "L0"}
@@ -116,6 +126,20 @@ EXPERIMENTS = {
                        "the host checks the 10 KiB it read equals the corrupted fixture. AMDGPU stays disabled.",
         "issue": "VIRT-007", "needs_probe_builder": True,
     },
+    "interactive_shell": {
+        "title": "Interactive shell",
+        "description": "Boot the generic guest and log in as root, then hand you its serial console: type commands, "
+                       "explore, and power it off or press Stop. No network; the disk is a snapshot; "
+                       "30-minute limit, ended after 10 idle minutes.",
+        "issue": "VIRT-009", "needs_probe_builder": False, "interactive": True,
+    },
+    "interactive_robin": {
+        "title": "Interactive shell with Robin stub",
+        "description": "Same interactive console with the Robin PCI stub attached (discovery on, AMDGPU disabled) and "
+                       "the guest probe on a read-only drive (mount /dev/vda1). Explore "
+                       "/sys/bus/pci/devices/0000:00:01.0 and the probe yourself.",
+        "issue": "VIRT-007", "needs_probe_builder": True, "interactive": True,
+    },
     "robin_discovery_out_of_range": {
         "title": "Robin stub: out-of-range reads",
         "description": "Discovery window on; the guest probe also tries three reads outside the table and BAR5. The probe "
@@ -145,6 +169,7 @@ DISCOVERY_STAGE_OVERRIDES = {
     "script_complete": ("Guest discovery probe finished", re.compile(r"@@ROBIN-DISCOVERY-END@@")),
 }
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|[\x00-\x08\x0b-\x1f\x7f]")
+PARTIAL_ESCAPE = re.compile(r"\x1b(\[[0-9;?]*)?$")  # an escape sequence cut off at the end of a read
 
 
 class LabUnavailable(RuntimeError):
@@ -189,7 +214,10 @@ def pinned_bus_hash(path: Path = REPLAY_PATH) -> str | None:
 
 def stages_reached(console: str, result: dict | None = None, experiment: str | None = None) -> list:
     table = STAGES
-    if experiment in ROBIN_EXPERIMENTS:
+    if EXPERIMENTS.get(experiment, {}).get("interactive"):
+        keep = ("kernel_userspace", "login_prompt", "logged_in") + (("bootloader",) if experiment == "interactive_shell" else ())
+        table = [row for row in STAGES if row[0] in keep]
+    elif experiment in ROBIN_EXPERIMENTS:
         overrides = DISCOVERY_STAGE_OVERRIDES if ROBIN_EXPERIMENTS[experiment] else ROBIN_STAGE_OVERRIDES
         table = [(sid, *overrides[sid]) if sid in overrides else (sid, label, rx)
                  for sid, label, rx in STAGES if overrides.get(sid, True) is not None]
@@ -205,15 +233,26 @@ def stages_reached(console: str, result: dict | None = None, experiment: str | N
 class _Run:
     def __init__(self, run_id: int, experiment: str):
         self.id, self.experiment = run_id, experiment
+        self.interactive = EXPERIMENTS[experiment].get("interactive", False)
         self.state = "running"
         self.console = ""
         self.truncated = False
         self.result: dict = {}
+        self.session = None
+        self.console_limit = INTERACTIVE_CONSOLE_BYTES if self.interactive else MAX_CONSOLE_BYTES
+        self.carry = ""
         self.lock = threading.Lock()
+
+    def append_serial(self, raw: str) -> None:
+        """Add guest serial output with escape sequences removed, holding back one cut off mid-read."""
+        text = self.carry + raw.replace("\r", "")
+        cut = PARTIAL_ESCAPE.search(text)
+        self.carry = text[cut.start():] if cut else ""
+        self.append(ANSI.sub("", text[:cut.start()] if cut else text))
 
     def append(self, text: str) -> None:
         with self.lock:
-            room = MAX_CONSOLE_BYTES - len(self.console)
+            room = self.console_limit - len(self.console)
             if room <= 0:
                 self.truncated = True
                 return
@@ -241,7 +280,7 @@ class QemuLab:
         self.enabled, self.reason = self._configure(env, expected_image_sha256, smoke_path, spike_path, trace_path)
         if self.enabled:
             block = self._configure_robin(env, Path(robin_path))
-            for name, mode in ROBIN_EXPERIMENTS.items():
+            for name, mode in {**ROBIN_EXPERIMENTS, "interactive_robin": "on"}.items():
                 if block:
                     self.experiment_blocks[name] = block
                 elif mode and not self.spike:
@@ -322,7 +361,8 @@ class QemuLab:
         for name, meta in EXPERIMENTS.items():
             block = self.reason if not self.enabled else self.experiment_blocks.get(name)
             experiments.append({"name": name, "title": meta["title"], "description": meta["description"],
-                                "issue": meta["issue"], "available": block is None, "reason": block})
+                                "issue": meta["issue"], "available": block is None, "reason": block,
+                                "interactive": meta.get("interactive", False)})
         return {
             "enabled": self.enabled, "reason": self.reason, "label": LABEL, "bc250_hardware": False,
             "physical_board_connected": False, "evidence": dict(EVIDENCE),
@@ -352,6 +392,29 @@ class QemuLab:
         self._thread.start()
         return {"id": run.id, "experiment": experiment, "state": run.state}
 
+    def _interactive_run(self) -> _Run:
+        with self._lock:
+            run = self._run
+        if run is None or run.state != "running" or not run.interactive or run.session is None:
+            raise LabBusy("no interactive shell is running")
+        return run
+
+    def send_input(self, text: object) -> dict:
+        """Queue typed text for the running interactive shell's serial console."""
+        if not self.enabled:
+            raise LabUnavailable(self.reason)
+        if not isinstance(text, str) or not 1 <= len(text) <= MAX_INPUT_CHARS:
+            raise ValueError(f"input must be 1 to {MAX_INPUT_CHARS} characters")
+        if not set(text) <= INPUT_ALLOWED:
+            raise ValueError("input may contain printable ASCII, newline, tab, Ctrl-C, Ctrl-D and backspace only")
+        return self._interactive_run().session.queue_input(text)
+
+    def stop_interactive(self) -> dict:
+        """Power off the running interactive shell."""
+        if not self.enabled:
+            raise LabUnavailable(self.reason)
+        return self._interactive_run().session.request_stop()
+
     def wait(self, timeout: float | None = None) -> None:
         if self._thread is not None:
             self._thread.join(timeout)
@@ -372,7 +435,8 @@ class QemuLab:
                     "console": {"offset": since, "text": chunk, "next_offset": since + len(chunk),
                                 "total_bytes": len(console), "truncated": truncated,
                                 "source": "generic QEMU guest serial output (real emulator output, not synthetic)"},
-                    "stages": stages_reached(console, result, run.experiment), **result},
+                    "stages": stages_reached(console, result, run.experiment), **result,
+                    "interactive": run.session.view() if run.interactive and run.session else None},
         }
 
     def report(self, source_revision: str | None = None) -> dict | None:
@@ -387,8 +451,8 @@ class QemuLab:
             return None
         with run.lock:
             console, state, result, truncated = run.console, run.state, dict(run.result), run.truncated
-        if state == "running":
-            return None
+        if state == "running" or run.interactive:
+            return None  # interactive sessions are explorations, not experiment records
         status = self.status()
         meta = EXPERIMENTS[run.experiment]
         engine = dict(status["engine"])
@@ -436,12 +500,97 @@ class QemuLab:
         }
 
     # ---------------------------------------------------------------- execution
+    def _interactive_session(self, run: _Run):
+        """Logs in as root, then types only what the user queues; powers off on Stop, idle or Ctrl-D at the prompt."""
+        base = self.smoke.SerialSession
+        lock = threading.Lock()
+
+        class InteractiveSession(base):
+            def __init__(self):
+                super().__init__(script="", parse=lambda text: None)
+                self.pending, self.stop, self.last_activity = "", False, time.monotonic()
+
+            def feed(self, text):
+                run.append_serial(text)
+                self.buffer = (self.buffer + text.replace("\r", ""))[-INTERACTIVE_CONSOLE_BYTES:]
+                tail = self.buffer[-400:]
+                if self.state == "booting" and re.search(r"login: ?$", tail):
+                    self.boot_marker, self.state = True, "login_sent"
+                    return "root\n"
+                if self.state == "login_sent" and re.search(r"(?m)^[\w.-]*:?~?# ?$", tail):
+                    self.state = "interactive"
+                    self.last_activity = time.monotonic()
+                return None
+
+            def queue_input(self, text):
+                with lock:
+                    if self.state != "interactive" or self.stop:
+                        raise LabBusy("the shell is not accepting input yet" if self.state != "interactive"
+                                      else "the shell is shutting down")
+                    if len(self.pending) + len(text) > MAX_PENDING_INPUT:
+                        raise LabBusy("too much input is waiting; let the guest catch up")
+                    self.pending += text
+                    self.last_activity = time.monotonic()
+                return {"queued": len(text)}
+
+            def request_stop(self):
+                with lock:
+                    self.stop = True
+                return {"stopping": True}
+
+            def tick(self):
+                with lock:
+                    if self.state != "interactive":
+                        return None
+                    if self.stop or time.monotonic() - self.last_activity > INTERACTIVE_IDLE_SECONDS:
+                        self.state = "poweroff_sent"
+                        self.pending = ""
+                        return "\x03\npoweroff\n"
+                    text, self.pending = self.pending, ""
+                    return text or None
+
+            def view(self):
+                with lock:
+                    idle = time.monotonic() - self.last_activity
+                    return {"accepting_input": self.state == "interactive" and not self.stop,
+                            "state": self.state, "idle_seconds_left": max(0, round(INTERACTIVE_IDLE_SECONDS - idle)),
+                            "limit_seconds": INTERACTIVE_TIMEOUT_SECONDS}
+
+        return InteractiveSession()
+
+    def _interactive(self, run: _Run, tmp: Path, log: Path, result: dict) -> tuple:
+        session = self._interactive_session(run)
+        with run.lock:
+            run.session = session
+        if run.experiment == "interactive_shell":
+            outcome, _ = self.smoke.run(self.qemu, self.image, INTERACTIVE_TIMEOUT_SECONDS, log, session=session)
+        else:
+            kernel, initrd = self._guest_kernel(tmp)
+            probe_dir = tmp / "probe"
+            probe_dir.mkdir()
+            self.robin.probe.build_probe(probe_dir)
+            outcome, _ = self.smoke.run(
+                self.robin_qemu, self.image, INTERACTIVE_TIMEOUT_SECONDS, log, session=session,
+                extra_args=("-device", "robin-pci-stub,discovery=on", "-kernel", str(kernel), "-initrd", str(initrd),
+                            "-append", " ".join(self.robin.KERNEL_ARGS),
+                            "-drive", f"file=fat:ro:{probe_dir},if=none,id=probe,format=raw",
+                            "-device", "virtio-blk-pci,drive=probe"))
+        failures = []
+        if not session.boot_marker:
+            failures.append("the guest never showed a login prompt")
+        elif outcome["failure"] == "timeout":
+            failures.append(f"session reached its {INTERACTIVE_TIMEOUT_SECONDS // 60}-minute limit")
+        elif outcome["qemu_exit_code"] not in (0, None):
+            failures.append(f"qemu exited with status {outcome['qemu_exit_code']}")
+        result["interactive"] = {"ended_by": "stop" if session.stop else "guest or idle"}
+        return outcome, failures
+
     def _session(self, run: _Run, **kwargs):
         base = self.smoke.SerialSession
 
         class TeeSession(base):
             def feed(self, text):
-                run.append(ANSI.sub("", text.replace("\r", "")))
+                run.append_serial(text)
                 return super().feed(text)
 
         return TeeSession(**kwargs)
@@ -586,6 +735,8 @@ class QemuLab:
                     failures = [] if outcome["passed"] else [outcome["failure"]]
                 elif run.experiment in ROBIN_EXPERIMENTS:
                     outcome, failures = self._robin_boot(run, Path(tmp), log, result)
+                elif run.interactive:
+                    outcome, failures = self._interactive(run, Path(tmp), log, result)
                 else:
                     spike = self.spike
                     reg_map = spike.load_map()
@@ -618,17 +769,18 @@ class QemuLab:
                 text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
                 stderr = text.split("\n--- qemu stderr ---\n", 1)[1] if "\n--- qemu stderr ---\n" in text else ""
                 result.update(passed=not failures, failures=failures,
-                              duration_seconds=outcome["duration_seconds"], timeout_seconds=RUN_TIMEOUT_SECONDS,
+                              duration_seconds=outcome["duration_seconds"],
+                              timeout_seconds=INTERACTIVE_TIMEOUT_SECONDS if run.interactive else RUN_TIMEOUT_SECONDS,
                               qemu_exit_code=outcome["qemu_exit_code"],
                               command=self._redact(outcome["command"], tmp),
                               qemu_stderr_tail=stderr[-4096:])
-                state = "passed" if not failures else "failed"
+                state = ("ended" if run.interactive else "passed") if not failures else "failed"
         except Exception as exc:  # report every harness failure as a failed run, never as success
             result.update(passed=False, failures=[f"harness error: {type(exc).__name__}: {exc}"])
             state = "error"
         with run.lock:
             run.result, run.state = result, state
-        report = self.report()
+        report = None if run.interactive else self.report()
         with self._lock:
             self._finished.append({
                 "id": run.id, "experiment": run.experiment, "state": state, "passed": result.get("passed") is True,
