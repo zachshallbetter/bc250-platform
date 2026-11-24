@@ -13,9 +13,25 @@
 .qemuctl{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
 .qemuctl button{background:var(--s2);color:var(--ink);border:1px solid var(--edge);padding:8px 12px}.qemuctl button:disabled{opacity:.45;cursor:not-allowed}
 .serial{background:#05070a;border:1px solid var(--edge);font-family:var(--mono);font-size:12px;line-height:1.45;height:320px;overflow:auto;padding:10px;white-space:pre-wrap;word-break:break-all;margin:0}
+.serial.live{height:440px;border-color:#566b39;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.terminput{display:flex;gap:8px;align-items:center;background:#05070a;border:1px solid #566b39;border-top:0;padding:8px 10px;font:12px var(--mono)}
+.terminput .prompt{color:var(--hi);white-space:nowrap}.terminput input{flex:1;min-width:0;background:transparent;border:0;color:var(--ink);font:12px var(--mono);outline:none}
+.terminput input:disabled{opacity:.5}.terminput button{background:var(--s2);color:var(--ink);border:1px solid var(--edge);padding:5px 9px;font:11px var(--mono);border-radius:6px}
+.termhint{font:11px var(--mono);color:var(--muted);margin-top:6px}
 .qgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}@media(max-width:900px){.qgrid{grid-template-columns:1fr}}
 .qlist{list-style:none;margin:8px 0 0;padding:0;font-family:var(--mono);font-size:12px;line-height:1.8}.qlist .on{color:var(--hi)}.qlist .off{color:var(--muted)}
-.qtable{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px;margin-top:8px}.qtable td,.qtable th{border-bottom:1px solid var(--edge);padding:4px 6px;text-align:left}
+.qtable{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45;margin-top:8px}.qtable td,.qtable th{border-bottom:1px solid var(--edge);padding:8px 10px;text-align:left;vertical-align:top}
+.qtable th{font:600 10px var(--mono);color:#778395;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}.qtable td:first-child{font-family:var(--mono);font-size:11.5px;white-space:nowrap}
+.qtable .hint,.qtable .status{font-size:11px}.qtable tr:hover td{background:#141a21}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font:600 10px var(--mono);letter-spacing:.05em;border:1px solid #3a4553;color:#c4ccd6;white-space:nowrap}
+.pill.pass{border-color:#566b39;color:var(--hi);background:#1d2516}.pill.fail{border-color:#6b3b35;color:var(--err);background:#2a1715}
+.need{display:inline-block;margin:0 4px 4px 0;padding:2px 7px;border-radius:6px;background:#1a212a;border:1px solid #2c3540;font:10.5px var(--mono);color:#aeb8c5}
+.panel{container-type:inline-size}.tablewrap{overflow-x:auto}.qtable.gates td:nth-child(2){min-width:14em}
+@container (max-width:760px){.qtable.gates colgroup,.qtable.gates tr:first-child{display:none}.qtable.gates tr{display:grid;grid-template-columns:52px minmax(0,1fr);border-bottom:1px solid var(--edge);padding:6px 0}
+.qtable.gates td{border:0;padding:3px 10px;min-width:0}.qtable.gates td:nth-child(n+3){grid-column:2}.qtable.gates td:nth-child(2){min-width:0}}
+.levelhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:22px}.levelhead b{font-size:15px;letter-spacing:-.02em}
+.levelscope{color:var(--muted);font-size:12px;margin:4px 0 2px}.blocked{display:block;color:#d9a99f;font-size:11.5px;margin-top:2px}
+.kvchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.chipkv{border:1px solid var(--edge);background:#0f1318;border-radius:8px;padding:6px 10px;font-size:11.5px}.chipkv span{color:var(--muted);font:10px var(--mono);margin-right:6px;text-transform:uppercase;letter-spacing:.08em}
 .page{display:none}.page.on{display:block}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
 .runlist{max-height:360px;overflow:auto}.runrow{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;border:0;border-bottom:1px solid #252b35;background:transparent;color:var(--ink);text-align:left;padding:9px 4px;font-size:12px}.runrow:hover,.runrow.on{background:#1b2623}.runrow time,.runrow .rid{font:11px var(--mono);color:var(--muted)}.runrow small{display:block;color:var(--muted);font:10px var(--mono);margin-top:2px}
@@ -152,6 +168,8 @@
     <div id="qemuStatus" class="status">Checking whether the local QEMU lab is enabled…</div>
     <div class="qemuctl" id="qemuButtons"></div>
     <pre class="serial" id="qemuConsole" aria-live="polite">No run yet.</pre>
+    <form class="terminput hidden" id="qemuInputForm" autocomplete="off"><span class="prompt" id="qemuPrompt">guest #</span><input id="qemuInput" spellcheck="false" aria-label="Type a command for the guest" placeholder="Booting… input opens at the shell prompt" disabled><button type="submit">Send ↵</button><button type="button" id="qemuCtrlC" title="Send Ctrl-C to the guest">Ctrl-C</button><button type="button" id="qemuStop" title="Power the guest off">Stop session</button></form>
+    <div class="termhint hidden" id="qemuTermHint"></div>
     <div class="qgrid">
      <div><div class="label">BOOT STAGES (SERIAL CONSOLE)</div><ul class="qlist" id="qemuStages"></ul></div>
      <div><div class="label">GUEST INVENTORY</div><div id="qemuInventory" class="status">No inventory yet.</div></div>
@@ -343,10 +361,19 @@ async function init(){
 $("runBtn").addEventListener("click",run);$("scenario").addEventListener("change",setScenario);
 $("search").addEventListener("input",e=>showComponents(e.target.value));
 document.querySelectorAll("[data-action]").forEach(button=>button.addEventListener("click",async()=>{sceneActions.push(button.dataset.action);if(sceneActions.length>64)sceneActions=sceneActions.slice(-64);await sendScene()}));
-let qemuOffset=0,qemuRunId=null,qemuTimer=null;
+let qemuOffset=0,qemuRunId=null,qemuTimer=null,qemuFocused=false,qemuHistory=[],qemuHistoryAt=0;
+async function qemuSend(text){try{await api("/v1/qemu/input",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});qemuPoll()}catch(e){$("qemuTermHint").textContent="Not sent: "+e.message}}
+$("qemuInputForm").addEventListener("submit",e=>{e.preventDefault();const input=$("qemuInput"),text=input.value;if(text.trim()){qemuHistory.push(text);if(qemuHistory.length>100)qemuHistory.shift()}qemuHistoryAt=qemuHistory.length;input.value="";qemuSend(text+"\n")});
+$("qemuInput").addEventListener("keydown",e=>{
+ if(e.key==="ArrowUp"&&qemuHistory.length){e.preventDefault();qemuHistoryAt=Math.max(0,qemuHistoryAt-1);$("qemuInput").value=qemuHistory[qemuHistoryAt]}
+ else if(e.key==="ArrowDown"){e.preventDefault();qemuHistoryAt=Math.min(qemuHistory.length,qemuHistoryAt+1);$("qemuInput").value=qemuHistory[qemuHistoryAt]||""}
+ else if(e.ctrlKey&&(e.key==="c"||e.key==="d")){e.preventDefault();qemuSend(e.key==="c"?"\x03":"\x04")}});
+$("qemuCtrlC").addEventListener("click",()=>qemuSend("\x03"));
+$("qemuStop").addEventListener("click",async()=>{try{await api("/v1/qemu/stop",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})}catch(e){$("qemuTermHint").textContent=e.message}});
+$("qemuConsole").addEventListener("click",()=>{if(!$("qemuInput").disabled&&!window.getSelection().toString())$("qemuInput").focus()});
 function qemuRender(view){
  const r=view.run;if(!r)return;
- if(r.id!==qemuRunId){qemuRunId=r.id;qemuOffset=0;$("qemuConsole").textContent=""}
+ if(r.id!==qemuRunId){qemuRunId=r.id;qemuOffset=0;qemuFocused=false;$("qemuConsole").textContent=""}
  if(r.console.text){$("qemuConsole").textContent+=r.console.text;$("qemuConsole").scrollTop=$("qemuConsole").scrollHeight}
  qemuOffset=r.console.next_offset;
  $("qemuStages").innerHTML=r.stages.map(s=>'<li class="'+(s.reached?"on":"off")+'">'+(s.reached?"● ":"○ ")+escapeHTML(s.label)+'</li>').join("");
@@ -361,6 +388,11 @@ function qemuRender(view){
    +'<table class="qtable"><tr><th>BAR</th><th>expected</th><th>observed size</th><th>flags</th><th></th></tr>'+rb.bars.map(b=>"<tr><td>"+b.index+"</td><td>"+(b.expected_size_bytes?sz(b.expected_size_bytes)+" "+escapeHTML(b.expected_type||""):"none")+"</td><td>"+sz(b.size_bytes)+"</td><td>"+escapeHTML(b.flags)+'</td><td class="'+(b.ok?"pass":"fail")+'">'+(b.ok?"OK":"MISMATCH")+"</td></tr>").join("")+"</table>"
    +(rb.discovery_mode?(()=>{const g=rb.discovery.guest_result,x=rb.discovery;return '<div class="label" style="margin-top:12px">SYNTHETIC DISCOVERY WINDOW · '+escapeHTML(rb.discovery_mode.toUpperCase())+'</div><table class="qtable"><tr><th>guest probe exit</th><th>bytes read</th><th>table SHA-256</th><th>expected</th></tr><tr><td>'+(g?g.exit_code:"—")+"</td><td>"+(g?g.bytes_read+" / "+x.expected_bytes:"—")+'</td><td class="hint">'+escapeHTML(g&&g.sha256?g.sha256.slice(0,16)+"…":"none")+"</td><td>"+(x.expected_sha256?(g&&g.sha256===x.expected_sha256?'<span class="pass">matches the '+(rb.discovery_mode==="bad-checksum"?"corrupted":"synthetic")+" fixture</span>":'<span class="fail">'+escapeHTML(x.expected_sha256.slice(0,16))+"…</span>"):(rb.discovery_mode==="out-of-range"?"table read refused by the probe":"no table (readiness unavailable)"))+"</td></tr></table>"+(x.expected_refusals?'<div class="label" style="margin-top:10px">QEMU REFUSALS (GUEST_ERRORS LOG)</div><table class="qtable"><tr><th>expected</th><th>logged</th><th></th></tr>'+x.expected_refusals.map((e,i)=>{const got=(x.qemu_refusals||[])[i];return "<tr><td>"+escapeHTML(e)+"</td><td>"+escapeHTML(got||"—")+'</td><td class="'+(got===e?"pass":"fail")+'">'+(got===e?"OK":"MISSING")+"</td></tr>"}).join("")+((x.qemu_refusals||[]).length>x.expected_refusals.length?'<tr><td colspan="3" class="fail">'+((x.qemu_refusals.length-x.expected_refusals.length))+" unexpected refusal(s)</td></tr>":"")+"</table>":"")+'<div class="status">Guest probe '+escapeHTML(String(x.probe_sha256||"").slice(0,12))+"… reads BAR5 with AMDGPU disabled. The table is the project's synthetic fixture, not a BC-250 table.</div>"})():"")
    +'<div class="status" style="margin-top:6px">Boundary: <span class="'+(rb.stop===rb.expected_stop?"pass":"fail")+'">'+escapeHTML(rb.stop.replaceAll("_"," "))+"</span>"+(rb.stop===rb.expected_stop?"":" (expected "+escapeHTML(rb.expected_stop.replaceAll("_"," "))+")")+"</div>"}
+ const live=r.interactive&&r.state==="running";
+ $("qemuConsole").classList.toggle("live",!!live);$("qemuInputForm").classList.toggle("hidden",!live);$("qemuTermHint").classList.toggle("hidden",!live);
+ if(live){const it=r.interactive,input=$("qemuInput");input.disabled=!it.accepting_input;input.placeholder=it.accepting_input?"Type a command and press Enter (↑/↓ for history)":"Booting… input opens at the shell prompt";
+  $("qemuTermHint").textContent="Your input goes only to the guest's serial console. No network; the disk is a snapshot. Ends after "+Math.round(it.limit_seconds/60)+" minutes, or "+Math.ceil(it.idle_seconds_left/60)+" more idle minute(s). `poweroff` or Stop ends it.";
+  if(it.accepting_input&&!qemuFocused){input.focus();qemuFocused=true}}
  const done=r.state!=="running";
  $("qemuStatus").innerHTML=(done?'<span class="'+(r.passed?"pass":"fail")+'">'+escapeHTML(r.state.toUpperCase())+"</span> ":"RUNNING ")+escapeHTML(r.experiment)+(done&&r.duration_seconds!=null?" · "+r.duration_seconds+" s":"")+(r.failures&&r.failures.length?" · "+escapeHTML(r.failures.join("; ")):"")+(done&&!r.passed&&r.qemu_stderr_tail?' · QEMU: <span class="fail">'+escapeHTML(r.qemu_stderr_tail.trim().split("\n")[0].slice(0,240))+"</span>":"")+" · run "+r.id;
  document.querySelectorAll("#qemuButtons button").forEach(b=>b.disabled=!done||b.dataset.blocked==="1");
@@ -378,7 +410,8 @@ async function qemuInit(){
   $("envDetail").textContent=st.enabled?"Local service · QEMU lab enabled · no physical device":"Simulation service · QEMU lab off · no physical device";
   if(!st.enabled){$("qemuStatus").textContent=st.reason;$("qemuButtons").innerHTML="";return}
   $("qemuStatus").textContent="Enabled locally · "+st.engine.version+" · image "+st.image.file_name+" ("+st.image.sha256.slice(0,12)+"…) · TCG, no network, snapshot, "+st.engine.timeout_seconds+" s timeout";
-  $("qemuButtons").innerHTML=st.experiments.map(x=>'<button data-exp="'+escapeHTML(x.name)+'" data-blocked="'+(x.available?0:1)+'" title="'+escapeHTML(x.reason||x.description)+'"'+(x.available?"":" disabled")+'>'+escapeHTML(x.title)+' ↗</button>').join("");
+  const qbtn=x=>'<button data-exp="'+escapeHTML(x.name)+'" data-blocked="'+(x.available?0:1)+'" title="'+escapeHTML(x.reason||x.description)+'"'+(x.available?"":" disabled")+'>'+escapeHTML(x.title)+(x.interactive?" ⌨":" ↗")+"</button>";
+  $("qemuButtons").innerHTML='<span class="label" style="align-self:center;width:100%">Scripted experiments</span>'+st.experiments.filter(x=>!x.interactive).map(qbtn).join("")+'<span class="label" style="align-self:center;width:100%;margin-top:4px">Explore (type in the console)</span>'+st.experiments.filter(x=>x.interactive).map(qbtn).join("");
   document.querySelectorAll("#qemuButtons button").forEach(b=>b.addEventListener("click",async()=>{
    try{await api("/v1/qemu/runs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({experiment:b.dataset.exp})});qemuOffset=0;qemuRunId=null;
     document.querySelectorAll("#qemuButtons button").forEach(x=>x.disabled=true);if(!qemuTimer)qemuTimer=setInterval(qemuPoll,700);qemuPoll()}catch(e){$("qemuStatus").textContent=e.message}}));
@@ -386,16 +419,19 @@ async function qemuInit(){
  }catch(e){$("qemuStatus").textContent="QEMU lab status unavailable: "+e.message}
 }
 const fidTone=s=>({met:"pass",reached:"pass",go:"pass",partial:"",not_met:"fail",blocked_on_board:"fail",blocked:"fail",no_go:"fail",not_yet_validated:"fail",out_of_scope:""}[s]??"");
-const fidBadge=s=>'<span class="'+fidTone(s)+'">'+escapeHTML(String(s).replaceAll("_"," ").toUpperCase())+"</span>";
+const fidBadge=s=>'<span class="pill '+fidTone(s)+'">'+escapeHTML(String(s).replaceAll("_"," ").toUpperCase())+"</span>";
+const needs=list=>list.map(n=>'<span class="need">'+escapeHTML(n.replaceAll("_"," "))+"</span>").join("");
+const fidEvidence=(ev,blocked)=>(ev.length?fidLinks(ev):"")+(blocked&&blocked.length?'<span class="blocked">Blocked on: '+escapeHTML(blocked.join("; "))+"</span>":"")||'<span class="status">—</span>';
 const fidLinks=ev=>ev.length?ev.map(e=>'<a href="'+escapeHTML(e.link)+'" target="_blank" rel="noopener" title="'+escapeHTML(e.kind+" · sha256 "+e.sha256)+'" style="color:var(--teal)">'+escapeHTML(e.id)+"</a>").join(", "):"—";
 async function fidInit(){
  try{
   const f=await api("/v1/fidelity");FID=f;renderBoard();
-  $("fidStatus").innerHTML="Planning record "+escapeHTML(f.record.path)+" as of "+escapeHTML(f.as_of)+" (artifacts pinned at "+escapeHTML(f.base_commit.slice(0,7))+"). 1:1 claimed: "+f.claims.one_to_one_claimed+" · cycle-accurate claimed: "+f.claims.cycle_accurate_claimed+" · hardware fidelity claimed: "+f.claims.hardware_fidelity_claimed+". "+escapeHTML(f.claims.promotion_rule);
-  $("fidLevels").innerHTML=f.levels.map(l=>'<div style="margin-top:10px"><b>'+escapeHTML(l.id.split("-")[0])+" "+escapeHTML(l.name)+"</b> · "+fidBadge(l.status)+'<div class="status">'+escapeHTML(l.scope)+'</div><table class="qtable"><tr><th>gate</th><th>statement</th><th>needs</th><th>status</th><th>evidence / blocked on</th></tr>'+l.gates.map(g=>"<tr><td>"+escapeHTML(g.id)+"</td><td>"+escapeHTML(g.statement)+(g.notes?'<br><span class="status">'+escapeHTML(g.notes)+"</span>":"")+"</td><td>"+escapeHTML(g.evidence_required.join(", "))+"</td><td>"+fidBadge(g.status)+"</td><td>"+fidLinks(g.evidence)+(g.blocked_on.length?"<br>blocked on: "+escapeHTML(g.blocked_on.join("; ")):"")+"</td></tr>").join("")+"</table></div>").join("");
-  $("fidCategories").innerHTML='<table class="qtable">'+f.report_categories.map(c=>"<tr><td>"+escapeHTML(label(c.id))+"</td><td>"+fidBadge(c.status)+"</td><td>"+fidLinks(c.evidence)+'<br><span class="status">'+escapeHTML(c.note)+"</span></td></tr>").join("")+"</table>";
+  const yn=v=>v?'<b class="fail">yes</b>':"no";
+  $("fidStatus").innerHTML='<div class="kvchips"><div class="chipkv"><span>Record</span>'+escapeHTML(f.record.path)+'</div><div class="chipkv"><span>As of</span>'+escapeHTML(f.as_of)+'</div><div class="chipkv"><span>Artifacts pinned at</span>'+escapeHTML(f.base_commit.slice(0,7))+'</div><div class="chipkv"><span>1:1 claimed</span>'+yn(f.claims.one_to_one_claimed)+'</div><div class="chipkv"><span>Cycle-accurate claimed</span>'+yn(f.claims.cycle_accurate_claimed)+'</div><div class="chipkv"><span>Hardware fidelity claimed</span>'+yn(f.claims.hardware_fidelity_claimed)+'</div></div><div class="status" style="line-height:1.6">'+escapeHTML(f.claims.promotion_rule)+"</div>";
+  $("fidLevels").innerHTML=f.levels.map(l=>'<div class="levelhead"><b>'+escapeHTML(l.id.split("-")[0])+" · "+escapeHTML(l.name)+"</b>"+fidBadge(l.status)+'</div><div class="levelscope">'+escapeHTML(l.scope)+'</div><div class="tablewrap"><table class="qtable gates"><colgroup><col style="width:52px"><col><col style="width:15%"><col style="width:112px"><col style="width:24%"></colgroup><tr><th>Gate</th><th>Statement</th><th>Needs</th><th>Status</th><th>Evidence</th></tr>'+l.gates.map(g=>"<tr><td>"+escapeHTML(g.id)+"</td><td>"+escapeHTML(g.statement)+(g.notes?'<br><span class="status">'+escapeHTML(g.notes)+"</span>":"")+"</td><td>"+needs(g.evidence_required)+"</td><td>"+fidBadge(g.status)+"</td><td>"+fidEvidence(g.evidence,g.blocked_on)+"</td></tr>").join("")+"</table></div>").join("");
+  $("fidCategories").innerHTML='<table class="qtable">'+f.report_categories.map(c=>"<tr><td>"+escapeHTML(label(c.id))+"</td><td>"+fidBadge(c.status)+"</td><td>"+(c.evidence.length?fidLinks(c.evidence)+"<br>":"")+'<span class="status">'+escapeHTML(c.note)+"</span></td></tr>").join("")+"</table>";
   $("fidMilestones").innerHTML='<table class="qtable">'+f.milestones.map(m=>"<tr><td>"+escapeHTML(m.id)+"</td><td>"+escapeHTML(m.model)+'<br><span class="status">'+escapeHTML(label(m.justified_by))+"</span></td><td>"+fidBadge(m.decision)+"</td></tr>").join("")+"</table>";
-  $("fidNegatives").innerHTML='<table class="qtable"><tr><th>experiment</th><th>codes</th><th>record</th><th>integrity</th><th>result</th></tr>'+f.negative_experiments.map(n=>"<tr><td>"+escapeHTML(n.id)+"</td><td>"+escapeHTML(n.codes.join(", "))+"</td><td>"+fidLinks([n.record])+"</td><td>"+escapeHTML(n.trace_integrity.replaceAll("_"," "))+(n.record_sha256_matches_pin?" · hash matches pin":"")+'</td><td class="fail">NEGATIVE (passed: '+n.passed+")</td></tr>").join("")+"</table>";
+  $("fidNegatives").innerHTML='<table class="qtable"><tr><th>experiment</th><th>codes</th><th>record</th><th>integrity</th><th>result</th></tr>'+f.negative_experiments.map(n=>"<tr><td>"+escapeHTML(n.id)+"</td><td>"+escapeHTML(n.codes.join(", "))+"</td><td>"+fidLinks([n.record])+"</td><td>"+escapeHTML(n.trace_integrity.replaceAll("_"," "))+(n.record_sha256_matches_pin?" · hash matches pin":"")+'</td><td><span class="pill fail">NEGATIVE</span> <span class="status">passed: '+n.passed+"</span></td></tr>").join("")+"</table>";
  }catch(e){$("fidStatus").textContent="Fidelity gates unavailable: "+e.message}
 }
 // ---------------------------------------------------------------- pages, history and run log
@@ -433,7 +469,7 @@ function ticketTable(filter,target){
  const rows=HIST.tickets.filter(filter);
  if(!rows.length){el.innerHTML='<div class="empty">No matching tickets in the export.</div>';return}
  const open=rows.filter(t=>t.state==="open").length;
- el.innerHTML='<div class="status">'+open+" open · "+(rows.length-open)+" closed · GitHub state at export "+commitLink(HIST.generated.commit)+'</div><table class="qtable"><tr><th>ticket</th><th>title</th><th>stage</th><th>state</th><th>closed</th></tr>'+rows.sort((a,b)=>(a.state>b.state?-1:a.state<b.state?1:a.id.localeCompare(b.id))).map(t=>'<tr><td><a href="'+REPO_ISSUES+t.number+'" target="_blank" rel="noopener" style="color:var(--teal)">'+escapeHTML(t.id)+"</a></td><td>"+escapeHTML(t.title)+"</td><td>"+escapeHTML(t.execution_stage||"—")+'</td><td class="'+(t.state==="closed"?"pass":"")+'">'+escapeHTML(t.state.toUpperCase())+"</td><td>"+fmtDate(t.closed)+"</td></tr>").join("")+"</table>";
+ el.innerHTML='<div class="status">'+open+" open · "+(rows.length-open)+" closed · GitHub state at export "+commitLink(HIST.generated.commit)+'</div><table class="qtable"><tr><th>ticket</th><th>title</th><th>stage</th><th>state</th><th>closed</th></tr>'+rows.sort((a,b)=>(a.state>b.state?-1:a.state<b.state?1:a.id.localeCompare(b.id))).map(t=>'<tr><td><a href="'+REPO_ISSUES+t.number+'" target="_blank" rel="noopener" style="color:var(--teal)">'+escapeHTML(t.id)+"</a></td><td>"+escapeHTML(t.title)+"</td><td>"+escapeHTML(t.execution_stage||"—")+'</td><td><span class="pill '+(t.state==="closed"?"pass":"")+'">'+escapeHTML(t.state.toUpperCase())+"</span></td><td>"+fmtDate(t.closed)+"</td></tr>").join("")+"</table>";
 }
 function recordTable(rows,target){
  const el=$(target);if(!el)return;

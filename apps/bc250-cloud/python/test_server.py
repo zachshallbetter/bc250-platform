@@ -409,6 +409,32 @@ class HttpTests(unittest.TestCase):
         lab.run_view.assert_called_once_with(4)
         lab.report.assert_called_once_with()
 
+    def test_http_interactive_input_is_local_only(self):
+        with self.assertRaises(HTTPError) as err:
+            self.post("/v1/qemu/input", {"text": "ls\n"})
+        self.assertEqual(err.exception.code, 503)  # lab off by default
+        lab = Mock(enabled=True)
+        lab.send_input.return_value = {"queued": 3}
+        lab.send_input.side_effect = None
+        with patch.object(server, "QEMU_LAB", lab):
+            with patch.object(server, "loopback_client", return_value=False):
+                for path, body in (("/v1/qemu/input", {"text": "ls\n"}), ("/v1/qemu/stop", {})):
+                    with self.subTest(path=path), self.assertRaises(HTTPError) as err:
+                        self.post(path, body)
+                    self.assertEqual(err.exception.code, 403)
+            lab.send_input.assert_not_called()
+            with self.post("/v1/qemu/input", {"text": "ls\n"}) as response:
+                self.assertEqual(json.loads(response.read()), {"queued": 3})
+            lab.send_input.assert_called_once_with("ls\n")
+            for body in ({"text": "ls", "shell": True}, {"cmd": "ls"}):
+                with self.subTest(body=body), self.assertRaises(HTTPError) as err:
+                    self.post("/v1/qemu/input", body)
+                self.assertEqual(err.exception.code, 400)
+            lab.stop_interactive.side_effect = server.qemu_lab.LabBusy("no interactive shell is running")
+            with self.assertRaises(HTTPError) as err:
+                self.post("/v1/qemu/stop", {})
+            self.assertEqual(err.exception.code, 409)
+
     def test_http_simulation_and_scene_replay(self):
         with self.post("/v1/simulations", {"scenario": "fan_tach_loss"}) as response:
             result = json.loads(response.read())
