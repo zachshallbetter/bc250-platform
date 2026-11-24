@@ -5269,5 +5269,34 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ]
+  },
+  {
+    "id": "VIRT-013",
+    "title": "Define the paired physical/virtual comparison contract and offline comparator",
+    "priority": "P0",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "## Objective\n\nDefine how one scenario run on a physical BC-250 and the same scenario run on the virtual platform are compared: one stock reference profile, a normalized observation record, field-by-field rules saying what must match, what may differ and what is not compared, and explicit outcomes for missing or inadmissible evidence. Prove the comparator offline before any board capture exists, so the first commissioned-board run has a specific job.\n\n## Scope / implementation\n\n- One reference profile: stock BIOS P3.00 with its stored settings unchanged, the pinned Alpine 3.24.4 virt image, kernel and initramfs, and the VIRT-007 driver guards (`nomodeset`, `module_blacklist=amdgpu`, `initcall_blacklist=amdgpu_init`). Scenario: boot to a serial shell, inventory the Robin PCI function, confirm no driver binds.\n- A versioned contract listing each observation with a rule: `exact`, `allowed_difference` (with the reason, such as boot-assigned BAR addresses) or `not_compared` (such as the q35 chipset versus the board's FCH).\n- An observation-record format shared by both sides, with side-specific provenance: board fingerprint and installed BIOS hash for the physical side, QEMU build and stub hashes for the virtual side.\n- An offline comparator: verdicts `match`, `mismatch`, `incomplete` (required evidence missing on either side; never a match) and `inadmissible` (provenance does not meet the reference profile). Only a fingerprinted board capture can ever count as evidence, and the comparator never promotes a fidelity gate itself.\n- Adapters from the archived VIRT-007 virtual report and from the community unit A capture.\n\n## Dependencies\n\n- VIRT-007\n- VIRT-010\n\n## Acceptance criteria\n\n1. The contract, observation records and comparison reports validate against their schemas, and the reference profile pins the BIOS image, settings, guest image, kernel, initramfs and kernel arguments by hash or exact value.\n\n2. Synthetic physical fixtures produce `match`, `mismatch` (naming each differing field) and `incomplete` (naming each missing field) against the archived virtual report; allowed differences such as BAR host addresses and the PCI address never cause a mismatch.\n\n3. The community unit A capture is reported `inadmissible` against this profile (driver bound, different kernel, no project board fingerprint, unknown installed BIOS hash), and synthetic or community inputs never count as evidence.\n\n4. Every result keeps both input digests and states that it does not promote G2.6 or G3.6; physical captures stay owned by PLAT-001 and LAB.\n\n## Non-goals / safety\n\n- No board access, capture tooling, register reads, firmware changes or gate promotion. Physical capture and its authorization stay with PLAT-001, LAB-003 and LAB-004. Synthetic fixtures are labeled synthetic and are not board observations.",
+    "depends_on": [
+      "VIRT-007",
+      "VIRT-010"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline only; no board access, capture tooling, register reads, firmware changes or gate promotion. Synthetic fixtures are labeled synthetic and never count as evidence.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "First offline deliverable from the behavioral-parity gap review: gives G3.6's paired comparison an owner. Physical captures stay with PLAT-001, LAB-003 and LAB-004. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/162",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "The contract, observation records and comparison reports validate against their schemas, and the reference profile pins the BIOS image, settings, guest image, kernel, initramfs and kernel arguments by hash or exact value",
+      "Synthetic physical fixtures produce match, mismatch (naming each differing field) and incomplete (naming each missing field) against the archived virtual report; allowed differences such as BAR host addresses and the PCI address never cause a mismatch",
+      "The community unit A capture is reported inadmissible against this profile (driver bound, different kernel, no project board fingerprint, unknown installed BIOS hash), and synthetic or community inputs never count as evidence",
+      "Every result keeps both input digests and states that it does not promote G2.6 or G3.6; physical captures stay owned by PLAT-001 and LAB"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests with input digests, contract version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "No physical capability or parity claimed from synthetic or community inputs"
+    ]
   }
 ]

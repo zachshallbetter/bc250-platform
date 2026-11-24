@@ -1,0 +1,74 @@
+{
+  "schema_version": "0.1",
+  "contract_id": "robin-pci-enumeration-driver-gated",
+  "contract_version": "0.1.0",
+  "issue": "VIRT-013",
+  "summary": "Boot the stock reference configuration to a serial shell with AMDGPU disabled, inventory the Robin PCI function and confirm no driver binds. The same scenario runs on a commissioned BC-250 and on the virtual platform, and the two observation records are compared field by field.",
+  "reference_profile": {
+    "id": "stock-p300-alpine-virt-driver-gated",
+    "bios": {
+      "label": "stock-p3.00",
+      "image_file": "BC250_3.00.ROM",
+      "image_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+      "settings": "stored NVRAM as shipped in the stock image; no setup changes",
+      "export": "apps/bc250-cloud/python/profiles/stock-p3.00.json"
+    },
+    "guest": {
+      "image_file": "alpine-virt-3.24.4-x86_64.iso",
+      "image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+      "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
+      "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
+      "kernel_args": ["console=ttyS0,115200", "modules=loop,squashfs,sd-mod,usb-storage", "quiet", "nomodeset", "module_blacklist=amdgpu", "initcall_blacklist=amdgpu_init"],
+      "pinned_by": ["research/virt/qemu-baseline/generic-qemu-manifest.json", "tools/robin_pci_boot.py"]
+    },
+    "physical_requirements": [
+      "origin board_capture from a commissioned board with a project board fingerprint (schemas/board-fingerprint.schema.json, PLAT-001)",
+      "installed BIOS image SHA-256 equal to the stock P3.00 image above (read-only evidence, as G1.5 requires)",
+      "guest image, kernel, initramfs and kernel arguments exactly as above",
+      "cold boot; capture method and operator authorization recorded under LAB-003 and LAB-004"
+    ],
+    "virtual_requirements": [
+      "origin qemu_run from QEMU 11.1.3 patched with research/virt/robin-pci/robin-pci-stub.c, q35 under TCG, discovery off",
+      "the same guest image, kernel, initramfs and kernel arguments"
+    ]
+  },
+  "observations": [
+    {"id": "gpu.function_count", "rule": "exact", "required": true, "description": "Number of 1002:13fe PCI functions the guest enumerates."},
+    {"id": "gpu.vendor_device", "rule": "exact", "required": true, "description": "PCI vendor and device ID."},
+    {"id": "gpu.subsystem", "rule": "exact", "required": true, "description": "PCI subsystem vendor and device ID."},
+    {"id": "gpu.revision", "rule": "exact", "required": true, "description": "PCI revision ID."},
+    {"id": "gpu.class", "rule": "exact", "required": true, "description": "PCI class code."},
+    {"id": "gpu.driver", "rule": "exact", "required": true, "description": "Driver bound to the function; the scenario requires none."},
+    {"id": "gpu.bar0.size_bytes", "rule": "exact", "required": true, "description": "BAR0 size."},
+    {"id": "gpu.bar0.type", "rule": "exact", "required": true, "description": "BAR0 resource type (memory/io, width, prefetchable)."},
+    {"id": "gpu.bar1.present", "rule": "exact", "required": true, "description": "Whether BAR1 is implemented (upper half of 64-bit BAR0)."},
+    {"id": "gpu.bar2.size_bytes", "rule": "exact", "required": true, "description": "BAR2 size."},
+    {"id": "gpu.bar2.type", "rule": "exact", "required": true, "description": "BAR2 resource type."},
+    {"id": "gpu.bar3.present", "rule": "exact", "required": true, "description": "Whether BAR3 is implemented (upper half of 64-bit BAR2)."},
+    {"id": "gpu.bar4.size_bytes", "rule": "exact", "required": true, "description": "BAR4 size."},
+    {"id": "gpu.bar4.type", "rule": "exact", "required": true, "description": "BAR4 resource type."},
+    {"id": "gpu.bar5.size_bytes", "rule": "exact", "required": true, "description": "BAR5 size."},
+    {"id": "gpu.bar5.type", "rule": "exact", "required": true, "description": "BAR5 resource type."},
+    {"id": "guest.amdgpu_module", "rule": "exact", "required": true, "description": "Whether /sys/module/amdgpu exists; the scenario requires absent."},
+    {"id": "guest.drm_nodes", "rule": "exact", "required": true, "description": "DRM card and render nodes; the scenario requires none."},
+    {"id": "guest.driver_guards_present", "rule": "exact", "required": true, "description": "All three AMDGPU guards appear on the running kernel command line."},
+    {"id": "guest.kernel_release", "rule": "exact", "required": true, "description": "Running kernel release."},
+    {"id": "gpu.bdf", "rule": "allowed_difference", "required": true, "reason": "The PCI address depends on topology: the q35 machine places the stub on its root bus, while the board puts the GPU behind its own bridge."},
+    {"id": "gpu.bar_addresses", "rule": "allowed_difference", "required": false, "reason": "BAR host addresses are assigned at boot by firmware and the kernel; only size and type describe the device."},
+    {"id": "platform.other_pci_functions", "rule": "not_compared", "required": false, "reason": "The virtual platform uses QEMU's q35 chipset, not the board's FCH and bridges (VIRT-008)."},
+    {"id": "platform.cpu_model", "rule": "not_compared", "required": false, "reason": "TCG emulates a generic qemu64 CPU, not the Robin APU's Zen 2 cores."},
+    {"id": "platform.acpi_tables", "rule": "not_compared", "required": false, "reason": "The virtual platform's ACPI tables come from QEMU's firmware, not the BC-250 BIOS."}
+  ],
+  "verdicts": {
+    "inadmissible": "Either record's provenance fails the reference profile. Checked first; no field comparison is reported as a result.",
+    "mismatch": "Every input is admissible and at least one exact observation differs.",
+    "incomplete": "No exact observation differs, but a required observation is missing on either side. Never a match.",
+    "match": "Every required observation is present on both sides and every exact observation is equal."
+  },
+  "evidence_rule": "Only a match between a physical board_capture and a virtual qemu_run can be cited as a paired observation, and even then the comparator promotes no gate: G2.6 and G3.6 need their own evidence review, with calibration and held-out runs from the same fingerprinted board.",
+  "limitations": [
+    "This scenario checks PCI enumeration with AMDGPU disabled only. It says nothing about register behavior, discovery transport, driver binding, firmware, interrupts or outputs.",
+    "No physical capture exists yet; the physical-side fixtures in research/virt/parity/fixtures are synthetic.",
+    "The community unit A capture is scoped to its own board and does not meet this profile."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "contract_id": "robin-pci-enumeration-driver-gated",
+  "observations": {
+    "gpu.bar0.size_bytes": 268435456,
+    "gpu.bar0.type": "memory-64-prefetchable",
+    "gpu.bar1.present": false,
+    "gpu.bar2.size_bytes": 2097152,
+    "gpu.bar2.type": "memory-64-prefetchable",
+    "gpu.bar3.present": false,
+    "gpu.bar4.size_bytes": 256,
+    "gpu.bar4.type": "io",
+    "gpu.bar5.size_bytes": 524288,
+    "gpu.bar5.type": "memory-32",
+    "gpu.bar_addresses": {
+      "0": "0xe0000000",
+      "2": "0xf0000000",
+      "4": "0xc000",
+      "5": "0xfeb00000"
+    },
+    "gpu.bdf": "0000:00:01.0",
+    "gpu.class": "030000",
+    "gpu.driver": "none",
+    "gpu.function_count": 1,
+    "gpu.revision": "00",
+    "gpu.subsystem": "1022:0000",
+    "gpu.vendor_device": "1002:13fe",
+    "guest.amdgpu_module": "absent",
+    "guest.driver_guards_present": true,
+    "guest.drm_nodes": [],
+    "guest.kernel_release": "6.18.60-0-virt",
+    "platform.other_pci_functions": [
+      "0x8086:0x2918",
+      "0x8086:0x2922",
+      "0x8086:0x2930",
+      "0x8086:0x29c0"
+    ]
+  },
+  "origin": "qemu_run",
+  "provenance": {
+    "guest_image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+    "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
+    "kernel_args": [
+      "console=ttyS0,115200",
+      "modules=loop,squashfs,sd-mod,usb-storage",
+      "quiet",
+      "nomodeset",
+      "module_blacklist=amdgpu",
+      "initcall_blacklist=amdgpu_init"
+    ],
+    "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
+    "qemu_binary_sha256": "f0947288fb1b5b0859db87315633b069986dfee75d6cf61e1e056b7adc9a5259",
+    "qemu_version": "QEMU emulator version 11.1.3 (v11.1.3-dirty)",
+    "source": "research/virt/robin-pci/report.json",
+    "source_sha256": "164a088ae5f1a2b9b9e4b310dd3a2a28342abef845070b00fcb6cc1053e608c1",
+    "stub_discovery": "off",
+    "stub_source_sha256": "0cf947af7086be2affa82863068b88a1e73febdb48f784056372e0af2121e88e"
+  },
+  "reference_profile_id": "stock-p300-alpine-virt-driver-gated",
+  "schema_version": "0.1",
+  "side": "virtual"
+}

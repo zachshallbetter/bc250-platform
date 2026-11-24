@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 paired comparison observation record v0.1",
+  "description": "Normalized observations from one side of a paired comparison (VIRT-013), with the provenance the comparator checks against the reference profile. An absent key means the observation was not made. A synthetic_fixture or community_capture record is never board evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "contract_id", "reference_profile_id", "side", "origin", "provenance", "observations"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "contract_id": {"type": "string", "minLength": 1},
+    "reference_profile_id": {"type": "string", "minLength": 1},
+    "side": {"enum": ["physical", "virtual"]},
+    "origin": {"enum": ["board_capture", "qemu_run", "synthetic_fixture", "community_capture"]},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "kernel_args", "guest_image_sha256", "kernel_sha256", "initrd_sha256"],
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "source_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "guest_image_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "kernel_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "initrd_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "kernel_args": {"type": ["array", "null"], "items": {"type": "string"}},
+        "board_fingerprint": {"type": ["string", "null"]},
+        "installed_bios_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "bios_label": {"type": ["string", "null"]},
+        "boot": {"enum": ["cold", "warm", null]},
+        "qemu_version": {"type": ["string", "null"]},
+        "qemu_binary_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "stub_source_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "stub_discovery": {"type": ["string", "null"]}
+      }
+    },
+    "observations": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+$"},
+      "additionalProperties": {"type": ["string", "integer", "boolean", "array", "object"]}
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"side": {"const": "physical"}}},
+     "then": {"properties": {"origin": {"enum": ["board_capture", "synthetic_fixture", "community_capture"]}}}},
+    {"if": {"properties": {"side": {"const": "virtual"}}},
+     "then": {"properties": {"origin": {"enum": ["qemu_run", "synthetic_fixture"]}}}}
+  ],
+  "$defs": {"sha256_or_null": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]}}
+}
