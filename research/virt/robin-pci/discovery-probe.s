@@ -64,12 +64,12 @@ next_word:
     cmp rax, 10240
     jne io_error
 
-    # Validate the declared record before returning success. stdout retains the
-    # bytes for independent digest comparison, including a rejected checksum.
+    # Validate the outer record, then bound the IPDS table before reading it.
+    # stdout retains the bytes for independent digest comparison.
     cmp dword ptr [rsp], 0x28211407
     jne bad_header
     movzx ecx, word ptr [rsp + 10]
-    cmp ecx, 12
+    cmp ecx, 60
     jb bad_header
     cmp ecx, 10240
     ja bad_header
@@ -83,6 +83,32 @@ checksum_byte:
     jb checksum_byte
     cmp ax, word ptr [rsp + 8]
     jne bad_checksum
+
+    movzx r8d, word ptr [rsp + 12]
+    movzx r9d, word ptr [rsp + 16]
+    cmp r8d, 60
+    jb bad_ipds_bounds
+    cmp r9d, 80
+    jb bad_ipds_bounds
+    lea r10d, [r8 + r9]
+    cmp r10d, ecx
+    jne bad_ipds_bounds
+    mov edx, r8d
+    xor eax, eax
+ipds_byte:
+    movzx edi, byte ptr [rsp + rdx]
+    add eax, edi
+    inc edx
+    cmp edx, r10d
+    jb ipds_byte
+    cmp ax, word ptr [rsp + 14]
+    jne bad_ipds_checksum
+    cmp dword ptr [rsp + r8], 0x53445049
+    jne bad_header
+    cmp word ptr [rsp + r8 + 4], 2
+    jne bad_header
+    cmp word ptr [rsp + r8 + 6], r9w
+    jne bad_header
     xor edi, edi
     jmp exit
 
@@ -135,6 +161,12 @@ bad_header:
     jmp exit
 range_error:
     mov edi, 46
+    jmp exit
+bad_ipds_checksum:
+    mov edi, 47
+    jmp exit
+bad_ipds_bounds:
+    mov edi, 48
 exit:
     mov eax, 60
     syscall

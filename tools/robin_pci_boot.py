@@ -144,8 +144,8 @@ def main():
         drive_args = []
         if args.discovery:
             device += ",discovery=off" if args.discovery == "off" else ",discovery=on"
-            if args.discovery == "bad-checksum":
-                device += ",discovery-bad-checksum=on"
+            if args.discovery.startswith("bad-"):
+                device += f",discovery-{args.discovery}=on"
             probe_sha256 = probe.build_probe(Path(drive))
             drive_args = ["-drive", f"file=fat:ro:{drive},if=none,id=probe,format=raw",
                           "-device", "virtio-blk-pci,drive=probe"]

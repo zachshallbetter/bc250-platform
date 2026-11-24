@@ -17,10 +17,23 @@ with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
 class RobinDiscoveryFixtureTests(unittest.TestCase):
     def test_qemu_header_contains_the_same_generated_buffer(self):
         header = fixture.qemu_header()
-        data = header.split(" = {\n", 1)[1]
+        data = header.split(" = {\n", 1)[1].split("};", 1)[0]
         initializers = bytes(int(token, 16) for token in re.findall(r"0x([0-9a-f]{2}),", data))
         self.assertIn("robin_discovery[10240]", header)
         self.assertEqual(initializers.ljust(10240, b"\0"), fixture.synthetic_discovery(10240))
+
+    def test_ipds_faults_preserve_the_outer_checksum(self):
+        nominal = fixture.synthetic_discovery(10240)
+        for bounds, reason in ((False, "invalid_discovery_table_checksum"),
+                               (True, "invalid_discovery_table_bounds")):
+            with self.subTest(bounds=bounds):
+                changed = fixture.corrupt_ipds_directory(nominal, bounds=bounds)
+                self.assertNotEqual(changed, nominal)
+                _, _, _, outer, declared = fixture.HEADER.unpack_from(changed)
+                self.assertEqual(fixture.checksum(changed[10:declared]), outer)
+                self.assertEqual(changed[fixture.TABLE_OFFSET:], nominal[fixture.TABLE_OFFSET:])
+                with self.assertRaisesRegex(fixture.FixtureStop, reason):
+                    fixture.validate_discovery(changed)
 
     def test_nominal_is_reproducible_and_stops_before_binding(self):
         report = fixture.run("nominal")

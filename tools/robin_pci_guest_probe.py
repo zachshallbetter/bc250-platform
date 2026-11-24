@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pci_spike
-from robin_discovery_fixture import corrupt_checksum, synthetic_discovery
+from robin_discovery_fixture import corrupt_checksum, corrupt_ipds_directory, synthetic_discovery
 
 PROBE = Path(__file__).resolve().parents[1] / "research/virt/robin-pci/discovery-probe.s"
 SIZE = 10240
@@ -14,11 +14,19 @@ END = "@@ROBIN-DISCOVERY-END@@"
 NO_READY = 40
 BAD_CHECKSUM = 43
 RANGE_REJECTED = 45
+BAD_IPDS_CHECKSUM = 47
+BAD_IPDS_BOUNDS = 48
 EXPECTED_STOPS = {
     "on": "synthetic_discovery_read_driver_gated",
     "off": "discovery_readiness_unavailable",
     "bad-checksum": "discovery_checksum_rejected_driver_gated",
     "out-of-range": "discovery_range_reads_rejected_driver_gated",
+    "bad-ipds-checksum": "discovery_ipds_checksum_rejected_driver_gated",
+    "bad-ipds-bounds": "discovery_ipds_bounds_rejected_driver_gated",
+}
+PAYLOAD_STOPS = {
+    0: EXPECTED_STOPS["on"], BAD_CHECKSUM: EXPECTED_STOPS["bad-checksum"],
+    BAD_IPDS_CHECKSUM: EXPECTED_STOPS["bad-ipds-checksum"], BAD_IPDS_BOUNDS: EXPECTED_STOPS["bad-ipds-bounds"],
 }
 RANGE_REFUSALS = ["indexed read 0x1fffefffc", "indexed read 0x1ffff2800", "BAR5 read 0x8"]
 
@@ -45,6 +53,7 @@ def build_probe(directory):
 
 def guest_script(guards, range_checks=False):
     range_arg = " range" if range_checks else ""
+    payload_statuses = "|".join(str(status) for status in PAYLOAD_STOPS)
     return (
         "guard=ok; for guard_arg in " + " ".join(guards) + "; do "
         "case \" $(cat /proc/cmdline) \" in *\" $guard_arg \"*) ;; *) guard=missing;; esac; done; "
@@ -56,9 +65,9 @@ def guest_script(guards, range_checks=False):
         "mount -t vfat -o ro /dev/vda1 /mnt/probe && "
         f"/mnt/probe/robinprobe \"$1/resource5\"{range_arg} > /tmp/robin-discovery.bin; status=$?; fi; "
         "echo DISCOVERY_EXIT \"$status\"; "
-        f"if [ \"$status\" -eq 0 ] || [ \"$status\" -eq {BAD_CHECKSUM} ]; then "
+        f"case \"$status\" in {payload_statuses}) "
         "echo DISCOVERY_BYTES $(wc -c < /tmp/robin-discovery.bin); "
-        "echo DISCOVERY_SHA256 $(sha256sum /tmp/robin-discovery.bin | cut -d ' ' -f 1); fi; "
+        "echo DISCOVERY_SHA256 $(sha256sum /tmp/robin-discovery.bin | cut -d ' ' -f 1);; esac; "
         "printf '@@%s@@\\n' ROBIN-DISCOVERY-END"
     )
 
@@ -71,7 +80,7 @@ def parse_result(details):
     if len(rows) != 1:
         return None
     status = int(rows[0])
-    payload_expected = status in (0, BAD_CHECKSUM)
+    payload_expected = status in PAYLOAD_STOPS
     if payload_expected and len(announced) == 3 and len(counts) == len(hashes) == 1:
         return {"exit_code": status, "bytes_read": int(counts[0]), "sha256": hashes[0]}
     if not payload_expected and len(announced) == 1:
@@ -87,18 +96,21 @@ def range_refusals(log):
 def evaluate(observed, refusals=None):
     if observed is None:
         return "discovery_report_incomplete"
-    if observed["exit_code"] == NO_READY:
+    status = observed["exit_code"]
+    if status == NO_READY:
         return "discovery_readiness_unavailable"
-    if observed["exit_code"] == RANGE_REJECTED:
+    if status == RANGE_REJECTED:
         return (EXPECTED_STOPS["out-of-range"] if refusals == RANGE_REFUSALS
                 else "discovery_range_refusals_missing_or_unexpected")
-    if observed["exit_code"] not in (0, BAD_CHECKSUM):
+    if status not in PAYLOAD_STOPS:
         return "discovery_probe_failed"
     if observed["bytes_read"] != SIZE:
         return "discovery_size_mismatch"
     expected = synthetic_discovery(SIZE)
-    if observed["exit_code"] == BAD_CHECKSUM:
+    if status == BAD_CHECKSUM:
         expected = corrupt_checksum(expected)
+    elif status in (BAD_IPDS_CHECKSUM, BAD_IPDS_BOUNDS):
+        expected = corrupt_ipds_directory(expected, bounds=status == BAD_IPDS_BOUNDS)
     if observed["sha256"] != hashlib.sha256(expected).hexdigest():
         return "discovery_digest_mismatch"
-    return EXPECTED_STOPS["bad-checksum"] if observed["exit_code"] == BAD_CHECKSUM else EXPECTED_STOPS["on"]
+    return PAYLOAD_STOPS[status]
