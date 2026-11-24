@@ -72,8 +72,9 @@ REPORT_LIMITATIONS = (
     "Console text and bus events are real emulator output from one run; runs are not replay-deterministic.",
     "The edu device is QEMU's own PCI test device, not a Robin GPU or BC-250 register.",
 )
-ROBIN_LIMITATION = ("The robin_pci_boot stub presents only the PCI identity and BAR sizes from one community capture; "
-                    "every BAR access is rejected, AMDGPU is disabled and no driver binds.")
+ROBIN_LIMITATION = ("The Robin stub presents only the PCI identity and BAR sizes from one community capture. Every BAR "
+                    "access is rejected except, with discovery on, BAR5's readiness, memory-size and indexed reads of the "
+                    "synthetic table; AMDGPU is disabled and no driver binds.")
 ROBIN_PASS = "robin_enumerated_driver_gated"
 DISCOVERY_LIMITATION = ("The discovery table behind BAR5 is the project's synthetic fixture, not a BC-250 table; "
                         "a successful read shows the transport and checks work, not that AMDGPU would bind.")
@@ -550,8 +551,10 @@ class QemuLab:
         result["inventory"] = None if guest is None else {
             key: guest[key] for key in ("arch", "kernel", "cpu", "pci", "acpi_tables") if key in guest}
         result["robin_pci"] = {
-            "label": "Robin PCI enumeration stub: identity and BAR sizes only, from one community capture. "
-                     "BAR bodies reject every access; AMDGPU is disabled; not a Robin device model.",
+            "label": ("Robin PCI stub: identity and BAR sizes only, from one community capture. "
+                      + ("BAR5 answers readiness, memory size and indexed reads of the synthetic discovery table; every "
+                         "other BAR access is rejected. " if mode not in (None, "off") else "Every BAR access is rejected. ")
+                      + "AMDGPU is disabled; not a Robin device model."),
             "stop": stop, "expected_stop": expected_stop, "device": device, "discovery_mode": mode,
             "discovery": None if not mode else {
                 "guest_result": (guest or {}).get("discovery"), "probe_sha256": probe_sha,

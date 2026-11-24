@@ -302,7 +302,7 @@ class HttpTests(unittest.TestCase):
     def test_endpoints_and_workbench(self):
         _, _, html = self.get("/")
         self.assertIn(b"Engineering Workbench", html)
-        self.assertIn(b"MODEL ONLY", html)
+        self.assertIn(b"NO BOARD CONNECTED", html)
         for path in ("/healthz", "/v1/model", "/v1/components", "/v1/scenarios", "/v1/scene"):
             status, _, content = self.get(path)
             self.assertEqual(status, 200)
