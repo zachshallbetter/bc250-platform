@@ -3,7 +3,10 @@
 import hashlib
 import json
 from pathlib import Path
+import struct
+import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -70,6 +73,7 @@ class RobinPciBootTests(unittest.TestCase):
             "out-of-range": ("discovery_range_reads_rejected_driver_gated", 0),
             "bad-ipds-checksum": ("discovery_ipds_checksum_rejected_driver_gated", 10240),
             "bad-ipds-bounds": ("discovery_ipds_bounds_rejected_driver_gated", 10240),
+            "ipds-record": ("synthetic_ipds_record_decoded_driver_gated", 10240),
         }
         for mode, (stop, size) in expected.items():
             with self.subTest(mode=mode):
@@ -86,7 +90,8 @@ class RobinPciBootTests(unittest.TestCase):
                     refusals = boot.probe.range_refusals("\n--- qemu stderr ---\n" + stderr)
                     self.assertEqual(refusals, boot.probe.RANGE_REFUSALS)
                     self.assertEqual(refusals, report["qemu_refusals"])
-                self.assertEqual(boot.probe.evaluate(guest["discovery"], refusals), stop)
+                self.assertEqual(boot.probe.evaluate(guest["discovery"], refusals,
+                                                     require_ip_record=mode == "ipds-record"), stop)
                 self.assertEqual(guest["discovery"]["bytes_read"], size)
                 self.assertEqual(report["stop"], stop)
                 self.assertTrue(report["expected_outcome_observed"])
@@ -94,6 +99,53 @@ class RobinPciBootTests(unittest.TestCase):
                 self.assertEqual(report["generated_header_sha256"], hashlib.sha256(boot.qemu_header().encode()).hexdigest())
                 self.assertEqual(report["guest_probe_source_sha256"], hashlib.sha256(boot.probe.PROBE.read_bytes()).hexdigest())
                 self.assertEqual(report["qemu"]["stub_source_sha256"], self.report["qemu"]["stub_source_sha256"])
+                if mode == "ipds-record":
+                    self.assertEqual(report["guest_record_decoder_sha256"],
+                                     hashlib.sha256(boot.probe.RECORD_DECODER.read_bytes()).hexdigest())
+                    self.assertEqual(guest["discovery"]["ip_record"],
+                                     {"hardware_id": 0xff00, "instance": 0, "ip_version": [1, 2, 3]})
+
+    def test_ipds_record_pass_requires_one_matching_guest_record(self):
+        probe = boot.probe
+        digest = hashlib.sha256(probe.synthetic_discovery(probe.SIZE)).hexdigest()
+        transcript = f"DISCOVERY_EXIT 0\nDISCOVERY_BYTES 10240\nDISCOVERY_SHA256 {digest}\n"
+        self.assertEqual(probe.evaluate(probe.parse_result(transcript), require_ip_record=True),
+                         "discovery_ipds_record_missing")
+        matching = "DISCOVERY_IP_RECORD 65280 0 1 2 3\n"
+        self.assertIsNone(probe.parse_result(transcript + matching + matching))
+        self.assertIsNone(probe.parse_result(transcript + "DISCOVERY_IP_RECORD 65280 0 1 2 256\n"))
+        self.assertEqual(probe.evaluate(probe.parse_result(transcript + matching.replace("2 3", "2 4")),
+                                        require_ip_record=True), "discovery_ipds_record_mismatch")
+        rejected = probe.parse_result(transcript.replace("DISCOVERY_EXIT 0", "DISCOVERY_EXIT 49"))
+        self.assertEqual(probe.evaluate(rejected, require_ip_record=True), "discovery_ipds_record_rejected")
+
+    def test_guest_decoder_reads_record_and_refuses_inconsistent_layouts(self):
+        probe = boot.probe
+        nominal = probe.synthetic_discovery(probe.SIZE)
+        table = struct.unpack_from("<H", nominal, 12)[0]
+        die = struct.unpack_from("<H", nominal, table + 16)[0]
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "buffer"
+
+            def decode(data):
+                fixture.write_bytes(data)
+                return subprocess.run(["sh", str(probe.RECORD_DECODER), str(fixture)], capture_output=True,
+                                      text=True, timeout=5)
+
+            alternate = bytearray(nominal)
+            struct.pack_into("<H6B", alternate, die + 4, 0xff01, 4, 1, 7, 8, 9, 0)
+            decoded = decode(alternate)
+            self.assertEqual(decoded.returncode, 0, decoded.stderr)
+            self.assertEqual(decoded.stdout, "DISCOVERY_IP_RECORD 65281 4 7 8 9\n")
+
+            for offset, value in ((table + 12, 2), (table + 16, die + 12), (die + 2, 2), (die + 7, 2)):
+                with self.subTest(offset=offset):
+                    changed = bytearray(nominal)
+                    changed[offset] = value
+                    refused = decode(changed)
+                    self.assertEqual((refused.returncode, refused.stdout), (49, ""))
+            short = decode(nominal[:die + 15])
+            self.assertEqual((short.returncode, short.stdout), (49, ""))
 
     def test_discovery_result_rejects_missing_or_corrupt_output(self):
         self.assertIsNone(boot.probe.parse_result("DISCOVERY_EXIT 0\nDISCOVERY_BYTES 10240\n"))

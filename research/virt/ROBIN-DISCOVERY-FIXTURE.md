@@ -46,12 +46,21 @@ The [fixed guest probe](robin-pci/discovery-probe.s) is assembled locally and de
 | `--discovery out-of-range` | `discovery_range_reads_rejected_driver_gated`, probe exit 45 with three corroborating QEMU refusal records | 0 |
 | `--discovery bad-ipds-checksum` | `discovery_ipds_checksum_rejected_driver_gated`, probe exit 47 | 10,240 |
 | `--discovery bad-ipds-bounds` | `discovery_ipds_bounds_rejected_driver_gated`, probe exit 48 | 10,240 |
+| `--discovery ipds-record` | `synthetic_ipds_record_decoded_driver_gated`, fixture ID `0xff00`, instance 0, version 1.2.3 | 10,240 |
 
 For the IPDS cases, the header generator preserves the table body and recomputes the outer checksum. The checksum case alters the stored IPDS checksum. The bounds case moves the directory offset to the last word of the generated buffer while retaining the original table length. The guest verifies the outer header and checksum first, then bounds the IPDS extent before dereferencing it. It checks the inner checksum, signature, version and declared length on the valid path. The host compares the reported SHA-256 with the exact fault-specific buffer. [IPDS checksum report](robin-pci/discovery-bad-ipds-checksum.json) · [IPDS bounds report](robin-pci/discovery-bad-ipds-bounds.json)
 
 [Enabled report](robin-pci/discovery-on.json) · [Enabled serial inventory](robin-pci/discovery-on.txt) · [Disabled report](robin-pci/discovery-off.json) · [Disabled serial inventory](robin-pci/discovery-off.txt)
 
 The range probe first checks a valid indexed read, then checks the aligned word immediately before the buffer, the word at its exclusive end, and direct BAR5 byte offset `0x8`. The three refused reads returned all ones in this guest. The host requires the modeled device's three refusal records in order, so the guest values alone cannot pass the experiment. [Range report](robin-pci/discovery-out-of-range.json) · [QEMU refusals](robin-pci/discovery-out-of-range-qemu.txt) · [Checksum report](robin-pci/discovery-bad-checksum.json)
+
+### IP record decoding
+
+**Hypothesis.** The guarded Alpine guest can follow the IPDS v2 die entry and decode the fixture's one IP record from the bytes it retrieved over BAR5. It passes only if the guest payload digest matches the full fixture and the emitted hardware ID, instance and version match the independent Python decoder.
+
+The [guest decoder](robin-pci/decode-ipds-record.sh) runs from the same read-only drive after the fixed probe accepts the checksums and table bounds. It bounds the die header and the full record before reading them. It accepts one die, one IP record and one 32-bit base field, and reports only the record identity and version. Unsupported layouts stop at the record without treating its base field as a register address. The die offset is relative to the beginning of the buffer, as in the pinned Linux parser. The report pins the guest decoder alongside the existing probe, QEMU and guest inputs. [Linux parser](https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/amdgpu/amdgpu_discovery.c#L867-L920) · [Linux layout](https://github.com/torvalds/linux/blob/4843f6873f7c4835e62f2c73ba0fd538e57a2f22/drivers/gpu/drm/amd/include/discovery.h)
+
+Two boots produced identical parsed guest inventories and marked transcript SHA-256 values. This extends the last observed stage to a decoded synthetic IP record. No AMDGPU registration, IP block selection, or subsequent register request was observed. The decoder tests cover unsupported layouts and truncation in local files. The QEMU runs cover the nominal record. [Run report](robin-pci/discovery-ipds-record.json) · [Guest serial inventory](robin-pci/discovery-ipds-record.txt)
 
 Use the launcher from the build instructions with any `--discovery` case above and fresh log and report paths. These cases need `llvm-mc`, `llvm-objcopy`, and `llvm-readelf`. A zero launcher exit means the selected case reached its expected stop. The archives pin the guest probe source and binary, QEMU binary, fixture header, guest inputs, and marked guest transcripts by SHA-256.
 
