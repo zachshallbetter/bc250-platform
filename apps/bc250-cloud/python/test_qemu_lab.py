@@ -399,6 +399,31 @@ class RobinStubTests(unittest.TestCase):
         args = json.loads(self.argv.read_text())
         self.assertEqual(args[args.index("-device") + 1], "robin-pci-stub,discovery=on,discovery-bad-checksum=on")
 
+    def test_bad_ipds_directories_are_rejected_by_the_guest(self):
+        for experiment, mode, exit_code, stop in (
+                ("robin_discovery_bad_ipds_checksum", "bad-ipds-checksum", 47,
+                 "discovery_ipds_checksum_rejected_driver_gated"),
+                ("robin_discovery_bad_ipds_bounds", "bad-ipds-bounds", 48,
+                 "discovery_ipds_bounds_rejected_driver_gated")):
+            with self.subTest(experiment):
+                lab, run = self.run_discovery(experiment, f"discovery-{mode}.txt")
+                self.assertEqual(run["state"], "passed", run["failures"])
+                robin = run["robin_pci"]
+                self.assertEqual((robin["discovery_mode"], robin["stop"]), (mode, stop))
+                result = robin["discovery"]["guest_result"]
+                self.assertEqual((result["exit_code"], result["bytes_read"]), (exit_code, 10240))
+                self.assertEqual(result["sha256"], robin["discovery"]["expected_sha256"])
+                self.assertNotIn(robin["discovery"]["expected_sha256"],
+                                 (lab._expected_table_sha("on"), lab._expected_table_sha("bad-checksum")))
+                args = json.loads(self.argv.read_text())
+                self.assertEqual(args[args.index("-device") + 1], f"robin-pci-stub,discovery=on,discovery-{mode}=on")
+
+    def test_bad_ipds_checksum_transcript_fails_the_bounds_experiment(self):
+        _, run = self.run_discovery("robin_discovery_bad_ipds_bounds", "discovery-bad-ipds-checksum.txt")
+        self.assertEqual(run["state"], "failed")
+        self.assertIn("robin boundary: discovery_ipds_checksum_rejected_driver_gated "
+                      "(expected discovery_ipds_bounds_rejected_driver_gated)", run["failures"])
+
     def test_out_of_range_reads_need_the_three_qemu_refusals(self):
         _, run = self.run_discovery("robin_discovery_out_of_range", "discovery-out-of-range.txt",
                                     stderr="discovery-out-of-range-qemu.txt")
