@@ -18,7 +18,7 @@ Extract the `.dsl` session to a private directory. With NumPy installed in your 
 python3 tools/dsview_spi_reads.py /private/board.dsl --limit 12000 > /private/board.jsonl
 ```
 
-Use a DSView v3 session with a saved, active-low, mode 0, MSB-first, eight-bit SPI decoder. The exporter reads chip select, clock, and MOSI. It discards incomplete frames and emits flash offsets and byte counts for standard reads. It reproduced all 12,000 reference records for each session using the raw sample blocks. [Upstream DSLogic method](https://github.com/PSPReverse/PSPTrace/issues/2#issuecomment-7149778352)
+Use a DSView v3 session with a saved, active-low, mode 0, MSB-first, eight-bit SPI decoder. The exporter reads chip select, clock, and MOSI. It emits flash offsets and byte counts for complete standard reads. Read frames it cannot export are counted on stderr, and the command exits 1 because the trace is then incomplete; pass `--allow-dropped-reads` to accept that. This covers a partial `0x03` frame, a `0x03` read past 16 MiB, and fast, dual, quad and 4-byte reads. Non-read commands are ignored. It reproduced all 12,000 reference records for each session using the raw sample blocks. [Upstream DSLogic method](https://github.com/PSPReverse/PSPTrace/issues/2#issuecomment-7149778352)
 
 ## Compare an emulator trace
 

@@ -1,6 +1,8 @@
+from pathlib import Path
+import tempfile
 import unittest
 
-from tools.compare_spi_reads import compare, compare_read_addresses
+from tools.compare_spi_reads import compare, compare_read_addresses, read_events
 
 
 def reads(*ranges):
@@ -38,3 +40,10 @@ class ReadAddressComparisonTests(unittest.TestCase):
                          {"status": "no_reads", "matched_bytes": 0})
         with self.assertRaisesRegex(ValueError, "reference has no reads"):
             compare_read_addresses(reads(), reads((0, 4)))
+
+class ReadEventTests(unittest.TestCase):
+    def test_blank_lines_carry_no_reads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "reads.jsonl"
+            path.write_text('{"offset": 0, "length": 4}\n\n{"offset": 4, "length": 4}\n\n')
+            self.assertEqual(list(read_events(path)), [{"offset": 0, "length": 4}, {"offset": 4, "length": 4}])

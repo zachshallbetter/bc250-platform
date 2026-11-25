@@ -3,7 +3,8 @@
 #
 # Reproduces the reset path up to and past the 0x03210000 / 0x03210010 writes,
 # models the early-init MMIO the ROM polls, and reports the next unmapped access.
-# Executed evidence for research/firmware/PSP-LOCAL-AXI-0x03210000.md.
+# Reproducer for research/firmware/PSP-LOCAL-AXI-0x03210000.md on the supplied
+# image only; its run output is not committed.
 #
 # Contains no firmware. Supply the mask ROM out-of-band (kept out of Git per
 # LICENSING.md):
@@ -13,7 +14,7 @@
 #     3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf
 #
 # The harness refuses to run on an input whose length or digest does not match
-# (so a stand-in binary cannot be mistaken for the Robin ROM), and it reports
+# (so a stand-in binary cannot be mistaken for the pinned supplied image), and it reports
 # budget exhaustion as a distinct, non-success outcome from reaching a
 # checkpoint. Exit codes:
 #     0  checkpoint reached (first out-of-model access found) — the rung-1 result
@@ -47,7 +48,8 @@ def load_verified_rom(path):
     if sha != EXPECT_SHA:
         print(f"[rejected] sha256 != {EXPECT_SHA}; nothing executed", file=sys.stderr)
         raise SystemExit(2)
-    print("input verified: length and digest match the expected Robin mask ROM")
+    print("input accepted: length and SHA-256 match the supplied image pinned above "
+          "(uploader provenance; this does not establish that it is the Robin mask ROM)")
     return rom
 
 

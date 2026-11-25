@@ -1,16 +1,34 @@
-"""Export standard SPI reads from a DSView v3 session as offset/length JSONL."""
+"""Export standard SPI reads from a DSView v3 session as offset/length JSONL.
+
+Only complete standard reads (opcode 0x03) inside the 16 MiB flash are exported. Read frames
+that cannot be exported are counted instead of skipped silently: a 0x03 read past 16 MiB, a
+0x03 frame with no whole address and data bytes, and other read opcodes (fast, dual, quad and
+4-byte reads), whose offsets this exporter does not decode. Any such frame makes the exported
+trace incomplete, so the command reports the counts on stderr and exits 1 unless
+--allow-dropped-reads is given. Non-read commands (status, ID, write enable) are not reads
+and are ignored.
+"""
 
 import argparse
+from collections import Counter
 from configparser import ConfigParser, Error as ConfigError
 from itertools import islice
 import json
 from pathlib import Path
+import sys
 from zipfile import BadZipFile, ZipFile
 
-import numpy as np
+FLASH_BYTES = 1 << 24
+STANDARD_READ = 0x03
+# Read opcodes whose offset this exporter does not decode: fast read and its dual/quad and 4-byte forms,
+# plus the 4-byte standard read.
+OTHER_READS = {0x0B: "fast_read", 0x3B: "dual_output_read", 0x6B: "quad_output_read", 0xBB: "dual_io_read",
+               0xEB: "quad_io_read", 0x13: "read_4byte", 0x0C: "fast_read_4byte"}
 
 
 def sample_blocks(session):
+    import numpy as np
+
     config = ConfigParser()
     config.read_string(session.read("header").decode("ascii"))
     if config["version"]["version"] != "3":
@@ -41,6 +59,8 @@ def sample_blocks(session):
 
 
 def complete_frames(blocks):
+    import numpy as np
+
     previous_cs = previous_clk = 0
     pending = None
     for cs, clk, mosi in blocks:
@@ -62,33 +82,60 @@ def complete_frames(blocks):
         previous_cs, previous_clk = int(cs[-1]), int(clk[-1])
 
 
-def standard_reads(frames):
+def msb_first(bits):
+    """Integer value of a sequence of 0/1 bits, most significant first."""
+    value = 0
+    for bit in bits:
+        value = value << 1 | int(bit)
+    return value
+
+
+def standard_reads(frames, dropped=None):
+    """Yield complete standard reads; count read frames that cannot be exported in ``dropped``."""
+    dropped = Counter() if dropped is None else dropped
     for bits in frames:
+        if len(bits) < 8:
+            continue
+        command = msb_first(bits[:8])
+        if command in OTHER_READS:
+            dropped[OTHER_READS[command]] += 1
+            continue
+        if command != STANDARD_READ:
+            continue
         if len(bits) <= 32 or len(bits) % 8:
+            dropped["partial_standard_read"] += 1
             continue
-        command, *address = np.packbits(bits[:32])
-        if command != 0x03:
-            continue
-        offset = int.from_bytes(bytes(address), "big")
+        offset = msb_first(bits[8:32])
         length = (len(bits) - 32) // 8
-        if offset + length <= 1 << 24:
-            yield {"offset": offset, "length": length}
+        if offset + length > FLASH_BYTES:
+            dropped["standard_read_past_16mib"] += 1
+            continue
+        yield {"offset": offset, "length": length}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("session", type=Path, help="a .dsl file with a saved SPI decoder")
     parser.add_argument("--limit", type=int, help="maximum number of complete standard reads")
+    parser.add_argument("--allow-dropped-reads", action="store_true",
+                        help="exit 0 even when read frames could not be exported")
     args = parser.parse_args()
     if args.limit is not None and args.limit <= 0:
         parser.error("--limit must be positive")
+    dropped = Counter()
     try:
         with ZipFile(args.session) as session:
-            for event in islice(standard_reads(complete_frames(sample_blocks(session))), args.limit):
+            for event in islice(standard_reads(complete_frames(sample_blocks(session)), dropped), args.limit):
                 print(json.dumps(event))
     except (BadZipFile, ConfigError, KeyError, OSError, TypeError, ValueError) as error:
         parser.error(str(error))
+    if dropped:
+        counts = ", ".join(f"{reason} {count}" for reason, count in sorted(dropped.items()))
+        print(f"dsview_spi_reads: {sum(dropped.values())} read frame(s) not exported ({counts}); "
+              "the exported trace is incomplete", file=sys.stderr)
+        return 0 if args.allow_dropped_reads else 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
