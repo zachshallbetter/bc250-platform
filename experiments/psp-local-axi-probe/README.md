@@ -194,7 +194,7 @@ fabric enumeration, currently reaching a further poll at `0xffff1a6c`. The next
 fabric registers must be modeled the same way until the ROM issues its first SMN
 flash read; that read is where the SPI reference takes over. **These modeled
 values advance the PC but are not evidence of the hardware's real behavior** and
-are kept explicitly separate from the measured `0x03210000` facts above.
+are kept explicitly separate from the supplied-image measurements of `0x03210000` above.
 
 ## What the auto-advance experiment shows (a scaffold limit, not a hardware dependency)
 
@@ -243,4 +243,4 @@ flash trace, both offline, with very different cost:
    its only end-to-end validator is still the SPI read-order comparison (#182).
 
 The silicon effect of `0x03210000` (#184) is independent of both routes, and the
-measured `0x03210000` facts above do not depend on either.
+supplied-image measurements of `0x03210000` above do not depend on either.

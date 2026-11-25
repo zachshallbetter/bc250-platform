@@ -21,6 +21,8 @@ def flash_read(offset, length, location):
 def read_events(path):
     with path.open(encoding="utf-8") as source:
         for line_number, line in enumerate(source, 1):
+            if not line.strip():
+                continue  # a blank line (such as a trailing newline pair) carries no read
             try:
                 event = json.loads(line)
             except ValueError as error:
