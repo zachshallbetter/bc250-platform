@@ -170,3 +170,42 @@ fabric registers must be modeled the same way until the ROM issues its first SMN
 flash read; that read is where the SPI reference takes over. **These modeled
 values advance the PC but are not evidence of the hardware's real behavior** and
 are kept explicitly separate from the measured `0x03210000` facts above.
+
+## Why on-chip → first flash read is a large effort (not a quick run)
+
+Auto-advancing the mask ROM past the fabric chain (poll-breaker: promote any
+heavily-read status address to all-ones) reaches a hard structural wall at
+`0xffff4f38`:
+
+```
+0xffff4f34  str r3(=1), [r4, #0x400]   ; kick
+0xffff4f38  ldr r3, [r4, #0x400]
+0xffff4f3c  tst r3, #1
+0xffff4f40  bne 0xffff4f38             ; wait for bit0 to CLEAR (self-clearing cmd reg)
+```
+
+This is a **self-clearing command register** — write 1 to start, poll until done.
+Its polarity is the opposite of the earlier PLL/fabric "wait-for-bit-set" polls
+(`0x01025034` bit 8, etc.), so **no blanket injected value satisfies both**:
+wait-for-set needs all-ones, wait-for-clear needs zero. Just past it the ROM
+drives `0x01046000`/`0x01a00000`-window blocks (observed ~10M accesses in the
+`0x01a00000` window) that look like PHY/DRAM bring-up, and it programs SMN
+aperture-config as byte writes at `0x03220000+` (values `0x90,0x91,0x92,0x93…`).
+
+**Conclusion.** Faithfully driving the mask ROM from reset to its first flash
+read requires modeling real Robin devices (self-clearing command registers, the
+PHY/DRAM bring-up sequence, SMN aperture translation), not status-bit forcing.
+This is precisely the early-ROM bring-up the cachenetics fork **skips** by running
+tOS-mode with an injected Boot ROM Service Page. Two routes to the first Robin
+flash trace, with very different cost:
+
+1. **Off-chip / tOS mode (fork's supported path):** the fork loads boot stages
+   from the flash directory in `bc250_clean.bin` directly, emitting the flash
+   read sequence via `--spi-flash-trace` — no mask-ROM fabric emulation needed.
+   Requires the Robin tOS/BRSP/handoff inputs the recon `bc250-r14` profile
+   references (not among the uploaded artifacts).
+2. **On-chip mask-ROM to flash (faithful):** build the Robin device models to
+   cross the fabric/PHY/DRAM gauntlet above. Large; its only end-to-end
+   validator is still the SPI read-order comparison.
+
+The `0x03210000` finding above stands on its own and does not depend on either.
