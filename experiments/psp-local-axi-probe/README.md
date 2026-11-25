@@ -133,3 +133,40 @@ Next target: model the fabric enumeration so the ROM leaves `0xffff0fc4`, reache
 the SPI flash controller, and issues its first read against `bc250_clean.bin`
 (the EFS/`$PSP` probe) — the IPL hand-off. Rung 2 (IPL verify) remains a trust
 boundary: emulated for study only, never a hardware verification defeat.
+
+## Flash path and SPI convergence
+
+The Robin mask ROM reaches SPI flash over **SMN**, not a direct window. In the
+`cachenetics/PSPEmu` Zen2 profile the flash device is registered at SMN
+`0x44000000` (`SmnAddrFlashStart`), 16 MB banked (`psp-dev-flash.c`), with SPI
+control at SMN `0x02dc4000` and bank control at `0x02dc405c`. The ROM reaches it
+by programming an SMN aperture (config block `0x03220000`) to target
+`0x44000000` and reading through a PSP-local `0x01xxxxxx` window.
+
+**Convergence point.** The emulator's *first flash read* is the hand-off to the
+project's SPI reference (VIRT-014/PSP-SPI-VALIDATION): the two DSLogic captures
+agree on the first 12,000 standard reads and first touch the off-chip loader
+slot at read #10,648. The fork's built-in `--spi-flash-trace` emits a
+psptrace-style CSV that the SPI comparison tool consumes directly, so the check
+is: run on-chip mode with `rom250.bin` + `bc250_clean.bin`, diff the emitted
+flash transactions against the captured reference, expect the first offset/length
+mismatch report to pass through read #10,648.
+
+## Fabric handshake chain (modeled assumptions — grade: hypothesis)
+
+Driving the mask ROM from reset to the flash path crosses a chain of fabric/SMU
+handshakes. Each is **modeled as "ready," not measured** — validation needs
+silicon/JTAG, which the external SPI captures cannot provide:
+
+| Register | Modeled as | ROM site | Role (hypothesis) |
+|---|---|---|---|
+| `0x03200420` | free-running counter > 0x4b0 | `0xffff012c` poll | clock/settle timer |
+| `0x03200054` bit 0 | set | `0xffff06ec` gate | early handshake gate |
+| SMN `0x01025034` bits 1,8 | set | `0xffff0fc4` loop | per-die fabric "ready" (tables `0xffff7218`/`0xffff7760`) |
+
+With these modeled, the ROM advances reset → `0x03210000`/`+0x10` → early init →
+fabric enumeration, currently reaching a further poll at `0xffff1a6c`. The next
+fabric registers must be modeled the same way until the ROM issues its first SMN
+flash read; that read is where the SPI reference takes over. **These modeled
+values advance the PC but are not evidence of the hardware's real behavior** and
+are kept explicitly separate from the measured `0x03210000` facts above.
