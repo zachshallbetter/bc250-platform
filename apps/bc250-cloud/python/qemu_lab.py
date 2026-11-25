@@ -90,7 +90,9 @@ DISCOVERY_LIMITATION = ("The discovery table behind BAR5 is the project's synthe
                         "a successful read shows the transport and checks work, not that AMDGPU would bind.")
 # Robin experiments and the stub's discovery mode for each (None: enumeration only).
 ROBIN_EXPERIMENTS = {"robin_pci_boot": None, "robin_discovery_on": "on", "robin_discovery_off": "off",
-                     "robin_discovery_bad_checksum": "bad-checksum", "robin_discovery_out_of_range": "out-of-range"}
+                     "robin_discovery_bad_checksum": "bad-checksum", "robin_discovery_out_of_range": "out-of-range",
+                     "robin_discovery_bad_ipds_checksum": "bad-ipds-checksum",
+                     "robin_discovery_bad_ipds_bounds": "bad-ipds-bounds"}
 EXPERIMENTS = {
     "alpine_boot": {
         "title": "Boot generic Linux guest",
@@ -144,6 +146,20 @@ EXPERIMENTS = {
         "title": "Robin stub: out-of-range reads",
         "description": "Discovery window on; the guest probe also tries three reads outside the table and BAR5. The probe "
                        "must report them rejected and QEMU must log exactly those three refusals. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
+    },
+    "robin_discovery_bad_ipds_checksum": {
+        "title": "Robin stub: bad IPDS checksum",
+        "description": "Discovery window on with a valid outer table but a corrupted checksum in its inner IPDS "
+                       "directory; the guest probe must reject the directory, and the host checks the 10 KiB it read "
+                       "equals that corrupted fixture. AMDGPU stays disabled.",
+        "issue": "VIRT-007", "needs_probe_builder": True,
+    },
+    "robin_discovery_bad_ipds_bounds": {
+        "title": "Robin stub: IPDS out of bounds",
+        "description": "Discovery window on with the IPDS directory offset moved to the table's last word; the guest "
+                       "probe must refuse to read past the table, and the host checks the 10 KiB it read equals that "
+                       "corrupted fixture. AMDGPU stays disabled.",
         "issue": "VIRT-007", "needs_probe_builder": True,
     },
 }
@@ -639,12 +655,16 @@ class QemuLab:
         return kernel, initrd
 
     def _expected_table_sha(self, mode: str) -> str | None:
-        """SHA-256 of the table the guest should read in ``mode`` (the corrupted fixture for bad-checksum)."""
+        """SHA-256 of the table the guest should read in ``mode`` (the matching corrupted fixture for bad-* modes)."""
         probe = self.robin.probe
-        if mode not in ("on", "bad-checksum"):
+        if mode not in ("on", "bad-checksum", "bad-ipds-checksum", "bad-ipds-bounds"):
             return None
         table = probe.synthetic_discovery(probe.SIZE)
-        return hashlib.sha256(probe.corrupt_checksum(table) if mode == "bad-checksum" else table).hexdigest()
+        if mode == "bad-checksum":
+            table = probe.corrupt_checksum(table)
+        elif mode.startswith("bad-ipds-"):
+            table = probe.corrupt_ipds_directory(table, bounds=mode == "bad-ipds-bounds")
+        return hashlib.sha256(table).hexdigest()
 
     def _robin_boot(self, run: _Run, tmp: Path, log: Path, result: dict) -> tuple:
         """Run a VIRT-007 Robin boot on the patched build, with the stub's discovery mode for the experiment,
@@ -661,8 +681,8 @@ class QemuLab:
             probe_sha = probe.build_probe(probe_dir)
             # Same device and guest flags as tools/robin_pci_boot.py uses for each --discovery mode.
             qemu_device += ",discovery=off" if mode == "off" else ",discovery=on"
-            if mode == "bad-checksum":
-                qemu_device += ",discovery-bad-checksum=on"
+            if mode.startswith("bad-"):
+                qemu_device += f",discovery-{mode}=on"
             drive_args = ["-drive", f"file=fat:ro:{probe_dir},if=none,id=probe,format=raw",
                           "-device", "virtio-blk-pci,drive=probe"]
             if mode == "out-of-range":
