@@ -105,3 +105,31 @@ they do not observe the on-die `0x0321xxxx` register).
 The targeted-injection device (`psp-dev-mmio-probe.c`) remains the drop-in for
 the full `cachenetics/PSPEmu` fork when a complete run is wanted there; this
 standalone harness is the lighter path used for the result above.
+
+## Bring-up progress (early init → fabric enumeration)
+
+`emulate_bringup.py` extends the harness with an SMN model (`0x01000000–0x02ffffff`)
+and continues past early init. Observed handshake chain from reset (each entry is
+a register whose real semantics must be modeled from evidence, not bit-forced):
+
+1. `0x03200420` free-running counter poll (`> 0x4b0`) — cleared by a counter model.
+2. SMN reads stashed into a boot-info struct: `0x0145d014`, `0x0145a32c`,
+   `0x0145e000`, `0x0145a300`, `0x01025034`, `0x0145d3b8`, `0x0145d3c0` (chip/
+   config/fuse-class; values saved, not yet compared).
+3. `0x03200054` bit 0 — handshake gate; if set, the ROM skips the wait at
+   `0xffff0708` (poll of SMN `0x0145e000` bit 0).
+4. `0xffff0fc4` fabric enumeration loop: `r0 += r1<<12`, `ldr r3,[r0+0x34]`,
+   `ubfx …,#1,#1` — walks per-die/aperture entries checking bit 1.
+
+**Method note.** Forcing status bits advances the PC but produces an unfaithful
+run. Faithful continuation grounds each handshake register in evidence:
+- the DSLogic SPI captures (`amdk.7z`) for the external read-order the ROM must
+  reproduce once it reaches flash;
+- the symbol-rich `IPL_C05.bin.i64` for the off-chip BL's own register/struct
+  names (e.g. `pStackVa`, `SVC_MAP_USER_STACK`);
+- the `cachenetics/recon` atlas for BC-250 SMN/INTC labels.
+
+Next target: model the fabric enumeration so the ROM leaves `0xffff0fc4`, reaches
+the SPI flash controller, and issues its first read against `bc250_clean.bin`
+(the EFS/`$PSP` probe) — the IPL hand-off. Rung 2 (IPL verify) remains a trust
+boundary: emulated for study only, never a hardware verification defeat.
