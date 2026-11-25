@@ -56,6 +56,35 @@ class SmnConsumptionClassifierTests(unittest.TestCase):
         self.assertNotEqual(v["role"], "stored_identity")
         self.assertTrue(v["ambiguous_zero"])
 
+    def test_equal_values_from_two_addresses_are_ambiguous(self):
+        # Regression (#185 review): two SMN addresses return the same value, which
+        # is then stored and reloaded. The event stream cannot attribute the load
+        # to either producer, so BOTH must be 'ambiguous' -- not one identity + one
+        # unread (the old next(iter(producers)) bug).
+        c = ba.SmnConsumptionClassifier()
+        c.smn_read(0xFFFF0100, 0x0145D014, 0x44)
+        c.smn_read(0xFFFF0200, 0x0145A32C, 0x44)   # same value, different address
+        c.mem_write(0xFFFF0300, 0x0007EF00, 0x44)  # origin ambiguous
+        c.mem_read(0xFFFF6540, 0x0007EF00)         # cannot attribute
+        v = c.classify()
+        for addr in (0x0145D014, 0x0145A32C):
+            self.assertEqual(v[addr]["role"], "ambiguous", hex(addr))
+            self.assertTrue(v[addr]["ambiguous"], hex(addr))
+            self.assertNotEqual(v[addr]["role"], "stored_identity")
+            self.assertNotEqual(v[addr]["role"], "stored_unread")
+
+    def test_attribution_is_always_heuristic(self):
+        # Value matching is kept separate from proven dataflow: every record says
+        # so, even a clean unique match.
+        c = ba.SmnConsumptionClassifier()
+        c.smn_read(0xFFFF0100, 0x0145D014, 0xABCD1234)
+        c.mem_write(0xFFFF0104, 0x0007EF00, 0xABCD1234)
+        c.mem_read(0xFFFF6540, 0x0007EF00)
+        v = c.classify()[0x0145D014]
+        self.assertEqual(v["role"], "stored_identity")
+        self.assertEqual(v["attribution"], "value_match_heuristic")
+        self.assertFalse(v["ambiguous"])
+
     def test_overwrite_breaks_consumption_link(self):
         # If the holding slot is overwritten with an unrelated value, a later read
         # of it is not a consumption of the SMN read.
