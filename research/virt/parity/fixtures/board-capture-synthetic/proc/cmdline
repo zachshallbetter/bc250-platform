@@ -1,0 +1,1 @@
+console=ttyS0,115200 modules=loop,squashfs,sd-mod,usb-storage quiet nomodeset module_blacklist=amdgpu initcall_blacklist=amdgpu_init

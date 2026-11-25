@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1",
+  "origin": "synthetic_fixture",
+  "board_fingerprint": "synthetic-fixture-board",
+  "installed_bios_sha256": "07595ca3aecf8a4caa28a397b5298f3946a1b769f87b16f67adc369c3f69045c",
+  "bios_label": "stock-p3.00",
+  "bios_settings_state": "stock_unchanged",
+  "bios_settings_evidence_sha256": "6cd5d4f30389a8910a9c8bc91bfc184c347110a0088fc7c8623127e4bc979f71",
+  "boot": "cold",
+  "guest_image_sha256": "157d353f8e54252cad2d9812a0d56bb7fa2231fc154a110e1d180d7480ef8b4f",
+  "kernel_sha256": "1e8ac7aebfab3f0fcb443eae94ad320efbbda51be91b928c32ca1740b44ebe9d",
+  "initrd_sha256": "255d02822102997ba6a01e014bf602a0d6d45b8bca934e4d448f7d3a7540abea",
+  "note": "SYNTHETIC FIXTURE: provenance for the collector run against a synthetic sysfs root (tests/test_board_capture.py); not a board observation. The fingerprint and settings digest are the same placeholders as physical-match.json."
+}

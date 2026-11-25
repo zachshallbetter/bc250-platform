@@ -1,0 +1,14 @@
+64824e3b132190571a7731df0397a30ecbb40ea7a3df70a587a7e91812f35ac9  ./collector.txt
+ab504f68d0409c6fa7d76616a3b665875ae750d2364f98e561b2b8e7f7b2a60d  ./proc/cmdline
+253f49e8ac509ff35298db58dadfa6e9369a39f65ff0c0b4a5daeaf089a5c6f0  ./proc/sys/kernel/osrelease
+7925d3e9a9613a093e5eb4054b32aa39de910d2b03ba7e8046c3b4550b8de1e4  ./state/amdgpu_module
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./state/dri_nodes
+d96795991a0a140ca814edab6e7c968065e4e4e731a05eff2fd3c723a148d334  ./state/pci_functions
+a023438e1c2588396687cf740bb1be38875d37f75bf46130a291ae054beda1fb  ./sys/bus/pci/devices/0000:01:00.0/class
+0471f18b272c3d47a223630e4f4c311d9d024df75bc6d399505130fa37437834  ./sys/bus/pci/devices/0000:01:00.0/device
+fcf33dfbe13c2354bf0e1b063f9fb422747a46cee00b7420bceff2b81457b345  ./sys/bus/pci/devices/0000:01:00.0/driver.name
+f4e6bb18b8d293b3c57c7a4e14c45586fdc55cddc1b7d0667b6f1b2fb8bf410f  ./sys/bus/pci/devices/0000:01:00.0/resource
+be82d8a882482d7ac53f706ae6a7ab0dfcc3dc71cd28056e40a65a33bc1953ca  ./sys/bus/pci/devices/0000:01:00.0/revision
+b6ae6e3953d2e9eaaa928b511ef101f4c3438a8fc430012afe00d97a1eba35ba  ./sys/bus/pci/devices/0000:01:00.0/subsystem_device
+826c3a30feb332ce544d92dcfc42854fd299eb397991411d45bf05246f49b2b7  ./sys/bus/pci/devices/0000:01:00.0/subsystem_vendor
+59eb647ef1fc0c0bd6ba711e1d041dac35fdd84c78e4bb42c04a233c3c738f1f  ./sys/bus/pci/devices/0000:01:00.0/vendor
