@@ -110,6 +110,8 @@ Working this spec toward the reset-to-loader milestone surfaced two hard limits 
 
 **First-implementable determination (step 3).** Of the behaviours ahead of the scaffold, the SMN block (P2) is first in execution order but has no public evidence; the first with **`code_found`** evidence is the **self-clearing command register** (P5, `0xffff4f38`) — its busy-then-clear contract is fixed by the recorded `str`/`ldr`/`tst #1`/`bne` sequence. Reaching the first flash read still requires the SMN values (P2, ROM trace) and the memory-controller window identity (P6), so modeling P5 alone does not clear the wall; it is the one register whose faithful model is fully specified now.
 
+**The next experiment is pre-built.** The ROM-gated question "is each SMN read a *stored identity* or a *polled gate*?" is answered by [`bringup_analysis.py`](bringup_analysis.py) (`SmnConsumptionClassifier`, tested in [`tests/test_bringup_analysis.py`](../../tests/test_bringup_analysis.py)): feed it every SMN read, memory write and memory read from a stock-ROM run and it classifies each address (stored-identity / polled-gate / stored-unread / read-once), handling zero-value ambiguity and overwrites. So when the ROM is supplied, the experiment reduces to running the reset with the P1/P5 device models wired in and piping the event stream through this classifier — no new analysis code needed.
+
 **#184 stays tracked alongside.** None of the above changes the `0x03210000` silicon effect, which remains open in #184.
 
 ## Open questions
