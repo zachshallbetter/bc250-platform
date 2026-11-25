@@ -1,0 +1,402 @@
+{
+  "$schema": "../../schemas/robin-bringup-registers.schema.json",
+  "schema_version": 1,
+  "model_kind": "robin_preflash_bringup_registers",
+  "issue": "VIRT-014",
+  "tickets": [170, 176, 181, 183, 184],
+  "as_of": "2026-11-25",
+  "board_physically_validated": false,
+  "derivation": {
+    "method": "transcribed_from_recorded_emulation",
+    "rederived_in_this_session": false,
+    "prior_session": "session_01RxE1e9uxQKmmXYciXcdgbA",
+    "note": "Every program counter and register address below is transcribed from PR #181's recorded Unicorn-harness runs of a user-supplied rom250.bin and from pinned public sources. The ROM binary is not present in this workspace and nothing here was re-disassembled or re-executed in the session that wrote this file. Reproduction requires the authenticated mask ROM and flash image on an authorized basis. No firmware bytes, keys or payloads are stored in this file."
+  },
+  "grades": {
+    "code_found": "Code in a pinned tree (the mask ROM via recorded disasm/emulation, or a fork/source file) performs or omits the step.",
+    "documented": "A pinned public document states the role or layout, usually for AMD families in general.",
+    "source_claimed": "A tool table or community report states it; no written role description or code.",
+    "hypothesis": "Inferred here from names, structure or emulated control flow; no source states it."
+  },
+  "inputs": {
+    "mask_rom": {
+      "label": "rom250.bin",
+      "bytes": 65536,
+      "sha256": "3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf",
+      "in_repo": false,
+      "provenance": "user-supplied in a prior session; board and silicon revision not yet recorded"
+    },
+    "flash": {
+      "label": "bc250_clean.bin",
+      "bytes": 16777216,
+      "sha256": null,
+      "in_repo": false,
+      "provenance": "user-supplied; 16 MiB off-chip SPI image; digest not recorded here"
+    },
+    "ipls": [
+      {"label": "ipl_250.bin", "sha256_prefix": "0fc6e10d", "in_repo": false},
+      {"label": "IPL_C05.bin", "sha256_prefix": "9e814ba8", "in_repo": false}
+    ]
+  },
+  "sources": {
+    "project-pr181": {
+      "kind": "project_experiment",
+      "ref": "https://github.com/zachshallbetter/bc250-platform/pull/181",
+      "scope": "Recorded Unicorn-harness runs (emulate_reset.py, emulate_bringup.py) of rom250.bin and the graded 0x03210000 finding. Source of the PCs and register addresses below."
+    },
+    "eigenform-axi": {
+      "kind": "public_documentation",
+      "ref": "eigenform/amdpsp-re docs/PSP_AXI.md @ 220dab0",
+      "scope": "Public PSP AXI map: 0x03000000-0x03ffffff MMIO registers; 0x03220000 SMN-aperture-config; 0x03230000 SYSHUB-aperture-config; 0xffff0000-0xffffffff on-die mask ROM. Names no chip or revision; provenance request (issue #1) closed with no answer."
+    },
+    "pspemu-fork": {
+      "kind": "public_code",
+      "ref": "cachenetics/PSPEmu @ 02ec67b",
+      "scope": "BC-250 PSP emulator fork. psp-dev-flash.c registers the flash device at SMN 0x44000000 (SmnAddrFlashStart), 16 MB banked, with SPI control at SMN 0x02dc4000 and bank control at 0x02dc405c, in the Zen2 profile. These are the fork's addresses, not confirmed Robin silicon addresses."
+    },
+    "recon": {
+      "kind": "public_code",
+      "ref": "cachenetics/recon @ 803cde4",
+      "scope": "BC-250 tOS/ABL static-analysis atlas and SMN/INTC labels; the bc250-r14 recon profile (trusted-OS target). docs/spec.md labels 0x03200000 as the SMN aperture base."
+    },
+    "recon-smn-registers": {
+      "kind": "public_code",
+      "ref": "cachenetics/recon data/atlas/bc250/smn-registers.json @ 803cde4",
+      "scope": "Negative result (checked 2026-11-25): recon's named-SMN-register atlas (48 entries: IP bases, MP1 0x03B1xxxx, MP9/PSP, CLK) names NONE of the ROM's pre-flash SMN addresses (0x0145xxxx range) and documents no SMN aperture / PSP-local-to-SMN translation. So these registers cannot be grounded above hypothesis from the public atlas; the aperture translation is also undocumented there."
+    },
+    "psp-boot-chain": {
+      "kind": "project_model",
+      "ref": "research/firmware/psp-boot-chain.json (CAP-021)",
+      "scope": "P3.00 flash layout metadata: EFS at flash 0x820000, $PSP directory at 0x8e0000, BIOS directory at 0xab0000 (the discovery targets the ROM works toward)."
+    },
+    "ipl-symbols": {
+      "kind": "project_input",
+      "ref": "IPL_C05.bin.i64 (symbol-rich off-chip BL database; not in repo)",
+      "scope": "Off-chip bootloader struct/register names (e.g. pStackVa, SVC_MAP_USER_STACK) usable to ground later register labels. Availability/provenance unverified."
+    }
+  },
+  "address_spaces": {
+    "sram": {"range": "0x00000000-0x000fffff", "note": "PSP SRAM window; initial SP = 0x0007effc."},
+    "smn": {"range": "0x01000000-0x02ffffff", "note": "System Management Network apertures reached from the PSP; the flash device is reached through here, not a direct window."},
+    "psp_local_mmio": {"range": "0x03000000-0x03ffffff", "note": "PSP-local MMIO registers (eigenform-axi)."},
+    "mask_rom": {"range": "0xffff0000-0xffffffff", "note": "On-die mask ROM; 65536 bytes."},
+    "flash_via_smn": {"range": "0x44000000-0x44ffffff", "note": "Flash device base in the pspemu-fork Zen2 profile (SMN), 16 MB banked. Fork address, not confirmed Robin."}
+  },
+  "flash_discovery_target": {
+    "description": "The backward anchor: the first on-chip flash read is the EFS/$PSP probe that hands off to the loader-read comparison (#176/#182).",
+    "efs_probe_addr": "0xff820000",
+    "efs_flash_offset": "0x820000",
+    "psp_directory_offset": "0x8e0000",
+    "bios_directory_offset": "0xab0000",
+    "flash_smn_base": "0x44000000",
+    "spi_control_smn": "0x02dc4000",
+    "bank_control_smn": "0x02dc405c",
+    "aperture_config_block": "0x03220000",
+    "handoff": "First flash read = hand-off to the SPI read-order comparison (#182). Board reference: two private sessions agree through 12,000 standard reads, first loader-slot overlap at read 10,648; absolute reset alignment unverified.",
+    "evidence_grade": "code_found_in_fork_and_project_metadata"
+  },
+  "scaffold_assumptions": [
+    {"id": "sram-map", "assumption": "SRAM mapped flat at 0x00000000-0x000fffff; mask ROM at 0xffff0000.", "grade": "hypothesis", "effect": "Lets reset and stack setup run; real SRAM size/placement not confirmed."},
+    {"id": "counter-0x03200420", "assumption": "0x03200420 modeled as a free-running counter (+0x40 per read).", "grade": "hypothesis", "effect": "Clears the early-init poll (cmp #0x4b0; bls); real timer semantics unknown."},
+    {"id": "status-0x0300000c", "assumption": "0x0300000c modeled as returning 1 (nonzero).", "grade": "hypothesis", "effect": "Prevents an early loop-back; real meaning unknown."},
+    {"id": "smn-default-zero", "assumption": "SMN reads return 0 unless explicitly injected.", "grade": "hypothesis", "effect": "The ROM stores these into a boot-info struct; a wrong value may mis-steer later logic undetected."},
+    {"id": "unassigned-stop", "assumption": "Any access the model does not cover stops the run (the checkpoint).", "grade": "code_found", "effect": "Defines 'first unsupported response' at each rung."},
+    {"id": "strict-baseline", "assumption": "The strict cachenetics/PSPEmu observer stops at the first unassigned local write after 27 completed instructions.", "grade": "code_found", "effect": "A stricter baseline than the lightweight harness; both assumption sets travel with their results."}
+  ],
+  "registers": [
+    {
+      "id": "write-0x03210000",
+      "firmware_pc": "0xffff0098",
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x03210000",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "store (SP - 0xFC = 0x0007ef00); never read back by ROM or either IPL",
+      "polling_condition": null,
+      "modeled_response": "write dropped (unassigned); emulated flow unaffected",
+      "role_hypothesis": "receives the base of a boot-ROM-reserved SRAM block (0xFC bytes at top of boot stack)",
+      "prerequisite_for_flash_read": false,
+      "evidence": {"grade": "code_found", "basis": "measured write (disasm + emulated); R1 of the finding", "source": "project-pr181"},
+      "unresolved": "Silicon effect is open (#184). The pointer-latch / SRAM-base reading is a hypothesis, not established."
+    },
+    {
+      "id": "rmw-0x03210010",
+      "firmware_pc": "0xffff00a0",
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x03210010",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "read-modify-write: set bit 4; a separate fault path near 0xffffc05c clears the bit",
+      "polling_condition": null,
+      "modeled_response": "read 0, write 0x10; emulated flow unaffected",
+      "role_hypothesis": "paired control for the 0x03210000 write; function unproven",
+      "prerequisite_for_flash_read": false,
+      "evidence": {"grade": "code_found", "basis": "measured RMW (disasm + emulated); R1/R3", "source": "project-pr181"},
+      "unresolved": "Whether bit 4 is an enable/control is a hypothesis (#184). Measured fact is only that the ROM sets it here and clears it on the fault path."
+    },
+    {
+      "id": "counter-0x03200420",
+      "firmware_pc": "0xffff012c",
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x03200420",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "load; cmp #0x4b0; bls (branch back while <= 0x4b0)",
+      "polling_condition": "wait-for-value: loop until the read exceeds 0x4b0",
+      "modeled_response": "free-running counter (+0x40 per read) so the compare eventually passes",
+      "role_hypothesis": "clock/settle timer or free-running tick",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "code_found", "basis": "blocking poll observed in emulation; the measured early-init stall (R4)", "source": "project-pr181"},
+      "unresolved": "Real counter rate/width and what event it gates are unknown; the +0x40 model is a scaffold choice."
+    },
+    {
+      "id": "status-0x0300000c",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x0300000c",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "read; the ROM loops back if the value is zero",
+      "polling_condition": "wait-for-nonzero (exact compare site not recorded)",
+      "modeled_response": "returns 1",
+      "role_hypothesis": "early status/ready bit",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "harness models it nonzero to avoid an early loop-back; exact PC not recorded", "source": "project-pr181"},
+      "unresolved": "Exact poll site and bit semantics not recorded; needs re-disassembly with the ROM."
+    },
+    {
+      "id": "smn-0x0145d014",
+      "firmware_pc": "0xffff025c",
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x0145d014",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "read; value stored into a boot-info struct",
+      "polling_condition": null,
+      "modeled_response": "0 (scaffold); first out-of-model SMN access when 0x03200420 is modeled",
+      "role_hypothesis": "chip/config/fuse-class identity read",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "first SMN fault after early init (R4); value stored, not yet compared", "source": "project-pr181"},
+      "unresolved": "PRECISE MISSING DEFINITION: the value this read must return and how the ROM consumes it. Not named in recon smn-registers.json (recon-smn-registers), and the SMN aperture translation that would map 0x0145d014 to a named IP register is undocumented. Obtainable only from the ROM's own trace (consumption site) or a vendor/internal register definition."
+    },
+    {
+      "id": "smn-config-fuse-block",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x0145a32c,0x0145e000,0x0145a300,0x01025034,0x0145d3b8,0x0145d3c0",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "reads stashed into the boot-info struct; some are later polled (see gates below)",
+      "polling_condition": "mixed: several are stored, 0x0145e000 and 0x01025034 are also used as gates",
+      "modeled_response": "0 unless injected",
+      "role_hypothesis": "chip/config/fuse-class reads consumed by the fabric-enumeration step",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "recorded SMN read set from emulate_bringup.py", "source": "project-pr181"},
+      "unresolved": "PRECISE MISSING DEFINITION: per-address role (gate vs stored value), the value each must return, and the exact PC of each read. None are named in recon smn-registers.json (recon-smn-registers); the aperture translation is undocumented. This block therefore CANNOT be faithfully modeled from current public sources — it needs the ROM trace or a vendor/internal register map."
+    },
+    {
+      "id": "gate-0x03200054-bit0",
+      "firmware_pc": "0xffff06ec",
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x03200054",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "read bit 0; if set, skip the wait at 0xffff0708",
+      "polling_condition": "branch gate on bit 0",
+      "modeled_response": "bit 0 set (scaffold) so the ROM skips the SMN wait",
+      "role_hypothesis": "early handshake gate",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "branch-gate observed in emulation", "source": "project-pr181"},
+      "unresolved": "Whether the real gate is set at this point, or the ROM is meant to take the wait path, is unknown."
+    },
+    {
+      "id": "wait-smn-0x0145e000-bit0",
+      "firmware_pc": "0xffff0708",
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x0145e000",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "poll bit 0 (reached only if the 0x03200054 gate is clear)",
+      "polling_condition": "wait-for-set on bit 0",
+      "modeled_response": "skipped in the scaffold (gate forced set)",
+      "role_hypothesis": "SMN readiness bit paired with the 0x03200054 gate",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "alternate path to the 0x03200054 gate", "source": "project-pr181"},
+      "unresolved": "Untested in the scaffold because the gate was forced; real polarity/timing unknown."
+    },
+    {
+      "id": "fabric-enum-loop-0xffff0fc4",
+      "firmware_pc": "0xffff0fc4",
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x01025034",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "loop: r0 += r1<<12; ldr r3,[r0+0x34]; ubfx r3,#1,#1 — walk per-die/aperture entries checking bit 1; uses SMN 0x01025034 bits 1,8; tables at 0xffff7218 / 0xffff7760",
+      "polling_condition": "wait-for-set: per-entry bit 1 (and 0x01025034 bits 1,8)",
+      "modeled_response": "bits forced set (scaffold) so the walk completes",
+      "role_hypothesis": "per-die fabric 'ready' enumeration",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "enumeration loop observed; tables referenced by PC", "source": "project-pr181"},
+      "unresolved": "The real table contents the ROM reads, and the per-die entry layout, are not modeled; forcing bits is unfaithful."
+    },
+    {
+      "id": "pll-lock-polls",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x0145b26c,0x0145ba14,0x0145f964",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "read bit 8; loop until set (three separate PLL-lock polls)",
+      "polling_condition": "wait-for-set on bit 8",
+      "modeled_response": "bit 8 forced set (scaffold) so each lock poll passes",
+      "role_hypothesis": "PLL-lock status reads for the fabric/clock bring-up",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "three bit-8 lock polls recorded in the bring-up chain (session handoff)", "source": "project-pr181"},
+      "unresolved": "Real lock timing and which PLL each gates are unknown; forcing bit 8 is unfaithful. Exact PCs per poll not recorded."
+    },
+    {
+      "id": "loop-0xffff6700",
+      "firmware_pc": "0xffff6700",
+      "processor": "psp_arm",
+      "address_space": "unknown",
+      "effective_address": "r5+0x38",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "poll [r5+0x38] bit 0 in a loop",
+      "polling_condition": "wait-for-set on bit 0",
+      "modeled_response": "not yet modeled; r5 base unidentified",
+      "role_hypothesis": "readiness poll on a struct/base held in r5",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "loop polling [r5+0x38] bit 0 recorded in the bring-up chain (session handoff)", "source": "project-pr181"},
+      "unresolved": "The r5 base (address space and block) is unidentified; needs re-disassembly with the ROM."
+    },
+    {
+      "id": "poll-0xffff1a6c",
+      "firmware_pc": "0xffff1a6c",
+      "processor": "psp_arm",
+      "address_space": "unknown",
+      "effective_address": null,
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "further poll reached once the fabric enumeration is modeled",
+      "polling_condition": "not characterized",
+      "modeled_response": "not yet modeled (next checkpoint under forced-bit advancement)",
+      "role_hypothesis": "unknown",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "reached after fabric modeling; details not recorded", "source": "project-pr181"},
+      "unresolved": "Target address, space and condition not recorded; needs re-run with the ROM."
+    },
+    {
+      "id": "selfclear-cmd-0xffff4f38",
+      "firmware_pc": "0xffff4f38",
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "r4+0x400 (base in the 0x01046000/0x01a00000 window)",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "str r3(=1),[r4,#0x400] (kick); ldr r3,[r4,#0x400]; tst r3,#1; bne 0xffff4f38 (wait for bit 0 to CLEAR)",
+      "polling_condition": "wait-for-clear on bit 0 (self-clearing command register)",
+      "modeled_response": "not satisfiable by blanket injection: wait-for-set elsewhere needs all-ones, this needs zero",
+      "role_hypothesis": "self-clearing command/doorbell register (write 1 to start, poll until done)",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "code_found", "basis": "exact instruction sequence recorded; the structural wall for status-bit forcing", "source": "project-pr181"},
+      "unresolved": "The base register (r4) and the command's effect are unmodeled; requires a busy-then-clear model, not bit forcing."
+    },
+    {
+      "id": "memctl-window-0x01a00000",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "smn",
+      "effective_address": "0x01046000 and 0x01a00000 windows (~10M accesses in 0x01a00000)",
+      "translated_target": null,
+      "access_width": 4,
+      "access_sequence": "dense driving of window blocks just past the self-clearing command register",
+      "polling_condition": "not characterized (high access volume)",
+      "modeled_response": "unmodeled",
+      "role_hypothesis": "memory-controller / PHY bring-up (PROVISIONAL label, unconfirmed)",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "hypothesis", "basis": "access pattern/volume; resemblance to PHY/DRAM bring-up", "source": "project-pr181"},
+      "unresolved": "Label is provisional pending (a) the SMN aperture translation for the 0x01xxxxxx window and (b) the identity of the targeted block. Largest modeling unknown."
+    },
+    {
+      "id": "aperture-config-0x03220000",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "psp_local_mmio",
+      "effective_address": "0x03220000",
+      "translated_target": "programs an SMN aperture; ultimately targets flash at SMN 0x44000000",
+      "access_width": 1,
+      "access_sequence": "byte writes at 0x03220000+ (values 0x90,0x91,0x92,0x93, ...)",
+      "polling_condition": null,
+      "modeled_response": "unmodeled (writes accepted but translation not implemented)",
+      "role_hypothesis": "SMN-aperture-config block (documented by eigenform-axi) used to reach the flash device",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "documented", "basis": "eigenform-axi names 0x03220000 SMN-aperture-config; byte-write pattern recorded in emulation", "source": "eigenform-axi"},
+      "unresolved": "PRECISE MISSING DEFINITION: the aperture translation (config bytes -> SMN target) that routes a read to the flash base. The PSPEmu fork provides NO upstream reference for it: psp-dev-flash.c @02ec67b registers the flash DIRECTLY at the profile SMN base via PSPEmuIoMgrSmnRegister, with no 0x03220000 block and no PSP-local->SMN window (the fork reaches flash on the off-chip/tOS path, skipping this). So route 2 must model the aperture from the ROM's own byte-write pattern (0x90,0x91,...), which needs the ROM or a vendor definition to interpret."
+    },
+    {
+      "id": "flash-device-0x44000000",
+      "firmware_pc": null,
+      "processor": "psp_arm",
+      "address_space": "flash_via_smn",
+      "effective_address": "0x44000000",
+      "translated_target": "16 MiB SPI image; EFS probe at 0xff820000 / $PSP at 0x8e0000",
+      "access_width": 4,
+      "access_sequence": "first flash read (EFS/$PSP probe); fork (psp-dev-flash.c @02ec67b): flash registered at the profile SmnAddrFlashStart (Zen2 profile value 0x44000000), 16 MiB; SPI control 0x2dc4000 is a zero-return stub; bank control 0x2dc405c (Zen2+) sets uBank (low 8 bits), banked offset = off + uBank*16MiB; --spi-flash-trace emits 0x03 + 3 address bytes per packet",
+      "polling_condition": null,
+      "modeled_response": "the fork models this device directly at the SMN base; the on-chip ROM has not reached it in emulation",
+      "role_hypothesis": "SPI flash controller / banked flash window",
+      "prerequisite_for_flash_read": true,
+      "evidence": {"grade": "code_found", "basis": "pspemu-fork psp-dev-flash.c @02ec67b (SmnAddrFlashStart profile-defined; 0x2dc4000 ctrl stub; 0x2dc405c bank). Fork addresses, not confirmed Robin silicon.", "source": "pspemu-fork"},
+      "unresolved": "The first read here is the hand-off to #176/#182; it has not been produced from the on-chip path. The flash base is a profile value (not a flash.c constant). Fork addresses are unconfirmed for Robin."
+    }
+  ],
+  "checkpoints": [
+    {"id": "strict-reset", "harness": "cachenetics/PSPEmu strict observer", "reached_pc": "first unassigned local write", "instructions": 27, "budget": "n/a (stops on first unassigned write)", "first_unsupported_response": "unassigned local write", "assumptions": ["strict-baseline"]},
+    {"id": "early-init", "harness": "emulate_reset.py", "reached_pc": "0xffff6540", "budget": 50000, "first_unsupported_response": "SMN read of 0x0145d014 at PC 0xffff025c", "assumptions": ["sram-map", "counter-0x03200420", "status-0x0300000c", "unassigned-stop"]},
+    {"id": "fabric", "harness": "emulate_bringup.py", "reached_pc": "0xffff1a6c (further poll)", "budget": 2000000, "first_unsupported_response": "next unmodeled fabric/command register", "assumptions": ["sram-map", "counter-0x03200420", "status-0x0300000c", "smn-default-zero", "gate-0x03200054-bit0 forced set", "fabric bits forced set"]},
+    {"id": "forced-advance-wall", "harness": "emulate_bringup.py with blanket poll-breaker", "reached_pc": "0xffff4f38", "budget": 2000000, "first_unsupported_response": "self-clearing command register (wait-for-clear) that blanket injection cannot satisfy", "assumptions": ["blanket all-ones status injection (unfaithful)"]}
+  ],
+  "implementation_plan": [
+    {"priority": "P1", "item": "Keep the 0x03200420 counter and 0x0300000c nonzero models (already in the harness). The counter contract (wait-until-exceeds-0x4b0, and the stuck-counter stall) is also implemented and unit-tested standalone in research/virt/robin_bringup_devices.py (FreeRunningCounter).", "unblocks": "early init to the first SMN read", "grade": "code_found", "status": "model-implemented-tested"},
+    {"priority": "P2", "item": "Model the SMN config/fuse read block (0x0145xxxx, 0x01025034) as value-returning stubs. Grounding against recon's named-SMN atlas was ATTEMPTED and FAILED: smn-registers.json names none of these addresses and documents no aperture translation (recon-smn-registers). Faithful values therefore need the ROM's own consumption trace or a vendor/internal register map; a plain pass-through stub stays hypothesis-grade.", "unblocks": "the fabric-enumeration inputs", "grade": "hypothesis", "status": "blocked-on-evidence"},
+    {"priority": "P3", "item": "Model the 0x03200054 bit-0 gate and the paired SMN 0x0145e000 wait, testing both the gate-set and wait paths rather than forcing the gate.", "unblocks": "the pre-fabric handshake", "grade": "hypothesis", "status": "specified"},
+    {"priority": "P4", "item": "Model the fabric enumeration tables (0xffff7218 / 0xffff7760) and per-die entry layout so the 0xffff0fc4 loop reads real entries instead of forced bits; include the PLL-lock polls (SMN 0x0145b26c/0x0145ba14/0x0145f964 bit 8) and the 0xffff6700 [r5+0x38] bit-0 loop in the same pass.", "unblocks": "fabric/PLL bring-up to 0xffff1a6c and beyond", "grade": "hypothesis", "status": "specified"},
+    {"priority": "P5", "item": "Model the self-clearing command register at [r4+0x400] (0xffff4f38) with busy-then-clear polarity; identify the r4 base. Model IMPLEMENTED and unit-tested in research/virt/robin_bringup_devices.py (SelfClearingCommandRegister), incl. never-completing and re-arm failure cases; the r4 base and ROM-driven validation remain pending.", "unblocks": "the wall that blanket injection cannot cross", "grade": "code_found", "status": "model-implemented-tested"},
+    {"priority": "P6", "item": "Identify and model the 0x01046000 / 0x01a00000 memory-controller/PHY window (largest unknown); establish block identity and aperture translation before labeling it PHY/DRAM.", "unblocks": "the pre-aperture bring-up", "grade": "hypothesis", "status": "blocked-on-identity"},
+    {"priority": "P7", "item": "Model the 0x03220000 SMN-aperture translation and the flash device (0x44000000 / SPI 0x02dc4000 / bank 0x02dc405c) so the ROM issues its first flash read.", "unblocks": "the EFS/$PSP probe and the hand-off to #176/#182", "grade": "documented+code_found", "status": "specified"}
+  ],
+  "validation": {
+    "end_to_end": "The only end-to-end validator of a faithful on-chip run is the SPI read-order comparison (#182). Reset alignment of the board reference is unverified, so compare normalized read order, not absolute timing.",
+    "per_register_tests": "For each modeled register, a specified-but-pending test asserts the ROM advances from one recorded PC to the next under the modeled response. These require the authenticated ROM and so are gated on authorized input availability.",
+    "offline_now": "This JSON is validated offline by tests/test_robin_bringup_registers.py against schemas/robin-bringup-registers.schema.json (structure, grades, address spaces, and a cited source per register); no firmware is read. The code_found device contracts (counter, self-clearing command register) are implemented and unit-tested in research/virt/robin_bringup_devices.py + tests/test_robin_bringup_devices.py (state transitions, stuck-clock and never-completing failures, and the wait-for-set/clear polarity conflict); these validate the models in isolation, not against the ROM."
+  },
+  "open_questions": [
+    "EXECUTION BLOCKER: the authenticated rom250.bin is not present in this workspace (a prior session's scratch is gone). Steps that run the stock ROM to record a new checkpoint, or that export the fork's --spi-flash-trace CSV, require it re-supplied on an authorized basis. Until then only specification advances, not emulated checkpoints.",
+    "FIRST-IMPLEMENTABLE DETERMINATION: of the behaviours ahead of the current scaffold, the SMN config/fuse block (P2) is the first the ROM faults on but has NO public evidence (recon-smn-registers negative), so it cannot be modeled faithfully yet. The first behaviour with code_found evidence is the self-clearing command register (P5, 0xffff4f38). Reaching flash still needs the SMN values (from the ROM trace) and the memory-controller window identity (P6).",
+    "Exact PCs for the 0x0300000c poll and for each SMN config/fuse read are not recorded; re-disassembly with the ROM is needed.",
+    "The r4 base for the self-clearing command register at 0xffff4f38, and the r5 base for the 0xffff6700 bit-0 loop, are unidentified.",
+    "The identity of the 0x01046000 / 0x01a00000 window is unconfirmed (provisional PHY/DRAM).",
+    "The SMN aperture translation from the 0x03220000 config bytes to the 0x44000000 flash target is not modeled.",
+    "The pspemu-fork flash addresses are the fork's; their correspondence to Robin silicon is unconfirmed.",
+    "The 0x03220000 -> SMN aperture translation has NO upstream model: the PSPEmu fork (psp-dev-flash.c @02ec67b) registers flash directly at the SMN base and models no PSP-local->SMN window, so route 2 must derive the aperture from the ROM itself."
+  ],
+  "reproduction": {
+    "note": "Requires the authenticated mask ROM and flash image on an authorized basis; neither is in this repo.",
+    "commands": [
+      "python3 -I experiments/psp-local-axi-probe/emulate_reset.py <rom250.bin>",
+      "python3 -I experiments/psp-local-axi-probe/emulate_bringup.py <rom250.bin> [0xADDR=0xVAL,...]"
+    ],
+    "offline_check": "python -m unittest tests.test_robin_bringup_registers"
+  }
+}
