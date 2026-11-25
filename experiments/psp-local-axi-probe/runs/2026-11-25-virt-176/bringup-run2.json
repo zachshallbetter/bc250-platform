@@ -1,0 +1,160 @@
+{
+  "rom_sha256": "3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf",
+  "budget": 2000000,
+  "injections": {},
+  "scaffold_assumptions": [
+    "SRAM flat 0x0-0x100000, mask ROM at 0xffff0000 (hypothesis)",
+    "0x03200420 free-running counter, +0x40 per read (hypothesis)",
+    "0x0300000c returns 1 (hypothesis)",
+    "SMN reads return 0 unless injected (hypothesis)",
+    "other PSP-local MMIO reads return 0 unless injected (hypothesis)",
+    "unmapped access stops the run (code_found)"
+  ],
+  "stop": {
+    "kind": "budget_exhausted",
+    "last_pc": "0xffff0708"
+  },
+  "tight_loops": [
+    [
+      "0xffff0708",
+      666517
+    ],
+    [
+      "0xffff0710",
+      666516
+    ],
+    [
+      "0xffff070c",
+      666516
+    ]
+  ],
+  "smn_reads_rle": [
+    [
+      "0xffff025c",
+      "0x0145d014",
+      "0x00000000",
+      1
+    ],
+    [
+      "0xffff02a8",
+      "0x0145a32c",
+      "0x00000000",
+      1
+    ],
+    [
+      "0xffff0708",
+      "0x0145e000",
+      "0x00000000",
+      666517
+    ]
+  ],
+  "classification_value_match": {
+    "0x0145a32c": {
+      "role": "read_once_unused",
+      "reads": 1,
+      "store_pc": null,
+      "consume_pcs": [],
+      "attribution": "value_match_heuristic",
+      "ambiguous": false,
+      "ambiguous_zero": true
+    },
+    "0x0145d014": {
+      "role": "read_once_unused",
+      "reads": 1,
+      "store_pc": null,
+      "consume_pcs": [],
+      "attribution": "value_match_heuristic",
+      "ambiguous": false,
+      "ambiguous_zero": true
+    },
+    "0x0145e000": {
+      "role": "polled_gate",
+      "reads": 666517,
+      "store_pc": null,
+      "consume_pcs": [],
+      "attribution": "value_match_heuristic",
+      "ambiguous": false,
+      "ambiguous_zero": true
+    }
+  },
+  "classification_register_dataflow": {
+    "0x0145a32c": {
+      "role": "read_modify_write",
+      "reads": 1,
+      "read_pcs": [
+        "0xffff02a8"
+      ],
+      "store_sites": [],
+      "io_write_sites": [
+        [
+          "0xffff02b8",
+          "0x0145a32c"
+        ],
+        [
+          "0xffff02c0",
+          "0x0145a32c"
+        ],
+        [
+          "0xffff02cc",
+          "0x0145a32c"
+        ],
+        [
+          "0xffff02d8",
+          "0x0145a32c"
+        ],
+        [
+          "0xffff02e4",
+          "0x0145a32c"
+        ]
+      ],
+      "consume_pcs": [],
+      "spill_pcs": [
+        "0xffff06d4"
+      ],
+      "reload_pcs": [],
+      "compare_pcs": [],
+      "branch_pcs": [],
+      "attribution": "register_dataflow_overapprox"
+    },
+    "0x0145d014": {
+      "role": "forwarded_to_io",
+      "reads": 1,
+      "read_pcs": [
+        "0xffff025c"
+      ],
+      "store_sites": [],
+      "io_write_sites": [
+        [
+          "0xffff0264",
+          "0x03200050"
+        ]
+      ],
+      "consume_pcs": [],
+      "spill_pcs": [],
+      "reload_pcs": [],
+      "compare_pcs": [],
+      "branch_pcs": [],
+      "attribution": "register_dataflow_overapprox"
+    },
+    "0x0145e000": {
+      "role": "polled_gate",
+      "reads": 666517,
+      "read_pcs": [
+        "0xffff0708"
+      ],
+      "store_sites": [],
+      "io_write_sites": [],
+      "consume_pcs": [],
+      "spill_pcs": [],
+      "reload_pcs": [],
+      "compare_pcs": [
+        "0xffff070c"
+      ],
+      "branch_pcs": [
+        "0xffff0710"
+      ],
+      "attribution": "register_dataflow_overapprox"
+    }
+  },
+  "undecoded_instructions": 0
+}

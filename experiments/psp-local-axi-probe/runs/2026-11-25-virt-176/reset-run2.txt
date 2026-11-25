@@ -1,0 +1,14 @@
+rom: firmware-dumps/BC-250 data/rom250.bin (65536 bytes) sha256=3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf
+input verified: length and digest match the expected Robin mask ROM
+early MMIO (first 10):
+   W 0x03210000 x4 = 0x0007ef00 <- +0x00 (SP-0xFC)
+   R 0x03210010 x4 = 0x00000000 <- +0x10 (RMW bit4)
+   W 0x03210010 x4 = 0x00000010 <- +0x10 (RMW bit4)
+   W 0x03006008 x4 = 0x00000000
+   W 0x03006008 x4 = 0x00002d57
+   W 0x03200400 x4 = 0x00000001
+   W 0x03200400 x4 = 0x00000101
+   R 0x03200420 x4 = 0x00000040 <- polled counter
+   R 0x03200420 x4 = 0x00000080 <- polled counter
+   R 0x03200420 x4 = 0x000000c0 <- polled counter
+CHECKPOINT reached: next unmapped access PC=0xffff025c addr=0x0145d014 (SMN aperture) size=4

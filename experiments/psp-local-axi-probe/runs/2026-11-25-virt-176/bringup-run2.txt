@@ -1,0 +1,15 @@
+rom: firmware-dumps/BC-250 data/rom250.bin (65536 bytes) sha256=3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf
+input verified: length and digest match the expected Robin mask ROM
+last PC 0xffff0708
+tight loops (PC x>1000): [('0xffff0708', 666517), ('0xffff0710', 666516), ('0xffff070c', 666516)]
+distinct SMN reads: 3  distinct extra-MMIO reads: 4
+SMN read addrs: ['0x145a32c', '0x145d014', '0x145e000']
+SMN read log (3 runs; pc addr value x count; values are the scaffold's, never forced by logging):
+   0xffff025c 0x0145d014 = 0x00000000 x1
+   0xffff02a8 0x0145a32c = 0x00000000 x1
+   0xffff0708 0x0145e000 = 0x00000000 x666517
+SMN consumption (value-match classifier | register dataflow):
+   0x0145a32c: value=read_once_unused (ambiguous_zero) | dataflow=read_modify_write reads=1 read_pcs=['0xffff02a8'] ram_stores=[] io_writes=[('0xffff02b8', '0x145a32c'), ('0xffff02c0', '0x145a32c'), ('0xffff02cc', '0x145a32c'), ('0xffff02d8', '0x145a32c'), ('0xffff02e4', '0x145a32c')] consumed=[] compared=[] branched=[]
+   0x0145d014: value=read_once_unused (ambiguous_zero) | dataflow=forwarded_to_io reads=1 read_pcs=['0xffff025c'] ram_stores=[] io_writes=[('0xffff0264', '0x3200050')] consumed=[] compared=[] branched=[]
+   0x0145e000: value=polled_gate (ambiguous_zero) | dataflow=polled_gate reads=666517 read_pcs=['0xffff0708'] ram_stores=[] io_writes=[] consumed=[] compared=['0xffff070c'] branched=['0xffff0710']
+NO CHECKPOINT: budget (2000000) exhausted with no out-of-model access

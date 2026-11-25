@@ -30,10 +30,10 @@ All registers are PSP-side (ARM core). Address spaces: `psp_local_mmio` = `0x03x
 | `0xffff00a0` | psp_local_mmio | `0x03210010` | RMW set bit 4 (cleared on fault path) | code_found (write) | no | bit role = hypothesis (#184) |
 | `0xffff012c` | psp_local_mmio | `0x03200420` | poll until `> 0x4b0` | code_found | yes | counter rate/width unknown |
 | *(not recorded)* | psp_local_mmio | `0x0300000c` | read; loops back if zero | hypothesis | yes | exact poll site unknown |
-| `0xffff025c` | smn | `0x0145d014` | read → boot-info struct | hypothesis | yes | value/compare unknown |
+| `0xffff025c` | smn | `0x0145d014` | read once → written unchanged to PSP-local `0x03200050` (`0xffff0264`) | hypothesis | yes | value and `0x03200050` role unknown |
 | *(not recorded)* | smn | `0x0145a32c`,`0x0145e000`,`0x0145a300`,`0x01025034`,`0x0145d3b8`,`0x0145d3c0` | reads; some polled | hypothesis | yes | per-address roles unpinned |
 | `0xffff06ec` | psp_local_mmio | `0x03200054` | gate on bit 0 (skips `0xffff0708`) | hypothesis | yes | real gate state unknown |
-| `0xffff0708` | smn | `0x0145e000` | wait-for-set bit 0 (gated path) | hypothesis | yes | untested (gate forced) |
+| `0xffff0708` | smn | `0x0145e000` | wait-for-set bit 0 (gated path; polled gate under both classifiers) | hypothesis | yes | settling behavior unknown; no-injection run stalls here |
 | `0xffff0fc4` | smn | `0x01025034` (+tables `0xffff7218`/`0xffff7760`) | enum loop; bits 1,8; per-entry bit 1 | hypothesis | yes | table contents unmodeled |
 | *(not recorded)* | smn | `0x0145b26c`,`0x0145ba14`,`0x0145f964` | PLL-lock polls, bit 8 | hypothesis | yes | lock timing unknown |
 | `0xffff6700` | unknown | `r5+0x38` | loop, wait-for-set bit 0 | hypothesis | yes | **r5 base unidentified** |
@@ -73,6 +73,7 @@ The lightweight harness models what the real devices would otherwise supply. Eac
 | early-init | `emulate_reset.py` | PC `0xffff6540` | 50,000 | SMN read `0x0145d014` @ `0xffff025c` |
 | fabric | `emulate_bringup.py` | PC `0xffff1a6c` | 2,000,000 | next unmodeled fabric/command register |
 | forced-advance wall | `emulate_bringup.py` + blanket poll-breaker | PC `0xffff4f38` | 2,000,000 | self-clearing register (wait-for-clear) that blanket injection cannot pass |
+| no-injection bring-up (2026-11-25) | `emulate_bringup.py`, no injections | PC `0xffff0708` | 2,000,000 | none: budget exhausted in the SMN `0x0145e000` bit-0 wait |
 
 ## Prioritized implementation + test plan
 
@@ -106,13 +107,36 @@ Two routes reach a first Robin flash trace; they differ by an order of magnitude
 Working this spec toward the reset-to-loader milestone surfaced two hard limits that bound what can advance offline right now:
 
 - **The SMN config/fuse block cannot be grounded from public sources.** The `cachenetics/recon` named-SMN atlas (`data/atlas/bc250/smn-registers.json` @ `803cde4`, 48 entries) names **none** of the ROM's pre-flash SMN addresses (`0x0145xxxx`), and recon documents **no SMN aperture / PSP-local-to-SMN translation**. So the first behaviour the ROM faults on past the current scaffold (the SMN reads at `0xffff025c` onward) is **blocked on evidence** — faithful return values need the ROM's own consumption trace or a vendor/internal register map. This is the precise missing definition for P2.
-- **Execution is blocked without the ROM.** `rom250.bin` is not in this workspace (a prior session's scratch is gone), so the steps that "run the stock ROM twice" for a new checkpoint, or export a `--spi-flash-trace` CSV, cannot run here. They need the authenticated ROM (and flash) re-supplied on an authorized basis.
+- **Execution was blocked without the ROM** in that pass. The ROM was re-supplied locally the same day; see the local run below. A `--spi-flash-trace` export still needs the PSPEmu fork path.
 
 **First-implementable determination (step 3).** Of the behaviours ahead of the scaffold, the SMN block (P2) is first in execution order but has no public evidence; the first with **`code_found`** evidence is the **self-clearing command register** (P5, `0xffff4f38`) — its busy-then-clear contract is fixed by the recorded `str`/`ldr`/`tst #1`/`bne` sequence. Reaching the first flash read still requires the SMN values (P2, ROM trace) and the memory-controller window identity (P6), so modeling P5 alone does not clear the wall; it is the one register whose faithful model is fully specified now.
 
 **The next experiment is pre-built.** The ROM-gated question "is each SMN read a *stored identity* or a *polled gate*?" is answered by [`bringup_analysis.py`](bringup_analysis.py) (`SmnConsumptionClassifier`, tested in [`tests/test_bringup_analysis.py`](../../tests/test_bringup_analysis.py)): feed it every SMN read, memory write and memory read from a stock-ROM run and it classifies each address (stored-identity / polled-gate / stored-unread / read-once), handling zero-value ambiguity and overwrites. So when the ROM is supplied, the experiment reduces to running the reset with the P1/P5 device models wired in and piping the event stream through this classifier — no new analysis code needed.
 
 **#184 stays tracked alongside.** None of the above changes the `0x03210000` silicon effect, which remains open in #184.
+
+## Local run with SMN consumption logging (2026-11-25, #176)
+
+**Input.** `rom250.bin`, 65,536 bytes, SHA-256 `3d77554f…431d3bf` (matches), from the git-ignored `firmware-dumps/` folder. Acquisition: private researcher correspondence ([PSP-ROM-INTAKE.md](PSP-ROM-INTAKE.md), #175). Board revision, silicon revision and capture scope: **not recorded** by the sender. **Host:** macOS arm64, Python 3.13.18, Unicorn 2.1.3 (the `requirements-dev.txt` pin), Capstone 5.0.7. **Outputs:** [`runs/2026-11-25-virt-176/`](../../experiments/psp-local-axi-probe/runs/2026-11-25-virt-176/) (PCs, addresses and values only; no firmware bytes or disassembly).
+
+**Reproducibility.** Each harness ran twice with the fixed budgets (50,000 and 2,000,000). Both pairs produced byte-identical stdout, and the two bring-up JSON records are identical.
+
+| Harness | Exit | Reached | First unsupported access |
+|---|---|---|---|
+| `emulate_reset.py` | 0 | SMN read at PC `0xffff025c` | SMN read `0x0145d014` (as specified) |
+| `emulate_bringup.py`, no injections | 1 | PC `0xffff0708` (666,517 iterations) | none; budget exhausted in the `0x0145e000` bit-0 wait |
+
+**SMN consumption.** `emulate_bringup.py` now logs every SMN read with its PC and value, and follows each read through registers, RAM stores, reloads, compares and conditional branches (`RegisterTaintTracker` in [`bringup_analysis.py`](bringup_analysis.py)). The value-match `SmnConsumptionClassifier` runs on the same stream. No read value is forced. Every SMN read returns the scaffold's `0`, so value matching cannot link any store (`ambiguous_zero`). The register dataflow still classifies all three reached addresses:
+
+| SMN addr | Read PC(s) | Reads | Value | Dataflow role | Evidence |
+|---|---|---|---|---|---|
+| `0x0145d014` | `0xffff025c` | 1 | `0` | forwarded to I/O | written unchanged to PSP-local `0x03200050` at `0xffff0264`; no RAM store, compare or branch |
+| `0x0145a32c` | `0xffff02a8` | 1 | `0` | read-modify-write | five stores back to `0x0145a32c` (`0xffff02b8`–`0xffff02e4`); no compare or branch |
+| `0x0145e000` | `0xffff0708` | 666,517 | `0` | **polled gate** | compared at `0xffff070c`, branch back at `0xffff0710` while bit 0 is clear |
+
+So in the no-injection path **none of the reached SMN reads is a stored identity**. `0x0145d014` was described above as "stored into a boot-info struct". The dataflow shows that it is forwarded to a PSP-local register instead. `0x0145e000` is a wait-for-set gate. The ROM reaches it because `0x03200054` bit 0 reads `0` in the scaffold. `0x0145a300`, `0x01025034`, `0x0145d3b8` and `0x0145d3c0` are not reached without forcing a value, so they stay unclassified.
+
+**Limits.** Everything here is emulated, under the scaffold assumptions above, and holds the grade `hypothesis`. The dataflow over-approximates: ALU results inherit the union of their source taints, and conditional instructions merge taint. A matching board trace is still required for any `authentic_gate`. The next step needs evidence for one of two values: the real state of `0x03200054` bit 0, or the settling behavior of `0x0145e000` bit 0. Neither is injected here. #184 (`0x03210000`) is unaffected.
 
 ## Open questions
 
