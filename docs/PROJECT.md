@@ -10,9 +10,9 @@ Make AMD BC-250 boards safe, reproducible Linux computing platforms for gaming, 
 - COMP: Vulkan, ROCm/HIP, correctness, profiling and inference.
 - FW: ACPI, SMU, core unlocks, IOMMU, firmware investigation.
 - PWR: Power, thermals, fan safety and reliability.
-- UX: Steam, display/audio, controllers and mobile status.
+- UX: Linux gaming setup, display and audio, controllers and mobile status.
 - LAB: Agent orchestration, experiments, approvals and artifacts.
-- CONSOLE: Independent PS5-compatible runtime research, native GPU hypothesis validation, lawful fixture tests, original console UX, GTA VI feasibility gates.
+- CONSOLE: Original controller-first UI and independent compatibility research with lawful fixtures. The [research scope](CONSOLE-COMPATIBILITY.md) records platform-specific hypotheses, dependencies and feasibility gates.
 - CAP: Evidence-based capability discovery, BIOS/SMU/PSP and memory-controller mapping, per-board feature classification.
 - SDK: Reproducible GFX1013 kernel/Mesa/ROCm toolchains, profiler and numerical/graphics correctness fixtures.
 - MEDIA2: Compute-assisted multimedia, CPU codec fallback, capture, network streaming and performance validation.
@@ -21,7 +21,7 @@ Make AMD BC-250 boards safe, reproducible Linux computing platforms for gaming, 
 VIRT targets behavioral equivalence at supported firmware, register, and device interfaces, including observable failure modes. Cycle timing and electrical behavior are outside that target. [VIRT-004](https://github.com/zachshallbetter/bc250-platform/issues/101) reuses [CAP-021’s source-qualified PSP boot graph](https://github.com/zachshallbetter/bc250-platform/issues/109) as the PSP portion of its virtual boot feasibility assessment. See [work ownership](WORK-OWNERSHIP.md#virtual-robin-boundary) for the handoff.
 
 ## Scope limits
-The 16 GB physical GDDR6 and board wiring cannot be upgraded in software. Disabled silicon and VCN may be physically defective. No VCN, ROCm, console compatibility or GTA VI success is guaranteed. Do not assume other boards match the reference system. Sony's proprietary PS5 OS, game files, keys, firmware and protected libraries are not distribution targets. The project does not authorize circumventing copy protection or licensing restrictions.
+The 16 GB physical GDDR6 and board wiring cannot be upgraded in software. Disabled silicon and VCN may be physically defective. VCN, ROCm and compatibility claims require reproducible evidence. Board-specific results apply to the tested reference system. Keep third-party operating systems, game files, keys, firmware and protected libraries outside project distribution. The [compatibility policy](CONSOLE-COMPATIBILITY.md) excludes circumventing copy protection or licensing restrictions.
 
 ## Success
 A stable gaming environment, separate recoverable research environment, measurable improvements with correctness tests, auditable autonomous experiments and upstream-ready reproducible findings. Console research can succeed with a defensible negative conclusion or smaller independently verified compatibility milestones. See CONSOLE-COMPATIBILITY.md.

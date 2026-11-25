@@ -2,13 +2,13 @@
 
 ![Three-part BC-250 engineering platform](assets/platform-overview.svg)
 
-> **As of November 21, 2026:** early code and source research are underway. The 174-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or PS5-compatible game has been validated on our reference hardware.
+> **As of November 21, 2026:** early code and source research are underway. The 174-item backlog is entirely **planned**; no board-specific capability, recovery mechanism, VCN function, ROCm stability, or retail game compatibility has been validated on our reference hardware.
 
 ## Mission
 
 Turn repurposed AMD BC-250 boards into (1) useful, recoverable Linux gaming systems, (2) reproducible graphics and compute development targets, and (3) safely controlled hardware/firmware research laboratories. Publish measurable findings, including negative results, so others can repeat them.
 
-The research goal is to **recover practical capability**, not assume that shared PlayStation-derived silicon supplies the missing console security, proprietary services, or physical hardware features.
+The research goal is to **recover practical capability** on the BC-250. Shared silicon alone establishes neither compatibility nor access to another platform’s security features, online services, or peripherals.
 
 ## Current program at a glance
 
@@ -26,14 +26,14 @@ The research goal is to **recover practical capability**, not assume that shared
 
 | Outcome | Scope | Reference |
 |:--|:--|:--|
-| 🎮 Stable console | Bazzite, Steam, TV modes, controller navigation, safe power | [Project charter](PROJECT.md) |
+| 🎮 Linux gaming | TV modes, controller navigation, safe power and recovery | [Project charter](PROJECT.md) |
 | 🧠 Compute platform | Vulkan, GFX1013, experimental HIP/ROCm, local inference | [SDK](SDK-PLATFORM.md) |
 | 🔧 Firmware/hardware | ACPI, SMU, GDDR6, sensors, recovery, VCN | [Capability enablement](CAPABILITY-ENABLEMENT.md) |
 | 📺 Media & streaming | Native VCN research plus independent software/compute codecs | [Media fallback](MEDIA-COMPUTE-STREAMING.md) |
 | 🤖 Engineering laboratory | Reproducible experiments, independent permissions, evidence registry | [Architecture](ARCHITECTURE.md) |
-| 🕹️ Compatibility | Independent legal fixtures, PS5-style UI and speculative PS5 runtime | [Console research](CONSOLE-COMPATIBILITY.md) |
+| 🕹️ Compatibility research | Independently created test fixtures and an original controller-first interface | [Research scope and dependencies](CONSOLE-COMPATIBILITY.md) |
 
-GTA VI is a **gated stretch hypothesis**, not a product milestone or a playable title claim. Retail-title work is subject to authorization, legal constraints and technical go/no-go decisions.
+The product milestones cover Linux gaming and hardware validation. Retail-title feasibility is a separate research question with authorization and evidence requirements. See the [title-specific decision record](CONSOLE-DECISIONS.md).
 
 ## Implementation architecture
 

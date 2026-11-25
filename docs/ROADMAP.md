@@ -9,11 +9,11 @@
 - **M6 — Community distribution:** Repeatable installer, compatibility data from more than one board, documented recovery, license audit.
 
 ## Parallel CONSOLE research track
-- **C0 — Source audit and constraints:** Validate BC5/Kyty lineage, build evidence, rights and hardware gaps.
+- **C0 — Source audit and constraints:** Establish upstream lineage, build evidence, rights and hardware gaps. The [compatibility research scope](CONSOLE-COMPATIBILITY.md) identifies the sources under review.
 - **C1 — Legal fixtures:** Open independently created fixtures for loading, graphics, services, input and audio.
 - **C2 — GPU/runtime feasibility:** Supervised native GPU experiments with independent correctness gates.
 - **C3 — Product integration:** Original controller-first interface and per-title compatibility reports.
-- **C4 — GTA VI feasibility gates:** Official platform and access confirmation, dependent runtime capability assessment, authorized title evaluation only if prerequisites are met.
+- **C4 — Retail-title feasibility:** Confirm official platform support and authorized access, then assess runtime prerequisites before evaluation. The [decision record](CONSOLE-DECISIONS.md) names the title and documents its gates.
 - **C5 — Stretch outcome:** Correct, stable, independently verified game scenes and measured frame times if technically and legally possible. No promised launch or playability.
 
 CONSOLE C2 depends on M1/M2 recovery readiness and GPU baseline. C4 cannot skip C0–C3. See CONSOLE-COMPATIBILITY.md and CONSOLE-DECISIONS.md.
