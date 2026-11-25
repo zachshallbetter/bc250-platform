@@ -42,9 +42,11 @@ def load_verified_rom(path):
     sha = hashlib.sha256(rom).hexdigest()
     print(f"rom: {path} ({len(rom)} bytes) sha256={sha}")
     if len(rom) != ROM_LEN:
-        raise SystemExit(f"[rejected] expected {ROM_LEN} bytes, got {len(rom)}; nothing executed (exit 2)")
+        print(f"[rejected] expected {ROM_LEN} bytes, got {len(rom)}; nothing executed", file=sys.stderr)
+        raise SystemExit(2)
     if sha != EXPECT_SHA:
-        raise SystemExit(f"[rejected] sha256 != {EXPECT_SHA}; nothing executed (exit 2)")
+        print(f"[rejected] sha256 != {EXPECT_SHA}; nothing executed", file=sys.stderr)
+        raise SystemExit(2)
     print("input verified: length and digest match the expected Robin mask ROM")
     return rom
 
