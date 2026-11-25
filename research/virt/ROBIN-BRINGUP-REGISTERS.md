@@ -99,6 +99,17 @@ Two routes reach a first Robin flash trace; they differ by an order of magnitude
 
 **What a matching flash trace would and would not prove.** It would validate the **access sequence** only. It would **not** validate the `0x03210000` silicon effect (#184) or the fabric/PLL handshakes (all `hypothesis`). And because PSPEmu groups adjacent reads into synthetic packets, length mismatches against the board reference may be packet boundaries, not divergences — compare normalized byte-address order (`--ignore-packet-boundaries`), and treat the board captures' unverified reset alignment as a known comparison limit (reference landmark: 12,000 agreeing reads, first loader-slot overlap at read 10,648).
 
+## Evidence check and blockers (2026-11-25 pass, toward #176)
+
+Working this spec toward the reset-to-loader milestone surfaced two hard limits that bound what can advance offline right now:
+
+- **The SMN config/fuse block cannot be grounded from public sources.** The `cachenetics/recon` named-SMN atlas (`data/atlas/bc250/smn-registers.json` @ `803cde4`, 48 entries) names **none** of the ROM's pre-flash SMN addresses (`0x0145xxxx`), and recon documents **no SMN aperture / PSP-local-to-SMN translation**. So the first behaviour the ROM faults on past the current scaffold (the SMN reads at `0xffff025c` onward) is **blocked on evidence** — faithful return values need the ROM's own consumption trace or a vendor/internal register map. This is the precise missing definition for P2.
+- **Execution is blocked without the ROM.** `rom250.bin` is not in this workspace (a prior session's scratch is gone), so the steps that "run the stock ROM twice" for a new checkpoint, or export a `--spi-flash-trace` CSV, cannot run here. They need the authenticated ROM (and flash) re-supplied on an authorized basis.
+
+**First-implementable determination (step 3).** Of the behaviours ahead of the scaffold, the SMN block (P2) is first in execution order but has no public evidence; the first with **`code_found`** evidence is the **self-clearing command register** (P5, `0xffff4f38`) — its busy-then-clear contract is fixed by the recorded `str`/`ldr`/`tst #1`/`bne` sequence. Reaching the first flash read still requires the SMN values (P2, ROM trace) and the memory-controller window identity (P6), so modeling P5 alone does not clear the wall; it is the one register whose faithful model is fully specified now.
+
+**#184 stays tracked alongside.** None of the above changes the `0x03210000` silicon effect, which remains open in #184.
+
 ## Open questions
 
 - Exact PCs for the `0x0300000c` poll and for each SMN config/fuse read are not recorded (needs re-disassembly with the ROM).
