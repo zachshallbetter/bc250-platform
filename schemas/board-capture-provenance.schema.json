@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BC-250 board capture provenance v0.1",
+  "description": "Operator-recorded context for one board capture bundle (VIRT-022). These values are declared, not measured by the collector; the adapter copies them into the observation record, and the comparator decides admissibility. synthetic_fixture marks test inputs that are never board evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "origin", "board_fingerprint", "installed_bios_sha256", "bios_label",
+               "bios_settings_state", "bios_settings_evidence_sha256", "boot",
+               "guest_image_sha256", "kernel_sha256", "initrd_sha256"],
+  "properties": {
+    "schema_version": {"const": "0.1"},
+    "origin": {"enum": ["board_capture", "synthetic_fixture"]},
+    "board_fingerprint": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[A-Za-z0-9_-]{6,48}$"}]},
+    "installed_bios_sha256": {"$ref": "#/$defs/sha256_or_null"},
+    "bios_label": {"type": ["string", "null"]},
+    "bios_settings_state": {"enum": ["stock_unchanged", "modified", "unknown"]},
+    "bios_settings_evidence_sha256": {"$ref": "#/$defs/sha256_or_null"},
+    "boot": {"enum": ["cold", "warm", null]},
+    "guest_image_sha256": {"$ref": "#/$defs/sha256_or_null"},
+    "kernel_sha256": {"$ref": "#/$defs/sha256_or_null"},
+    "initrd_sha256": {"$ref": "#/$defs/sha256_or_null"},
+    "note": {"type": "string"}
+  },
+  "$defs": {
+    "sha256_or_null": {"oneOf": [{"type": "null"}, {"type": "string", "pattern": "^[0-9a-f]{64}$"}]}
+  }
+}

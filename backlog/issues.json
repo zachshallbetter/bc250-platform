@@ -5651,5 +5651,34 @@
       "Evidence supports only the tested emulator scope"
     ],
     "github_issue": 187
+  },
+  {
+    "id": "VIRT-022",
+    "title": "Physical capture adapter for the paired comparison",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "completed",
+    "body": "## Objective\n\nGive VIRT-013's comparator a physical side. A read-only collector runs in the reference guest on a commissioned board and captures the files the Robin enumeration contract needs into a hash-listed bundle. A host-side adapter verifies the bundle and normalizes it, together with operator-recorded provenance, into a `parity-observation` record with origin `board_capture`. Build and test it offline now, so the first commissioned-board run produces a comparable record without new tooling.\n\n## Scope / implementation\n\n- Collector (POSIX `sh`, busybox-compatible, unprivileged). It reads only kernel-exported sysfs attribute files for each `1002:13fe` function: vendor, device, subsystem, revision, class, `resource` and the driver link. It also reads the PCI function list, `/proc/cmdline`, the kernel release, whether `/sys/module/amdgpu` exists and the `/dev/dri` node names, and writes a `MANIFEST.sha256`. It reads no config space, BAR, `resourceN`, debugfs, DMI or serial-number data, and writes nothing outside its output directory.\n- Adapter. It refuses bundles with a hash mismatch, unlisted files or path escapes. It parses the files into the contract's observations and combines them with a provenance file validated against its own schema: board fingerprint, installed BIOS hash, settings state and evidence digest, boot type, and declared guest inputs. The record's `source_sha256` is the bundle manifest digest.\n- Synthetic sysfs-tree fixture and tests, including a run of the collector against a fake root.\n- A check against the community unit A raw `resource` and `lspci` files, hash-verified against the acquisition evidence (local only; the raw files stay out of Git).\n\n## Dependencies\n\n- VIRT-013\n\n## Acceptance criteria\n\n1. The collector, run against a synthetic sysfs root, produces a bundle whose normalized record validates and compares `match` against the archived virtual record. The committed fixture is labeled `synthetic_fixture` and never counts as evidence.\n2. A tampered, extra or path-escaping bundle file is refused, with exit 2. A missing required file yields `incomplete`. A bound driver, a second Robin function or a missing guard yields `inadmissible`.\n3. Parsing the community unit A raw `resource` file reproduces the BAR sizes and types recorded in the acquisition evidence.\n4. Records are `board_capture` only when the operator's provenance says so. Admissibility still requires the PLAT-001 fingerprint, the stock P3.00 hash, the settings evidence digest and a cold boot.\n\n## Non-goals / safety\n\n- No board access or execution here. Running the collector on a board waits for commissioning (PWR-001, PLAT-001) and the LAB-003/LAB-004 capture authorization.\n- The collector only reads attributes the kernel already exports. It does no MMIO, config-space, SMU or firmware access, and collects no identifiers beyond PCI IDs.\n- Declared guest-input hashes are operator records, not measurements. No gate is promoted.\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline build and tests; the later board run is read-only L1 under PLAT-001)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
+    "depends_on": [
+      "VIRT-013"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Offline build and tests only. The collector reads kernel-exported sysfs attributes and never touches config space, BARs, SMU or firmware; running it on a board waits for PLAT-001 commissioning and LAB-003/LAB-004 authorization.",
+    "execution_stage": "prehardware",
+    "stage_description": "Prehardware emulator feasibility and bounded virtual experiment",
+    "scope_note": "Physical side of VIRT-013: read-only in-guest collector plus a host adapter that turns a hash-verified bundle into a board_capture observation record.",
+    "outcome_type": "implementation",
+    "acceptance": [
+      "The collector run against a synthetic sysfs root produces a bundle whose normalized record validates and compares match against the archived virtual record; the committed fixture is synthetic_fixture and never counts as evidence",
+      "A tampered, extra or path-escaping bundle file is refused (exit 2); a missing required file yields incomplete; a bound driver, a second Robin function or a missing guard yields inadmissible",
+      "Parsing the community unit A raw resource file reproduces the BAR sizes and types recorded in the acquisition evidence",
+      "Records are board_capture only when operator provenance says so, and admissibility still requires the PLAT-001 fingerprint, stock P3.00 hash, settings evidence digest and cold boot"
+    ],
+    "definition_of_done": [
+      "Acceptance demonstrated by linked synthetic tests with input digests, contract version and limitations",
+      "Existing service/feature owner boundaries and source evidence preserved",
+      "No physical capability or parity claimed from synthetic or community inputs"
+    ],
+    "github_issue": 203
   }
 ]

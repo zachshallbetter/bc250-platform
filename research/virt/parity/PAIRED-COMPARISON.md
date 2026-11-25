@@ -51,6 +51,7 @@ The [virtual record](virtual-robin-enumeration.json) is regenerated from the arc
 | `physical-match.json` (synthetic) | `match` | PCI address and BAR addresses differ as allowed; not evidence |
 | `physical-mismatch.json` (synthetic) | `mismatch` | `gpu.subsystem`, `gpu.bar5.size_bytes` |
 | `physical-missing.json` (synthetic) | `incomplete` | `gpu.bar4.size_bytes`, `gpu.bar4.type`, `guest.drm_nodes` |
+| `board-capture-synthetic/` (synthetic, [collector](#physical-capture-adapter-virt-022) output) | `match` | PCI address and BAR addresses differ as allowed; not evidence |
 | Community unit A ([acquisition evidence](../robin-acquisition-evidence.json)) | `inadmissible` | Community capture, no project fingerprint, unknown installed BIOS hash, unknown guest inputs and arguments, AMDGPU bound. Its kernel release also differs. Its identity and BAR sizes and types equal the virtual run's, which follows from the stub being built from that capture. |
 
 ```sh
@@ -65,5 +66,45 @@ The compare command exits 0 on a match, 1 on any other verdict and 2 on invalid 
 ## Limitations and next steps
 
 - This scenario covers PCI enumeration with AMDGPU disabled. Register behavior, discovery transport, driver binding, firmware, interrupts and outputs need their own scenarios and contracts.
-- There is no physical capture adapter yet. A board-side capture would collect the vendor, device, subsystem, revision, class and resource files for the GPU function, the driver link, `/sys/module/amdgpu`, `/dev/dri` and `/proc/cmdline`. That belongs to the PLAT-001 inventory and the LAB-003 manifest, not to this comparator.
+- The physical capture adapter below exists but has run only against a synthetic sysfs root. Running it on a board, and the authorization for that run, still belong to the PLAT-001 inventory and the LAB-003 and LAB-004 manifests.
 - The comparator does not decide which runs are calibration and which are held-out. G3.6's dataset rules stay in the fidelity-gate record.
+
+## Physical capture adapter (VIRT-022)
+
+[Issue #203](https://github.com/zachshallbetter/bc250-platform/issues/203) · **L0 offline; the later board run is read-only** · [Collector](../../../tools/board_capture_collect.sh) · [Adapter](../../../tools/board_capture.py) · [Provenance schema](../../../schemas/board-capture-provenance.schema.json)
+
+The board-side collector is a POSIX `sh` script for the reference guest. It needs busybox and no root. It reads only attribute files the kernel already exports:
+
+- the vendor and device of every PCI function;
+- for each `1002:13fe` function, also the subsystem, revision, class and `resource` files and the name of the bound driver (`none` when unbound);
+- `/proc/cmdline`, the kernel release, whether `/sys/module/amdgpu` exists, and the `card*` and `renderD*` names in `/dev/dri`.
+
+It opens no config space, `resourceN`, debugfs, DMI or device node, and collects no serial numbers. It writes only into a new output directory, ending with a `MANIFEST.sha256` that lists every file.
+
+The host adapter refuses a bundle with a missing manifest, a hash mismatch, an unlisted or missing file, a symlink or a path escape (exit 2). It parses the files into the contract's observations, so a file that is absent leaves its observation missing and the comparison `incomplete`. It then adds the operator's provenance file. The record's `source_sha256` is the manifest digest.
+
+What the collector measures and what the operator declares stay separate:
+
+- **Measured:** the Robin function count, IDs, class, BARs and driver, the running kernel command line (`kernel_args`) and release, the AMDGPU module and DRM nodes.
+- **Declared:** origin (`board_capture` or `synthetic_fixture`), board fingerprint, installed BIOS hash, settings state and evidence digest, boot type, and guest image, kernel and initramfs hashes.
+
+Admissibility is still the comparator's decision. A `board_capture` record without the PLAT-001 fingerprint, the stock P3.00 hash, the settings evidence digest and a cold boot is `inadmissible`.
+
+```sh
+sh tools/board_capture_collect.sh /tmp/capture            # in the guest on the board
+python3 tools/board_capture.py normalize /tmp/capture --provenance provenance.json --out physical.json
+python3 tools/parity_compare.py compare --physical physical.json \
+  --virtual research/virt/parity/virtual-robin-enumeration.json --out report.json
+python3 -m unittest tests.test_board_capture -v
+```
+
+Tests run the collector against a synthetic sysfs root. The committed [synthetic bundle](fixtures/board-capture-synthetic/) must equal its output byte for byte, and it compares `match` against the virtual record without counting as evidence. The tests also check:
+
+- tampered, unlisted, missing, symlinked and escaping files are refused;
+- a missing `resource` file yields `incomplete`;
+- a bound driver, a second Robin function, a missing guard, a loaded AMDGPU module or a different kernel yields `inadmissible`;
+- a `board_capture` origin missing any physical provenance requirement is refused.
+
+The collector produced the identical bundle under macOS `sh` and `dash`. It has not run under busybox `ash` or on a board.
+
+Set `BC250_COMMUNITY_RAW_DIR` to a local copy of community unit A's `gpu-resources.txt` and `lspci-gpu-vvv.txt` to check the parser on real board output. The test first checks both files against the SHA-256 values in the [acquisition evidence](../robin-acquisition-evidence.json). Parsing the raw `resource` file then reproduces the BAR sizes and types recorded there, and the sizes agree with `lspci`'s regions. The raw files are not redistributed, and without them that test is skipped.

@@ -1,0 +1,2 @@
+bc250-board-capture 1
+scenario robin-pci-enumeration-driver-gated
