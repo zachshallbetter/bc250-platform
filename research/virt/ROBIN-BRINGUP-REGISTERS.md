@@ -80,15 +80,17 @@ Smallest device behavior first, to reach the first SMN flash read (the #176/#182
 
 | P | Model | Unblocks | Grade | Status |
 |---|---|---|---|---|
-| P1 | `0x03200420` counter + `0x0300000c` nonzero | early init → first SMN read | hypothesis | done in harness |
+| P1 | `0x03200420` counter + `0x0300000c` nonzero | early init → first SMN read | code_found (counter) | **model implemented + tested** |
 | P2 | SMN config/fuse block (`0x0145…`, `0x01025034`) as value-returning stubs, grounded in recon atlas labels; mark stored vs polled | fabric inputs | hypothesis | specified |
 | P3 | `0x03200054` bit-0 gate + paired SMN `0x0145e000` wait; test both paths, don't force the gate | pre-fabric handshake | hypothesis | specified |
 | P4 | Fabric enum tables (`0xffff7218`/`0xffff7760`) + per-die layout; PLL-lock polls (`0x0145b26c`/`0x0145ba14`/`0x0145f964` bit 8); `0xffff6700` `[r5+0x38]` loop | fabric/PLL bring-up | hypothesis | specified |
-| P5 | Self-clearing command register `[r4+0x400]` (busy-then-clear); identify `r4` | the wall at `0xffff4f38` | code_found | specified |
+| P5 | Self-clearing command register `[r4+0x400]` (busy-then-clear); identify `r4` | the wall at `0xffff4f38` | code_found | **model implemented + tested** (`r4` base pending) |
 | P6 | Identify + model `0x01046000`/`0x01a00000` memory-controller/PHY window; establish identity + aperture translation **before** labeling it PHY/DRAM | pre-aperture bring-up | hypothesis | blocked on identity |
 | P7 | `0x03220000` SMN-aperture translation + flash device (`0x44000000` / SPI `0x02dc4000` / bank `0x02dc405c`) | first flash read → #176/#182 | documented + code_found | specified |
 
-**Tests.** Per-register tests (assert the ROM advances from one recorded PC to the next under the modeled response) are *specified but pending* — they need the authenticated ROM, so they are gated on authorized input availability. The offline check that runs now is the schema/provenance test above.
+**Device models (implemented now).** The two `code_found` contracts are implemented dependency-free in [`robin_bringup_devices.py`](robin_bringup_devices.py) and unit-tested in [`tests/test_robin_bringup_devices.py`](../../tests/test_robin_bringup_devices.py) (13 cases): the `FreeRunningCounter` (wait-until-exceeds-`0x4b0`, and the stuck-counter stall) and the `SelfClearingCommandRegister` (busy-then-clear, never-completing hang, re-arm), plus `poll_until` and an executable assertion that no blanket constant satisfies both a wait-for-set and a wait-for-clear poll. These validate the state machines **in isolation**; confirming they advance the real ROM is ROM-gated.
+
+**Per-register advance tests (pending).** Tests that assert the ROM advances from one recorded PC to the next under a modeled response need the authenticated ROM, so they are gated on authorized input availability. The other offline check that runs now is the schema/provenance test above.
 
 ## Costs, reported separately
 
