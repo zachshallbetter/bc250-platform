@@ -1,12 +1,21 @@
 """Compare ordered standard-read transactions from two BC-250 SPI traces."""
 
 import argparse
-from itertools import zip_longest
+import csv
+from itertools import groupby, islice, zip_longest
 import json
 from pathlib import Path
 
 
 FLASH_BYTES = 16 * 1024 * 1024
+
+
+def flash_read(offset, length, location):
+    if type(offset) is not int or type(length) is not int:
+        raise ValueError(f"{location}: expected integer offset and length")
+    if not (offset >= 0 and length > 0 and offset + length <= FLASH_BYTES):
+        raise ValueError(f"{location}: read outside the 16 MiB flash")
+    return {"offset": offset, "length": length}
 
 
 def read_events(path):
@@ -18,17 +27,44 @@ def read_events(path):
                 raise ValueError(f"{path}:{line_number}: invalid JSON") from error
             if not isinstance(event, dict) or event.keys() != {"offset", "length"}:
                 raise ValueError(f"{path}:{line_number}: expected offset and length fields")
-            offset, length = event["offset"], event["length"]
-            if type(offset) is not int or type(length) is not int:
-                raise ValueError(f"{path}:{line_number}: expected integer offset and length")
-            if not (offset >= 0 and length > 0 and offset + length <= FLASH_BYTES):
-                raise ValueError(f"{path}:{line_number}: read outside the 16 MiB flash")
-            yield event
+            yield flash_read(event["offset"], event["length"], f"{path}:{line_number}")
 
 
-def compare(reference_path, candidate_path):
+def packet_rows(rows, path):
+    for line_number, row in enumerate(rows, 2):
+        try:
+            _, packet, mosi, _ = row
+            packet_id = int(packet)
+        except ValueError as error:
+            raise ValueError(f"{path}:{line_number}: invalid PSPEmu CSV row") from error
+        yield packet_id, mosi
+
+
+def read_pspemu_events(path):
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        rows = csv.reader(source, strict=True)
+        if next(rows, None) != ["Time [s]", "Packet ID", "MOSI", "MISO"]:
+            raise ValueError(f"{path}: invalid PSPEmu SPI trace header")
+        previous_id = -1
+        for packet_id, packet in groupby(packet_rows(rows, path), key=lambda row: row[0]):
+            location = f"{path}: packet {packet_id}"
+            if packet_id <= previous_id:
+                raise ValueError(f"{location}: packet IDs must increase")
+            previous_id = packet_id
+            try:
+                command, high, middle, low = bytes(int(mosi, 16) for _, mosi in islice(packet, 4))
+            except ValueError as error:
+                raise ValueError(f"{location}: invalid standard-read header") from error
+            if command != 0x03:
+                raise ValueError(f"{location}: expected PSPEmu standard-read opcode 0x03")
+            offset = (high << 16) | (middle << 8) | low
+            length = sum(1 for _ in packet)
+            yield flash_read(offset, length, location)
+
+
+def compare(reference, candidate):
     matched = 0
-    for expected, observed in zip_longest(read_events(reference_path), read_events(candidate_path)):
+    for expected, observed in zip_longest(reference, candidate):
         if expected is None:
             if matched == 0:
                 raise ValueError("reference has no reads")
@@ -48,11 +84,13 @@ def compare(reference_path, candidate_path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path, help="board SPI read metadata in JSONL")
-    parser.add_argument("candidate", type=Path, help="SPI read metadata to compare, in JSONL")
+    parser.add_argument("candidate", type=Path, help="SPI read metadata to compare")
+    parser.add_argument("--candidate-format", choices=("jsonl", "pspemu-csv"), default="jsonl")
     args = parser.parse_args()
     try:
-        result = compare(args.reference, args.candidate)
-    except (OSError, ValueError) as error:
+        read_candidate = read_pspemu_events if args.candidate_format == "pspemu-csv" else read_events
+        result = compare(read_events(args.reference), read_candidate(args.candidate))
+    except (csv.Error, OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result))
     return int(result["status"] in {"mismatch", "no_reads"})
