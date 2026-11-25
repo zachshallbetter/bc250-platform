@@ -81,15 +81,63 @@ def compare(reference, candidate):
     return {"status": "match", "matched_reads": matched}
 
 
+def read_ranges(events):
+    for index, event in enumerate(events, 1):
+        start = event["offset"]
+        yield index, start, start + event["length"]
+
+
+def compare_read_addresses(reference, candidate):
+    reference = read_ranges(reference)
+    candidate = read_ranges(candidate)
+    expected = next(reference, None)
+    if expected is None:
+        raise ValueError("reference has no reads")
+    observed = next(candidate, None)
+    if observed is None:
+        return {"status": "no_reads", "matched_bytes": 0}
+
+    expected_read, expected_offset, expected_end = expected
+    observed_read, observed_offset, observed_end = observed
+    matched = 0
+    while True:
+        if expected_offset != observed_offset:
+            return {"status": "mismatch", "matched_bytes": matched,
+                    "reference_read": expected_read, "candidate_read": observed_read,
+                    "expected_offset": expected_offset, "observed_offset": observed_offset}
+
+        # Consume the shared part in one operation, even if one packet ends sooner.
+        end = min(expected_end, observed_end)
+        matched += end - expected_offset
+        expected_offset = observed_offset = end
+        if end == expected_end:
+            expected = next(reference, None)
+            if expected is not None:
+                expected_read, expected_offset, expected_end = expected
+        if end == observed_end:
+            observed = next(candidate, None)
+            if observed is not None:
+                observed_read, observed_offset, observed_end = observed
+
+        if expected is None:
+            status = "match" if observed is None else "reference_exhausted"
+            return {"status": status, "matched_bytes": matched}
+        if observed is None:
+            return {"status": "matched_prefix", "matched_bytes": matched}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path, help="board SPI read metadata in JSONL")
     parser.add_argument("candidate", type=Path, help="SPI read metadata to compare")
     parser.add_argument("--candidate-format", choices=("jsonl", "pspemu-csv"), default="jsonl")
+    parser.add_argument("--ignore-packet-boundaries", action="store_true",
+                        help="compare the sequence of flash byte offsets across packet boundaries")
     args = parser.parse_args()
     try:
         read_candidate = read_pspemu_events if args.candidate_format == "pspemu-csv" else read_events
-        result = compare(read_events(args.reference), read_candidate(args.candidate))
+        compare_traces = compare_read_addresses if args.ignore_packet_boundaries else compare
+        result = compare_traces(read_events(args.reference), read_candidate(args.candidate))
     except (csv.Error, OSError, ValueError) as error:
         parser.error(str(error))
     print(json.dumps(result))
