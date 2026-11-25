@@ -342,7 +342,7 @@
       "role_hypothesis": "SMN-aperture-config block (documented by eigenform-axi) used to reach the flash device",
       "prerequisite_for_flash_read": true,
       "evidence": {"grade": "documented", "basis": "eigenform-axi names 0x03220000 SMN-aperture-config; byte-write pattern recorded in emulation", "source": "eigenform-axi"},
-      "unresolved": "The aperture translation function (config bytes -> SMN target) must be modeled to route reads to 0x44000000."
+      "unresolved": "PRECISE MISSING DEFINITION: the aperture translation (config bytes -> SMN target) that routes a read to the flash base. The PSPEmu fork provides NO upstream reference for it: psp-dev-flash.c @02ec67b registers the flash DIRECTLY at the profile SMN base via PSPEmuIoMgrSmnRegister, with no 0x03220000 block and no PSP-local->SMN window (the fork reaches flash on the off-chip/tOS path, skipping this). So route 2 must model the aperture from the ROM's own byte-write pattern (0x90,0x91,...), which needs the ROM or a vendor definition to interpret."
     },
     {
       "id": "flash-device-0x44000000",
@@ -352,13 +352,13 @@
       "effective_address": "0x44000000",
       "translated_target": "16 MiB SPI image; EFS probe at 0xff820000 / $PSP at 0x8e0000",
       "access_width": 4,
-      "access_sequence": "first flash read (EFS/$PSP probe) once the aperture is programmed; SPI control at 0x02dc4000, bank at 0x02dc405c",
+      "access_sequence": "first flash read (EFS/$PSP probe); fork (psp-dev-flash.c @02ec67b): flash registered at the profile SmnAddrFlashStart (Zen2 profile value 0x44000000), 16 MiB; SPI control 0x2dc4000 is a zero-return stub; bank control 0x2dc405c (Zen2+) sets uBank (low 8 bits), banked offset = off + uBank*16MiB; --spi-flash-trace emits 0x03 + 3 address bytes per packet",
       "polling_condition": null,
-      "modeled_response": "the fork models this device; the on-chip ROM has not reached it in emulation",
+      "modeled_response": "the fork models this device directly at the SMN base; the on-chip ROM has not reached it in emulation",
       "role_hypothesis": "SPI flash controller / banked flash window",
       "prerequisite_for_flash_read": true,
-      "evidence": {"grade": "code_found", "basis": "pspemu-fork psp-dev-flash.c Zen2 profile addresses (fork, not confirmed Robin silicon)", "source": "pspemu-fork"},
-      "unresolved": "The first read here is the hand-off to #176/#182; it has not been produced from the on-chip path. Fork addresses are unconfirmed for Robin."
+      "evidence": {"grade": "code_found", "basis": "pspemu-fork psp-dev-flash.c @02ec67b (SmnAddrFlashStart profile-defined; 0x2dc4000 ctrl stub; 0x2dc405c bank). Fork addresses, not confirmed Robin silicon.", "source": "pspemu-fork"},
+      "unresolved": "The first read here is the hand-off to #176/#182; it has not been produced from the on-chip path. The flash base is a profile value (not a flash.c constant). Fork addresses are unconfirmed for Robin."
     }
   ],
   "checkpoints": [
@@ -388,7 +388,8 @@
     "The r4 base for the self-clearing command register at 0xffff4f38, and the r5 base for the 0xffff6700 bit-0 loop, are unidentified.",
     "The identity of the 0x01046000 / 0x01a00000 window is unconfirmed (provisional PHY/DRAM).",
     "The SMN aperture translation from the 0x03220000 config bytes to the 0x44000000 flash target is not modeled.",
-    "The pspemu-fork flash addresses are the fork's; their correspondence to Robin silicon is unconfirmed."
+    "The pspemu-fork flash addresses are the fork's; their correspondence to Robin silicon is unconfirmed.",
+    "The 0x03220000 -> SMN aperture translation has NO upstream model: the PSPEmu fork (psp-dev-flash.c @02ec67b) registers flash directly at the SMN base and models no PSP-local->SMN window, so route 2 must derive the aperture from the ROM itself."
   ],
   "reproduction": {
     "note": "Requires the authenticated mask ROM and flash image on an authorized basis; neither is in this repo.",
