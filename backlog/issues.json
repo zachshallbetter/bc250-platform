@@ -25,7 +25,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 8
   },
   {
     "id": "PLAT-002",
@@ -54,7 +55,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 9
   },
   {
     "id": "PLAT-003",
@@ -83,7 +85,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 12
   },
   {
     "id": "PLAT-004",
@@ -113,7 +116,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 14
   },
   {
     "id": "PLAT-005",
@@ -142,7 +146,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 13
   },
   {
     "id": "PLAT-006",
@@ -169,7 +174,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 4
   },
   {
     "id": "PLAT-007",
@@ -288,7 +294,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 15
   },
   {
     "id": "GPU-002",
@@ -585,7 +592,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 17
   },
   {
     "id": "MEDIA-002",
@@ -614,7 +622,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 191
   },
   {
     "id": "MEDIA-003",
@@ -939,7 +948,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 16
   },
   {
     "id": "COMP-002",
@@ -969,7 +979,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 18
   },
   {
     "id": "COMP-003",
@@ -1294,7 +1305,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 188
   },
   {
     "id": "FW-002",
@@ -1323,7 +1335,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 189
   },
   {
     "id": "FW-003",
@@ -1618,7 +1631,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 10
   },
   {
     "id": "PWR-002",
@@ -1647,7 +1661,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 11
   },
   {
     "id": "PWR-003",
@@ -1676,7 +1691,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 190
   },
   {
     "id": "PWR-004",
@@ -1915,7 +1931,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 192
   },
   {
     "id": "UX-002",
@@ -1944,7 +1961,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 193
   },
   {
     "id": "UX-003",
@@ -2183,7 +2201,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 1
   },
   {
     "id": "LAB-002",
@@ -2213,14 +2232,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 6
   },
   {
     "id": "LAB-003",
     "title": "Experiment manifest schema",
     "priority": "P0",
     "workstream": "LAB",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nExperiment manifest schema.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Version experiment manifest schema and validate all example fixtures with JSON Schema Draft 2020-12\n- Reject unknown fields, unsupported scenarios, non-simulation targets, malformed permissions and invalid synthetic fault inputs\n- Preserve distinct expected criteria and observed/missing results for a synthetic failure instead of replaying expected success\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
@@ -2240,7 +2260,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 2
   },
   {
     "id": "LAB-004",
@@ -2269,14 +2290,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 5
   },
   {
     "id": "LAB-005",
     "title": "Agent role and permission policies",
     "priority": "P0",
     "workstream": "LAB",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nAgent role and permission policies.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define independent actor/service scopes and operation allowlists covering L0–L3 without granting permission from a manifest field\n- Test forged approval IDs, UI mode switching, unknown operations and expired session scenarios against server-side rejection\n- No physical access until the runtime worker has least privilege, authenticated approval validation and demonstrable recovery prerequisites\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [],
     "risk_level": "L0",
@@ -2296,7 +2318,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 3
   },
   {
     "id": "LAB-006",
@@ -2326,14 +2349,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 194
   },
   {
     "id": "LAB-007",
     "title": "Benchmark and correctness harness",
     "priority": "P1",
     "workstream": "LAB",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nBenchmark and correctness harness.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Run a deterministic benchmark/correctness fixture with expected output hashes, tolerances and captured failure artifacts\n- Report false success on altered expected output or missing artifact as a test failure\n- Attach actual source/device/runtime revisions, negative results and measured rollback/fallback evidence; block if the physical prerequisites are unmet\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "LAB-003"
@@ -2355,7 +2379,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 7
   },
   {
     "id": "LAB-008",
@@ -2386,7 +2411,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 19
   },
   {
     "id": "LAB-009",
@@ -2415,7 +2441,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 20
   },
   {
     "id": "LAB-010",
@@ -2564,7 +2591,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 21
   },
   {
     "id": "CONSOLE-002",
@@ -2591,7 +2619,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 22
   },
   {
     "id": "CONSOLE-003",
@@ -2621,7 +2650,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 23
   },
   {
     "id": "CONSOLE-004",
@@ -2653,7 +2683,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 24
   },
   {
     "id": "CONSOLE-005",
@@ -2683,7 +2714,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 25
   },
   {
     "id": "CONSOLE-006",
@@ -2713,7 +2745,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 26
   },
   {
     "id": "CONSOLE-007",
@@ -2744,7 +2777,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 27
   },
   {
     "id": "CONSOLE-008",
@@ -2774,7 +2808,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 28
   },
   {
     "id": "CONSOLE-009",
@@ -2804,7 +2839,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 29
   },
   {
     "id": "CONSOLE-010",
@@ -2834,7 +2870,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 30
   },
   {
     "id": "CONSOLE-011",
@@ -2867,7 +2904,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 31
   },
   {
     "id": "CONSOLE-012",
@@ -2896,7 +2934,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 32
   },
   {
     "id": "CONSOLE-013",
@@ -2926,7 +2965,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 33
   },
   {
     "id": "CONSOLE-014",
@@ -2957,7 +2997,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 34
   },
   {
     "id": "CONSOLE-015",
@@ -2987,7 +3028,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 35
   },
   {
     "id": "CAP-001",
@@ -3016,7 +3058,8 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 36
   },
   {
     "id": "CAP-002",
@@ -3048,7 +3091,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 37
   },
   {
     "id": "CAP-003",
@@ -3079,7 +3123,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 38
   },
   {
     "id": "CAP-004",
@@ -3110,7 +3155,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 39
   },
   {
     "id": "CAP-005",
@@ -3142,7 +3188,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 40
   },
   {
     "id": "CAP-006",
@@ -3174,7 +3221,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 41
   },
   {
     "id": "CAP-007",
@@ -3206,7 +3254,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 42
   },
   {
     "id": "CAP-008",
@@ -3238,7 +3287,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 43
   },
   {
     "id": "CAP-009",
@@ -3269,7 +3319,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 44
   },
   {
     "id": "CAP-010",
@@ -3301,7 +3352,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 45
   },
   {
     "id": "CAP-011",
@@ -3333,7 +3385,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 46
   },
   {
     "id": "CAP-012",
@@ -3364,7 +3417,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 47
   },
   {
     "id": "CAP-013",
@@ -3395,7 +3449,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 48
   },
   {
     "id": "CAP-014",
@@ -3427,7 +3482,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 49
   },
   {
     "id": "CAP-015",
@@ -3459,7 +3515,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 50
   },
   {
     "id": "SDK-001",
@@ -3489,7 +3546,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 51
   },
   {
     "id": "SDK-002",
@@ -3519,7 +3577,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 52
   },
   {
     "id": "SDK-003",
@@ -3550,7 +3609,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 53
   },
   {
     "id": "SDK-004",
@@ -3582,7 +3642,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 54
   },
   {
     "id": "SDK-005",
@@ -3614,7 +3675,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 56
   },
   {
     "id": "SDK-006",
@@ -3645,7 +3707,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 57
   },
   {
     "id": "SDK-007",
@@ -3677,7 +3740,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 58
   },
   {
     "id": "SDK-008",
@@ -3708,7 +3772,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 59
   },
   {
     "id": "SDK-009",
@@ -3739,7 +3804,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 60
   },
   {
     "id": "SDK-010",
@@ -3770,7 +3836,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 61
   },
   {
     "id": "SDK-011",
@@ -3801,7 +3868,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 62
   },
   {
     "id": "SDK-012",
@@ -3833,7 +3901,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 63
   },
   {
     "id": "SDK-013",
@@ -3865,7 +3934,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 64
   },
   {
     "id": "SDK-014",
@@ -3896,7 +3966,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 65
   },
   {
     "id": "MEDIA2-001",
@@ -3924,7 +3995,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 66
   },
   {
     "id": "MEDIA2-002",
@@ -3956,7 +4028,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 67
   },
   {
     "id": "MEDIA2-003",
@@ -3989,7 +4062,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 68
   },
   {
     "id": "MEDIA2-004",
@@ -4021,7 +4095,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 69
   },
   {
     "id": "MEDIA2-005",
@@ -4053,7 +4128,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 70
   },
   {
     "id": "MEDIA2-006",
@@ -4085,7 +4161,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 71
   },
   {
     "id": "MEDIA2-007",
@@ -4116,7 +4193,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 72
   },
   {
     "id": "MEDIA2-008",
@@ -4148,7 +4226,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 73
   },
   {
     "id": "MEDIA2-009",
@@ -4180,7 +4259,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 74
   },
   {
     "id": "MEDIA2-010",
@@ -4212,7 +4292,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 75
   },
   {
     "id": "MEDIA2-011",
@@ -4244,7 +4325,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 76
   },
   {
     "id": "MEDIA2-012",
@@ -4276,7 +4358,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 77
   },
   {
     "id": "MEDIA2-013",
@@ -4306,14 +4389,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 observable-gate v1"
+    "acceptance_revision": "2026-11-21 observable-gate v1",
+    "github_issue": 78
   },
   {
     "id": "PLAT-010",
     "title": "Establish Rust workspace and renderer-neutral application contracts",
     "priority": "P0",
     "workstream": "PLAT",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nCreate a Rust-first Cargo workspace and typed headless API contracts shared by simulator, workbench, console presentation, CLI and future physical adapters without embedding UI toolkit state in the domain model.\n\n## Scope boundary\nShared Rust crate layout, typed scene/action identifiers, domain/error contracts and adapter traits; LAB owns permission enforcement, SDK-009 owns one-command contributor harness, and no current Python tool is removed until parity tests pass.\n\n## Requirements\n- Rust-first implementation with headless domain contracts; UI modes are presentation, never authorization.\n- Reuse actual scenes/components in workbench preview and TV rather than duplicating business logic.\n- Preserve source vs simulated vs hardware evidence and privacy/rights boundaries.\n\n## Acceptance\n- Clean Linux host build and unit tests using Cargo, without physical BC-250 or privileged access\n- Versioned serializable typed API for scenes/actions/state and explicit simulation-versus-physical evidence origin\n- Headless adapter/fixture example reproduces a defined state transition without loading a GUI renderer\n- Document Python-to-Rust migration gates and retain current GenCAD/simulation fixture behavior\n\n## References\n- docs/UI-PLATFORM.md\n- docs/decisions/ADR-001-RUST-UI-PLATFORM.md\n- docs/SAFETY.md",
     "depends_on": [],
     "risk_level": "L0",
@@ -4333,7 +4417,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 79
   },
   {
     "id": "UX-010",
@@ -4362,7 +4447,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 80
   },
   {
     "id": "UX-011",
@@ -4391,7 +4477,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 81
   },
   {
     "id": "UX-012",
@@ -4421,7 +4508,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 82
   },
   {
     "id": "UX-013",
@@ -4451,7 +4539,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 83
   },
   {
     "id": "UX-014",
@@ -4481,7 +4570,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 84
   },
   {
     "id": "UX-015",
@@ -4512,7 +4602,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 85
   },
   {
     "id": "UX-016",
@@ -4542,7 +4633,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 86
   },
   {
     "id": "UX-017",
@@ -4571,7 +4663,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 87
   },
   {
     "id": "UX-018",
@@ -4602,7 +4695,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 88
   },
   {
     "id": "UX-019",
@@ -4633,7 +4727,8 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 89
   },
   {
     "id": "UX-020",
@@ -4664,14 +4759,15 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, privacy, accessibility and rollback/failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 90
   },
   {
     "id": "VIRT-001",
     "title": "Establish a pinned QEMU x86 guest baseline and reproducible Linux boot",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nProve an ordinary QEMU guest can be booted in a reproducible offline test; explicitly distinguish a generic x86 PC from virtual Robin hardware.\n\n## Scope / implementation\n\n- Choose a pinned QEMU version, a redistributable guest image, CPU configuration and architecture-neutral launch harness; document KVM versus TCG and unsupported host acceleration.\n\n- Produce an unprivileged Python-driven smoke harness that boots, captures guest CPU/PCI/ACPI inventory and shuts down without arbitrary shell execution from public inputs.\n\n- Track guest hashes, command/environment provenance, timeout limits, stdout/stderr and reproducibility. Keep firmware and device models explicit as generic QEMU defaults.\n\n## Dependencies\n\n- None: offline research/implementation may start immediately.\n\n## Acceptance criteria\n\n1. Automated smoke test shows an x86-64 Linux guest boots and shuts down, with recorded QEMU/guest-image hashes and bounded run duration.\n\n2. Guest PCI/CPUID/ACPI manifest is archived and labeled generic QEMU, not BC-250 hardware.\n\n3. Failure/timeout path exits with nonzero status, retains the trace and does not claim a pass; TCG-only environment documented.\n\n4. No authentic BC-250 ROM, passthrough, privileged device, host firmware or physical board is required.\n\n## Non-goals / safety\n\nNot a Robin CPU model, not authentic P3.00 firmware boot, no GPU emulation or external hardware passthrough.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/qemu-cpu-models.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [],
     "risk_level": "L0",
@@ -4692,14 +4788,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 98
   },
   {
     "id": "VIRT-002",
     "title": "Build a provenance-graded Robin APU virtual-device contract",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nDefine the minimal credible model of AMD Robin at U25 (GenCAD `100-000000656`, `BL5R2`) without inventing unsupported PCI/CPUID/register behavior.\n\n## Scope / implementation\n\n- Inventory expected and separately observed CPU family, CPUID/features, PCI functions/IDs, BAR sizes, MMIO/PIO ranges, interrupts, ACPI/IVRS, IOMMU, GPU IP blocks and relevant silicon/firmware revisions.\n\n- Use exact GenCAD hash and versioned Linux AMDGPU, community-board observation and firmware provenance. Unknown fields must be null/explicit unknown, not fabricated.\n\n- Define machine-readable interface schema and a conflict-resolution rule preserving CAD source claims versus physical observations. Document minimum viable device surface.\n\n## Dependencies\n\n- None: offline research/implementation may start immediately.\n\n## Acceptance criteria\n\n1. Versioned device contract records per-field value, source URI/revision, evidence level, applicability and missing observation.\n\n2. All enumerated IDs/addresses have a citation or are marked synthetic test-only; sample fixture validates against schema.\n\n3. A reconciliation matrix identifies what stock QEMU already models, what needs custom devices and what depends on physical captures.\n\n4. Physical silicon/BIOS version/fuse claims remain unverified where data is unavailable.\n\n## Non-goals / safety\n\nNo presumption that an EPYC-Rome QEMU CPU model exactly reproduces Robin; no assertion that gfx1013 LLVM support implies emulation.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/qemu-cpu-models.html\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [],
     "risk_level": "L0",
@@ -4720,14 +4817,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 99
   },
   {
     "id": "VIRT-003",
     "title": "Implement the smallest safe QEMU Robin-facing PCI/MMIO device spike",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nCreate an isolated device emulation proof using QEMU's native device-model interface, while Python remains the workbench orchestration language.\n\n## Scope / implementation\n\n- Use the VIRT-002 contract to create a QEMU PCI function with explicitly mapped test BARs, reset state, bounded register access, and optional IRQ behavior only where documented or explicitly synthetic.\n\n- Unsupported reads/writes, wrong widths, invalid offsets and initialization failure must expose error/unknown behavior rather than fabricated hardware success.\n\n- Include guest-side minimal enumeration and register-probe tests, with default test-only identity until reliable Robin IDs and semantics are established.\n\n## Dependencies\n\n- VIRT-001\n- VIRT-002\n\n## Acceptance criteria\n\n1. Guest enumerates a test QEMU PCI device and exercises one allowlisted reset/read/write sequence with a trace linked to the register contract.\n\n2. Unknown offsets, invalid sizes and unmapped accesses are covered by negative tests with deterministic failure reporting.\n\n3. Source-backed registers are distinguished from simulator-only fixtures in logs and API; no claim that AMDGPU recognizes a functional GPU.\n\n4. Device runs without a physical BC-250, real firmware, elevated host privileges or GPU passthrough.\n\n## Non-goals / safety\n\nNo blanket success for AMDGPU probe, no full APU implementation, no invented vendor-specific behavior.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/device-emulation.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-001",
@@ -4751,14 +4849,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 100
   },
   {
     "id": "VIRT-004",
     "title": "Map authentic BC-250 BIOS/PSP/SMU/AGESA boot dependencies and QEMU feasibility gates",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nExplain what authentic firmware would require to execute in a virtual environment, using the BIOS agent's provenance-reviewed metadata without copying proprietary ROMs.\n\n## Scope / implementation\n\n- Inventory BIOS, PSP, SMU, APCB/AGESA, ACPI and memory initialization dependency order; distinguish UEFI module, signed/off-chip firmware, secure element and firmware-generated runtime tables.\n\n- Cross-reference CAP-016 (#92), CAP-017 (#93), CAP-018 (#94) and CAP-019 (#95), incorporating only available/pushed agent outputs after validating schema and hashes.\n\n- Build a stage-by-stage minimum hardware-interface/CPU-environment map, stopping at encrypted, authenticated, missing or undocumented interfaces. Establish criteria for a lawful, offline proof-of-execution.\n\n## Dependencies\n\n- VIRT-002\n\n## Acceptance criteria\n\n1. Dependency graph links each boot stage to an exact artifact/source and known hardware-facing interface, including explicit unknown edges.\n\n2. An offline feasibility report lists runnable, blocked and unsupported stages with reasons, hashes if acquired, legal/reproduction constraints and next evidence needed.\n\n3. Tests or fixtures distinguish a parsed ROM/menu/default from execution of firmware code; synthetic 'firmware_ready' cannot pass an authentic-boot gate.\n\n4. No claim of ROM bootability or PSP/SMU secure firmware execution absent independent instruction-level proof.\n\n## Non-goals / safety\n\nDo not publish or flash ROMs, bypass hardware security protections, or demand full secure-boot emulation as a prerequisite to other virtual research.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/PSPReverse/PSPTool\n\n- https://github.com/bc250-collective/amd_smu_reverse_engineering\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-002"
@@ -4781,14 +4880,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 101
   },
   {
     "id": "VIRT-005",
     "title": "Create deterministic QEMU bus/register tracing and negative-contract replay",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nMake custom virtual-device behavior observable and falsifiable, with fixture comparison independent of asserted expected success.\n\n## Scope / implementation\n\n- Instrument allowlisted guest MMIO/PIO/PCI config writes/reads, resets, DMA requests if implemented, IRQ edges, virtual time and device state as structured events.\n\n- Provide a Python harness for trace capture, canonical serialization/hashes, replay of approved fixture sequences and side-by-side comparison.\n\n- Pin QEMU/device/guest versions; cap trace sizes and time, reject malformed or unsafe fixtures, and use independent golden or negative assertions.\n\n## Dependencies\n\n- VIRT-003\n\n## Acceptance criteria\n\n1. Two identical pinned offline runs produce equivalent normalized traces and stable hashes for a defined deterministic fixture.\n\n2. Unsupported register request and invalid transition yield a negative result with complete diagnostic events, not a fabricated pass.\n\n3. Trace records reveal each event's synthetic/source-backed/observed status and version hashes.\n\n4. Regression suite includes reset, malformed request, timeout and missing-device cases; no real hardware interfaces invoked.\n\n## Non-goals / safety\n\nReplaying a synthetic trace is not independent hardware validation or physical time calibration.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://www.qemu.org/docs/master/system/device-emulation.html\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-003"
@@ -4811,14 +4911,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 102
   },
   {
     "id": "VIRT-006",
     "title": "Evaluate gfx1013 ISA feasibility using LLVM and gem5 without claiming a ready-made Robin GPU",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nAssess a bounded instruction-level GPU simulator or existing-code adaptation for Cyan Skillfish/gfx1013; choose build-versus-adapt on evidence.\n\n## Scope / implementation\n\n- Inventory LLVM AMDGPU gfx1013 ISA descriptions and gem5 GPU simulation support, explicitly documenting gem5's primarily gfx9 full-system targets versus Robin's gfx1013.\n\n- Pick a minimal public-domain/original shader or compute fixture, disassemble it for gfx1013, map selected instructions to implemented/missing semantics.\n\n- Estimate GPU wavefront, registers, memory, synchronization, command-processor and driver interface gaps; document emulator versus host GPU passthrough.\n\n## Dependencies\n\n- VIRT-002\n\n## Acceptance criteria\n\n1. Published comparison matrix cites pinned LLVM/gem5 versions and exact gfx target support, highlighting unsupported gfx1013 features.\n\n2. One or more small original instruction streams decode reproducibly, with documented required semantics and an explicit unsupported-instruction result.\n\n3. Feasibility recommendation includes staged functional versus ISA versus cycle-accurate scope, engineering cost/risks and objective go/no-go criterion.\n\n4. No claim that LLVM code generation or existing gem5 gfx9 model already implements Robin/gfx1013 execution.\n\n## Non-goals / safety\n\nNo obligation to implement a whole GPU or claim 1:1 instruction/cycle fidelity.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n- https://www.gem5.org/documentation/general_docs/gpu_models/gpufs\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-002"
@@ -4841,14 +4942,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 103
   },
   {
     "id": "VIRT-007",
     "title": "Spike AMDGPU driver/device handshake against virtual Robin interfaces",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\n\nDefine and test the minimum virtual device behavior that lets Linux discover a Robin-like GPU, while making failures and missing firmware obvious.\n\n## Scope / implementation\n\n- Map a pinned Linux AMDGPU initialization path including PCI IDs, BAR/MMIO, IP block discovery, firmware requests, reset, GART/IOMMU, queues/rings, interrupts and memory dependencies.\n\n- Attempt only an approved subset of driver discovery in a bounded guest; capture source-backed versus fixture-backed responses and stop when a required device semantic is unknown.\n\n- Document difference between PCI enumeration, driver probe, DRM exposure, queue submission, successful rendering and physical GPU fidelity.\n\n## Dependencies\n\n- VIRT-003\n- VIRT-006\n\n## Acceptance criteria\n\n1. An explicit staged probe matrix records last supported initialization stage, first unknown request, kernel/QEMU versions and guest logs; failed probes count as valid outcomes.\n\n2. If a probe stage passes, guest trace ties each required response to documented semantics or labels it as an artificial fixture.\n\n3. Unknown firmware or register functionality cannot be silently treated as success; hangs/timeouts are captured reproducibly.\n\n4. Rendering, VCN, Vulkan/ROCm and 1:1 compatibility remain blocked until separately evidenced by correct outputs.\n\n## Non-goals / safety\n\nThis is not a device-pass-through project, and passing Linux PCI enumeration is not a functioning Cyan Skillfish GPU.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://llvm.org/docs/AMDGPUUsage.html\n\n- https://www.kernel.org/doc/html/latest/gpu/amdgpu/index.html\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-003",
@@ -4872,14 +4974,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 104
   },
   {
     "id": "VIRT-008",
     "title": "Map virtual board peripherals, firmware-generated ACPI and power/SIO boundaries",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nSpecify a sourced virtual peripheral topology that distinguishes generic QEMU devices from BC-250-specific Nuvoton, Renesas, GDDR6, FCH and firmware-generated interfaces.\n\n## Scope / implementation\n\n- Inventory ACPI/SMBIOS/IVRS, PCI hierarchy, Bolton-D2H FCH, NCT6686D/independent flash, Renesas ISL69247/ISL95712/ISL99360, Micron GDDR6, RTL8111H and mux.\n\n- Classify each as executable firmware, configuration/register interface, passive hardware, or a physical/electrical system; keep seven source conflicts unresolved.\n\n- Specify the minimum viable virtual abstractions for OS tests, and keep regulator voltage/timing, firmware and physical safety claims unavailable pending evidence.\n\n## Dependencies\n\n- VIRT-002\n- VIRT-004\n\n## Acceptance criteria\n\n1. Per-device matrix links expected ID, source/revision, software interface, firmware/config requirement, known virtual substitute, physical unknowns and non-goals.\n\n2. An explicit graph documents ACPI generation, reset, interrupt, bus and power dependency edges without converting GenCAD labels into measured behaviors.\n\n3. Conflict records for J2001, SIO flash, I2C orientation, and PUIO1 role remain visible and are not silently resolved.\n\n4. At least one source-only peripheral fixture can be exercised in offline unit tests without being mislabeled calibrated/physical.\n\n## Non-goals / safety\n\nNo physical PMBus/SPI probing, fan writes, regulator control or claims of complete transistor/electrical emulation.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/VARIANTS.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-002",
@@ -4903,14 +5006,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 105
   },
   {
     "id": "VIRT-009",
     "title": "Connect a sandboxed local QEMU experiment harness to the Python cloud workbench",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nExpose reproducible emulator experiment artifacts alongside current Python synthetic traces without turning the public Railway API into a command-execution service.\n\n## Scope / implementation\n\n- Define Python experiment adapter and explicit model backend ('synthetic_state_machine' versus 'QEMU_guest') with recorded QEMU/guest/device hashes, artifacts and failure reason.\n\n- Run QEMU only as a locally invoked, unprivileged, resource-limited allowlisted harness initially. Do not add raw shell execution, arbitrary uploaded images, privileged host devices or public remote-VM execution.\n\n- Add readable UI distinction and trace import/compare to existing experiment timeline; deployment to cloud only after authentication, isolation, resource controls, and security review.\n\n## Dependencies\n\n- VIRT-001\n- VIRT-005\n\n## Acceptance criteria\n\n1. Local Python CLI runs one allowlisted QEMU fixture and imports trace into the same report/evidence schema as the workbench without claiming physical validation.\n\n2. UI/API labels engine identity, firmware provenance, real versus synthetic events, model gaps and replay determinism.\n\n3. Threat model and tests show public Railway simulation endpoints cannot trigger QEMU, execute commands, mount host devices or access private ROMs.\n\n4. Missing QEMU or inaccessible guest results in an explicit unsupported/blocked state, never a successful synthetic substitution.\n\n## Non-goals / safety\n\nNo unauthenticated QEMU hosting, no cloud VM executor in the existing public service, no Rust rewrite.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/docs/CLOUD-WORKBENCH.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-001",
@@ -4934,14 +5038,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 106
   },
   {
     "id": "VIRT-010",
     "title": "Establish virtual Robin fidelity gates, comparison evidence and go/no-go milestones",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nDefine exactly what 'virtual Robin' can mean and prevent the team from reporting a 1:1 clone based on an enumerating device or a passing synthetic test.\n\n## Scope / implementation\n\n- Define separate grades for configuration decoding, interface-compatible register behavior, firmware instruction execution, OS/driver behavior, GPU output correctness, physical timing and independent board calibration.\n\n- Create trace comparison/report schema with per-claim source, fixture/version hashes, observation, tolerances (only if independently justified), unknown fields and contradictions.\n\n- Require calibration samples and separate held-out validation observations from a matching commissioned board for any hardware-fidelity promotion; source-only and synthetics remain separate.\n\n- Record stop/go criteria for broad QEMU platform, authentic BIOS stage, AMDGPU probe, GPU compute and real-frame correctness; preserve negative findings.\n\n## Dependencies\n\n- VIRT-002\n- VIRT-004\n- VIRT-005\n- VIRT-006\n\n## Acceptance criteria\n\n1. Machine-readable acceptance matrix forbids 1:1/cycle-accurate claims without independent matching evidence and maintains a valid 'not yet validated' state.\n\n2. Reports distinguish basic QEMU Linux boot, synthetic PCI emulation, authentic firmware execution, working GPU commands and independent physical validation.\n\n3. A negative/unsupported virtual-device experiment can be recorded and surfaced in workbench without downgrading trace integrity.\n\n4. Milestone go/no-go report identifies which next model is justified by existing source evidence, which requires another ROM/specification and which requires a physical board.\n\n## Non-goals / safety\n\nNo promise of 1:1 transistor/cycle/analog equivalence; do not equate a QEMU CPU model with the exact AMD Robin chip.\n\n- Python remains the active workbench/orchestration language; QEMU-native code is permissible where a device model requires it. No physical board access, firmware flashing, elevated hardware actions or new GitHub Projects.\n\n## Evidence and sources\n\n- Board identity: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/amd-robin-apu.md\n\n- Source graph: https://github.com/zachshallbetter/bc250-platform/blob/main/research/board/CONNECTIVITY-REPORT.md\n\n- Simulation limitations: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/SIMULATION.md\n\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n- https://github.com/zachshallbetter/bc250-platform/blob/main/docs/CAPABILITY-EVIDENCE.md\n\n## Metadata\n\n- Priority: P0\n- Stage: prehardware\n- Risk: L0 (offline only)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-002",
@@ -4967,14 +5072,15 @@
       "Synthetic, inferred and physically verified claims never conflated",
       "Negative outcomes and explicit no-go findings preserved",
       "No physical or privileged actions introduced"
-    ]
+    ],
+    "github_issue": 107
   },
   {
     "id": "CAP-016",
     "title": "Profile BIOS images offline: flash layout, setup menus and NVRAM decoding",
     "priority": "P0",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-001"
     ],
@@ -4997,14 +5103,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 92
   },
   {
     "id": "CAP-017",
     "title": "Inventory PSP, SMU and APCB entries in BC-250 BIOS images",
     "priority": "P0",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-016"
     ],
@@ -5027,14 +5134,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 93
   },
   {
     "id": "CAP-018",
     "title": "Map setup settings to firmware consumers with graded evidence",
     "priority": "P1",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-016"
     ],
@@ -5057,14 +5165,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 94
   },
   {
     "id": "CAP-019",
     "title": "Extract NCT6686D initialization and fan tuning from BIOS modules",
     "priority": "P1",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-016"
     ],
@@ -5087,14 +5196,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 95
   },
   {
     "id": "CAP-020",
     "title": "Source-qualified SMU behavior model for the simulator",
     "priority": "P1",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-017"
     ],
@@ -5117,14 +5227,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 108
   },
   {
     "id": "CAP-021",
     "title": "Source-qualified PSP boot-chain model for the simulator",
     "priority": "P1",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-017"
     ],
@@ -5147,14 +5258,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 109
   },
   {
     "id": "VIRT-011",
     "title": "Execute BIOS NCT6686D init code against a modeled Super I/O interface",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nRun the BC-250 BIOS's own Super I/O initialization code (`NCT6686DPeiInit` from the P3.00 image) in a sandboxed x86 emulator against a modeled NCT6686D port interface, capture every I/O access, and compare the trace with CAP-019's static findings. This is the first step from a synthetic model toward authentic firmware driving a virtual component.\n\n## Scope / implementation\n\n- Inputs: only hash-pinned module payloads extracted locally from the private P3.00 images (SHA-256 recorded per module). Proprietary inputs never enter the repository, CI or the cloud workbench.\n- Execution: a CPU emulator (for example Unicorn) in a separate unprivileged local worker with networking and hardware access disabled, and with instruction, memory and wall-clock limits.\n- Every port and MMIO access is intercepted by the model; minimal PEI services are stubbed and versioned. Unexpected I/O, an unsupported service or an out-of-range memory access stops the run and keeps the failure trace.\n- Start with `NCT6686DPeiInit`. Add `FanTuningPei` once the runner provides the PEI variable service and a versioned Setup fixture (from the CAP-016 profile).\n- Register the worker through the machine register; record emulator, stub and fixture versions with each trace.\n\n## Dependencies\n\n- CAP-016 (module extraction and Setup fixture)\n- CAP-019 (independent static reference sequence)\n- VIRT-004 (firmware execution feasibility constraints)\n- VIRT-008 (virtual SIO interface contract)\n\n## Acceptance criteria\n\n1. Repeated runs of hash-pinned NCT6686DPeiInit from the P3.00 image produce the same ordered Super I/O port trace (canonical serialization and hash).\n\n2. The emulated trace agrees with CAP-019's independently, statically recovered write sequence; every disagreement is listed and explained, not hidden.\n\n3. A deliberately missing PEI service, an unexpected I/O port or an out-of-range memory access stops the run with a reproducible failure and a retained trace, never a fabricated pass.\n\n4. The result is labeled \"host firmware executed against a virtual SIO interface\"; no claim covers the EC's own program, physical register behavior or fan safety, and FanTuningPei is added only after the runner provides the PEI variable service and a versioned Setup fixture.\n\n## Non-goals / safety\n\n- Executing the EC's own 8051 program remains blocked until the separate `SIO1_R` image is acquired with authorization (FW-001).\n- No physical board access, SMBus/LPC/SIO register access, firmware flashing or cloud execution of proprietary code. Commit only the runner, stubs, schemas, synthetic tests and port-address/value summaries; no firmware bytes or disassembly listings.\n- Agreement between the emulated and static traces shows the code was decoded and run consistently; it is not hardware validation.\n\n## Evidence and sources\n\n- BIOS P3.00 findings: https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/BIOS-P3.00.md\n- NCT6686D dossier: https://github.com/zachshallbetter/bc250-platform/blob/main/research/chips/nuvoton-nct6686d.md\n- Evidence policy: https://github.com/zachshallbetter/bc250-platform/blob/main/docs/EVIDENCE-CONTRACT.md\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline, sandboxed, maintainer-authorized execution of local firmware inputs)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "CAP-016",
@@ -5179,14 +5291,15 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, isolation and failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 112
   },
   {
     "id": "VIRT-012",
     "title": "Execute BIOS FanTuningPei against a modeled Super I/O with a Setup variable fixture",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nExtend the VIRT-011 runner from `NCT6686DPeiInit` to `FanTuningPei`, which reads Setup variables through the PEI variable service, so authentic BIOS fan-tuning code drives the modeled Super I/O under a chosen configuration.\n\n## Scope / implementation\n\n- Add a versioned, minimal PEI ReadOnlyVariable2 service backed by a Setup fixture built from the reviewed CAP-016 workbench export (IFR-default reconstruction), plus fixture variants that change fan-related questions.\n- Keep the VIRT-011 isolation unchanged: hash-pinned local inputs outside the repository, sandboxed unprivileged worker, no network or hardware, resource limits, stop on unexpected access.\n- Compare traces against CAP-019 static findings per fixture variant.\n\n## Dependencies\n\n- VIRT-011\n- CAP-016\n- CAP-019\n\n## Acceptance criteria\n\n1. Repeated sandboxed runs of hash-pinned FanTuningPei produce the same ordered Super I/O trace, with the PEI variable service answering from a versioned Setup fixture derived from the reviewed CAP-016 export\n\n2. The trace agrees with CAP-019's statically recovered fan-tuning writes, and changing a fan-related Setup question in the fixture changes the trace exactly where the static analysis predicts; every disagreement is explained\n\n3. Missing variables, unsupported services and unexpected I/O stop the run with a reproducible failure trace, never a fabricated pass\n\n4. Results are labeled host firmware executed against a virtual SIO interface; fan curves and thresholds stay source-derived and unverified, never safe operating limits\n\n## Non-goals / safety\n\n- The EC's own program in `SIO1_R` stays blocked (FW-001). No physical access, flashing, or cloud execution of proprietary code; commit only the runner, stubs, schemas, synthetic tests and address/value summaries.\n\n## Metadata\n\n- Priority: P1\n- Stage: prehardware\n- Risk: L0 (offline, sandboxed execution of local firmware inputs, as authorized for VIRT-011)\n- Workstream: VIRT\n- Canonical backlog: `backlog/issues.json`",
     "depends_on": [
       "VIRT-011",
@@ -5210,14 +5323,15 @@
       "Existing service/feature owner boundaries and source evidence preserved",
       "Security, isolation and failure scenarios reviewed",
       "No physical capability or safe hardware control claimed without separately validated evidence"
-    ]
+    ],
+    "github_issue": 116
   },
   {
     "id": "CAP-022",
     "title": "Decode APCB memory configuration into a source-qualified GDDR6 model",
     "priority": "P0",
     "workstream": "CAP",
-    "status": "planned",
+    "status": "completed",
     "depends_on": [
       "CAP-017"
     ],
@@ -5240,14 +5354,15 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 firmware-image v1"
+    "acceptance_revision": "2026-11-21 firmware-image v1",
+    "github_issue": 117
   },
   {
     "id": "LAB-014",
     "title": "Align remaining simulator outcome labels and legacy runners with the cited boot model",
     "priority": "P2",
     "workstream": "LAB",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nBring the remaining synthetic simulator surfaces in line with the evidence-cited boot model from CAP-021 (#109, PR #119).\n\n## Scope / implementation\n\n- Cite or relabel the outcome-style fields the boot-chain citations don't cover yet: `final_state` (`memory: trained`, `apu: enumerated`, `system: ready`) and the `observed_assertions` names. They should read as modeled outcomes tied to a cited stage, not as observations.\n- Reconcile `tools/sim_experiment.py` (the L0 experiment runner) with the deployed workbench model's event vocabulary, or document explicitly that it stays a separate legacy fixture. Record the decision for the paused Rust model (`apps/bc250-cloud/src/model.rs`, `crates/bc250-sim`) without building Rust.\n- Keep the six scenarios, the self-test and the evidence envelope (`synthetic_model` / `unverified`) intact. Bump the model version again if traces change.\n\n## Dependencies\n\n- CAP-021 (#109)\n\n## Acceptance criteria\n\n1. No workbench response field states a hardware outcome without either a stage citation or an explicit modeled/synthetic label; tests enforce this for all six scenarios.\n2. `tools/sim_experiment.py` either emits the same event vocabulary as the workbench, with parity tests, or is documented and tested as a separate legacy fixture. The Rust model's status is recorded.\n3. Trace changes come with a model-version bump and updated docs (`docs/SIMULATION.md`, `docs/CLOUD-WORKBENCH.md`).\n\n## Non-goals / safety\n\nNo hardware access and no new hardware claims. Rust remains paused unless separately approved.\n\n## Metadata\n\n- Priority: P2\n- Stage: prehardware\n- Risk: L0\n- Workstream: LAB\n- Canonical backlog: `backlog/issues.json` (record added in the next backlog batch)",
     "depends_on": [
       "CAP-021"
@@ -5268,14 +5383,15 @@
       "Source/version provenance and negative results documented",
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
-    ]
+    ],
+    "github_issue": 121
   },
   {
     "id": "VIRT-013",
     "title": "Define the paired physical/virtual comparison contract and offline comparator",
     "priority": "P0",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "completed",
     "body": "## Objective\n\nDefine how one scenario run on a physical BC-250 and the same scenario run on the virtual platform are compared: one stock reference profile, a normalized observation record, field-by-field rules saying what must match, what may differ and what is not compared, and explicit outcomes for missing or inadmissible evidence. Prove the comparator offline before any board capture exists, so the first commissioned-board run has a specific job.\n\n## Scope / implementation\n\n- One reference profile: stock BIOS P3.00 with its stored settings unchanged, the pinned Alpine 3.24.4 virt image, kernel and initramfs, and the VIRT-007 driver guards (`nomodeset`, `module_blacklist=amdgpu`, `initcall_blacklist=amdgpu_init`). Scenario: boot to a serial shell, inventory the Robin PCI function, confirm no driver binds.\n- A versioned contract listing each observation with a rule: `exact`, `allowed_difference` (with the reason, such as boot-assigned BAR addresses) or `not_compared` (such as the q35 chipset versus the board's FCH).\n- An observation-record format shared by both sides, with side-specific provenance: board fingerprint and installed BIOS hash for the physical side, QEMU build and stub hashes for the virtual side.\n- An offline comparator: verdicts `match`, `mismatch`, `incomplete` (required evidence missing on either side; never a match) and `inadmissible` (provenance does not meet the reference profile). Only a fingerprinted board capture can ever count as evidence, and the comparator never promotes a fidelity gate itself.\n- Adapters from the archived VIRT-007 virtual report and from the community unit A capture.\n\n## Dependencies\n\n- VIRT-007\n- VIRT-010\n\n## Acceptance criteria\n\n1. The contract, observation records and comparison reports validate against their schemas, and the reference profile pins the BIOS image, settings, guest image, kernel, initramfs and kernel arguments by hash or exact value.\n\n2. Synthetic physical fixtures produce `match`, `mismatch` (naming each differing field) and `incomplete` (naming each missing field) against the archived virtual report; allowed differences such as BAR host addresses and the PCI address never cause a mismatch.\n\n3. The community unit A capture is reported `inadmissible` against this profile (driver bound, different kernel, no project board fingerprint, unknown installed BIOS hash), and synthetic or community inputs never count as evidence.\n\n4. Every result keeps both input digests and states that it does not promote G2.6 or G3.6; physical captures stay owned by PLAT-001 and LAB.\n\n## Non-goals / safety\n\n- No board access, capture tooling, register reads, firmware changes or gate promotion. Physical capture and its authorization stay with PLAT-001, LAB-003 and LAB-004. Synthetic fixtures are labeled synthetic and are not board observations.",
     "depends_on": [
       "VIRT-007",
@@ -5297,14 +5413,15 @@
       "Acceptance demonstrated by linked synthetic tests with input digests, contract version and limitations",
       "Existing service/feature owner boundaries and source evidence preserved",
       "No physical capability or parity claimed from synthetic or community inputs"
-    ]
+    ],
+    "github_issue": 162
   },
   {
     "id": "VIRT-014",
     "title": "Qualify the Robin PSP boot handoff for offline emulation",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\n\nDetermine the earliest BC-250 PSP start point that can be reproduced off-device and record the boot handoff evidence required to move earlier.\n\n## Dependencies\n\n- VIRT-004 (#101)\n\n## Acceptance criteria\n\n- [ ] Pin the BC-250 PSPEmu fork and its inputs by revision or digest. Record the Robin BIOS and PSP firmware profile for each result.\n- [ ] Describe on-chip ROM, SPI bootloader, generated Boot ROM Service Page and trusted OS as distinct inputs or stages. Record ROM provenance and reuse terms if a verified artifact surfaces.\n- [ ] Compare available cold and warm SPI read sequences against the selected flash directory and document dropped captures and revision limits.\n- [ ] Produce a bounded offline result or a reproducible no-go. Record the last evidenced stage, the first unsupported dependency and the rollback or cleanup path.\n\n## Scope\n\nSource review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.\n\n**Priority** P1 · **Workstream** VIRT · **Stage** prehardware · **Risk** L0\n\nInternal ID `VIRT-014`. Canonical planning record `backlog/issues.json`.\n\n[Evidence and source pins](https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/ROBIN-BOOT-EVIDENCE.md)",
     "depends_on": [
       "VIRT-004"
@@ -5326,14 +5443,15 @@
       "Source revisions, input digests, limitations and negative outcomes recorded",
       "Rollback or cleanup path documented",
       "Evidence supports only the tested emulator scope"
-    ]
+    ],
+    "github_issue": 170
   },
   {
     "id": "VIRT-015",
     "title": "Model BC-250 GDDR6 boot milestones and characterize the ABL-to-UMC handoff",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\n\nBuild a source-qualified virtual memory-init sequence from the measured POST milestones and identify the first unsupported memory-controller interaction in the stock P3.00 ABL handoff.\n\n## Dependencies\n\n- VIRT-004 (#101)\n- CAP-022 (#117)\n\n## Acceptance criteria\n\n- [ ] Pin and transcribe the published success and failure milestones with one-board provenance. Preserve the distinction between the MRS3 DDFF failure and post-key EE40 halt.\n- [ ] Test synthetic success and both failure branches against the cited stage ordering. Keep the reported timings as source observations and record the expected stop for missing inputs.\n- [ ] Match the ABL1 plaintext digest and investigate ABL2's different digest before applying its details to P3.00. Record the evidence for PSP entry 0x4f and the unresolved relation between its ARM32-marked body and ABL2's LM32 reference.\n- [ ] Document the known handoff inputs, the first unknown controller response, and missing UMC/PHY, DRAM command and APOB evidence. Store test inputs, digests and a repeatable outcome or explicit no-go.\n\n## Scope\n\nOffline static analysis and synthetic fixtures. CAP-022 remains the configuration evidence owner. Physical capture stays with PLAT/FW and the existing lab process.\n\n**Priority** P1 · **Workstream** VIRT · **Stage** prehardware · **Risk** L0\n\nInternal ID `VIRT-015`. Canonical planning record `backlog/issues.json`.\n\n[Evidence and source pins](https://github.com/zachshallbetter/bc250-platform/blob/main/research/firmware/ROBIN-BOOT-EVIDENCE.md)",
     "depends_on": [
       "VIRT-004",
@@ -5356,6 +5474,182 @@
       "Source revisions, input digests, limitations and negative outcomes recorded",
       "Rollback or cleanup path documented",
       "Evidence supports only the tested emulator scope"
-    ]
+    ],
+    "github_issue": 169
+  },
+  {
+    "id": "VIRT-016",
+    "title": "Prepare Robin PSP Boot ROM intake and trace comparison",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "in_progress",
+    "body": "See GitHub #175 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-014"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/175",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Record ROM and flash input hashes, provenance, and reuse terms.",
+      "Record board capture provenance, reset-alignment limits, and a separate validation capture.",
+      "Verify the comparison with fixtures and record a go/no-go for the handoff run."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 175
+  },
+  {
+    "id": "VIRT-017",
+    "title": "Specify Robin pre-flash register behavior",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "in_progress",
+    "body": "See GitHub #183 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-014"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/183",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Record ROM and flash digests and emulator revision.",
+      "Specify the observed accesses and polling conditions on the path to the first flash read.",
+      "Grade register semantics by their evidence and define the next bounded device-model test."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 183
+  },
+  {
+    "id": "VIRT-018",
+    "title": "Verify Robin PSP reset through the first off-chip bootloader handoff",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "in_progress",
+    "body": "See GitHub #176 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-016"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/176",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Run twice with pinned inputs and a bounded budget, preserving normal authentication.",
+      "Record the last reproducible checkpoint, first unsupported behavior, and termination reason.",
+      "Report loader handoff and board SPI agreement as separate results."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 176
+  },
+  {
+    "id": "VIRT-019",
+    "title": "Establish Robin 0x03210000 hardware semantics",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "See GitHub #184 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-014"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/184",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Distinguish address spaces and establish any relevant translations with evidence.",
+      "Identify the strongest supported behavior for each offset and preserve unresolved effects.",
+      "Pin sources or document the smallest missing physical observation."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 184
+  },
+  {
+    "id": "VIRT-020",
+    "title": "Produce a Robin emulator flash trace and reach board SPI agreement",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "planned",
+    "body": "See GitHub #186 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-016",
+      "VIRT-017"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/186",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Produce a guest-originated flash-read trace with pinned inputs and an instruction budget.",
+      "Compare packet and ordered-address agreement against the board reference.",
+      "Record first divergence and reset-alignment and grouping limitations."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 186
+  },
+  {
+    "id": "VIRT-021",
+    "title": "Emulate the Robin cold boot beyond the first flash read",
+    "priority": "P1",
+    "workstream": "VIRT",
+    "status": "blocked",
+    "body": "See GitHub #187 for the full scope and acceptance criteria.",
+    "depends_on": [
+      "VIRT-020"
+    ],
+    "risk_level": "L0",
+    "safety_gate": "Source review, read-only trace analysis and bounded offline emulator characterization. Preserve authentication boundaries and keep any firmware inputs outside the repository. Board capture stays with PLAT/FW and the existing lab process.",
+    "execution_stage": "prehardware",
+    "stage_description": "Off-device emulator feasibility and bounded experiments",
+    "scope_note": "Robin PSP boot research. GitHub issue: https://github.com/zachshallbetter/bc250-platform/issues/187",
+    "outcome_type": "research-finding",
+    "acceptance": [
+      "Record the last evidenced boot stage and first unsupported dependency.",
+      "Document open firmware, memory-training, and platform-device dependencies by stage.",
+      "Preserve normal authentication and keep synthetic behavior evidence graded."
+    ],
+    "definition_of_done": [
+      "Acceptance evidenced by a linked reproducible test or research report",
+      "Source revisions, input digests, limitations and negative outcomes recorded",
+      "Rollback or cleanup path documented",
+      "Evidence supports only the tested emulator scope"
+    ],
+    "github_issue": 187
   }
 ]
