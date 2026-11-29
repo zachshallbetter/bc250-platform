@@ -135,8 +135,8 @@ bit-forced):
    config/fuse-class; values saved, not yet compared).
 3. `0x03200054` bit 0 — handshake gate; if set, the ROM skips the wait at
    `0xffff0708` (poll of SMN `0x0145e000` bit 0).
-4. `0xffff0fc4` fabric enumeration loop: `r0 += r1<<12`, `ldr r3,[r0+0x34]`,
-   `ubfx …,#1,#1` — walks per-die/aperture entries checking bit 1.
+4. `0xffff0fc4` fabric enumeration loop: steps through per-die/aperture entries
+   at a 4 KiB stride, reading the word at entry offset `+0x34` and checking bit 1.
 
 **Method note.** Forcing status bits advances the PC but produces an unfaithful
 run. Faithful continuation grounds each handshake register in evidence:
@@ -202,12 +202,12 @@ Auto-advancing the mask ROM past the fabric chain (poll-breaker: promote any
 heavily-read status address to all-ones) reaches a structural wall at
 `0xffff4f38` that the **status-bit-forcing scaffold cannot cross**:
 
-```
-0xffff4f34  str r3(=1), [r4, #0x400]   ; kick
-0xffff4f38  ldr r3, [r4, #0x400]
-0xffff4f3c  tst r3, #1
-0xffff4f40  bne 0xffff4f38             ; wait for bit0 to CLEAR (self-clearing cmd reg)
-```
+| PC | Access | Effect |
+|---|---|---|
+| `0xffff4f34` | 32-bit write of `1` to `base + 0x400` | starts the command (kick) |
+| `0xffff4f38`–`0xffff4f40` | 32-bit read of `base + 0x400`, test bit 0, branch back while set | waits for bit 0 to **clear** (self-clearing command register) |
+
+The base register value is not modeled; it points into the `0x01046000`/`0x01a00000` window.
 
 This is a **self-clearing command register** — write 1 to start, poll until done.
 Its polarity is the opposite of the earlier PLL/fabric "wait-for-bit-set" polls

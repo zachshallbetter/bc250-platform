@@ -43,7 +43,7 @@ class FreeRunningCounter:
     """Model of the 0x03200420 counter the ROM polls at PC 0xffff012c.
 
     ROM contract (`code_found`, PR #181 R4):
-        ldr r2, [0x03200420]; cmp r2, #0x4b0; bls  -> loop while value <= 0x4b0
+        read 0x03200420 and loop while the value is <= 0x4b0
     i.e. a wait-for-value poll that passes once the read exceeds 0x4b0. A real
     free-running counter advances every read; `step = 0` models a stuck counter
     (the observed stall) and never passes.
@@ -72,8 +72,7 @@ class SelfClearingCommandRegister:
     """Model of the self-clearing command register at [r4+0x400] (PC 0xffff4f38).
 
     ROM contract (`code_found`, PR #181):
-        str r3(=1), [r4,#0x400]   ; kick
-        ldr r3, [r4,#0x400]; tst r3,#1; bne  -> loop while bit0 SET
+        write 1 to [base+0x400] (kick), then read it and loop while bit0 is SET
     Write 1 to start; bit0 reads 1 while busy and the ROM spins until it CLEARS.
     This polarity (wait-for-clear) is the opposite of the earlier PLL/fabric
     wait-for-set polls, which is why no single blanket injected value passes

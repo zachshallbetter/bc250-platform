@@ -240,7 +240,7 @@
       "effective_address": "0x01025034",
       "translated_target": null,
       "access_width": 4,
-      "access_sequence": "loop: r0 += r1<<12; ldr r3,[r0+0x34]; ubfx r3,#1,#1 — walk per-die/aperture entries checking bit 1; uses SMN 0x01025034 bits 1,8; tables at 0xffff7218 / 0xffff7760",
+      "access_sequence": "loop over per-die/aperture entries at a 4 KiB stride, reading the 32-bit word at entry offset +0x34 and checking bit 1; uses SMN 0x01025034 bits 1,8; tables at 0xffff7218 / 0xffff7760",
       "polling_condition": "wait-for-set: per-entry bit 1 (and 0x01025034 bits 1,8)",
       "modeled_response": "bits forced set (scaffold) so the walk completes",
       "role_hypothesis": "per-die fabric 'ready' enumeration",
@@ -304,12 +304,12 @@
       "effective_address": "r4+0x400 (base in the 0x01046000/0x01a00000 window)",
       "translated_target": null,
       "access_width": 4,
-      "access_sequence": "str r3(=1),[r4,#0x400] (kick); ldr r3,[r4,#0x400]; tst r3,#1; bne 0xffff4f38 (wait for bit 0 to CLEAR)",
+      "access_sequence": "32-bit write of 1 to base+0x400 (kick), then repeated 32-bit reads of base+0x400 at 0xffff4f38 while bit 0 is set (wait for bit 0 to CLEAR)",
       "polling_condition": "wait-for-clear on bit 0 (self-clearing command register)",
       "modeled_response": "not satisfiable by blanket injection: wait-for-set elsewhere needs all-ones, this needs zero",
       "role_hypothesis": "self-clearing command/doorbell register (write 1 to start, poll until done)",
       "prerequisite_for_flash_read": true,
-      "evidence": {"grade": "code_found", "basis": "exact instruction sequence recorded; the structural wall for status-bit forcing", "source": "project-pr181"},
+      "evidence": {"grade": "code_found", "basis": "access sequence recorded from the ROM; the structural wall for status-bit forcing", "source": "project-pr181"},
       "unresolved": "The base register (r4) and the command's effect are unmodeled; requires a busy-then-clear model, not bit forcing."
     },
     {

@@ -45,12 +45,12 @@ All registers are PSP-side (ARM core). Address spaces: `psp_local_mmio` = `0x03x
 
 ### The structural wall (`0xffff4f38`)
 
-```
-0xffff4f34  str r3(=1), [r4, #0x400]   ; kick
-0xffff4f38  ldr r3, [r4, #0x400]
-0xffff4f3c  tst r3, #1
-0xffff4f40  bne 0xffff4f38             ; wait for bit 0 to CLEAR (self-clearing cmd reg)
-```
+| PC | Access | Effect |
+|---|---|---|
+| `0xffff4f34` | 32-bit write of `1` to `base + 0x400` | starts the command (kick) |
+| `0xffff4f38`–`0xffff4f40` | 32-bit read of `base + 0x400`, test bit 0, branch back while set | waits for bit 0 to **clear** (self-clearing command register) |
+
+The base register value is not modeled; it points into the `0x01046000`/`0x01a00000` window.
 
 This register's polarity is **wait-for-clear**, the opposite of the earlier PLL/fabric **wait-for-set** polls (`0x01025034` bit 8, the `0x0145…` lock reads). A single blanket injected value cannot satisfy both (wait-for-set needs all-ones, wait-for-clear needs zero). This is the measured reason **bit-forcing cannot drive the bring-up** and a faithful busy-then-clear model is required.
 
