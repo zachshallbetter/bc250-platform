@@ -14,18 +14,15 @@ Every grade below is capped at `measured_on_supplied_image`: the input is identi
 
 All addresses are PSP-local; base `0xffff0000` for the mask ROM.
 
-**R1 — the exact write (`measured_on_supplied_image`, disasm + emulated).** The reset handler at `0xffff0020` clears GPRs, invalidates TLB (`mcr p15,0,r0,c8,c7,0`) and branch predictor (`c7,c5,6`), runs an SRAM zero loop, then:
+**R1 — the exact write (`measured_on_supplied_image`, disasm + emulated).** The reset handler at `0xffff0020` clears the general registers, invalidates the TLB and branch predictor through CP15, and zeroes SRAM. It then performs these accesses:
 
-```
-0xffff008c  ldr sp, [=0x0007effc]     ; initial SP = top of SRAM
-0xffff0090  ldr r0, [=0x03210000]
-0xffff0094  sub r1, sp, #0xfc         ; r1 = SP - 0xFC = 0x0007ef00
-0xffff0098  str r1, [r0]              ; 0x03210000 <- 0x0007ef00   *** the write ***
-0xffff009c  ldr r0, [=0x03210010]
-0xffff00a0  ldr r1, [r0]
-0xffff00a4  orr r1, r1, #0x10         ; set bit 4
-0xffff00a8  str r1, [r0]              ; 0x03210010 <- (prev | 0x10)  *** the RMW ***
-```
+| PC | Action | Value |
+|---|---|---|
+| `0xffff008c` | sets the initial stack pointer from a literal | `0x0007effc` (top of SRAM) |
+| `0xffff0094` | computes stack pointer − `0xFC` | `0x0007ef00` |
+| `0xffff0098` | **32-bit store to `0x03210000`** (the write) | `0x0007ef00` |
+| `0xffff00a0` | 32-bit read of `0x03210010` | (previous value) |
+| `0xffff00a8` | **32-bit store to `0x03210010`** with bit 4 set (read-modify-write) | previous value OR `0x10` |
 
 Emulation (Unicorn, SRAM `0..0x100000`, ROM at `0xffff0000`) reproduces exactly: `W 0x03210000 = 0x0007ef00`, then `R 0x03210010 = 0` / `W 0x03210010 = 0x10`.
 
@@ -33,7 +30,7 @@ Emulation (Unicorn, SRAM `0..0x100000`, ROM at `0xffff0000`) reproduces exactly:
 
 **R3 — the value is never read back in this corpus (`measured_on_supplied_image` corpus fact; consumption is an inference).** `0x03210000` appears at exactly one site in the whole mask ROM (the write) and at **zero** sites in either IPL (`ipl_250.bin`, `IPL_C05.bin`) by literal. `0x03210010` appears twice in the ROM: the early RMW, and again in a panic/`wfi` dead-end routine near `0xffffc05c` that **clears** the bit. Measured, then: nothing in ROM or IPL reads `0x03210000` back, and the `+0x10` bit is set on the reset path and cleared on the fault path. The further step — that the published pointer is therefore *latched/used by hardware*, and that the `+0x10` bit is an *enable/control* — is an **inference (hypothesis)**, not established by the trace; it is the open question in #184.
 
-**R4 — the PSPEmu stall was downstream of the write (`measured_on_supplied_image`, in emulation).** With unmodeled MMIO returning 0 by default, the write to `0x03210000` is dropped by the model and the `0x03210010` RMW (read 0 → write `0x10`) does not change the emulated control flow (this is a statement about the emulated run, not about silicon). The actual early-init hang is the poll at `0xffff012c–0x0134` (`ldr r2,[0x03200420]; cmp r2,#0x4b0; bls`), which spins forever while an unmodeled counter reads 0. Modeling `0x03200420` as a free-running counter lets the ROM pass early init and reach PC `0xffff6540`; it then faults on the **next** unmapped access — a read of `0x0145d014` (an **SMN-aperture** register, `0x01000000–0x02ffffff`) at `0xffff025c`. That SMN read is the next rung-1→2 modeling target, not `0x03210000`.
+**R4 — the PSPEmu stall was downstream of the write (`measured_on_supplied_image`, in emulation).** With unmodeled MMIO returning 0 by default, the write to `0x03210000` is dropped by the model and the `0x03210010` RMW (read 0 → write `0x10`) does not change the emulated control flow (this is a statement about the emulated run, not about silicon). The actual early-init hang is the poll at `0xffff012c–0x0134`: it reads `0x03200420` and loops while the value is at most `0x4b0`, so it spins forever while an unmodeled counter reads 0. Modeling `0x03200420` as a free-running counter lets the ROM pass early init and reach PC `0xffff6540`; it then faults on the **next** unmapped access — a read of `0x0145d014` (an **SMN-aperture** register, `0x01000000–0x02ffffff`) at `0xffff025c`. That SMN read is the next rung-1→2 modeling target, not `0x03210000`.
 
 **R5 — a second firmware stage writes within the same window (`source_claimed`, project address map).** The project's Robin PSP address map (`research/robin-psp-address-map`, `e40e7aa`, unpublished branch, tracked in #184) records a **32-bit Trusted OS store at `0x03210018`**, from the readable **P3.00** tOS body and independently checked with Capstone/Thumb encodings. Combined with R1, this establishes only that the `0x0321_00xx` window is written by at least two stages: the mask ROM at `+0x00`/`+0x10`, and the P3.00 tOS at `+0x18`. Whether these offsets are fields of **one shared boot-context block**, or **distinct registers that merely share the window**, is **not established** — a shared-context reading remains a hypothesis, not a strengthened conclusion. (Recon's `bc250-r14` tOS body and its two x86 handoff files are a *separate* input whose presence and digests are unverified — see [PSP-HANDOFF-PREFLIGHT.md](../virt/PSP-HANDOFF-PREFLIGHT.md); they are not the source of this `+0x18` observation.) The SMU `+0x60/+0x64` accesses are in the **SMU-local** map, not this window; whether they share physical ownership with `0x0321_0000` is **unresolved** (#184).
 
