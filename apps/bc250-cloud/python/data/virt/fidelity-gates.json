@@ -97,7 +97,7 @@
   },
   "peripheral-map": {
    "path": "research/virt/peripheral-map.json",
-   "sha256": "000f351c504b06b1e5f5972b07a447ea88ac25fead630c3d1f14dd9f9afb8df9",
+   "sha256": "c4ef62fae9cd3dde9bcb02df91c5e2ac6f41cd1e3f40132c79e8a7a2fd4eb65a",
    "kind": "derived_analysis",
    "issue": "VIRT-008",
    "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses."

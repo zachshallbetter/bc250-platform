@@ -14,7 +14,7 @@
 | Firmware / programming | Stores platform BIOS/UEFI/AGESA and potentially related firmware regions; flash device itself does not run code. No binary is included. |
 | Vendor documentation | [Macronix official MX25L12872F product page](https://www.mxic.com.tw/en-us/products/NOR-Flash/Serial-NOR-Flash/Pages/spec.aspx?m=Serial+NOR+Flash&n=PM2541&p=MX25L12872F) |
 | Source revision | Full GenCAD SHA-256 `decef01f78b7416bb1e51ffc7c9ea03a556a3b7e2443b98fd441ed92959c65d8` |
-| Physical board status | **Not visually or electrically verified** |
+| Physical board status | **Package marking visually confirmed on one board** (`MXIC MX25L12872F M2I-10G`, 2026-11-30); JEDEC ID not yet read electrically |
 
 ## Selected GenCAD connections
 
