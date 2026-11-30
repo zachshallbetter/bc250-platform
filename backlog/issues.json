@@ -4,7 +4,7 @@
     "title": "Read-only hardware and firmware inventory",
     "priority": "P0",
     "workstream": "PLAT",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nRead-only hardware and firmware inventory.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Evidence, test results and limitations documented.\n- No uncontrolled change to stable environment.\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "PWR-001"
