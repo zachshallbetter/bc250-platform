@@ -8,7 +8,7 @@
 
 | ID / location | GenCAD claim | Community claim | Status / implications |
 |---|---|---|---|
-| `FLASH-BIOS-001` · `BIOS_A1` | `MX25L12872FM2I-10G` (Macronix; design file) | `Winbond 25Q168JVSQ`, 16 MiB (literal published string) | **Unresolved identity**. `25Q168JVSQ` may be a transcription error for marking `25Q128JVSQ`; manufacturer reference is for the **plausible family only** |
+| `FLASH-BIOS-001` · `BIOS_A1` | `MX25L12872FM2I-10G` (Macronix; design file) | `Winbond 25Q168JVSQ`, 16 MiB (literal published string) | **Resolved on one board by package marking: Macronix `MX25L12872F`** (16 MiB, 3.3 V, SOIC-8), matching the design file; the Winbond string does not match this unit. Both source strings kept for other revisions; JEDEC ID still to be read (FW-010) |
 | `FLASH-SIO-001` · `SIO1_R` | `MX25V4035FM2I` | `MX25L4006E` | **Unresolved substitution**. Both 4 Mbit; vendor specifications differ in voltage range, modes and timing |
 | `CONNECTOR-J2001-004` · J2001 pad 4 | Net `PWR_SW` | `PGD` = `PGOOD`; source claims 5 V when chassis PSU2 attached | **Critical, do not manipulate.** Signal label is not a circuit function; no jumper, grounding or applied voltage without board-revision confirmation |
 | `CONNECTOR-J4004-008` · J4004 | Pad 8: `PROGRAM#` | `UNK` on connector sketch; note says tied to ground via 10 kΩ | **Pin numbering/function not reconciled**. Do not infer programming enable or safe probe |

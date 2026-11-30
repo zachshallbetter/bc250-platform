@@ -9,7 +9,7 @@
       "component": "BIOS_A1",
       "kind": "component_identity",
       "severity": "high",
-      "state": "unresolved",
+      "state": "resolved_for_this_board",
       "primary": {
         "source_id": "BOARDVIEW-001",
         "source_file": "bc250-complete.cad",
@@ -31,10 +31,19 @@
         "detail": "W25Q128JV is a separate documented 128-Mbit family; manufacturer's product numbers differ from the community literal string."
       },
       "requirements": [
-        "Compare actual package photos and silkscreen",
-        "Identify board revision and JEDEC identity via separately approved noninvasive method",
-        "Compare chip geometry, voltage and instructions before selecting any programmer or simulator target"
-      ]
+        "Confirmed by package marking on this board; retain both source strings for other revisions",
+        "JEDEC ID still to be read by a separately approved noninvasive method (FW-010, Tigard)",
+        "Programmer/backup target: Macronix MX25L12872F command set and 3.3V"
+      ],
+      "resolution_evidence": {
+        "source_id": "BOARD-001",
+        "method": "operator close-up photograph of the BIOS_A1 package marking on one BC-250, 2026-11-30",
+        "raw": "MXIC MX25L12872F M2I-10G (top marking); lot/trace codes 5H437900 L211780 below; pin-1 dot at lower-left",
+        "parsed_part": "MX25L12872FM2I-10G",
+        "resolves_to": "primary",
+        "note": "Matches the GenCAD part MX25L12872FM2I-10G (Macronix, 128 Mbit / 16 MiB, 3V, SOIC-8). The community Winbond string does not match the installed part on this board. The photo is held privately with the operator (board-identifying), not committed. One board only; other units are not covered.",
+        "confirms": "Macronix MX25L12872F (16 MiB, 3.3V, SOIC-8)"
+      }
     },
     {
       "id": "FLASH-SIO-001",
