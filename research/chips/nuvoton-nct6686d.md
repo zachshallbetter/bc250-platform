@@ -47,7 +47,7 @@ BIOS-side initialization recovered from the P3.00 image (config ports 0x2E/0x2F,
 | # | Unknown / validation requirement |
 |---|---|
 | 1 | Board-installed firmware image hash and permissible read method |
-| 2 | Real eSIO configuration and fan numbering across BIOS/Linux |
+| 2 | Real eSIO configuration and fan numbering across BIOS/Linux. Partly observed on one board: Linux `nct6683 force=1` finds the chip at 0x2E with EC base 0x0A20, and the `CPU_FAN1` tach reports as `fan2` ([first boot](../board/FIRST-BOOT-2026-11-30.md#super-io-sensors-same-boot-after-loading-nct6683)) |
 | 3 | Which sensor and power-control pins are actually populated and operational |
 
 ## Vendor behavior versus BC-250 firmware evidence
