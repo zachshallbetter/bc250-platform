@@ -1,6 +1,6 @@
 # BC-250 hardware compatibility check and adaptive installation
 
-> **Status: design / offline schema only.** No hardware probe or automatic installer selection exists yet. This workflow does not authorize power wiring, electrical testing, firmware access, SPI/PMBus operations, flashing, or automatic physical control. Hardware safety requires trained human review and independent verification.
+> **Status: design / offline schema, plus a read-only stage B inventory script.** [`tools/live_hardware_check.sh`](../tools/live_hardware_check.sh) collects the baseline inventory; its [first board run](../research/board/FIRST-BOOT-2026-11-30.md) is recorded. No automatic installer selection exists yet. This workflow does not authorize power wiring, electrical testing, firmware access, SPI/PMBus operations, flashing, or automatic physical control. Hardware safety requires trained human review and independent verification.
 
 ## Goal
 
