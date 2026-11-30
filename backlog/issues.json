@@ -1401,7 +1401,7 @@
     "title": "Reversible CPU core-unlock testing",
     "priority": "P2",
     "workstream": "FW",
-    "status": "planned",
+    "status": "in_progress",
     "body": "## Objective\nReversible CPU core-unlock testing.\n\n## Requirements\n- Audit upstream solutions and record exact revisions.\n- Provide reproducible implementation or investigation steps.\n- Identify permission level, rollback requirements, and acceptance tests.\n\n## Acceptance\n- Define the candidate CPU unlock source differences, approved exact scope and correctness/thermal comparisons versus stock\n- Never modify physical core limits without L2 clearance and independently demonstrated rollback\n- Attach exact board/source revisions, explicit L2 approval and independent recovery proof before hardware work; use offline fixtures until then\n\nSee docs/PROJECT.md and docs/SAFETY.md.",
     "depends_on": [
       "FW-001",
