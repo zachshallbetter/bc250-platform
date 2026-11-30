@@ -43,7 +43,23 @@ What the Mac presents (from its descriptors, serial omitted):
 
 The likely causes, in order: the unusual two-NCM-function layout confuses `cdc_ncm`'s matching; or the Mac side has not brought its end of the link up, so the data interface stays on the endpoint-less altsetting. The exact rejection reason is not in the default log and has to be read with dynamic debug (below). This is separate from Wi-Fi and from the CCP.
 
-## Bringing up the Mac link (proposed, L1, needs root on the board — not yet run)
+## Result: why it fails, and why we are not pursuing it (captured 2026-11-30)
+
+Step 1 was run (debug enabled on the loaded `cdc_ncm`, device re-enumerated via the `authorized` toggle). The verbose log gives the exact cause:
+
+```
+cdc_ncm 6-1:1.0: Setting CRC mode off
+cdc_ncm 6-1:1.0: Setting NTB format to 16-bit
+cdc_ncm 6-1:1.0: dwNtbInMaxSize=32764 dwNtbOutMaxSize=32764 ... flags=0xbb
+cdc_ncm 6-1:1.0: failed to collect endpoints
+cdc_ncm 6-1:1.0: bind() failure
+```
+
+(Same for `6-1:1.2`.) The NCM negotiation succeeds; the bind fails at **"failed to collect endpoints."** The data interface is on altsetting 0, which has **no endpoints** (`6-1:1.1 bAlternateSetting=0, bNumEndpoints=0`); the bulk endpoints are in altsetting 1, and `cdc_ncm` does not switch to it for this device. This is a driver/quirk gap for Apple's two-function "Mac" NCM layout, not a configuration error: `new_id` cannot help, because the active altsetting genuinely exposes no endpoints. (An earlier attempt that reloaded the module instead of re-enumerating showed no verbose log — unloading `cdc_ncm` clears its dynamic-debug flag, so the reloaded module came up with debug off.)
+
+**Decision: not pursued.** The wired link `enp4s0` is up at **1000 Mbit/s** (~110 MB/s). This USB link is USB 2.0, ~40 MB/s at best, so even if the quirk were fixed it would be ~3× slower than the Ethernet already in use (the host-to-board rsync runs over SSH on the wired link). Fixing it would need a kernel NCM quirk or a newer mainline driver for `05ac:1905`; tracked as a low-priority gap, not a task. Use gigabit Ethernet for transfers.
+
+## Bringing up the Mac link (reference runbook, L1, needs root on the board)
 
 Read-mostly USB debugging. It loads no firmware and touches no MMIO, registers, clocks or power. The one write-ish action (`new_id`) only asks an already-present driver to try an extra USB ID and is undone by unplugging. The agent can run the read-only captures over SSH; the `sudo` steps are the operator's.
 
@@ -75,5 +91,5 @@ Turn the debug output back off afterwards: `echo 'module cdc_ncm -p' | sudo tee 
 ## Limitations
 
 - One board, one capture, read-only. The Mac's serial number is deliberately not recorded.
-- The bind-failure cause is not yet confirmed; step 1 is what establishes it.
-- The debug steps are a plan and have not been run on this board. `new_id` forcing a sibling driver can make an interface appear without it working correctly; verify with an actual throughput test before trusting it.
+- The bind-failure cause is confirmed (above): the data interface exposes no endpoints on its active altsetting. The remaining runbook steps (sibling drivers, throughput test) were not run, because the link is not being pursued in favour of gigabit Ethernet.
+- `new_id` forcing a sibling driver can make an interface appear without it working correctly; it would not help here, since the endpoints are absent on the active altsetting.
