@@ -48,9 +48,25 @@ This is the project's first observation of a physical BC-250. It records what st
 
 ## Sensors and thermals
 
-- hwmon exposes `k10temp` (CPU Tctl), `amdgpu` (GPU edge temperature, power and clock) and the NVMe drive. **No fan or Super I/O sensor appears**, so fan speed and control are not visible to Linux in this configuration.
+- hwmon exposes `k10temp` (CPU Tctl), `amdgpu` (GPU edge temperature, power and clock) and the NVMe drive. **No fan or Super I/O sensor appears by default**; the [next subsection](#super-io-sensors-same-boot-after-loading-nct6683) shows them after loading the Super I/O driver.
 - Under the compile load: CPU Tctl 88.3 °C, GPU edge 77 °C, GPU-reported power about 79 W, NVMe composite 49.9 °C. About a minute later: 76.3 °C and 70 °C.
 - Thermal coverage is therefore unknown, as the [expected-versus-observed rules](../../docs/HARDWARE-CHECK.md#expected-versus-observed-evidence-rules) put it for an unavailable sensor. No stress test should rely on these sensors.
+
+### Super I/O sensors (same boot, after loading `nct6683`)
+
+The kernel's `nct6683` hwmon driver does not recognize the board's vendor ID, so it loads only with `force=1`. The operator ran `modprobe nct6683 force=1`. The driver then logged "Found NCT6686D or compatible chip at 0x2e:0xa20" and "NCT6686D EC firmware version 1.0 build 07/28/21". The address matches the `0x2E` configuration port and `0x0A20` EC base found in the [P3.00 BIOS initialization](../firmware/NCT6686D-BIOS-INIT.md). Readings from a new hwmon device named `nct6686`:
+
+| Channel | Reading |
+|---|---|
+| `fan1`–`fan5` | `fan2` 1465 RPM; the others 0 |
+| `temp1` "AMD TSI Addr 98h" | 73.0 °C |
+| `temp2` "Thermistor 14" / `temp3` "Thermistor 15" | 56.5 °C / 56.0 °C |
+| `in0`–`in5` (labels VIN0, VIN1, VIN2, VIN6, VIN7, VIN16) | 800, 1008, 992, 1392, 848, 896 mV, raw, without scaling |
+| `pwm1`–`pwm5` | 255 each, exposed read-only by the driver |
+
+- Two fans on a splitter in `CPU_FAN1` report through `fan2`, so this board's CPU fan header is Linux `fan2`. A splitter normally passes one fan's tach line, so the reading describes one of the two fans.
+- The voltage labels are the chip's input names. Which rail each one measures, and its scaling, are not established, so the millivolt values are not rail voltages.
+- The PWM values read 255 (full duty) on every channel. Whether the EC firmware is driving the fan at full duty or the register does not reflect the active curve is not established. Nothing was written to the chip.
 
 ## Earlier boots and reset reason
 
