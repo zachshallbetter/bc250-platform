@@ -30,8 +30,8 @@ This is the project's first observation of a physical BC-250. It records what st
 | Memory | 8,192 MiB VRAM carve-out, 3,572 MiB GTT, 512 MiB GART; the OS sees 7.0 GiB of RAM. The driver prints "RAM width 1024bits UNKNOWN" |
 | Clocks (DPM tables) | GPU core 1000 / 1500 / 2000 MHz, at 1500 under `auto`; memory clock, fabric clock and SoC clock each list a single step (450, 450 and 1254 MHz). No governor is installed |
 | Vulkan | RADV, `AMD BC-250 (RADV GFX1013)`, API 1.4.335, conformance 1.4.0.0. OpenGL was not checked (`mesa-utils` is not installed) |
-| Display | A desktop session ran; the driver registered DisplayPort connector DP-1. Startup logged a display-interrupt warning (`dal_irq_service_ack`), "Failed to clear hpd(rx)" for eight display sources, "Failed to setup vendor infoframe on connector DP-1: -22" and "DTM TA is not initialized" |
-| DMA | Two "Fence fallback timer expired on ring sdma0" messages during driver startup, none afterwards in this boot |
+| Display | A desktop session ran; the driver registered DisplayPort connector DP-1. Startup logged a display-interrupt warning (`dal_irq_service_ack`), "Failed to clear hpd(rx)" for eight display sources, "Failed to setup vendor infoframe on connector DP-1: -22" and "DTM TA is not initialized". **Explained, benign:** these are init-only (they do not recur after startup), and they follow from the board being a headless mining APU — unwired display connectors and a cut-down PSP that never loads the display trust app (DTM TA, i.e. HDCP/topology). The desktop and the DP output work. No fix without different PSP firmware; ignored. |
+| DMA | Two "Fence fallback timer expired on ring sdma0" messages during driver startup, none afterwards. **Benign:** one missed interrupt at init that fell back to a timer; does not recur. |
 
 **Comparison with the community capture and the virtual stub.** The board's capture bundle was normalized with [`tools/board_capture.py`](../../tools/board_capture.py) (provenance: origin `board_capture`, no fingerprint, BIOS hash unknown) and compared with the [archived virtual record](../virt/parity/virtual-robin-enumeration.json). The function count, vendor and device, subsystem, revision, class, all four BAR sizes and types, and the absence of BAR1 and BAR3 are equal. These are the fields the [Robin PCI stub](../virt/ROBIN-PCI-STUB.md) took from community unit A's capture. Only BAR5's host address differs from unit A (`0xfe800000` against `0xfe900000`), and addresses are an allowed difference. The verdict is still `inadmissible`, as it should be: this was not the reference scenario (installed Ubuntu, AMDGPU bound, DRM nodes present, no guards, kernel `7.0.0-44`), and the board has no fingerprint, BIOS hash or settings evidence. The comparison therefore corroborates unit A's PCI identity on a second board but is not a paired VIRT-013 result.
 
@@ -43,9 +43,9 @@ See also the [driver inventory and the Mac USB link](DRIVER-INVENTORY-2026-11-30
 |---|---|
 | CPU | `AMD BC-250`, 6 cores and 12 threads |
 | PCI topology | Root complex `1022:13e0`, FCH controllers (USB XHCI/OHCI/EHCI, SATA AHCI, SMBus, LPC, PCI bridge), Hudson bridges `1022:43a0`/`43a1` at `00:15.0`/`00:15.1`, and data-fabric functions `1022:13f0`–`13f7` at `00:18.*` |
-| M.2 NVMe | Kingston NV3 (`2646:5025`) behind `00:15.0`: **5 GT/s x2** negotiated, against the drive's 16 GT/s x4 capability |
+| M.2 NVMe | Kingston NV3 (`2646:5025`) behind `00:15.0`: **5 GT/s x2** negotiated, against the drive's 16 GT/s x4 capability. **Explained, not fixable:** the parent bridge `00:15.0` itself advertises a maximum of 5 GT/s x2, so the drive trained to the slot's hard ceiling — a board-routing limit, not a fault. ~1 GB/s, far above the gigabit NIC; not a bottleneck. |
 | Ethernet | Realtek RTL8111/8168 (`10ec:8168`, subsystem ASRock `1849:8168`) behind `00:15.1`, `r8169` driver, 2.5 GT/s x1 |
-| ACPI | Twelve "Could not resolve symbol [\_PR.C000]"–"[\_PR.C00B]" BIOS errors at boot |
+| ACPI | Twelve "Could not resolve symbol [\_PR.C000]"–"[\_PR.C00B]" BIOS errors at boot. **Explained:** the BIOS declares processor objects that do not match the harvested topology, so the CPU idle driver is `none` (no deep C-states). Idle-power only, not correctness. Optional reversible SSDT fix drafted in [ACPI C-states](ACPI-CSTATES.md). |
 | CPU features | "CPU0 has '13*32+ 3' enabled but 'pcid' disabled" feature-dependency warning |
 
 ## Sensors and thermals
