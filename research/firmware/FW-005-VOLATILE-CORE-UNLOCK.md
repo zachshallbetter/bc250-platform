@@ -54,7 +54,7 @@ Consequences for a hardware test:
 
 ## Preconditions before any hardware test (unchanged, all still open)
 
-This audit does not lift FW-005's gates. Before the method is run on the board:
+The test runbook is in [FW-005 unlock test procedure](FW-005-UNLOCK-PROCEDURE.md). This audit does not lift FW-005's gates. Before the method is run on the board:
 
 1. **FW-010 SPI recovery.** External programmer, two matching stock-BIOS backups with equal digests, and a proven restore. The BIOS flash is a **Macronix MX25L12872F** (16 MiB, 3.3 V, SOIC-8), confirmed from the chip marking on this board; this supersedes the Winbond community guess for `FLASH-BIOS-001` on this unit. A flash backup is the rollback for the BIOS-mod path, not for the volatile method, which a cold boot reverts.
 2. **FW-001 fingerprint.** Record the installed BIOS and SMU versions and the image hash.
