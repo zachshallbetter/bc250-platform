@@ -35,6 +35,8 @@ This is the project's first observation of a physical BC-250. It records what st
 
 **Comparison with the community capture and the virtual stub.** The board's capture bundle was normalized with [`tools/board_capture.py`](../../tools/board_capture.py) (provenance: origin `board_capture`, no fingerprint, BIOS hash unknown) and compared with the [archived virtual record](../virt/parity/virtual-robin-enumeration.json). The function count, vendor and device, subsystem, revision, class, all four BAR sizes and types, and the absence of BAR1 and BAR3 are equal. These are the fields the [Robin PCI stub](../virt/ROBIN-PCI-STUB.md) took from community unit A's capture. Only BAR5's host address differs from unit A (`0xfe800000` against `0xfe900000`), and addresses are an allowed difference. The verdict is still `inadmissible`, as it should be: this was not the reference scenario (installed Ubuntu, AMDGPU bound, DRM nodes present, no guards, kernel `7.0.0-44`), and the board has no fingerprint, BIOS hash or settings evidence. The comparison therefore corroborates unit A's PCI identity on a second board but is not a paired VIRT-013 result.
 
+See also the [driver inventory and the Mac USB link](DRIVER-INVENTORY-2026-11-30.md) for what binds a driver and what does not.
+
 ## Platform
 
 | Observation | Value |
