@@ -1,6 +1,6 @@
 # ACPI processor errors and CPU idle states
 
-[PLAT-001](https://github.com/zachshallbetter/bc250-platform/issues/8) · **L1 · offline build; loading needs root on the board; not yet run** · companion to the [first-boot inventory](FIRST-BOOT-2026-11-30.md)
+[PLAT-001](https://github.com/zachshallbetter/bc250-platform/issues/8) · **L1 · root cause confirmed on-board 2026-11-30; SSDT drafted and compiles clean; runtime load not yet run** · companion to the [first-boot inventory](FIRST-BOOT-2026-11-30.md)
 
 The BIOS logs twelve ACPI errors at boot and the CPU runs with no idle driver. This records what that means and a reversible procedure to fix it, tested at runtime before anything persistent.
 
@@ -19,9 +19,13 @@ Measured consequence on the board:
 
 ## What it means
 
-The DSDT (or one of its SSDTs) references twelve processor objects `\_PR.C000`–`\_PR.C00B` that are never defined, so name resolution fails at table load. This is the usual mismatch between a cut-down OEM BIOS and the harvested CPU topology: the ACPI processor declarations do not line up with the cores actually enumerated. Because the processor objects fail to resolve, `acpi_idle` has no `_CST` (C-state) data to attach, and the kernel falls back to default idle with no driver.
+**Root cause (confirmed on this board, 2026-11-30).** The stock BIOS ships an SSDT (`OEM Table ID "AMD CPU"`, `SSDT1`) whose twelve C-state packages are attached to processor objects `\_PR.C000`–`\_PR.C00B`. But the AMI DSDT declares its processors as `\_PR.P000`–`\_PR.P00F` (16 `Processor()` objects, ACPI IDs 1–16). The `C0xx` names are never declared, so every `Scope(\_PR.C0xx)` fails to resolve at table load — the twelve `AE_NOT_FOUND`. Because the `_CST`/`_CSD` live inside those failed scopes, no processor ever receives C-state data and `acpi_idle` registers no driver. The processors are present and the harvested topology is not the issue: AMD's shipped C-state table simply targets the wrong object names.
 
-Impact is **idle power only** — higher idle draw and no deep package idle. It does not affect correctness, performance under load, or stability. For a board usually run at load this is minor, which is why the fix is optional and best bundled with the core unlock (where correct topology matters more). The community [`bc250-acpi-fix`](https://github.com/e-tho/bc250-acpi-fix) provides a corrected table for the 8-core (post-unlock) case; the stock 6-core case needs the equivalent for the present topology.
+Decoded from `SSDT1`, the `_CST` each present processor should receive: **C1** via FFixedHW (MWAIT), latency 1 µs; **C2** via SystemIO port `0x414`, latency 400 µs; plus a `_CSD` (HW_ALL, two-processor SMT domain). The fix preserves these verbatim.
+
+Impact is **idle power only** — higher idle draw and no deep package idle. It does not affect correctness, performance under load, or stability, which is why the fix is optional and natural to bundle with the core unlock. The community [`bc250-acpi-fix`](https://github.com/e-tho/bc250-acpi-fix) corrects the 8-core (post-unlock) case; this is the equivalent for the stock 6-core / 12-thread topology (`\_PR.P000`–`\_PR.P00B`).
+
+Tables captured 2026-11-30 (SHA-256): `DSDT ab88560016b5313425e9868f34a2b9b900bcf66d9d359de38d4e5fca789a22a6`, `SSDT1 2f0c27555723a8ecda6a968059f66bdf082e63194d31898792ac71cb1f86a4d1`, `SSDT2 fafe3991f9fbc975d653177ed179eb1f90900a7d40cf66af45d126909bab1071`.
 
 ## Fix procedure (reversible; runtime test first)
 
@@ -41,19 +45,17 @@ sudo acpidump -b                        # writes dsdt.dat, ssdt1.dat, ssdt2.dat,
 iasl -d dsdt.dat ssdt1.dat ssdt2.dat    # -> .dsl source
 ```
 
-### 3. Find the mismatch
+### 3. Repoint the AMD C-state SSDT onto the DSDT's processor names
 
-In the decompiled `dsdt.dsl`/`ssdt*.dsl`, locate the references to `C000`–`C00B` and the actual processor declarations:
+The mismatch is identified above: the `AMD CPU` SSDT uses `\_PR.C0xx`, the DSDT declares `\_PR.P0xx`. [`tools/acpi_fix_ssdt.py`](../../tools/acpi_fix_ssdt.py) keeps the firmware's own `_CST`/`_CSD` packages byte-for-byte and only corrects the processor object names (and the `External` object type) to the present topology:
 
 ```sh
-grep -nE 'C00[0-9AB]|Processor\s*\(|Device\s*\(\\?_PR|Scope\s*\(\\?_PR|_CST|_PSS' *.dsl
+# find the "AMD CPU" C-state table among the decompiled SSDTs (has Scope(\_PR.C0xx) + _CST)
+grep -lE 'Scope \(\\_PR\.C00|_CST' *.dsl
+python3 tools/acpi_fix_ssdt.py ssdt1.dsl --out bc250-cstates.dsl
 ```
 
-Determine which is true before writing anything:
-- the processor objects `C000`–`C00B` are referenced (e.g. in a `Scope(\_PR.C000)` or a `_CST`/`_PSS` method) but never declared, or
-- they are declared in a form the loader rejects, or an SSDT that should declare them did not load.
-
-The SSDT to add must define exactly the missing objects for the **present** topology (6 cores / 12 threads here), with a `_CST` that advertises the C-states the silicon supports (at minimum C1/halt; deeper states only if the hardware exposes them). Use `e-tho/bc250-acpi-fix` as the structure template and adapt the processor count and names to what Step 3 shows — do not copy its 8-core table onto a 6-core system.
+This repoints `\_PR.C000`–`\_PR.C00B` onto `\_PR.P000`–`\_PR.P00B` (the 12 present processors; `P00C`–`P00F` are the 4 harvested-off threads) and bumps the OEM revision so an override supersedes the stock table. It invents no values — only AMD's own packages under corrected names. Verified on this board: the compiled AML is byte-identical (`c3fd4a08bdbf10402be6d69c9cb10cf65d218b67cd38090010e066c46e1625ab`) whether produced by the tool or by hand.
 
 ### 4. Build the SSDT
 
@@ -71,7 +73,7 @@ sudo sh -c 'cat ~/acpi/bc250-cstates.aml > /sys/kernel/config/acpi/table/bc250/a
 dmesg | tail                             # expect the override to load without an error
 ```
 
-Note: processor/C-state objects added at runtime may not fully re-register `acpi_idle` without a reboot; if the runtime load is clean but idle stays `none`, proceed to a **guarded** persistent load and judge by the post-reboot result, keeping the fallback boot entry.
+Note: the configfs path **adds** a table — it installs the `_CST` on `\_PR.P0xx` but leaves the stock `SSDT1` in place, so this boot still logs the twelve `C0xx` errors and `acpi_idle` may not fully re-register without a reboot. If the runtime load is clean but idle stays `none`, proceed to a **guarded** persistent load and judge by the post-reboot result, keeping the fallback boot entry. Because the drafted table keeps `OEM Table ID "AMD CPU"` at a higher OEM revision, the initramfs override in step 6 **replaces** the stock `SSDT1` — which also removes the `C0xx` errors, not just adds the fix.
 
 ### 6. Persistent load (only after a clean runtime test)
 
@@ -99,7 +101,7 @@ Success = `current_driver` becomes `acpi_idle` (or the AMD idle driver), one or 
 
 ## Limitations
 
-- One board. The exact SSDT depends on this DSDT, which is why Step 3 drives the content rather than a prebuilt table.
-- `acpica-tools` is not yet installed and the DSDT needs root to read; nothing here has been run.
+- One board. The SSDT is generated from this board's own `SSDT1` by `tools/acpi_fix_ssdt.py`; no BIOS-derived ASL is committed to the repo (the generated `.dsl`/`.aml` were delivered to the operator and left on the board at `/tmp`).
+- The DSDT/SSDTs were captured and decompiled and the fixed SSDT compiles clean (`iasl`, 0 errors); the **runtime/configfs load and the before/after C-state test have not been run** — they need root on the board.
 - The payoff is idle power and cleaner logs, not correctness or speed. Low priority on its own; natural to do together with the ACPI side of the core unlock.
 - A bad ACPI override can prevent boot; the runtime-first, keep-the-fallback order above is mandatory.

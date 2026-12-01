@@ -4,6 +4,8 @@
 
 This is the project's first observation of a physical BC-250. It records what stock Ubuntu sees on one board, and it keeps the gaps and anomalies. It is a stage B baseline inventory in the [hardware check](../../docs/HARDWARE-CHECK.md) flow. It is not a board fingerprint record: the stage A cold-inspection data that record needs (PCB revision, chip markings, connector photos) has not been collected. The electrical commissioning that preceded power-on (PWR-001) is not recorded in this repository.
 
+Follow-on records from this board: [ACPI C-states](ACPI-CSTATES.md), [memory split and UMA carveout](MEMORY-SPLIT-2026-11-30.md).
+
 ## Setup and method
 
 | Item | Value |
