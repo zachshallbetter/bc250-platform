@@ -73,7 +73,7 @@ The next run got further into the load than any earlier one, which exposed two l
 Board-side observations behind that:
 
 - **Swap traffic is compressed RAM, not disk.** `zram0` (priority 100) took nearly all of it; `/swap.img` saw ~13 MB. The zstd ratio was 4.8× early and fell to ~2.5× as the stored data became less compressible. The 100–200 MB/s swap rate is compression CPU, not disk I/O.
-- **`amdgpu.sg_display` is `-1`** (auto, which resolves to off on gfx1013). That is why scanout framebuffers must pin inside the carve. Forcing `sg_display=1` would let them come from GTT, but it has never been validated on this silicon; it is an untried experiment, not applied.
+- **`amdgpu.sg_display` is `-1`** (auto). *Qualified 2026-12-04:* whether auto means off on this board is unresolved. Upstream v7.0 enables S/G display by default for APUs such as this one (`0x13FE`) **unless** the display IP reports version 2.0.3, in which case only `sg_display=1` enables it. The first-boot "DCN 2.0.1" is the display driver's name for the chip, not the IP-discovery version. One unprivileged read on the next boot settles it; see the [console memory path record](../console/MEMORY-PATH-2026-12-04.md#scanout-and-the-carve-unresolved). Forcing `sg_display=1` remains an untried boot experiment.
 - **Thermals by workload:** the game run holds ~57–62 °C CPU, builds peak at ~64 °C, and only sustained all-core `stress-ng` reaches 93–94 °C (see the [FW-005 runbook](../firmware/FW-005-UNLOCK-PROCEDURE.md)).
 
 The lane traced the load stutter to emulator-side heap-mirror creation; those records belong to the emulator project, not this repository. Open decisions: whether 3072 stays given the full carve (4096 restores pin headroom), and whether to enlarge zram.

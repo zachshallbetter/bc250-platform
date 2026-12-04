@@ -1,0 +1,23 @@
+{
+  "id": "CONSOLE-014-E001",
+  "title": "Where scanout framebuffers are pinned during a console run",
+  "hypothesis": "Precondition: the board's display IP (DCE_HWIP) version is not 2.0.3, so S/G display is on by default. Then pinned scanout framebuffers created with the USWC flag are placed in GTT, not the VRAM carve. Falsified if every pinned scanout buffer during a 4K console run is VRAM-only. If the version is 2.0.3, this manifest does not run; an L2 sg_display=1 boot experiment replaces it.",
+  "permission_level": 1,
+  "target_environment": "experimental",
+  "source_revision": "v7.0 amdgpu_dm.c (gpu_vm_support selection) and amdgpu_display.c (amdgpu_display_supported_domains); Ubuntu package source for 7.0.0-44 to be diffed before the run",
+  "timeout_seconds": 900,
+  "measurements": [
+    "dce_hwip_version_from_ip_discovery_sysfs",
+    "kernel_package_version_and_amdgpu_dm_diff_against_v7.0",
+    "amdgpu_gem_info_pinned_bo_domains_and_flags_during_run",
+    "kernel_log_failed_to_pin_framebuffer_count",
+    "vram_and_gtt_used_from_sysfs",
+    "compositor_and_runtime_scanout_buffer_creation_flags"
+  ],
+  "success_criteria": [
+    "pinned_scanout_buffer_domains_recorded",
+    "hypothesis_confirmed_or_falsified_with_debugfs_evidence",
+    "no_hardware_or_configuration_writes"
+  ],
+  "rollback": "Read-only: root reads of debugfs and the kernel log, run by the operator with sudo. No configuration, kernel parameter or register is changed; nothing to roll back."
+}
