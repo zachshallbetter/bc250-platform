@@ -44,7 +44,7 @@ The sudo rule allows, without a password: `bc250memcfg` read and `UMA_SIZE` 3072
 **The memory split**
 
 - The split is a **minimum**, not a cap. VRAM grows dynamically above it into GTT, so a smaller split does not limit the GPU.
-- The framebuffer-pin aborts come from **scanout framebuffers having to pin inside the carve**: `amdgpu.sg_display` resolves to off on gfx1013. `ttm.pages_limit` raises the GTT ceiling but does not fix those aborts; the split does.
+- The framebuffer-pin aborts were attributed to **scanout framebuffers having to pin inside the carve**, on the reading that `amdgpu.sg_display` auto resolves to off on gfx1013. A source audit on 2026-12-04 found that holds only if the board's display IP reports version 2.0.3, which has not been read (see the [console memory path record](../console/MEMORY-PATH-2026-12-04.md)). `ttm.pages_limit` raises the GTT ceiling but did not fix those aborts; the split did.
 - `UMA_SIZE 2048` is documented by the tool author as failing to boot. 3072 filled the carve under the console workload; 4096 left headroom. The CMOS route needed no flash write and is reversed by a CMOS clear.
 
 **Thermals**
@@ -81,7 +81,7 @@ The sudo rule allows, without a password: `bc250memcfg` read and `UMA_SIZE` 3072
 
 ## Ideas not yet tried
 
-- **`amdgpu.sg_display=1`** would let scanout framebuffers come from GTT, removing the reason the carve must be large. Never validated on gfx1013; it would need its own experiment with a rollback (remove the kernel parameter).
+- **`amdgpu.sg_display=1`** would let scanout framebuffers come from GTT, removing the reason the carve must be large, if the display IP is 2.0.3 and auto is therefore off. Never validated on gfx1013; it would need its own L2 experiment with a one-shot boot entry as rollback. First read the display IP version (unprivileged).
 - **A targeted core-unlock validation:** stress only the two new cores (`--taskset 6,7,14,15`) instead of all 16 threads, which produces far less heat. It still needs the operator present and its own gate; deferred in favour of waiting for the case.
 - **A kernel-stack capture helper** (`bc250-kstack`) in the sudo rule, so a stall can be sampled without the operator. Proposed, not added.
 - **Lower render resolution** for the console workload to cut the GPU working set; the lane's choice.
