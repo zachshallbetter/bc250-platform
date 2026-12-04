@@ -17,10 +17,25 @@ Do not proceed until all are true. Each maps to an open backlog item.
 - [ ] **SPI backup exists and restores (FW-010).** Two full reads of the stock BIOS (Macronix MX25L12872F) with the Tigard + SOIC-8 clip, identical SHA-256, and a demonstrated write-back to a scratch chip or a verified read-after-write. This is the rollback for the *later* flashing path, and the proof you can recover the board if a future step bricks it. The volatile test itself does not flash, but the backup is the entry gate to all unlock work.
 - [ ] **Fingerprint recorded (FW-001).** Installed BIOS version/date (P3.00, 12/09/2021), SMU version, and the backup image SHA-256, filed privately with hashes in the repo.
 - [ ] **Core mask reads `0x77`.** The script refuses any other value by default; a different mask signals a genuine harvest of specific defective cores. **Never pass `-f`.** If the mask is not `0x77`, stop and record it — this board is not a candidate.
-- [ ] **Cooling verified.** Fans confirmed spinning and moving air; BIOS fan setting at Full Speed for the test (Standard is fine once trusted). The board reached 88 °C under an ordinary build, so headroom matters.
+- [ ] **Cooling verified (revised 2026-12-03).** BIOS fan setting at Full Speed, air forced *through* the fins (a high-static-pressure 120 mm fan with a shroud is the community standard), and a stock 6-core baseline that **passes the thermal gate in Step 0**. Two baselines on this board failed it before any cooling work (see *Measured baselines*).
 - [ ] **Clean baseline.** No other heavy jobs running (the earlier rsync/AnyPS5 build are done or paused). A reboot is scheduled-safe.
 - [ ] **Rollback criterion written (PLAT-004).** The abort conditions below are accepted, and "power off = revert" is understood.
 - [ ] **Approval recorded (LAB-006).** The operator writes the go in the approval block with date and the backup hash.
+
+## Thermal guard (run on the board, not from the agent's shell)
+
+Any stress run in this procedure starts this guard first. It runs on the board under `sh`, so it does not depend on an SSH session or the agent's local shell. It stops the run at 95 °C:
+
+```sh
+# ~/thermal-guard.sh — reads the stress-ng parent PID from ~/stress.pid
+while kill -0 "$(cat ~/stress.pid)" 2>/dev/null; do
+  t=$(sensors | awk '/^Tctl:/{v=$2; gsub(/[^0-9.]/,"",v); print int(v); exit}')
+  [ -n "$t" ] && [ "$t" -ge 95 ] && { echo "$(date +%T) tripped at ${t}C" >> ~/thermal-guard.log; kill "$(cat ~/stress.pid)"; exit 0; }
+  sleep 10
+done
+```
+
+Stop processes by saved PID only. Never use `pkill -f` from a remote shell whose own command line contains the pattern: it kills that session.
 
 ## Tools to install first (one-time, on the board)
 
@@ -47,7 +62,10 @@ Capture the known-good state to compare against. The agent can run these read-on
    # terminal 2 (or agent over SSH): sample sensors every 10 s
    while :; do date +%T; sensors | grep -E 'Tctl|edge|fan2'; sleep 10; done | tee ~/baseline-6c-thermals.log
    ```
-5. Record: peak CPU Tctl, peak GPU edge, any `stress-ng` failure, and `sudo ras-mc-ctl --errors` at the end (expect none). If the stock baseline already logs MCEs or overheats, **stop** — fix cooling or the board before unlocking anything.
+5. Record: peak CPU Tctl, peak GPU edge, any `stress-ng` failure, and `sudo ras-mc-ctl --errors` at the end (expect none).
+6. **Thermal gate (revised 2026-12-03).** The 30-minute baseline passes only if CPU Tctl stays **below 95 °C** (the throttle line) for the full run, with **zero `stress-ng` verify failures** and **zero machine-check errors** in `ras-mc-ctl`/`dmesg`. If the guard trips or errors appear at stock, **stop**: fix cooling or the board before unlocking anything.
+
+   This replaces an implicit ~85 °C target. Community measurements show the stock heatsink runs in the mid-to-high 90s under *sustained* all-core load even with strong fans: dual Arctic P12 Max in push-pull averaged 96.7 °C CPU over a 10-minute sustained run ([elektricM/amd-bc250-docs `hardware/cooling.md`](https://github.com/elektricM/amd-bc250-docs/blob/main/docs/hardware/cooling.md), fetched 2026-12-03). The community's 70–85 °C range is for bursty gaming load. So 85 °C under 30 minutes of all-core `stress-ng` is not reachable on the stock heatsink. The gate tests what the unlock depends on: correct results with no errors, below the throttle line.
 
 ## Step 1 — Apply the volatile unlock
 
@@ -92,9 +110,25 @@ After the warm reboot:
 - Any machine-check (MCE) or corrected/uncorrected error in `rasdaemon`/`dmesg`, on any core.
 - Any `stress-ng --verify` failure or incorrect-result report.
 - A soft lockup, hang, or spontaneous reset.
-- CPU Tctl above the stock baseline's safe envelope, or any thermal-driven throttling/shutdown.
+- CPU Tctl reaching 95 °C (the guard trips), or any thermal shutdown. A plateau just under 95 °C is expected under all-core load on the stock heatsink and is not an abort by itself; verify failures and machine-check errors are.
 
 **Revert = power the board fully off** (not warm reboot) and confirm on the next boot that `nproc` is back to `12`. Record the outcome either way.
+
+## Measured baselines (2026-12-03, stock 6 cores)
+
+| Run | Cooling | Duration | Peak CPU Tctl | Verify | MCE |
+|---|---|---|---|---|---|
+| 1 | BIOS fan Standard, ~1,250 RPM | ~5 min (stopped) | 93 °C, still rising | 0 failed | none |
+| 2 | BIOS fan Full Speed, ~1,450 RPM, fan repositioned | 6 min 14 s (stopped) | 94 °C plateau | 12/12 passed, 0 failed | none |
+
+Both runs were stopped early at the thermal limit; neither is a full 30-minute run. Correctness was clean in both. Run 2 was slightly hotter than run 1 despite the faster fan, which points to air going around the fins rather than through them. Raw logs stay on the board (`~/baseline*-6c-*.log`), private.
+
+Gate status on 2026-12-03:
+- FW-010 backup: two identical full reads taken ([record](BIOS-BACKUP-2026-12-03.md)); a restore has **not** been demonstrated.
+- Script fetched at the pinned revision and hash-verified on the board (`b52bdcc…`).
+- `cyan-skillfish-governor-smu` inactive; `stress-ng`, `memtester`, `rasdaemon` installed and `rasdaemon` clean.
+- Cooling and thermal gate: **not met** (baselines at 93–94 °C, short of a full 30-minute run below 95 °C).
+- Core-presence mask: not yet read (the script reads it at run time).
 
 ## Decision gate (making it permanent — separate, later)
 
@@ -121,6 +155,7 @@ Approved to run by:        ____________  date: __________
 
 ## Limitations
 
-- This runbook is a plan. It has not been executed. The expected outputs are from the method's author and our source audit, not from this board.
+- The thermal gate is a 2026-12-03 revision based on two short baselines on this board and on community measurements. It has not yet been passed here.
+- The unlock itself has not been executed. Only the stock baselines in *Measured baselines* have run. The expected outputs are from the method's author and our source audit, not from this board.
 - The volatile method's persistence (warm-reboot survival, cold-boot revert) is the author's report, untested here.
 - Passing stress tests reduces risk but cannot prove the cores are defect-free in every condition; the audit notes defects could surface only under specific instructions or temperatures.
