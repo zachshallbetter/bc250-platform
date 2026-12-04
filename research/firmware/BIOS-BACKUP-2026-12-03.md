@@ -16,6 +16,8 @@ The stock BIOS was dumped in full so that any later firmware change (UMA via fla
 
 flashrom auto-detected the shared-ID Macronix family; the read used `-c "MX25L12835F/MX25L12873F"` (the read opcode is identical across the `C2 2018` 16 MiB family, so the exact sibling name does not affect the dump).
 
+Pitfalls hit on the way: flashrom has no `type=tigard` (use `type=2232H`), and `port=A` is the Tigard's UART channel, so SPI needs `port=B`. A first no-detect cleared after rewiring the individual clip wires by chip pin and reseating the clip. The [day record](../board/DAY-RECORD-2026-12-03.md) collects the rest of that day's work.
+
 ## Verification
 
 - **Two independent full reads, byte-identical.**
