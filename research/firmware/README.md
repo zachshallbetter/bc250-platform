@@ -15,6 +15,7 @@ This research was first written against `main` at `2173ff9` and has been rebased
 - **PSP and boot:** [CAP-017 PSP/BHD directory inventory](PSP-DIRECTORY-P3.00.md) and [CAP-021 PSP boot-chain model](PSP-BOOT-CHAIN.md); [VIRT-004 boot feasibility](../virt/BOOT-FEASIBILITY.md).
 - **Setup consumers:** [CAP-018 setting dependencies](SETTING-DEPENDENCIES.md), which confirms the CBS IDS NV ids this trace reports and adds the AMI Setup SVM/IOMMU/Memory Clock readers.
 - **SMU:** [CAP-020 SMU model](SMU-MODEL.md).
+- **Community toolkits:** [source audit of five BC-250 toolkits](COMMUNITY-TOOLKITS-2026-12-04.md), with the SMU image and `AmdSetup` UMA offsets checked against the board's SPI backup.
 - **APCB and memory:** [CAP-022 APCB memory model](APCB-MEMORY-P3.00.md), which decodes the token records, including the MEMG `0x31`/`0x50` layouts.
 - **Nuvoton host side:** [CAP-019 NCT6686D BIOS initialization](NCT6686D-BIOS-INIT.md), plus [VIRT-011](VIRT-011-NCT6686D-EXEC.md) and [VIRT-012](VIRT-012-FANTUNING-EXEC.md) sandboxed PEIM runs. The EC program is still missing.
 - **Virtual platform:** [VIRT-001](../virt/QEMU-BASELINE.md), [VIRT-002](../virt/ROBIN-DEVICE-CONTRACT.md), [VIRT-003](../virt/PCI-SPIKE.md), [VIRT-005](../virt/BUS-TRACE-REPLAY.md), [VIRT-006](../virt/GFX1013-FEASIBILITY.md), [VIRT-007](../virt/AMDGPU-PROBE-BOUNDARY.md), [VIRT-008](../virt/PERIPHERAL-MAP.md), [VIRT-010](../virt/FIDELITY-GATES.md) and [VIRT-013](../virt/parity/PAIRED-COMPARISON.md).
