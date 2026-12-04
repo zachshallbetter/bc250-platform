@@ -1575,7 +1575,8 @@
       "Risk classification reviewed before any hardware operation",
       "Stable gaming environment unaffected or verified restored"
     ],
-    "acceptance_revision": "2026-11-21 evidence-specific v1"
+    "acceptance_revision": "2026-11-21 evidence-specific v1",
+    "github_issue": 229
   },
   {
     "id": "FW-011",

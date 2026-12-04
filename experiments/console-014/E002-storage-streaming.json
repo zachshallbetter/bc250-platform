@@ -1,0 +1,23 @@
+{
+  "id": "CONSOLE-014-E002",
+  "title": "How much a console run streams from storage versus swap",
+  "hypothesis": "During the late phase of a 4K console run, NVMe reads are dominated by swap-in rather than game-file streaming, and both stay far below the M.2 slot's ~1 GB/s ceiling. Falsified if game-process storage reads exceed 100 MB/s sustained for over 30 s, or NVMe reads approach the slot ceiling.",
+  "permission_level": 1,
+  "target_environment": "experimental",
+  "source_revision": "tools/memside_log.sh at the commit that adds the nvme_read_MBps and game_read_MBps columns",
+  "timeout_seconds": 3600,
+  "measurements": [
+    "nvme_read_MBps",
+    "game_read_MBps",
+    "swapin_MBps",
+    "swap_used_MB",
+    "memavail_MB",
+    "thread_states_d_state_share"
+  ],
+  "success_criteria": [
+    "full_run_logged_at_10s_cadence",
+    "streaming_versus_swap_share_reported_per_phase",
+    "storage_upgrade_recommendation_made_or_rejected_with_numbers"
+  ],
+  "rollback": "Unprivileged logging only; stop the logger by PID. No system state changes."
+}
