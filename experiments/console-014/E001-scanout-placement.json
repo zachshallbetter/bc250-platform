@@ -1,10 +1,10 @@
 {
   "id": "CONSOLE-014-E001",
-  "title": "Where scanout framebuffers are pinned during a console run",
-  "hypothesis": "Precondition: the board's display IP (DCE_HWIP) version is not 2.0.3, so S/G display is on by default. Then pinned scanout framebuffers created with the USWC flag are placed in GTT, not the VRAM carve. Falsified if every pinned scanout buffer during a 4K console run is VRAM-only. If the version is 2.0.3, this manifest does not run; an L2 sg_display=1 boot experiment replaces it.",
+  "title": "Confirm the display IP version and scanout placement on the board",
+  "hypothesis": "The board's display IP (DCE_HWIP) reports 2.0.3, so on Ubuntu 7.0.0-44 S/G display is off by default (upstream 66369db7fdd7) and every pinned scanout framebuffer during a 4K console run is in VRAM. Falsified if the version is not 2.0.3, the kernel reports S/G display on, or any pinned scanout buffer is in GTT.",
   "permission_level": 1,
   "target_environment": "experimental",
-  "source_revision": "v7.0 amdgpu_dm.c (gpu_vm_support selection) and amdgpu_display.c (amdgpu_display_supported_domains); Ubuntu package source for 7.0.0-44 to be diffed before the run",
+  "source_revision": "Linux v7.0 amdgpu_dm.c (gpu_vm_support selection), commit 66369db7fdd7 and amdgpu_display.c (amdgpu_display_supported_domains); Ubuntu 7.0.0-44 package source to be diffed before the run",
   "timeout_seconds": 900,
   "measurements": [
     "dce_hwip_version_from_ip_discovery_sysfs",
@@ -19,5 +19,5 @@
     "hypothesis_confirmed_or_falsified_with_debugfs_evidence",
     "no_hardware_or_configuration_writes"
   ],
-  "rollback": "Read-only: root reads of debugfs and the kernel log, run by the operator with sudo. No configuration, kernel parameter or register is changed; nothing to roll back."
+  "rollback": "Read-only: an unprivileged sysfs read of ip_discovery, then root reads of debugfs and the kernel log run by the operator with sudo. No configuration, kernel parameter or register is changed; nothing to roll back. Does not set sg_display=1, which is a known full-system freeze on this chip (drm/amd#3356)."
 }

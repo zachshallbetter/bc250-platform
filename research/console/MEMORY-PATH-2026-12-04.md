@@ -31,20 +31,19 @@ So the duplication is mirror memory plus its staging copy, created where imports
 
 **Run 29 (measured):** the crawl after ~4.5 min was not page-in I/O. Swap-in was 0–13 MB/s with swap flat at ~9.3 GB; the thread sampler caught no D-state (I/O wait) threads in 301 samples; the runtime summary showed 0.0 ms GPU work per present and one queue worker at 100% in `Graphics.Draw.draw_and_resource_release`. The lane traced it to a mirror-eviction sweep that rescanned all ~64k entries per victim once the soft budget stayed exceeded, and has committed a single-pass fix (not yet run on the board).
 
-## Scanout and the carve: unresolved
+## Scanout and the carve
 
-The [memory split record](../board/MEMORY-SPLIT-2026-11-30.md) stated that `amdgpu.sg_display=-1` resolves to off on gfx1013, forcing scanout framebuffers into the carve; a community source dates that to 6.13. Upstream source at Linux v7.0 makes it depend on one value:
+Scanout framebuffers must pin inside the VRAM carve on this chip, as the [memory split record](../board/MEMORY-SPLIT-2026-11-30.md) states. Upstream source at Linux v7.0 and its history confirm it:
 
-- `amdgpu_drv.c` lists `0x13FE` as `CHIP_CYAN_SKILLFISH | AMD_IS_APU`;
-- `amdgpu_dm.c` sets `gpu_vm_support = (amdgpu_sg_display == 1)` when the display IP (`DCE_HWIP`) version is **2.0.3**, and `(amdgpu_sg_display != 0) && AMD_IS_APU` otherwise. So auto is **off** at 2.0.3 and **on** for other APU versions;
-- `amdgpu_display_supported_domains` adds GTT for a scanout buffer only if S/G display is on **and** the buffer was created with `AMDGPU_GEM_CREATE_CPU_GTT_USWC`.
+- `amdgpu_drv.c` lists `0x13FE` as `CHIP_CYAN_SKILLFISH | AMD_IS_APU`.
+- `amdgpu_dm.c` sets `gpu_vm_support = (amdgpu_sg_display == 1)` when the display IP (`DCE_HWIP`) version is 2.0.3, and `(amdgpu_sg_display != 0) && AMD_IS_APU` for other APUs.
+- Commit [`66369db7fdd7`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=66369db7fdd7) ("drm/amd/display: disable SG displays on cyan skillfish", 2024-10-04) added that 2.0.3 case, so 2.0.3 is Cyan Skillfish's display IP. The maintainer's message says S/G display was never validated on Linux for these chips and leaves `sg_display=1` for experimentation.
+- It closed [drm/amd#3356](https://gitlab.freedesktop.org/drm/amd/-/issues/3356) (2024): full system freezes on a BC-250 (`1002:13FE`) from Linux 6.6, bisected to an S/G display change.
+- `amdgpu_display_supported_domains` adds GTT for a scanout buffer only when S/G display is on and the buffer carries `AMDGPU_GEM_CREATE_CPU_GTT_USWC`; with it off, scanout is VRAM-only.
 
-This board's `DCE_HWIP` version comes from its IP-discovery table and has not been read. The first-boot log's "DCN 2.0.1" is the display core's chip name (`DCN_VERSION_2_01`, chosen by device ID), not that version. The board runs Ubuntu `7.0.0-44`, whose patches have not been diffed against v7.0.
+The first-boot log's "DCN 2.0.1" is the display core's chip name (`DCN_VERSION_2_01`, chosen by device ID), not the IP-discovery version. The board runs Ubuntu `7.0.0-44`, whose patches have not been diffed against v7.0; the unprivileged sysfs read in [CONSOLE-014-E001](../../experiments/console-014/E001-scanout-placement.json) confirms the version and placement on the board.
 
-Next boot, unprivileged: read `/sys/class/drm/card*/device/ip_discovery/die/0/DMU/0/{major,minor,revision}` (or the `DCE` entry). Then:
-
-- **2.0.3:** auto is off and scanout pins in the carve, as recorded. Enabling it needs `amdgpu.sg_display=1`, a boot-parameter change: an L2 experiment with a one-shot boot entry so a power cycle restores the default. The 2.0.3 exclusion suggests upstream saw problems on this IP, so the manifest must include display-stability checks.
-- **Any other version:** S/G display is already on, and [CONSOLE-014-E001](../../experiments/console-014/E001-scanout-placement.json) measures where scanout buffers actually land during a run.
+**Consequence:** shrinking the carve below the scanout need is not available through S/G display without re-entering a known full-system freeze. An `sg_display=1` test would be an L2 experiment with attended recovery, and is not proposed unless upstream validates it.
 
 ## Work direction
 
@@ -52,7 +51,7 @@ Next boot, unprivileged: read `/sys/class/drm/card*/device/ip_discovery/die/0/DM
 |---|---|---|---|
 | 1 | Raise import coverage (udmabuf and userptr) without the pinning stall; reduce mirror plus staging memory | Runtime lane (emulator project) | Single-pass eviction fix committed, untested on board |
 | 2 | Texture-format survey | Runtime lane | Deferred: texture caches are small; revisit only if a profile points there |
-| 3 | Read the display IP version; then either measure scanout placement ([E001](../../experiments/console-014/E001-scanout-placement.json)) or write the L2 `sg_display=1` experiment. If scanout can live in GTT, the carve could shrink | This repository | Version read is unprivileged on next boot; E001 needs an operator `sudo` for debugfs |
+| 3 | Confirm on the board that the display IP is 2.0.3 and scanout is VRAM-only ([E001](../../experiments/console-014/E001-scanout-placement.json)). Moving scanout to GTT needs `sg_display=1`, a known freeze on this chip (drm/amd#3356) | This repository | Version read is unprivileged on next boot; placement read needs an operator `sudo`. `sg_display=1`: not proposed |
 | 4 | Lower render resolution | Runtime lane | Not available: the runtime reports any output below 3840×2160 as 1080p, and the title then renders a quarter-size picture (run 18). Resolution did not change memory in earlier runs |
 | 5 | Storage streaming versus swap ([E002](../../experiments/console-014/E002-storage-streaming.json)), deciding whether faster storage is worth buying | This repository | Logger extended ([`tools/memside_log.sh`](../../tools/memside_log.sh)); runs on the next boot |
 
@@ -62,5 +61,5 @@ Board check for the next boot, from the lane: confirm `/dev/udmabuf` exists and 
 
 - One board, three heavy runs, all of one title under one runtime; numbers are run-specific.
 - Runtime internals (imports, mirrors, staging, caches, the eviction cause) are the lane's reports from its code and logs, not reproduced here.
-- The S/G display analysis is a source audit of upstream v7.0, not a board observation; it is unresolved until the board's display IP version is read. Ubuntu's kernel patches may differ.
+- The S/G display conclusion rests on upstream v7.0 source, its commit history and the upstream bug report; the board's own version read is pending, and Ubuntu's kernel patches may differ.
 - No claim is made that the title runs or is playable.
