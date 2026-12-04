@@ -1,6 +1,6 @@
 # Memory split: GDDR6 UMA carveout and usable system RAM
 
-**Status:** L2 · UMA split lowered 8→4 GB and verified on the board 2026-12-03 (after taking the SPI flash backup); the earlier software mitigations (zram, crashkernel reclaim) remain in place · companion to the [first-boot inventory](FIRST-BOOT-2026-11-30.md), the [APCB memory decode](../firmware/APCB-MEMORY-P3.00.md) and the [BIOS backup record](../firmware/BIOS-BACKUP-2026-12-03.md).
+**Status:** L2 · UMA split lowered 8→4 GB, then to 3 GB, both verified on the board 2026-12-03 (after taking the SPI flash backup); the earlier software mitigations (zram, crashkernel reclaim) remain in place · companion to the [first-boot inventory](FIRST-BOOT-2026-11-30.md), the [APCB memory decode](../firmware/APCB-MEMORY-P3.00.md) and the [BIOS backup record](../firmware/BIOS-BACKUP-2026-12-03.md).
 
 The board's 16 GB GDDR6 is one pool split by the BIOS into a GPU framebuffer (UMA/VRAM carveout) and system RAM. The stock split leaves the CPU side starved, which shows up as near-OOM pressure when a memory-heavy workload loads.
 
@@ -59,17 +59,35 @@ The VRAM split sets the **minimum** carve; all splits are dynamic above it (elek
 - On gfx1013, amdgpu **disables scatter-gather display** (mainline since 6.13, never validated on this silicon), so **scanout framebuffers must pin inside the real carve** — dynamically borrowed GTT does not qualify. Too small a carve makes the compositor's next framebuffer un-pinnable and the session aborts (`Failed to pin framebuffer`, `-ENOMEM`; no GPU hang, no OOM-kill).
 - `ttm.pages_limit` only raises the *dynamic* ceiling, so it does **not** fix the pin-in-carve failure — only a larger minimum split does. Raising `ttm.pages_limit` earlier moved the wall from "GTT cap" to "total-RAM pressure" but could not resolve the framebuffer-pin abort.
 
-For this board's observed workload (peak ~1.7 GiB pinned VRAM, ~5 GiB in GTT), **4 GiB is the chosen split**: the carve comfortably holds the pinned VRAM plus framebuffers, and system RAM rises to 11.4 GiB for the GTT + CPU side. If a `Failed to pin framebuffer` crash shows up under a heavier title, bump to `UMA_SIZE 6144` (one command + reboot; ~11 GiB max dynamic VRAM vs ~10 GiB at 4 GiB).
+For this board's observed workload (peak ~1.7 GiB pinned VRAM, ~5 GiB in GTT), **4 GiB was the first chosen split** (later lowered to 3 GiB; see the evening update below): the carve comfortably holds the pinned VRAM plus framebuffers, and system RAM rises to 11.4 GiB for the GTT + CPU side. If a `Failed to pin framebuffer` crash shows up under a heavier title, bump to `UMA_SIZE 6144` (one command + reboot; ~11 GiB max dynamic VRAM vs ~10 GiB at 4 GiB).
+
+## Update, evening 2026-12-03: 3 GB split and the 16 GB ceiling
+
+The console-compatibility workload (the CONSOLE GTA VI lane) became RAM-bound during its character/story load, with VRAM peaking at 1.43 GB of the 4 GB carve. The split was lowered again, **4096 → 3072**, and verified after reboot: VRAM carve 3 GiB, `MemTotal` **12990432 kB (≈ 12.4 GiB)**, GTT ceiling 12 GiB. `UMA_SIZE 2048` was considered and rejected: it is documented as failing to boot.
+
+The next run got further into the load than any earlier one, which exposed two limits:
+
+- **The carve filled.** VRAM used reached **3,062 of 3,072 MiB** about 6 minutes in. No framebuffer-pin error occurred, but at that fill the compositor's next scanout framebuffer could fail to pin (the abort described above). Whether RADV fills whatever device-local memory exists or the title genuinely needs it at that stage is not yet known.
+- **Total demand exceeds the board.** The run ended at 6:22 when the lane's own service guard (`MemorySwapMax=5G`) killed it at ~10.8 GB RAM plus 5 GB swap, and the lane reports 5–7.5 GB of swap by 4–6 minutes into the load, still climbing. With ~3 GB in the carve, that is roughly **19 GB of demand on a 16 GB board**. Changing the split only moves where the overflow lands; no split resolves it. Demand has to come down at the source.
+
+Board-side observations behind that:
+
+- **Swap traffic is compressed RAM, not disk.** `zram0` (priority 100) took nearly all of it; `/swap.img` saw ~13 MB. The zstd ratio was 4.8× early and fell to ~2.5× as the stored data became less compressible. The 100–200 MB/s swap rate is compression CPU, not disk I/O.
+- **`amdgpu.sg_display` is `-1`** (auto, which resolves to off on gfx1013). That is why scanout framebuffers must pin inside the carve. Forcing `sg_display=1` would let them come from GTT, but it has never been validated on this silicon; it is an untried experiment, not applied.
+- **Thermals by workload:** the game run holds ~57–62 °C CPU, builds peak at ~64 °C, and only sustained all-core `stress-ng` reaches 93–94 °C (see the [FW-005 runbook](../firmware/FW-005-UNLOCK-PROCEDURE.md)).
+
+The lane traced the load stutter to emulator-side heap-mirror creation; those records belong to the emulator project, not this repository. Open decisions: whether 3072 stays given the full carve (4096 restores pin headroom), and whether to enlarge zram.
 
 ## Guardrails
 
 - The SPI flash is **backed up** ([record](../firmware/BIOS-BACKUP-2026-12-03.md)) — the recovery net for any APCB/flash work. The UMA change above touches no flash: it is CMOS and reversible by a CMOS clear.
-- **`UMA_SIZE 2048` fails to boot** (per the tool author); 256–12288 otherwise fine. 4096 is in use.
+- **`UMA_SIZE 2048` fails to boot** (per the tool author); 256–12288 otherwise fine. 3072 is in use (since the evening of 2026-12-03); 4096 is the fallback if pin aborts appear.
 - A CMOS clear / battery pull resets the split to the stock 8 GB — re-run `bc250memcfg` if it reads small afterward.
 - **Do not `apt autoremove`** — it would delete the `7.0.0-30` fallback kernel.
 
 ## Limitations / grades
 
+- The ~19 GB demand figure combines the lane's reported RAM and swap with the observed carve fill at one point in one run; it is an estimate, not a measured peak.
 - One board. RAM/VRAM/GTT/swap, the absent BIOS menu entry and the post-change values are **measured on this board** (`board_physically_validated`).
 - The UMA change is **applied and verified at the memory level** (the split and the resulting RAM/VRAM/GTT numbers). Whether it resolves the demanding GPU workload end-to-end is **not yet validated** — that test is in progress separately, and no "it runs" claim is made here.
 - `bc250_memcfg` is a community tool run as root; its CMOS block format and checksum are the author's, pinned at the fetch. The write is reversible (CMOS clear).
