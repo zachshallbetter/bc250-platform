@@ -45,6 +45,32 @@ The first-boot log's "DCN 2.0.1" is the display core's chip name (`DCN_VERSION_2
 
 **Consequence:** shrinking the carve below the scanout need is not available through S/G display without re-entering a known full-system freeze. An `sg_display=1` test would be an L2 experiment with attended recovery, and is not proposed unless upstream validates it.
 
+## Research findings (2026-12-04)
+
+Off-device research on the open questions. Items marked **checked** were read in source at Linux v7.0 or Mesa `main`; the rest were gathered from the cited sources and are graded as marked.
+
+**Import path**
+
+- **udmabuf caps each dma-buf at 64 MB** (`size_limit_mb`) and each create call at 1024 entries (`list_limit`); both are root-writable module parameters (`drivers/dma-buf/udmabuf.c`, checked). A larger import is refused, which would push that memory onto the copy path.
+- **udmabuf pins for the buffer's lifetime** through `memfd_pin_folios()`, documented as effectively a long-term pin; movable folios are migrated before pinning (checked). Pinned shmem cannot be swapped or migrated, so every imported byte of guest direct memory is locked RAM that reclaim cannot touch (inference from the pin semantics).
+- **amdgpu userptr uses HMM, not a long-term pin** (`amdgpu_hmm.c`, `amdgpu_cs.c`, read at 6.15). An invalidation waits on the buffer's fences, and every command submission re-fetches the user pages of each userptr buffer, retrying on a race. Upstream history records multi-second `hmm_range_fault` stalls under swap and with transparent hugepages (commit `9095e554`: `-EBUSY` held over 15 s by khugepaged). That matches the kernel-time stall in runs 19 and 25 (code read; the match is inference).
+- **libdrm marks userptr anonymous-only**, so file-backed memory cannot take the userptr path; that is why shared memory goes through udmabuf (community report, consistent with the code).
+
+**A one-copy route**
+
+- **RADV implements `VK_EXT_map_memory_placed`** (Mesa `docs/features.txt`, checked). It maps device memory at an address the application chooses, so guest memory could be Vulkan memory from the start instead of guest pages imported into Vulkan. Nothing would be pinned through udmabuf or userptr, and the kernel's TTM could evict it under pressure. Whether Mesa 26.0.8 exposes it on gfx1013 is unverified.
+- **Public emulators keep two copies.** shadPS4 syncs a guest copy and a GPU copy through page tracking and staging; its developers floated placed mapping to avoid that (source and blog). No public PS4/PS5 project found uses one copy.
+
+**PS5 comparison**
+
+- gfx1013 is an LLVM GFX10.1 APU target that adds BVH ray-tracing instructions (LLVM docs). No primary source found ties the PS5 GPU to the same target; a draft RADV merge request and a press report of ray tracing in a KytyPS5 fork on a BC-250 are consistent with it but not proof.
+- The ~12.5 GB game budget is a secondary-source estimate; no Sony statement found. The I/O complex (Kraken decompressor, DMA, coherency engines) is documented only through press recaps of Sony's 2020 talk, and nothing found suggests it is present on the BC-250.
+
+**Memory pressure on the board** (to test, one change at a time; tracked in [#230](https://github.com/zachshallbetter/bc250-platform/issues/230))
+
+- zram at the top priority fills with early, cold pages and pushes hotter pages to the NVMe tier; zswap sits in the reclaim path and writes cold pages back gradually. Its shrinker is off by default (kernel zswap docs, checked).
+- Kernel-documented levers: `vm.page-cluster=0` for compressed swap, `vm.watermark_boost_factor=0` and `vm.compaction_proactiveness=0` against the kswapd and kcompactd activity seen in runs 28–29, MGLRU `min_ttl_ms` to end thrashing with an OOM kill instead of a livelock, and THP `defrag` settings against compaction stalls.
+
 ## Work direction
 
 | # | Work | Owner | State |
