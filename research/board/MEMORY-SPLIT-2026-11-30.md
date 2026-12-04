@@ -78,10 +78,43 @@ Board-side observations behind that:
 
 The lane traced the load stutter to emulator-side heap-mirror creation; those records belong to the emulator project, not this repository. Open decisions: whether 3072 stays given the full carve (4096 restores pin headroom), and whether to enlarge zram.
 
+## Update, late evening 2026-12-03: back to 4096, tiered swap, and runs 27–29
+
+The open decisions above were settled the same night.
+
+- **Split back to 4096.** 3072 filled the carve again (3,062 MiB) in a second run, so the split returned to `UMA_SIZE 4096`. Verified after reboot: VRAM carve 4 GiB, `MemTotal` 11958240 kB (≈ 11.4 GiB).
+- **A run hung the board.** With the carve full, allocations spilled to GTT, swap passed zram's 8 GB onto the disk swapfile, and the board stopped answering. No OOM kill fired. zram was briefly raised to 16 GB, then replaced by the tiered layout below.
+- **Tiered swap, in place now** (verified after reboot):
+
+  | Tier | Size | Priority |
+  |---|---|---|
+  | `zram0`, zstd (`/etc/systemd/zram-generator.conf`, `zram-size = 4096`) | 4 GiB | 100 |
+  | `/swapfile-game` on the NVMe (in `/etc/fstab`) | 24 GiB | 50 |
+  | `/swap.img` | 4 GiB | -1 |
+
+  Compressed RAM takes the first 4 GiB. Overflow goes to the NVMe instead of growing zram, which itself would take RAM. `ssh.service` gets `MemoryMin=64M` and `OOMScoreAdjust=-900` (drop-in `90-protect.conf`), so the board stays reachable under pressure.
+- **Unattended operation.** A scoped `/etc/sudoers.d/bc250-agent` rule permits, without a password, only fixed command lines: `bc250memcfg` read and `UMA_SIZE` 3072/4096/6144, `kernel.perf_event_paranoid` 2 or 4, stop/start of the SMU clock governor, `ras-mc-ctl --errors`, and reboot. Anything else still needs the operator's password (`sudo -n id` is refused). The user's crontab re-applies `perf_event_paranoid=2` and starts the 10 s memory logger (`~/memside-log.sh`) at boot.
+
+Board-side measurements from the lane's runs on this layout:
+
+| Run | Length | VRAM peak | Swap peak | Tctl peak | End |
+|---|---|---|---|---|---|
+| 27 | 182 s | 1,432 MiB | 1.6 GiB (zram only) | 76 °C | Emulator heap-mirror budget (1,535 of 1,536 MiB); board healthy |
+| 28 | 4 min 45 s | 1,426 MiB | ≈ 9.2 GiB (≈ 5 GiB on NVMe) | 84 °C | Emulator address-copy limit (64 MiB); no OOM, no amdgpu faults |
+| 29 | 10 min 30 s | 1,874 MiB | 9.4 GiB | 92 °C | Stopped by the lane at 250 MB free, one frame per 25–40 s |
+
+Findings:
+
+- **VRAM fill followed the emulator's heap mirrors.** They were allocated device-local, so VRAM filled up to the mirror budget. From run 28 the emulator allocated them from GTT instead, and VRAM stayed near its ~1.4 GiB baseline even with a 3 GiB mirror budget. On this APU both heaps are the same GDDR6, so moving them costs no speed and keeps the carve free for scanout.
+- **RAM is now the limit, not the carve.** The emulator's direct-memory backing is non-reclaimable Shmem of 4–5.8 GB, and each mirror slab also keeps a CPU copy. Neither zram's pool nor pinned GTT is charged to the service's cgroup. The NVMe tier kept the board responsive (SSH round-trip 5–6 s throughout, no OOM kills), but run 29 slowed to unplayable rates at ~9.4 GiB of swap. Demand has to come down at the source; fixing the double CPU copy is the emulator project's next step.
+- **Thermals under swap:** 82–92 °C CPU with the swap traffic, higher than the 57–62 °C of earlier game runs and close to the 93–94 °C of all-core `stress-ng`. The lane stops a run if Tctl is ≥ 93 °C on two consecutive 15 s checks.
+
+Run 29 reaching the in-game Continue screen is the lane's report, not verified here; no "it runs" claim is made.
+
 ## Guardrails
 
 - The SPI flash is **backed up** ([record](../firmware/BIOS-BACKUP-2026-12-03.md)) — the recovery net for any APCB/flash work. The UMA change above touches no flash: it is CMOS and reversible by a CMOS clear.
-- **`UMA_SIZE 2048` fails to boot** (per the tool author); 256–12288 otherwise fine. 3072 is in use (since the evening of 2026-12-03); 4096 is the fallback if pin aborts appear.
+- **`UMA_SIZE 2048` fails to boot** (per the tool author); 256–12288 otherwise fine. 4096 is in use; 3072 was tried on the evening of 2026-12-03 and filled the carve.
 - A CMOS clear / battery pull resets the split to the stock 8 GB — re-run `bc250memcfg` if it reads small afterward.
 - **Do not `apt autoremove`** — it would delete the `7.0.0-30` fallback kernel.
 
