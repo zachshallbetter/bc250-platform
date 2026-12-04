@@ -51,9 +51,9 @@ The first-boot log's "DCN 2.0.1" is the display core's chip name (`DCN_VERSION_2
 |---|---|---|---|
 | 1 | Raise import coverage (udmabuf and userptr) without the pinning stall; reduce mirror plus staging memory | Runtime lane (emulator project) | Single-pass eviction fix committed, untested on board |
 | 2 | Texture-format survey | Runtime lane | Deferred: texture caches are small; revisit only if a profile points there |
-| 3 | Confirm on the board that the display IP is 2.0.3 and scanout is VRAM-only ([E001](../../experiments/console-014/E001-scanout-placement.json)). Moving scanout to GTT needs `sg_display=1`, a known freeze on this chip (drm/amd#3356) | This repository | Version read is unprivileged on next boot; placement read needs an operator `sudo`. `sg_display=1`: not proposed |
+| 3 | Confirm on the board that the display IP is 2.0.3 and scanout is VRAM-only ([E001](../../experiments/console-014/E001-scanout-placement.json)). Moving scanout to GTT needs `sg_display=1`, a known freeze on this chip (drm/amd#3356) | This repository ([#227](https://github.com/zachshallbetter/bc250-platform/issues/227)) | Version read is unprivileged on next boot; placement read needs an operator `sudo`. `sg_display=1`: not proposed |
 | 4 | Lower render resolution | Runtime lane | Not available: the runtime reports any output below 3840×2160 as 1080p, and the title then renders a quarter-size picture (run 18). Resolution did not change memory in earlier runs |
-| 5 | Storage streaming versus swap ([E002](../../experiments/console-014/E002-storage-streaming.json)), deciding whether faster storage is worth buying | This repository | Logger extended ([`tools/memside_log.sh`](../../tools/memside_log.sh)); runs on the next boot |
+| 5 | Storage streaming versus swap ([E002](../../experiments/console-014/E002-storage-streaming.json)), deciding whether faster storage is worth buying | This repository ([#228](https://github.com/zachshallbetter/bc250-platform/issues/228)) | Logger extended ([`tools/memside_log.sh`](../../tools/memside_log.sh)); runs on the next boot |
 
 Board check for the next boot, from the lane: confirm `/dev/udmabuf` exists and the runtime's user can open it read-write. If it cannot, shared direct memory is silently copied instead of imported.
 
