@@ -108,6 +108,10 @@ injection with each checkpoint (see the register spec).
   - The write is dropped by the model (unassigned MMIO) and the emulated run still advances; the **early-init stall is the `0x03200420` counter poll** (`cmp #0x4b0; bls`), not the `0x03210000` write. Modeling `0x03200420` as a free-running counter clears it. (This is a statement about the emulated run; the register's silicon effect is open, #184.)
   - ROM then advances to PC `0xffff6540` and faults on the **next** unmapped access: read of `0x0145d014` (SMN-aperture space) at PC `0xffff025c` — the next modeling target toward the IPL load.
 
+## Executed result (2026-11-25, both harnesses, #176)
+
+Re-run locally twice per harness against the same digest-verified `rom250.bin` (board and silicon revision still unrecorded), Unicorn 2.1.3 / Capstone 5.0.7. Both pairs were byte-identical. `emulate_reset.py` stops at the SMN read of `0x0145d014` (PC `0xffff025c`). `emulate_bringup.py` without injections exhausts its 2,000,000-instruction budget in the SMN `0x0145e000` bit-0 wait at `0xffff0708`. It now logs each SMN read's value and consumption (`--json PATH` writes the record). Outputs: [`runs/2026-11-25-virt-176/`](runs/2026-11-25-virt-176/). Classification and limits: [ROBIN-BRINGUP-REGISTERS.md](../../research/virt/ROBIN-BRINGUP-REGISTERS.md#local-run-with-smn-consumption-logging-2026-11-25-176).
+
 ## Next rung (toward boot)
 
 Model the SMN read at `0x0145d014` and subsequent SMN/fuse reads, then the SPI

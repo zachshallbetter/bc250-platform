@@ -24,7 +24,7 @@
       "bytes": 65536,
       "sha256": "3d77554f5bdf06eea95972c0d508dccb2194a073139e3a614a151cdcb431d3bf",
       "in_repo": false,
-      "provenance": "user-supplied in a prior session; board and silicon revision not yet recorded"
+      "provenance": "private researcher correspondence (#175, PSP-ROM-INTAKE.md); local copy re-verified 2026-11-25 (65536 bytes, SHA-256 match) from the git-ignored firmware-dumps/ folder; board revision, silicon revision and capture scope not recorded by the sender"
     },
     "flash": {
       "label": "bc250_clean.bin",
@@ -43,6 +43,11 @@
       "kind": "project_experiment",
       "ref": "https://github.com/zachshallbetter/bc250-platform/pull/181",
       "scope": "Recorded Unicorn-harness runs (emulate_reset.py, emulate_bringup.py) of rom250.bin and the graded 0x03210000 finding. Source of the PCs and register addresses below."
+    },
+    "project-virt176-run": {
+      "kind": "project_experiment",
+      "ref": "experiments/psp-local-axi-probe/runs/2026-11-25-virt-176 (branch virt-176-local-run; #176)",
+      "scope": "Two identical no-injection runs (2026-11-25) of emulate_reset.py and emulate_bringup.py on rom250.bin (SHA-256 verified) with Unicorn 2.1.3 / Capstone 5.0.7, Python 3.13.18, macOS arm64. emulate_bringup.py logs each SMN read value and follows it through registers, stores, compares and branches (RegisterTaintTracker) alongside the value-match SmnConsumptionClassifier. No read value is forced; every SMN read returns the scaffold's 0."
     },
     "eigenform-axi": {
       "kind": "public_documentation",
@@ -176,12 +181,12 @@
       "effective_address": "0x0145d014",
       "translated_target": null,
       "access_width": 4,
-      "access_sequence": "read; value stored into a boot-info struct",
+      "access_sequence": "read once at 0xffff025c; the loaded value is written unchanged to PSP-local MMIO 0x03200050 at 0xffff0264; no SRAM store, compare or branch on it was observed",
       "polling_condition": null,
       "modeled_response": "0 (scaffold); first out-of-model SMN access when 0x03200420 is modeled",
-      "role_hypothesis": "chip/config/fuse-class identity read",
+      "role_hypothesis": "chip/config/fuse-class value forwarded to the PSP-local register 0x03200050 (adjacent to the 0x03200054 gate); the earlier 'stored into a boot-info struct' description is not supported by the 2026-11-25 dataflow",
       "prerequisite_for_flash_read": true,
-      "evidence": {"grade": "hypothesis", "basis": "first SMN fault after early init (R4); value stored, not yet compared", "source": "project-pr181"},
+      "evidence": {"grade": "hypothesis", "basis": "register dataflow in two identical emulated runs: forwarded_to_io (value-match classifier: read_once_unused, ambiguous_zero); semantics of 0x03200050 unknown", "source": "project-virt176-run"},
       "unresolved": "PRECISE MISSING DEFINITION: the value this read must return and how the ROM consumes it. Not named in recon smn-registers.json (recon-smn-registers), and the SMN aperture translation that would map 0x0145d014 to a named IP register is undocumented. Obtainable only from the ROM's own trace (consumption site) or a vendor/internal register definition."
     },
     {
@@ -192,12 +197,12 @@
       "effective_address": "0x0145a32c,0x0145e000,0x0145a300,0x01025034,0x0145d3b8,0x0145d3c0",
       "translated_target": null,
       "access_width": 4,
-      "access_sequence": "reads stashed into the boot-info struct; some are later polled (see gates below)",
-      "polling_condition": "mixed: several are stored, 0x0145e000 and 0x01025034 are also used as gates",
+      "access_sequence": "no-injection run reaches only 0x0145a32c (read once at 0xffff02a8, then five read-modify-write stores back to 0x0145a32c at 0xffff02b8-0xffff02e4) and 0x0145e000 (polled gate, see wait-smn-0x0145e000-bit0); 0x0145a300, 0x01025034, 0x0145d3b8 and 0x0145d3c0 are not reached without forcing a value",
+      "polling_condition": "0x0145e000 polled (wait-for-set bit 0); 0x0145a32c read-modify-write, not polled; the rest unclassified in the no-injection run",
       "modeled_response": "0 unless injected",
       "role_hypothesis": "chip/config/fuse-class reads consumed by the fabric-enumeration step",
       "prerequisite_for_flash_read": true,
-      "evidence": {"grade": "hypothesis", "basis": "recorded SMN read set from emulate_bringup.py", "source": "project-pr181"},
+      "evidence": {"grade": "hypothesis", "basis": "register dataflow in two identical emulated runs (0x0145a32c read_modify_write); the earlier read set came from forced-value runs (project-pr181)", "source": "project-virt176-run"},
       "unresolved": "PRECISE MISSING DEFINITION: per-address role (gate vs stored value), the value each must return, and the exact PC of each read. None are named in recon smn-registers.json (recon-smn-registers); the aperture translation is undocumented. This block therefore CANNOT be faithfully modeled from current public sources — it needs the ROM trace or a vendor/internal register map."
     },
     {
@@ -224,13 +229,13 @@
       "effective_address": "0x0145e000",
       "translated_target": null,
       "access_width": 4,
-      "access_sequence": "poll bit 0 (reached only if the 0x03200054 gate is clear)",
+      "access_sequence": "ldr at 0xffff0708, tst bit 0 at 0xffff070c, branch back at 0xffff0710 while clear; reached because 0x03200054 bit 0 reads 0 in the scaffold",
       "polling_condition": "wait-for-set on bit 0",
-      "modeled_response": "skipped in the scaffold (gate forced set)",
+      "modeled_response": "0 (scaffold default); the no-injection run takes this path and spends its budget here (666,517 reads)",
       "role_hypothesis": "SMN readiness bit paired with the 0x03200054 gate",
       "prerequisite_for_flash_read": true,
-      "evidence": {"grade": "hypothesis", "basis": "alternate path to the 0x03200054 gate", "source": "project-pr181"},
-      "unresolved": "Untested in the scaffold because the gate was forced; real polarity/timing unknown."
+      "evidence": {"grade": "hypothesis", "basis": "polled_gate under both classifiers in two identical emulated runs; the poll is code-level, the real register's settling behavior is unknown", "source": "project-virt176-run"},
+      "unresolved": "Real timing of the bit, and whether 0x03200054 bit 0 is set on silicon (which would skip this wait), are unknown; no value is injected here."
     },
     {
       "id": "fabric-enum-loop-0xffff0fc4",
@@ -365,7 +370,8 @@
     {"id": "strict-reset", "harness": "cachenetics/PSPEmu strict observer", "reached_pc": "first unassigned local write", "instructions": 27, "budget": "n/a (stops on first unassigned write)", "first_unsupported_response": "unassigned local write", "assumptions": ["strict-baseline"]},
     {"id": "early-init", "harness": "emulate_reset.py", "reached_pc": "0xffff6540", "budget": 50000, "first_unsupported_response": "SMN read of 0x0145d014 at PC 0xffff025c", "assumptions": ["sram-map", "counter-0x03200420", "status-0x0300000c", "unassigned-stop"]},
     {"id": "fabric", "harness": "emulate_bringup.py", "reached_pc": "0xffff1a6c (further poll)", "budget": 2000000, "first_unsupported_response": "next unmodeled fabric/command register", "assumptions": ["sram-map", "counter-0x03200420", "status-0x0300000c", "smn-default-zero", "gate-0x03200054-bit0 forced set", "fabric bits forced set"]},
-    {"id": "forced-advance-wall", "harness": "emulate_bringup.py with blanket poll-breaker", "reached_pc": "0xffff4f38", "budget": 2000000, "first_unsupported_response": "self-clearing command register (wait-for-clear) that blanket injection cannot satisfy", "assumptions": ["blanket all-ones status injection (unfaithful)"]}
+    {"id": "forced-advance-wall", "harness": "emulate_bringup.py with blanket poll-breaker", "reached_pc": "0xffff4f38", "budget": 2000000, "first_unsupported_response": "self-clearing command register (wait-for-clear) that blanket injection cannot satisfy", "assumptions": ["blanket all-ones status injection (unfaithful)"]},
+    {"id": "no-injection-bringup", "harness": "emulate_bringup.py (SMN consumption logging, no injections)", "reached_pc": "0xffff0708 (budget spent in the 0x0145e000 wait loop)", "budget": 2000000, "first_unsupported_response": "none: budget exhausted (exit 1) polling SMN 0x0145e000 bit 0, which the scaffold returns as 0", "assumptions": ["sram-map", "counter-0x03200420", "status-0x0300000c", "smn-default-zero", "gate-0x03200054 reads 0 (scaffold default, not forced)"]}
   ],
   "implementation_plan": [
     {"priority": "P1", "item": "Keep the 0x03200420 counter and 0x0300000c nonzero models (already in the harness). The counter contract (wait-until-exceeds-0x4b0, and the stuck-counter stall) is also implemented and unit-tested standalone in research/virt/robin_bringup_devices.py (FreeRunningCounter).", "unblocks": "early init to the first SMN read", "grade": "code_found", "status": "model-implemented-tested"},
