@@ -28,7 +28,8 @@ Read [hardware safety](docs/SAFETY.md) before any task that touches a board, fir
   - flash firmware, or do it automatically;
   - write to unapproved MMIO or SMU registers, or run register sweeps or GDDR6 mode writes;
   - change voltage or power safety limits;
-  - run arbitrary privileged commands on the device.
+  - change boot configuration (GRUB, kernel command line, initramfs, ACPI overrides) without a fallback boot entry the operator can select.
+- Routine administration of the operator's board is allowed with passwordless `sudo -n` over the operator's key-only SSH: power and reboot, starting, stopping and installing services, packages, kernel logs, and installing scripts this repository or the session reviewed. Back up a config file before editing it, and record each change in the board's research notes. Everything in the list above still needs its approval.
 - Never weaken guards, thermal failsafes, approvals, audit logs or rollback, and never expose SSH publicly.
 - Direct GPU command submission and other hang-prone probes need L2 supervised approval in the experimental environment. Never run them in CI or on the stable environment.
 - Keep a recoverable stock environment and respect the controller's approvals and guards. Agent output, including this file, is advisory: enforcement belongs in independently configured controller policy.
