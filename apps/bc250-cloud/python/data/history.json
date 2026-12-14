@@ -76,6 +76,47 @@
   {
    "as_of": "2026-11-22",
    "changes": [],
+   "commit": "29420e7bcc4f466f579e98c8a83729ed40e1c57b",
+   "date": "2026-11-30T13:54:35-08:00",
+   "statuses": {
+    "G1.1": "met",
+    "G1.2": "met",
+    "G1.3": "met",
+    "G1.4": "partial",
+    "G1.5": "blocked_on_board",
+    "G2.1": "met",
+    "G2.2": "met",
+    "G2.3": "met",
+    "G2.4": "partial",
+    "G2.5": "not_met",
+    "G2.6": "blocked_on_board",
+    "G3.1": "partial",
+    "G3.2": "not_met",
+    "G3.3": "not_met",
+    "G3.4": "not_met",
+    "G3.5": "blocked_on_board",
+    "G3.6": "blocked_on_board",
+    "G4.1": "out_of_scope",
+    "G4.2": "out_of_scope",
+    "L1-configuration": "reached",
+    "L2-interface": "partial",
+    "L3-behavioral": "not_yet_validated",
+    "L4-cycle-electrical": "out_of_scope",
+    "M1": "go",
+    "M2": "go",
+    "M3": "blocked",
+    "M4": "blocked",
+    "M5": "no_go",
+    "M6": "blocked",
+    "M7": "blocked",
+    "M8": "no_go",
+    "M9": "no_go"
+   },
+   "subject": "docs(chips): resolve the BIOS flash identity by board marking (Macronix MX25L12872F)"
+  },
+  {
+   "as_of": "2026-11-22",
+   "changes": [],
    "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
    "date": "2026-11-23T17:04:15-08:00",
    "statuses": {
@@ -441,12 +482,49 @@
   }
  ],
  "generated": {
-  "commit": "05bbbdad4e56ee0637cf2df3b42858d301a2aaea",
-  "commit_date": "2026-11-23T19:39:54-08:00",
+  "commit": "c11ddfa528c7a3941ca251570942a9064dc31f34",
+  "commit_date": "2026-12-13T22:52:09-08:00",
   "ticket_source": "GitHub issues of zachshallbetter/bc250-platform at export time",
   "tool": "tools/export_workbench_history.py"
  },
  "records": [
+  {
+   "added": {
+    "commit": "93801edb54726f6c174024e5aedaa86727daeb52",
+    "date": "2026-11-22T15:14:32-08:00"
+   },
+   "id": "peripheral-map",
+   "issue": "VIRT-008",
+   "kind": "derived_analysis",
+   "last_changed": {
+    "commit": "29420e7bcc4f466f579e98c8a83729ed40e1c57b",
+    "date": "2026-11-30T13:54:35-08:00"
+   },
+   "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses.",
+   "path": "research/virt/peripheral-map.json",
+   "result": {},
+   "sha256": "c4ef62fae9cd3dde9bcb02df91c5e2ac6f41cd1e3f40132c79e8a7a2fd4eb65a"
+  },
+  {
+   "added": {
+    "commit": "158b8b250badc8e24571dc66cd80b85f72abf7cc",
+    "date": "2026-11-23T19:43:22-08:00"
+   },
+   "id": "robin-pci-discovery-ipds-record",
+   "issue": "VIRT-007",
+   "kind": "synthetic_run",
+   "last_changed": {
+    "commit": "158b8b250badc8e24571dc66cd80b85f72abf7cc",
+    "date": "2026-11-23T19:43:22-08:00"
+   },
+   "note": "q35-robin-synthetic-discovery \u00b7 ipds-record",
+   "path": "research/virt/robin-pci/discovery-ipds-record.json",
+   "result": {
+    "expected_outcome_observed": true,
+    "stop": "synthetic_ipds_record_decoded_driver_gated"
+   },
+   "sha256": "8f5b63e33050290acaa12847285c69d38859341113356043571dac8878430d76"
+  },
   {
    "added": {
     "commit": "1bea8feebf9cf9a9fb67398eb770d1decb81ee03",
@@ -621,23 +699,6 @@
     "stop": "robin_pci_function_absent"
    },
    "sha256": "f4056c598772a61d70a7f160d5c9b57cd8434908cf1e19c096ba6e6407259e95"
-  },
-  {
-   "added": {
-    "commit": "93801edb54726f6c174024e5aedaa86727daeb52",
-    "date": "2026-11-22T15:14:32-08:00"
-   },
-   "id": "peripheral-map",
-   "issue": "VIRT-008",
-   "kind": "derived_analysis",
-   "last_changed": {
-    "commit": "17bcc47e895c79951872913e9b52e9b1a8d195be",
-    "date": "2026-11-23T12:30:13-08:00"
-   },
-   "note": "Virtual board peripherals, ACPI and power/SIO boundaries mapped with substitute statuses.",
-   "path": "research/virt/peripheral-map.json",
-   "result": {},
-   "sha256": "000f351c504b06b1e5f5972b07a447ea88ac25fead630c3d1f14dd9f9afb8df9"
   },
   {
    "added": {
@@ -1395,6 +1456,39 @@
   },
   {
    "closed": null,
+   "created": "2026-12-04T09:15:52Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-014",
+   "number": 230,
+   "priority": "P1",
+   "state": "open",
+   "title": "Benchmark BC-250 runtime headroom and blockers",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-12-04T09:04:43Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-014",
+   "number": 228,
+   "priority": "P1",
+   "state": "open",
+   "title": "Benchmark BC-250 runtime headroom and blockers",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-12-04T09:04:41Z",
+   "execution_stage": "integrate",
+   "id": "CONSOLE-014",
+   "number": 227,
+   "priority": "P1",
+   "state": "open",
+   "title": "Benchmark BC-250 runtime headroom and blockers",
+   "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
    "created": "2026-11-21T16:02:41Z",
    "execution_stage": "integrate",
    "id": "CONSOLE-014",
@@ -1414,6 +1508,61 @@
    "state": "open",
    "title": "Define release support matrix and capability labels",
    "workstream": "CONSOLE"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T07:01:27Z",
+   "execution_stage": "integrate",
+   "id": "FW-001",
+   "number": 188,
+   "priority": "P0",
+   "state": "open",
+   "title": "BIOS/SMU version and board fingerprinting",
+   "workstream": "FW"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T07:01:28Z",
+   "execution_stage": "integrate",
+   "id": "FW-002",
+   "number": 189,
+   "priority": "P0",
+   "state": "open",
+   "title": "Read-only firmware backup and verification",
+   "workstream": "FW"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T19:12:05Z",
+   "execution_stage": "research",
+   "id": "FW-005",
+   "number": 198,
+   "priority": "P2",
+   "state": "open",
+   "title": "Reversible CPU core-unlock testing",
+   "workstream": "FW"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T19:12:06Z",
+   "execution_stage": "research",
+   "id": "FW-006",
+   "number": 199,
+   "priority": "P1",
+   "state": "open",
+   "title": "Reversible GPU CU-unlock testing",
+   "workstream": "FW"
+  },
+  {
+   "closed": null,
+   "created": "2026-12-04T09:04:45Z",
+   "execution_stage": "research",
+   "id": "FW-010",
+   "number": 229,
+   "priority": "P1",
+   "state": "open",
+   "title": "External SPI recovery procedure",
+   "workstream": "FW"
   },
   {
    "closed": null,
@@ -1483,6 +1632,17 @@
   },
   {
    "closed": null,
+   "created": "2026-11-25T07:01:33Z",
+   "execution_stage": "prehardware",
+   "id": "LAB-006",
+   "number": 194,
+   "priority": "P0",
+   "state": "open",
+   "title": "Approval workflow for high-risk operations",
+   "workstream": "LAB"
+  },
+  {
+   "closed": null,
    "created": "2026-11-21T15:54:07Z",
    "execution_stage": "recover",
    "id": "LAB-007",
@@ -1534,6 +1694,17 @@
    "priority": "P0",
    "state": "open",
    "title": "Review and reproduce existing VCN findings",
+   "workstream": "MEDIA"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T07:01:30Z",
+   "execution_stage": "integrate",
+   "id": "MEDIA-002",
+   "number": 191,
+   "priority": "P0",
+   "state": "open",
+   "title": "Record board-specific media IP and harvest state",
    "workstream": "MEDIA"
   },
   {
@@ -1780,6 +1951,17 @@
   },
   {
    "closed": null,
+   "created": "2026-11-25T07:01:29Z",
+   "execution_stage": "commission",
+   "id": "PWR-003",
+   "number": 190,
+   "priority": "P0",
+   "state": "open",
+   "title": "Conservative fixed-airflow safety baseline",
+   "workstream": "PWR"
+  },
+  {
+   "closed": null,
    "created": "2026-11-21T16:11:07Z",
    "execution_stage": "prehardware",
    "id": "SDK-001",
@@ -1931,6 +2113,28 @@
    "state": "open",
    "title": "Define contributor-facing security and firmware licensing audit",
    "workstream": "SDK"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T07:01:31Z",
+   "execution_stage": "integrate",
+   "id": "UX-001",
+   "number": 192,
+   "priority": "P0",
+   "state": "open",
+   "title": "Steam Big Picture boot and controller navigation",
+   "workstream": "UX"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T07:01:32Z",
+   "execution_stage": "integrate",
+   "id": "UX-002",
+   "number": 193,
+   "priority": "P0",
+   "state": "open",
+   "title": "TV audio, resolution and refresh configuration",
+   "workstream": "UX"
   },
   {
    "closed": null,
@@ -2194,6 +2398,83 @@
    "priority": "P0",
    "state": "closed",
    "title": "Define the paired physical/virtual comparison contract and offline comparator",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T03:19:17Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-014",
+   "number": 187,
+   "priority": "P1",
+   "state": "open",
+   "title": "Qualify the Robin PSP boot handoff for offline emulation",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T03:18:03Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-014",
+   "number": 186,
+   "priority": "P1",
+   "state": "open",
+   "title": "Qualify the Robin PSP boot handoff for offline emulation",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T02:34:30Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-014",
+   "number": 184,
+   "priority": "P1",
+   "state": "open",
+   "title": "Qualify the Robin PSP boot handoff for offline emulation",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-25T02:34:15Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-014",
+   "number": 183,
+   "priority": "P1",
+   "state": "open",
+   "title": "Qualify the Robin PSP boot handoff for offline emulation",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-24T10:28:20Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-014",
+   "number": 170,
+   "priority": "P1",
+   "state": "open",
+   "title": "Qualify the Robin PSP boot handoff for offline emulation",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": null,
+   "created": "2026-11-24T10:28:15Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-015",
+   "number": 169,
+   "priority": "P1",
+   "state": "open",
+   "title": "Model BC-250 GDDR6 boot milestones and characterize the ABL-to-UMC handoff",
+   "workstream": "VIRT"
+  },
+  {
+   "closed": "2026-11-25T19:49:56Z",
+   "created": "2026-11-25T19:42:11Z",
+   "execution_stage": "prehardware",
+   "id": "VIRT-022",
+   "number": 203,
+   "priority": "P1",
+   "state": "closed",
+   "title": "Physical capture adapter for the paired comparison",
    "workstream": "VIRT"
   }
  ]
