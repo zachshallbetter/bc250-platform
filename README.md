@@ -4,6 +4,30 @@ Open research and tools for the ASRock AMD BC-250, the mining board built around
 
 Everything here is written to be checked. Each finding says whether it was measured on a real board, read from source code or firmware, or produced by a simulation, and it gives the revision, hashes and steps needed to repeat it.
 
+## How the board fits together
+
+The APU does the computing, with eight GDDR6 chips as its only memory. Most I/O hangs off the Bolton FCH: the BIOS flash on SPI, the Realtek Ethernet chip and the M.2 slot (through a PCIe/SATA mux) on PCIe, the USB 3 ports, and the Nuvoton embedded controller on LPC. The EC runs its own program from a separate flash chip and is wired to the fan header. A Renesas controller drives the core and GPU power stages.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/board-map-dark.png">
+  <img alt="Block diagram of the BC-250. Compute and memory: AMD Robin APU (U25) to Micron GDDR6 (eight devices), and the APU to the PMBus/I2C header. I/O hub, storage and EC: the Bolton-D2H FCH (SU1) links to the host BIOS flash over SPI, the RTL8111H Ethernet chip and the CBTL04083B mux over PCIe, the USB 3 ports, the LPC/TPM debug header and the NCT6686D embedded controller over LPC. The mux feeds the M.2 NVMe slot, the Ethernet chip feeds the Ethernet jack, and the embedded controller reads its own SPI flash and drives the backplane fan header. Power delivery: the ISL69247 controller drives the ISL99360 power stages; the ISL95712 regulator controller is also shown." src="docs/assets/board-map-light.png">
+</picture>
+
+Each chip and link comes from the [peripheral map](research/virt/peripheral-map.json), the [peripheral-path study](research/board/PERIPHERAL-PATHS.md) and the [firmware registry](research/firmware/registry.json). They describe the GenCAD reference design; which parts are fitted to a given board is unverified. The links from the APU to the FCH and to the ISL95712 are not traced in this data, so the map leaves them out.
+
+At power-on the AMD security processor (PSP) starts first. It loads the SMU firmware and runs AGESA's memory training before the x86 cores are released into the BIOS:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/boot-chain-dark.png">
+  <img alt="Boot chain. PSP on-chip boot ROM, then PSP off-chip boot loader. The boot loader starts the AGESA boot loaders (silicon and memory init), the PSP secure OS and the SMU firmware load. AGESA then hands off its results (APOB) and places the BIOS reset image so the x86 cores are released. All four paths lead to host PEI (AGESA and PSP/SMU modules), then host DXE (AGESA, APCB readers and the BIOS)." src="docs/assets/boot-chain-light.png">
+</picture>
+
+This order is modelled from the P3.00 image and public sources in the [PSP boot chain model](research/firmware/psp-boot-chain.json); it has not been observed on a board. Both diagrams are [Projections](https://github.com/githubnext/projections) drawn from those files, defined in [`.github/projections`](.github/projections). To redraw one after the data changes, delete the old image (Projections never overwrites a file), then run:
+
+```bash
+projections show -p board-map --trust --frame card --theme light --png docs/assets/board-map-light.png
+```
+
 ## If you own a BC-250
 
 Records from a working board (stock BIOS P3.00, Ubuntu 26.04, kernel 7.0):
