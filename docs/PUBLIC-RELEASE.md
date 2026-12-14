@@ -6,7 +6,7 @@ The first proposed public milestone is a contributor preview of the offline tool
 
 | Open item | Evidence to record |
 |---|---|
-| Project license | Maintainer decision on the license and scope, with corresponding notices and package metadata. Track in [SDK-014](https://github.com/zachshallbetter/bc250-platform/issues/65). |
+| Project license | Decided: Apache-2.0 with a [NOTICE](../NOTICE) requiring attribution; six GPL files keep their own headers. Cargo packages declare `Apache-2.0`. |
 | Third-party material | A redistribution disposition for each included artifact category. Review the [board source registry](../research/board/sources.json), board excerpts, firmware-derived workbench profiles and research exports, external code and patches, and visual assets. Record permission, an applicable license, or what to exclude. |
 | Public repository surface | Review the exact tree and history proposed for publication for credentials, personal or machine identifiers, private links, and restricted content. If changing the visibility of this repository, review the other refs, issues, PRs, release assets, wiki, and available Actions logs or artifacts as well. |
 | First-run verification | Run the README quickstart and both Python suites on the exact candidate revision. Verify public-facing links and check that the security reporting route is enabled and visible to an outside reader. |

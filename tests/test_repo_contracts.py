@@ -1,5 +1,7 @@
 """Repository architecture, source, acceptance and safety contract checks."""
 import json
+import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -73,10 +75,19 @@ class RepoContractTests(unittest.TestCase):
         self.assertIn("SyntheticModel", src)
         self.assertIn("SceneState", src)
 
-    def test_no_implicit_project_license(self):
+    def test_project_license_is_declared(self):
         cargo = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-        self.assertNotIn('license = "MIT"', cargo)
-        self.assertIn("No top-level software license", (ROOT / "docs/LICENSING.md").read_text())
+        self.assertIn('license = "Apache-2.0"', cargo)
+        self.assertIn("Apache License", (ROOT / "LICENSE").read_text(encoding="utf-8"))
+        notice = (ROOT / "NOTICE").read_text(encoding="utf-8")
+        self.assertIn("Zach Shallbetter", notice)
+        # every GPL-headed tracked file must be listed in NOTICE
+        marker = re.compile(r"^\W*SPDX-License-Identifier:\s*GPL", re.M)
+        tracked = subprocess.run(["git", "ls-files", "*.py", "*.c", "*.h"], cwd=ROOT,
+                                 capture_output=True, text=True, check=True).stdout.split()
+        for name in tracked:
+            if marker.search((ROOT / name).read_text(encoding="utf-8", errors="ignore")):
+                self.assertIn(name, notice)
 
 
 if __name__ == "__main__":

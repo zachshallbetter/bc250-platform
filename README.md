@@ -36,4 +36,4 @@ See [Safety](docs/SAFETY.md) before proposing a physical-board experiment and [S
 
 ## License and release status
 
-A repository-wide software license is pending. See [Licensing and redistribution](docs/LICENSING.md) for material handling and [Public release readiness](docs/PUBLIC-RELEASE.md) for the remaining publication decisions.
+Licensed under the [Apache License 2.0](LICENSE). If you reuse or build on this work, keep the [NOTICE](NOTICE) file and credit Zach Shallbetter, BC-250 Platform. Six emulator and probe files keep their own GPL licenses, as NOTICE lists. See [Licensing and redistribution](docs/LICENSING.md) for firmware and third-party material.

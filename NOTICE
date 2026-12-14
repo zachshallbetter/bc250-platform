@@ -1,0 +1,29 @@
+BC-250 Platform
+Copyright 2026 Zach Shallbetter
+https://github.com/zachshallbetter/bc250-platform
+
+This product includes research, documentation, models and tools created by
+Zach Shallbetter for the ASRock AMD BC-250. Redistributions and derivative
+works must keep this NOTICE file, as section 4(d) of the Apache License 2.0
+requires, and should credit "Zach Shallbetter, BC-250 Platform" with a link
+to the repository above.
+
+Files under other licenses
+--------------------------
+The following files carry their own SPDX headers and are licensed under the
+GNU GPL, not the Apache License:
+
+  experiments/psp-local-axi-probe/emulate_bringup.py   GPL-3.0-or-later
+  experiments/psp-local-axi-probe/emulate_reset.py     GPL-3.0-or-later
+  experiments/psp-local-axi-probe/psp-dev-mmio-probe.c GPL-3.0-or-later
+  research/virt/bringup_analysis.py                    GPL-3.0-or-later
+  research/virt/robin_bringup_devices.py               GPL-3.0-or-later
+  research/virt/robin-pci/robin-pci-stub.c             GPL-2.0-or-later
+
+Third-party material
+--------------------
+Names, part numbers, hashes, offsets, short excerpts and data that this
+repository cites from third-party sources (vendor documentation, community
+projects, BIOS setup text and firmware structures) remain subject to their
+owners' terms; see docs/LICENSING.md. No BIOS, PSP or SMU firmware image is
+distributed in this repository.
