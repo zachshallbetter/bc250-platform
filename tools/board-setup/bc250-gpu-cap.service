@@ -1,0 +1,13 @@
+[Unit]
+Description=BC-250 GPU clock and voltage cap (amdgpu overdrive)
+After=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/default/bc250-gpu-cap
+ExecStart=/usr/local/sbin/bc250-gpu-cap apply
+ExecStop=/usr/local/sbin/bc250-gpu-cap restore
+
+[Install]
+WantedBy=multi-user.target

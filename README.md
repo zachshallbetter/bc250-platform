@@ -30,6 +30,8 @@ projections show -p board-map --trust --frame card --theme light --png docs/asse
 
 ## If you own a BC-250
 
+Start with the [setup guide](docs/OWNER-SETUP.md): more usable RAM, a quiet fan curve, a lower GPU clock and voltage, and Steam, each with installable scripts and a way to undo it.
+
 Records from a working board (stock BIOS P3.00, Ubuntu 26.04, kernel 7.0):
 
 - [First boot inventory](research/board/FIRST-BOOT-2026-11-30.md): what stock Ubuntu detects, and which boot errors are harmless.

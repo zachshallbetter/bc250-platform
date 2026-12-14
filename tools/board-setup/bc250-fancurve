@@ -1,0 +1,109 @@
+#!/bin/bash
+# Quiet, temperature-guarded fan curve for the BC-250 (runs as root, in the foreground).
+#
+# Needs the out-of-tree nct6687 driver (Fred78290/nct6687d), which exposes PWM control
+# and a fan-control watchdog for the board's NCT6686D. The stock nct6683 driver only
+# reads sensors. install.sh builds the driver through DKMS from a pinned commit.
+#
+# Failsafes: the firmware gets fan control back when this script exits or is signalled,
+# when the driver's 10 s watchdog lease runs out without a refresh, and when the module
+# unloads. A failed sensor read or a stalled fan sets full speed. If the driver cannot
+# load (for example after a kernel update without a DKMS rebuild), the script puts
+# nct6683 back and leaves the firmware in control.
+#
+# Optional: set BC250_FANCURVE_LOG to a file path to log time, temperatures, PWM and RPM
+# every 2 s (about 1.7 MB a day).
+set -u
+
+# Curve points: hottest of CPU Tctl and GPU edge temperature (C) -> PWM (0-255).
+# The firmware default on the measured board is PWM 127. This keeps the fan near
+# 1230 RPM (PWM 84) up to 85 C and near 1300 RPM (PWM 91) from 88 C to 95 C, then
+# ramps to full speed by 99 C.
+T=(85 88 95 97 99)
+P=(84 91 91 180 255)
+
+pwm_for() {
+  local t=$1 i
+  [ "$t" -le "${T[0]}" ] && { echo "${P[0]}"; return; }
+  for (( i = 1; i < ${#T[@]}; i++ )); do
+    if [ "$t" -le "${T[$i]}" ]; then
+      echo $(( P[i-1] + (P[i]-P[i-1]) * (t-T[i-1]) / (T[i]-T[i-1]) )); return
+    fi
+  done
+  echo 255
+}
+
+# Next PWM: rise at once, fall by at most 5 per step so the fan doesn't hunt.
+next_pwm() {
+  local cur=$1 target=$2
+  if [ "$target" -ge "$cur" ]; then echo "$target"
+  else echo $(( cur - 5 > target ? cur - 5 : target )); fi
+}
+
+find_hwmon() {
+  local h
+  for h in /sys/class/hwmon/hwmon*; do
+    [ "$(cat "$h/name" 2>/dev/null)" = "$1" ] && { echo "$h"; return; }
+  done
+}
+
+main() {
+  if ! grep -q '^nct6687 ' /proc/modules; then
+    rmmod nct6683 2>/dev/null
+    if ! modprobe nct6687; then
+      echo "nct6687 failed to load; restoring nct6683, firmware keeps fan control"
+      modprobe nct6683
+      exit 0
+    fi
+  fi
+
+  local H="" h K A CH="" i
+  for h in /sys/class/hwmon/hwmon*; do [ -e "$h/fan_control_watchdog" ] && H=$h; done
+  K=$(find_hwmon k10temp); A=$(find_hwmon amdgpu)
+  if [ -z "$H" ] || [ -z "$K" ] || [ -z "$A" ]; then
+    echo "missing hwmon device (nct6687=$H k10temp=$K amdgpu=$A); firmware keeps fan control"
+    exit 1
+  fi
+
+  for i in 1 2 3 4 5 6 7 8; do
+    [ -e "$H/fan${i}_input" ] && [ "$(cat "$H/fan${i}_input")" -gt 0 ] && { CH=$i; break; }
+  done
+  if [ -z "$CH" ] || [ ! -e "$H/pwm$CH" ]; then
+    echo "no spinning fan with a PWM channel; firmware keeps fan control"
+    exit 1
+  fi
+  echo "hwmon=$H channel=$CH label=$(cat "$H/fan${CH}_label" 2>/dev/null)" \
+       "firmware pwm=$(cat "$H/pwm$CH") rpm=$(cat "$H/fan${CH}_input")"
+
+  # shellcheck disable=SC2317  # invoked through the EXIT trap
+  restore() {
+    echo 2 > "$H/pwm${CH}_enable"
+    echo 0 > "$H/fan_control_watchdog"
+    echo "restored firmware fan control (pwm=$(cat "$H/pwm$CH"))"
+  }
+  trap restore EXIT
+  trap 'exit 0' INT TERM HUP
+
+  local log=${BC250_FANCURVE_LOG:-} cur tc ed rpm t target
+  [ -n "$log" ] && printf 'time\ttctl_C\tedge_C\tpwm\trpm\n' >> "$log"
+  cur=$(cat "$H/pwm$CH")
+  while :; do
+    echo 10 > "$H/fan_control_watchdog"
+    tc=$(cat "$K/temp1_input" 2>/dev/null); ed=$(cat "$A/temp1_input" 2>/dev/null)
+    rpm=$(cat "$H/fan${CH}_input" 2>/dev/null)
+    if [ -z "$tc" ] || [ -z "$ed" ] || [ -z "$rpm" ]; then
+      target=255                      # sensor read failed: full speed
+    else
+      t=$(( tc > ed ? tc : ed )); t=$(( t / 1000 ))
+      target=$(pwm_for "$t")
+      [ "$rpm" -eq 0 ] && target=255  # stalled fan: full speed
+    fi
+    cur=$(next_pwm "$cur" "$target")
+    echo "$cur" > "$H/pwm$CH"
+    [ -n "$log" ] && printf '%s\t%s\t%s\t%s\t%s\n' "$(date +%T)" "$(( ${tc:-0} / 1000 ))" \
+      "$(( ${ed:-0} / 1000 ))" "$cur" "${rpm:-?}" >> "$log"
+    sleep 2
+  done
+}
+
+[ "${BASH_SOURCE[0]}" = "$0" ] && main "$@"
