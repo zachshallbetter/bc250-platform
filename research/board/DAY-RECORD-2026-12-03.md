@@ -51,7 +51,7 @@ The sudo rule allows, without a password: `bc250memcfg` read and `UMA_SIZE` 3072
 
 - By workload: console runs 53–62 °C early in the day, **82–92 °C once swap traffic was heavy**; builds ~64 °C; all-core `stress-ng` 93–94 °C.
 - Faster fan speed alone did not help: the second baseline ran 1 °C hotter at ~15% higher RPM, which points to air going around the fins. Community measurements put the stock heatsink in the mid-to-high 90s under sustained all-core load even with strong fans ([elektricM/amd-bc250-docs `hardware/cooling.md`](https://github.com/elektricM/amd-bc250-docs/blob/main/docs/hardware/cooling.md), fetched 2026-12-03). A shrouded case is due Saturday 2026-12-05.
-- Fan PWM is read-only even as root and there are no `pwm*_enable` nodes: the embedded controller owns the fans, so software fan curves are not possible on this board.
+- With the stock `nct6683` driver, fan PWM is read-only even as root and there are no `pwm*_enable` nodes. **Corrected later:** this was a limit of that driver, not the board. The out-of-tree `nct6687` driver ([Fred78290/nct6687d](https://github.com/Fred78290/nct6687d) at `3e48610`) drives the PWM with a watchdog that hands control back to the embedded controller, and a software fan curve ran on this board. See the [setup guide](../../docs/OWNER-SETUP.md#2-a-quiet-fan-curve).
 - The volatile unlock is all or nothing: SMU message `0x98` writes `0xFF` to the core mask, so both harvested cores come on together or neither does.
 
 **The console workload's memory** (board-side measurements; emulator internals are the lane's records, not this repository's)
