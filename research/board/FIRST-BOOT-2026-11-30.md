@@ -70,7 +70,7 @@ The kernel's `nct6683` hwmon driver does not recognize the board's vendor ID, so
 
 - Two fans on a splitter in `CPU_FAN1` report through `fan2`, so this board's CPU fan header is Linux `fan2`. A splitter normally passes one fan's tach line, so the reading describes one of the two fans.
 - The voltage labels are the chip's input names. Which rail each one measures, and its scaling, are not established, so the millivolt values are not rail voltages.
-- The PWM values read 255 (full duty) on every channel. Whether the EC firmware is driving the fan at full duty or the register does not reflect the active curve is not established. Nothing was written to the chip.
+- The PWM values read 255 (full duty) on every channel. Whether the EC firmware is driving the fan at full duty or the register does not reflect the active curve is not established. Nothing was written to the chip. Later, under the out-of-tree `nct6687` driver, the CPU fan channel read PWM 127 and accepted writes, so `nct6683`'s 255 does not reflect the firmware's active duty. See the [setup guide](../../docs/OWNER-SETUP.md#2-a-quiet-fan-curve).
 
 ## Earlier boots and reset reason
 

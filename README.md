@@ -4,6 +4,15 @@ Open research and tools for the ASRock AMD BC-250, the mining board built around
 
 Everything here is written to be checked. Each finding says whether it was measured on a real board, read from source code or firmware, or produced by a simulation, and it gives the revision, hashes and steps needed to repeat it.
 
+## What's here that's hard to find elsewhere
+
+- **What the community toolkits actually do.** Five popular BC-250 scripts and the Nagi Windows driver, read at pinned commits: what each downloads and runs as root, what it changes, and its defects, such as passwordless sudo on by default, reverts that reset the memory split, and removing the working fan driver before its replacement builds. See the [toolkit audit](research/firmware/COMMUNITY-TOOLKITS-2026-12-04.md) and the [Windows driver audit](research/firmware/NAGI-WINDOWS-DRIVER-2026-12-06.md).
+- **The P3.00 firmware, mapped.** [APCB memory records](research/firmware/APCB-MEMORY-P3.00.md) (the UMA size token `0x0712` that memory-split tools change), the [PSP boot chain](research/firmware/PSP-BOOT-CHAIN.md), the code behind each [BIOS setup option](research/firmware/SETTING-DEPENDENCIES.md), the [SMU model](research/firmware/SMU-MODEL.md) with the points where sources disagree, and how [P2.00, P3.00 and P5.00 differ](research/firmware/BIOS-VERSIONS.md).
+- **Known problems traced to kernel source.** Why a small GPU carve-out crashes the desktop with "Failed to pin framebuffer": on this chip amdgpu turns scatter-gather display off, so screen buffers must fit in the carve-out ([memory split](research/board/MEMORY-SPLIT-2026-11-30.md)). And what GPU overdrive really does here: it is hidden unless one `ppfeaturemask` bit is set, and a commit sets a fixed clock and voltage rather than a ceiling ([setup guide](docs/OWNER-SETUP.md#3-lower-gpu-clock-and-voltage)).
+- **A BIOS dump anyone can repeat.** The [SPI backup record](research/firmware/BIOS-BACKUP-2026-12-03.md) gives the wiring, commands and hashes, and diffs the result against the community stock image.
+
+This builds on others' work: [fanoush/bc250_memcfg](https://github.com/fanoush/bc250_memcfg) for the memory split, [Fred78290/nct6687d](https://github.com/Fred78290/nct6687d) for fan control, [elektricM/amd-bc250-docs](https://github.com/elektricM/amd-bc250-docs) for community measurements, and [e-tho/bc250-acpi-fix](https://github.com/e-tho/bc250-acpi-fix), which repairs the C-state table on core-unlocked boards (the [C-state record](research/board/ACPI-CSTATES.md) here does the same for stock boards).
+
 ## How the board fits together
 
 The APU does the computing, with eight GDDR6 chips as its only memory. Most I/O hangs off the Bolton FCH: the BIOS flash on SPI, the Realtek Ethernet chip and the M.2 slot (through a PCIe/SATA mux) on PCIe, the USB 3 ports, and the Nuvoton embedded controller on LPC. The EC runs its own program from a separate flash chip and is wired to the fan header. A Renesas controller drives the core and GPU power stages.
@@ -37,7 +46,7 @@ Records from a working board (stock BIOS P3.00, Ubuntu 26.04, kernel 7.0):
 - [First boot inventory](research/board/FIRST-BOOT-2026-11-30.md): what stock Ubuntu detects, and which boot errors are harmless.
 - [Memory split](research/board/MEMORY-SPLIT-2026-11-30.md): why the board runs short of system RAM, and how moving the GPU carve-out from 8 GB to 4 GB raised usable RAM from 7.5 to 11.4 GiB.
 - [BIOS backup](research/firmware/BIOS-BACKUP-2026-12-03.md): reading the SPI flash with a Tigard and a SOIC-8 clip, verifying the dump, and how it compares with the community stock image. Take one before changing anything.
-- [CPU idle states](research/board/ACPI-CSTATES.md): why the BIOS reports ACPI errors and the CPU runs without an idle driver, with a drafted SSDT fix.
+- [CPU idle states](research/board/ACPI-CSTATES.md): why the BIOS reports ACPI errors and the CPU runs without an idle driver, with a fix for stock boards. The repaired table loads cleanly at runtime; the boot-time load that should enable the idle states is untested.
 - [Community toolkit audit](research/firmware/COMMUNITY-TOOLKITS-2026-12-04.md): what five popular BC-250 scripts change, what they download and run as root, and what they leave behind.
 - [Windows driver audit](research/firmware/NAGI-WINDOWS-DRIVER-2026-12-06.md): what the Nagi (amdgpu-wddm) driver and installer change on the board and in Windows.
 - [BIOS versions](research/firmware/BIOS-VERSIONS.md): how stock P2.00, P3.00 and P5.00 differ.
