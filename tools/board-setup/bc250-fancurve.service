@@ -1,0 +1,14 @@
+[Unit]
+Description=BC-250 quiet fan curve (nct6687, firmware fallback)
+After=systemd-modules-load.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/bc250-fancurve
+# Uncomment to log temperatures, PWM and RPM every 2 s:
+#Environment=BC250_FANCURVE_LOG=/var/log/bc250-fancurve.tsv
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

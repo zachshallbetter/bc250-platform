@@ -1,0 +1,109 @@
+#!/bin/bash
+# Set a lower GPU clock and voltage on the BC-250 through amdgpu overdrive (runs as root).
+#
+# On this chip a commit sends the SMU a requested GFX clock (RequestGfxclk) and a forced
+# GFX voltage (ForceGfxVid), per cyan_skillfish_ppt.c. Restore sends the default clock
+# and releases the forced voltage (UnforceGfxVid).
+#
+#   bc250-gpu-cap apply     set GPU_CAP_MHZ / GPU_CAP_MV and commit them
+#   bc250-gpu-cap restore   return the GPU to its default clock and voltage
+#   bc250-gpu-cap status    print the overdrive table
+#
+# Settings come from the environment, normally /etc/default/bc250-gpu-cap through the
+# systemd unit. The kernel accepts 1000-2000 MHz and 700-1129 mV on this chip
+# (cyan_skillfish_ppt.c); this script also refuses anything above 900 mV, because its
+# job is to lower clocks and voltage, not raise them.
+#
+# Overdrive is off unless the kernel was booted with the overdrive bit (0x4000) in
+# amdgpu.ppfeaturemask; without it pp_od_clk_voltage does not exist. See
+# docs/OWNER-SETUP.md for the boot setting and its fallback entry.
+#
+# BC250_SYSFS replaces /sys (tests only). BC250_GPU_CAP_DRY_RUN=1 prints the writes
+# instead of making them.
+set -u
+
+SYSFS=${BC250_SYSFS:-/sys}
+MHZ=${GPU_CAP_MHZ:-1200}
+MV=${GPU_CAP_MV:-825}
+WAIT_S=${GPU_CAP_WAIT_S:-60}
+MAX_MV=900
+
+# amdgpu can finish probing after systemd starts this unit, so wait for the card.
+find_od_file() {
+  local d
+  for d in "$SYSFS"/class/drm/card*/device; do
+    [ "$(cat "$d/vendor" 2>/dev/null)" = "0x1002" ] || continue
+    [ "$(cat "$d/device" 2>/dev/null)" = "0x13fe" ] || continue
+    [ -e "$d/pp_od_clk_voltage" ] && { echo "$d/pp_od_clk_voltage"; return 0; }
+  done
+  return 1
+}
+
+wait_od_file() {
+  local i
+  for (( i = 0; i <= WAIT_S; i++ )); do
+    find_od_file && return 0
+    [ "$i" -lt "$WAIT_S" ] && sleep 1
+  done
+  echo "no BC-250 GPU overdrive table (pp_od_clk_voltage) after ${WAIT_S}s." >&2
+  echo "Boot with the overdrive bit in amdgpu.ppfeaturemask; see docs/OWNER-SETUP.md." >&2
+  return 1
+}
+
+is_uint() { case $1 in ''|*[!0-9]*) return 1 ;; *) return 0 ;; esac; }
+
+# Range from the OD_RANGE block, e.g. "SCLK:    1000Mhz       2000Mhz".
+od_range() {
+  awk -v key="$2:" '$1 == key { gsub(/[^0-9 ]/, " "); print $1, $2; exit }' "$1"
+}
+
+od_write() {
+  if [ "${BC250_GPU_CAP_DRY_RUN:-0}" = 1 ]; then echo "write $1: $2"
+  else echo "$2" > "$1"; fi
+}
+
+apply() {
+  local od smin smax vmin vmax
+  if ! is_uint "$MHZ" || ! is_uint "$MV"; then
+    echo "GPU_CAP_MHZ and GPU_CAP_MV must be whole numbers" >&2; return 2
+  fi
+  od=$(wait_od_file) || return 1
+  read -r smin smax < <(od_range "$od" SCLK)
+  read -r vmin vmax < <(od_range "$od" VDDC)
+  if [ -z "${smin:-}" ] || [ -z "${vmin:-}" ]; then
+    echo "could not read OD_RANGE from $od" >&2; return 1
+  fi
+  if [ "$MHZ" -lt "$smin" ] || [ "$MHZ" -gt "$smax" ]; then
+    echo "GPU_CAP_MHZ=$MHZ is outside the kernel range ${smin}-${smax} MHz" >&2; return 2
+  fi
+  if [ "$MV" -lt "$vmin" ] || [ "$MV" -gt "$vmax" ]; then
+    echo "GPU_CAP_MV=$MV is outside the kernel range ${vmin}-${vmax} mV" >&2; return 2
+  fi
+  if [ "$MV" -gt "$MAX_MV" ]; then
+    echo "GPU_CAP_MV=$MV is above this script's ${MAX_MV} mV ceiling" >&2; return 2
+  fi
+  od_write "$od" "vc 0 $MHZ $MV" || return 1
+  od_write "$od" "c" || return 1
+  echo "GPU set to $MHZ MHz at $MV mV ($od)"
+}
+
+restore() {
+  local od
+  od=$(find_od_file) || { echo "no overdrive table; nothing to restore"; return 0; }
+  od_write "$od" "r" || return 1
+  od_write "$od" "c" || return 1
+  echo "GPU clock and voltage restored to defaults ($od)"
+}
+
+status() {
+  local od
+  od=$(find_od_file) || { echo "no overdrive table"; return 1; }
+  cat "$od"
+}
+
+case "${1:-}" in
+  apply) apply ;;
+  restore) restore ;;
+  status) status ;;
+  *) echo "usage: $0 apply|restore|status" >&2; exit 2 ;;
+esac

@@ -1,0 +1,6 @@
+# Installed as /etc/default/bc250-gpu-cap. Read by bc250-gpu-cap.service.
+# GPU clock (MHz) and forced voltage (mV). The kernel's upper clock limit is 2000 MHz.
+# The measured board ran 1200 MHz with VDDGFX reading 824 mV. Lower clocks are
+# quieter and cooler; too little voltage for the clock shows as GPU hangs, not damage.
+GPU_CAP_MHZ=1200
+GPU_CAP_MV=825
