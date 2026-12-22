@@ -91,5 +91,47 @@ class PollPolarityTests(unittest.TestCase):
             self.assertTrue(dev.blanket_value_cannot_satisfy_both(blanket, bit=0))
 
 
+class SettlingReadyRegisterTests(unittest.TestCase):
+    def test_self_settles_after_n_reads(self):
+        r = dev.SettlingReadyRegister(settle_after=2, requires_arm=False)
+        self.assertEqual([r.read() & 1 for _ in range(3)], [0, 0, 1])
+
+    def test_wait_ready_poll_count(self):
+        r = dev.SettlingReadyRegister(settle_after=2)
+        self.assertEqual(r.wait_ready(), 3)   # settle_after clear reads + 1 set read
+
+    def test_wait_for_set_helper_agrees(self):
+        r = dev.SettlingReadyRegister(settle_after=2)
+        self.assertEqual(dev.poll_until(r.read, bit=0, want_set=True), 3)
+
+    def test_never_settling_hangs(self):
+        # settle_after=None models the observed 0x0145e000 stall (reads stay 0).
+        r = dev.SettlingReadyRegister(settle_after=None)
+        with self.assertRaises(dev.HangDetected):
+            r.wait_ready(budget=1000)
+
+    def test_trigger_gated_stays_clear_until_armed(self):
+        # Models "0x0145e000 becomes ready only after the 0x03200050 program".
+        r = dev.SettlingReadyRegister(settle_after=1, requires_arm=True)
+        with self.assertRaises(dev.HangDetected):   # unarmed -> never ready
+            r.wait_ready(budget=50)
+        r.arm()
+        self.assertEqual(r.wait_ready(), 2)
+
+    def test_nonzero_bit_position(self):
+        r = dev.SettlingReadyRegister(settle_after=0, bit=3)
+        self.assertEqual(r.read(), 1 << 3)
+
+
+class PollTrioCompositionTests(unittest.TestCase):
+    def test_wait_for_set_and_wait_for_clear_coexist_in_one_sequence(self):
+        # The two settling polarities each terminate with their own model, which
+        # no single blanket value could do (the P5 finding, shown constructively).
+        ready = dev.SettlingReadyRegister(settle_after=1)      # wait-for-set
+        cmd = dev.SelfClearingCommandRegister(latency=1)       # wait-for-clear
+        self.assertEqual(dev.poll_until(ready.read, bit=0, want_set=True), 2)
+        self.assertEqual(cmd.run_command(), 2)
+
+
 if __name__ == "__main__":
     unittest.main()
