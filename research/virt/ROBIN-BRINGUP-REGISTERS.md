@@ -5,6 +5,8 @@
 
 ## Status and provenance (read first)
 
+**Work is paused.** The [handoff](../../docs/HANDOFF-PSP-BOOT.md) has the current stopping point, the next step and what has been tried.
+
 This is a **source-qualified specification**, not a measurement pass. Every program counter and register address below is **transcribed from [PR #181](https://github.com/zachshallbetter/bc250-platform/pull/181)'s recorded Unicorn-harness runs** of a user-supplied `rom250.bin` (SHA-256 `3d77554f…431d3bf`) performed in a prior session, and from pinned public sources. **The ROM binary is not in this workspace; nothing here was re-disassembled or re-executed in the session that wrote this file.** Reproduction requires the authenticated mask ROM and flash image on an authorized basis (kept out of Git per [LICENSING.md](../../docs/LICENSING.md)).
 
 Grades follow the project vocabulary ([PSP-BOOT-CHAIN.md](../firmware/PSP-BOOT-CHAIN.md)): `code_found`, `documented`, `source_claimed`, `hypothesis`. **"Unknown" is a valid entry** and is recorded explicitly (as `null` fields and `unresolved` text) rather than omitted. No emulator result earns an `authentic_gate`; that requires a physical instruction-level trace ([EVIDENCE-CONTRACT.md](../../docs/EVIDENCE-CONTRACT.md)), which is a separate supervised workstream — **this spec proposes no hardware action.**
@@ -116,7 +118,7 @@ Working this spec toward the reset-to-loader milestone surfaced two hard limits 
 
 **First-implementable determination (step 3).** Of the behaviours ahead of the scaffold, the SMN block (P2) is first in execution order but has no public evidence; the first with **`code_found`** evidence is the **self-clearing command register** (P5, `0xffff4f38`) — its busy-then-clear contract is fixed by the recorded `str`/`ldr`/`tst #1`/`bne` sequence. Reaching the first flash read still requires the SMN values (P2, ROM trace) and the memory-controller window identity (P6), so modeling P5 alone does not clear the wall; it is the one register whose faithful model is fully specified now.
 
-**The next experiment is pre-built.** The ROM-gated question "is each SMN read a *stored identity* or a *polled gate*?" is answered by [`bringup_analysis.py`](bringup_analysis.py) (`SmnConsumptionClassifier`, tested in [`tests/test_bringup_analysis.py`](../../tests/test_bringup_analysis.py)): feed it every SMN read, memory write and memory read from a stock-ROM run and it classifies each address (stored-identity / polled-gate / stored-unread / read-once), handling zero-value ambiguity and overwrites. So when the ROM is supplied, the experiment reduces to running the reset with the P1/P5 device models wired in and piping the event stream through this classifier — no new analysis code needed.
+**That experiment has been run.** The question "is each SMN read a *stored identity* or a *polled gate*?" was answered for the three reached addresses in the local run below (#202).
 
 **#184 stays tracked alongside.** None of the above changes the `0x03210000` silicon effect, which remains open in #184.
 

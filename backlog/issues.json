@@ -5515,7 +5515,7 @@
     "priority": "P1",
     "workstream": "VIRT",
     "status": "in_progress",
-    "body": "See GitHub #183 for the full scope and acceptance criteria.",
+    "body": "See GitHub #183 for the full scope and acceptance criteria. Paused 2026-12-28; read docs/HANDOFF-PSP-BOOT.md first.",
     "depends_on": [
       "VIRT-014"
     ],
@@ -5543,8 +5543,8 @@
     "title": "Verify Robin PSP reset through the first off-chip bootloader handoff",
     "priority": "P1",
     "workstream": "VIRT",
-    "status": "in_progress",
-    "body": "See GitHub #176 for the full scope and acceptance criteria.",
+    "status": "blocked",
+    "body": "See GitHub #176 for the full scope and acceptance criteria. Paused 2026-12-28; read docs/HANDOFF-PSP-BOOT.md first.",
     "depends_on": [
       "VIRT-016"
     ],
