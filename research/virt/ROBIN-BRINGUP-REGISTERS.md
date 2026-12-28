@@ -83,13 +83,13 @@ Smallest device behavior first, to reach the first SMN flash read (the #176/#182
 |---|---|---|---|---|
 | P1 | `0x03200420` counter + `0x0300000c` nonzero | early init → first SMN read | code_found (counter) | **model implemented + tested** |
 | P2 | SMN config/fuse block (`0x0145…`, `0x01025034`) as value-returning stubs, grounded in recon atlas labels; mark stored vs polled | fabric inputs | hypothesis | specified |
-| P3 | `0x03200054` bit-0 gate + paired SMN `0x0145e000` wait; test both paths, don't force the gate | pre-fabric handshake | hypothesis | **wait-for-set model implemented + tested** (`SettlingReadyRegister`); discriminator run pending (see Next experiment) |
+| P3 | `0x03200054` bit-0 gate + paired SMN `0x0145e000` wait; test both paths, don't force the gate | pre-fabric handshake | hypothesis | **wait-for-set model implemented + tested** (`SettlingReadyRegister`); evidence for either bit pending (see Next evidence needed) |
 | P4 | Fabric enum tables (`0xffff7218`/`0xffff7760`) + per-die layout; PLL-lock polls (`0x0145b26c`/`0x0145ba14`/`0x0145f964` bit 8); `0xffff6700` `[r5+0x38]` loop | fabric/PLL bring-up | hypothesis | specified |
 | P5 | Self-clearing command register `[r4+0x400]` (busy-then-clear); identify `r4` | the wall at `0xffff4f38` | code_found | **model implemented + tested** (`r4` base pending) |
 | P6 | Identify + model `0x01046000`/`0x01a00000` memory-controller/PHY window; establish identity + aperture translation **before** labeling it PHY/DRAM | pre-aperture bring-up | hypothesis | blocked on identity |
 | P7 | `0x03220000` SMN-aperture translation + flash device (`0x44000000` / SPI `0x02dc4000` / bank `0x02dc405c`) | first flash read → #176/#182 | documented + code_found | specified |
 
-**Device models (implemented now).** The poll-polarity contracts are implemented dependency-free in [`robin_bringup_devices.py`](robin_bringup_devices.py) and unit-tested in [`tests/test_robin_bringup_devices.py`](../../tests/test_robin_bringup_devices.py) (20 cases), one per polarity the ROM uses:
+**Device models (implemented now).** The poll-polarity contracts are implemented dependency-free in [`robin_bringup_devices.py`](robin_bringup_devices.py) and unit-tested in [`tests/test_robin_bringup_devices.py`](../../tests/test_robin_bringup_devices.py) (21 cases), one per polarity the ROM uses:
 - `FreeRunningCounter` — wait-for-value (`0x03200420 > 0x4b0`), with the stuck-counter stall;
 - `SelfClearingCommandRegister` — wait-for-clear (`0xffff4f38` kick + busy-then-clear), with never-completing and re-arm;
 - `SettlingReadyRegister` — wait-for-set (`0x0145e000` bit 0 at `0xffff0708`), self-settle, trigger-gated (`arm()` on the paired `0x03200050` program) and never-settles (the observed stall);
@@ -143,22 +143,18 @@ So in the no-injection path **none of the reached SMN reads is a stored identity
 
 **Limits.** Everything here is emulated, under the scaffold assumptions above, and holds the grade `hypothesis`. The dataflow over-approximates: ALU results inherit the union of their source taints, and conditional instructions merge taint. A matching board trace is still required for any `authentic_gate`. The next step needs evidence for one of two values: the real state of `0x03200054` bit 0, or the settling behavior of `0x0145e000` bit 0. Neither is injected here. #184 (`0x03210000`) is unaffected.
 
-## Next experiment (toward #176): discriminate the `0x0145e000` stall
+## Next evidence needed (toward #176): the `0x0145e000` stall
 
-The 2026-11-25 run stalls in the `0x0145e000` bit-0 wait at `0xffff0708`. The ROM reaches that wait only because, in the scaffold, `0x03200054` bit 0 reads `0` at the `0xffff06ec` gate. Two hypotheses fit, and a single pair of injection runs discriminates them. The harness already takes `0xADDR=0xVAL` read-back injections, so **no new harness code is needed** — but each run needs the ROM, so it is done locally (the ROM is not in this session) and the outputs recorded under `experiments/psp-local-axi-probe/runs/<date>-virt-176-gate/`.
+The 2026-11-25 run stalls in the `0x0145e000` bit-0 wait at `0xffff0708`. The ROM enters that wait because `0x03200054` bit 0 reads `0` in the scaffold.
 
-| Run | Injection | Hypothesis tested |
-|---|---|---|
-| A | `emulate_bringup.py <rom> 0x03200054=0x1` | `0x03200054` bit 0 is really set → the ROM takes the `0xffff06ec` skip and never reaches `0xffff0708` |
-| B | `emulate_bringup.py <rom> 0x0145e000=0x1` | `0x0145e000` bit 0 settles to set → the ROM passes the `0xffff0708` wait |
+**Injection cannot settle which path the hardware takes.** The recorded control flow already fixes both outcomes: a set `0x03200054` bit 0 skips the wait, and a set `0x0145e000` bit 0 ends it. Injecting either value advances the ROM by construction. The `fabric` checkpoint above was reached with the `0x03200054` bit forced set. A run with either value can map later accesses under a named assumption. It is not evidence for the value.
 
-Discriminator = the next PC / first-unsupported access each run reaches:
-- **Only A advances** → the real path is the skip; model `0x03200054` bit 0 as set and treat `0x0145e000` as a path the scaffold wrongly enters.
-- **Only B advances** → the ROM is meant to wait here; keep `SettlingReadyRegister` for `0x0145e000`, and test the trigger-gated variant (`arm()` on the `0x03200050` program the ROM does just before) against a self-settle variant.
-- **Both advance to the same PC** → the gate and the wait are one handshake; record the shared next target.
-- **Neither advances** → a further dependency; record the new stall and its PC.
+What would settle it, in either case with provenance:
 
-Each injected value is a **scaffold assumption**, not evidence of the hardware; a matching board SPI trace is still required for any `authentic_gate`. Whichever branch wins, the result selects the P4 target (fabric enumeration at `0xffff0fc4`) or surfaces the next unmodeled register before it.
+- an applicable register definition, or related firmware that documents `0x03200054` bit 0 or `0x0145e000` bit 0; or
+- a Robin hardware observation of either bit at this point in boot, collected under the board workstream. Which observation methods are available is not established.
+
+Until then `SettlingReadyRegister` is a synthetic model with an assumed trigger. It is not wired into `emulate_bringup.py`, and no ROM run has used it.
 
 ## Open questions
 

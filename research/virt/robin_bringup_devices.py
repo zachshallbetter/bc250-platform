@@ -131,9 +131,9 @@ class SettlingReadyRegister:
     satisfy both (see blanket_value_cannot_satisfy_both).
 
     The *settling behaviour* — what event sets the bit — is a `hypothesis`, not
-    measured. Two modelable readings, both grounded in the observed ordering
-    (the ROM programs PSP-local 0x03200050 from the 0x0145d014 read just before
-    this wait):
+    measured. Two modelable readings. The recorded run shows the ROM writing
+    PSP-local 0x03200050 before this wait; that ordering does not establish that
+    the write causes the bit to set:
       - self-settle (`requires_arm=False`): the bit sets `settle_after` reads
         after the first poll — a device that becomes ready on its own.
       - trigger-gated (`requires_arm=True`): the bit stays clear until `arm()`
@@ -187,16 +187,18 @@ def poll_until(read, *, bit: int, want_set: bool, budget: int = 100000) -> int:
     raise HangDetected(f"bit {bit} did not reach {'set' if want_set else 'clear'} in {budget} reads")
 
 
-def blanket_value_cannot_satisfy_both(blanket: int, bit: int = 0) -> bool:
-    """True iff a single constant read-back value cannot satisfy BOTH a
-    wait-for-set and a wait-for-clear poll on `bit` (the P5 finding).
+def blanket_value_cannot_satisfy_both(blanket: int, bit: int = 0, budget: int = 8) -> bool:
+    """Run both poll polarities against a constant read-back value.
 
-    A constant `blanket` makes every read identical, so one of the two polls
-    can never terminate: this returns True for every constant, demonstrating
-    why bit-forcing cannot drive a sequence that mixes the two polarities.
+    Returns True when at least one of the wait-for-set and wait-for-clear polls
+    on `bit` hangs. The result comes from running `poll_until`, so a broken poll
+    helper makes this return False.
     """
-    mask = 1 << bit
-    const_is_set = bool(blanket & mask)
-    # wait-for-set terminates iff const_is_set; wait-for-clear iff not. A single
-    # constant can satisfy at most one. Both satisfied would need both True.
-    return not (const_is_set and not const_is_set)
+    def terminates(want_set: bool) -> bool:
+        try:
+            poll_until(lambda: blanket, bit=bit, want_set=want_set, budget=budget)
+        except HangDetected:
+            return False
+        return True
+
+    return not (terminates(True) and terminates(False))

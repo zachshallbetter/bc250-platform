@@ -8,6 +8,7 @@ is ROM-gated and tracked as a handoff item.
 """
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,6 +91,11 @@ class PollPolarityTests(unittest.TestCase):
         for blanket in (0x0, 0x1, 0x10, 0xFFFFFFFF, 0xDEADBEEF):
             self.assertTrue(dev.blanket_value_cannot_satisfy_both(blanket, bit=0))
 
+    def test_blanket_check_depends_on_the_polls(self):
+        # Guard against a vacuous check: if polls always terminated, it must fail.
+        with mock.patch.object(dev, "poll_until", return_value=1):
+            self.assertFalse(dev.blanket_value_cannot_satisfy_both(0x1, bit=0))
+
 
 class SettlingReadyRegisterTests(unittest.TestCase):
     def test_self_settles_after_n_reads(self):
@@ -111,7 +117,7 @@ class SettlingReadyRegisterTests(unittest.TestCase):
             r.wait_ready(budget=1000)
 
     def test_trigger_gated_stays_clear_until_armed(self):
-        # Models "0x0145e000 becomes ready only after the 0x03200050 program".
+        # Assumed trigger: 0x0145e000 becomes ready only after the 0x03200050 write.
         r = dev.SettlingReadyRegister(settle_after=1, requires_arm=True)
         with self.assertRaises(dev.HangDetected):   # unarmed -> never ready
             r.wait_ready(budget=50)
