@@ -1,12 +1,16 @@
 """Robin pre-flash bring-up device models (VIRT-014 / #183).
 
 Dependency-free, firmware-free building blocks for the registers the mask ROM
-polls on the way to its first flash read. Each model implements a device
-*contract* that is `code_found` from the recorded ROM instruction sequences
-(PR #181), i.e. the behaviour the ROM's own loop requires — NOT a guessed
-hardware response. Models whose return *values* are unknown (the SMN
-config/fuse block) are deliberately left out: they are `hypothesis`-grade and
-blocked on evidence (see ROBIN-BRINGUP-REGISTERS.md).
+polls on the way to its first flash read. Each model implements the *control-flow
+contract* a register imposes on the ROM — the poll polarity its loop requires,
+which is `code_found` from the recorded instruction sequences (PR #181, #202) —
+NOT a guessed hardware response. The three polarities seen so far:
+wait-for-value (FreeRunningCounter), wait-for-clear (SelfClearingCommandRegister)
+and wait-for-set (SettlingReadyRegister). Where a model also needs a *timing or
+trigger* the trace does not fix — e.g. when SettlingReadyRegister's bit sets —
+that part is `hypothesis` and is labelled as such on the model; the SMN
+config/fuse return *values* remain unknown and unmodelled (see
+ROBIN-BRINGUP-REGISTERS.md).
 
 Scope of what these models establish:
 - They reproduce the *control-flow contract* each register imposes on the ROM
@@ -115,6 +119,60 @@ class SelfClearingCommandRegister:
         raise HangDetected("command register bit0 never cleared")
 
 
+@dataclass
+class SettlingReadyRegister:
+    """Model of a wait-for-SET readiness poll, e.g. SMN 0x0145e000 bit 0 at
+    PC 0xffff0708 (the register the 2026-11-25 no-injection run stalls on).
+
+    ROM contract (`code_found`, #202 dataflow): the ROM reads the register and
+    loops while bit `bit` is CLEAR (read 0xffff0708, compare 0xffff070c, branch
+    0xffff0710). This is the wait-for-SET counterpart to
+    SelfClearingCommandRegister's wait-for-clear; a single blanket value cannot
+    satisfy both (see blanket_value_cannot_satisfy_both).
+
+    The *settling behaviour* — what event sets the bit — is a `hypothesis`, not
+    measured. Two modelable readings. The recorded run shows the ROM writing
+    PSP-local 0x03200050 before this wait; that ordering does not establish that
+    the write causes the bit to set:
+      - self-settle (`requires_arm=False`): the bit sets `settle_after` reads
+        after the first poll — a device that becomes ready on its own.
+      - trigger-gated (`requires_arm=True`): the bit stays clear until `arm()`
+        is called for the paired config write (0x03200050), then sets
+        `settle_after` reads later.
+    `settle_after = None` models a bit that never sets — the observed stall,
+    where every read returns 0 and the ROM spins to budget.
+    """
+
+    settle_after: int | None = 1
+    requires_arm: bool = False
+    bit: int = 0
+    _reads_since_start: int = field(default=0, init=False)
+    _armed: bool = field(default=False, init=False)
+
+    def arm(self) -> None:
+        """Signal that the paired config step (e.g. programming 0x03200050) ran."""
+        self._armed = True
+
+    def read(self) -> int:
+        tracking = self._armed or not self.requires_arm
+        if not tracking or self.settle_after is None:
+            return 0                       # not armed yet, or never settles
+        if self._reads_since_start >= self.settle_after:
+            return 1 << self.bit           # settled: bit set
+        self._reads_since_start += 1
+        return 0                           # still settling
+
+    def wait_ready(self, budget: int = 100000) -> int:
+        """Poll until the bit is set (the ROM's loop). Return the read count.
+
+        Raises HangDetected if the bit never sets within `budget` (the stall).
+        """
+        for i in range(1, budget + 1):
+            if self.read() & (1 << self.bit):
+                return i
+        raise HangDetected(f"bit {self.bit} never set in {budget} reads")
+
+
 def poll_until(read, *, bit: int, want_set: bool, budget: int = 100000) -> int:
     """Generic bit poll. Return the number of reads until the condition holds.
 
@@ -129,16 +187,18 @@ def poll_until(read, *, bit: int, want_set: bool, budget: int = 100000) -> int:
     raise HangDetected(f"bit {bit} did not reach {'set' if want_set else 'clear'} in {budget} reads")
 
 
-def blanket_value_cannot_satisfy_both(blanket: int, bit: int = 0) -> bool:
-    """True iff a single constant read-back value cannot satisfy BOTH a
-    wait-for-set and a wait-for-clear poll on `bit` (the P5 finding).
+def blanket_value_cannot_satisfy_both(blanket: int, bit: int = 0, budget: int = 8) -> bool:
+    """Run both poll polarities against a constant read-back value.
 
-    A constant `blanket` makes every read identical, so one of the two polls
-    can never terminate: this returns True for every constant, demonstrating
-    why bit-forcing cannot drive a sequence that mixes the two polarities.
+    Returns True when at least one of the wait-for-set and wait-for-clear polls
+    on `bit` hangs. The result comes from running `poll_until`, so a broken poll
+    helper makes this return False.
     """
-    mask = 1 << bit
-    const_is_set = bool(blanket & mask)
-    # wait-for-set terminates iff const_is_set; wait-for-clear iff not. A single
-    # constant can satisfy at most one. Both satisfied would need both True.
-    return not (const_is_set and not const_is_set)
+    def terminates(want_set: bool) -> bool:
+        try:
+            poll_until(lambda: blanket, bit=bit, want_set=want_set, budget=budget)
+        except HangDetected:
+            return False
+        return True
+
+    return not (terminates(True) and terminates(False))
