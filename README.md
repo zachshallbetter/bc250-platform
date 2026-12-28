@@ -82,9 +82,14 @@ It prints a JSON trace of a modeled boot. The [fan tachometer loss](experiments/
 
 A browser workbench with the same experiments, evidence and BIOS setup data runs at [bc250-cloud-production.up.railway.app](https://bc250-cloud-production.up.railway.app/); to run it locally, see [the workbench guide](docs/CLOUD-WORKBENCH.md#test-procedures).
 
+The paused [Rust workspace](Cargo.toml) includes [`bc250-core`](crates/bc250-core/) for model and evidence types, [`bc250-sim`](crates/bc250-sim/) for synthetic state transitions, and [`bc250ctl`](apps/bc250ctl/) for running the model offline. See [simulation status](docs/SIMULATION.md#runner-and-rust-model-status) for the differences between the Python and Rust paths.
+
 ## Contribute
 
 You can help without a board: review a finding, reproduce a measurement on your own board, or pick up an [open issue](https://github.com/zachshallbetter/bc250-platform/issues). Start with [Contributing](CONTRIBUTING.md), and use [Discussions](https://github.com/zachshallbetter/bc250-platform/discussions) for questions and ideas. The [roadmap](docs/ROADMAP.md) and [program overview](docs/OVERVIEW.md) explain where the work is going. Report sensitive findings privately as described in [Security](SECURITY.md).
+
+- [Architecture](docs/ARCHITECTURE.md) and [UI implementation tickets](docs/UI-TICKETS.md)
+- [Engineering program review](docs/REVIEW-2026-11-21.md) and [audit remediation register](docs/AUDIT-REMEDIATION.md)
 
 ## License and credit
 

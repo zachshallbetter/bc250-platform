@@ -1,6 +1,6 @@
 # Contributing
 
-The [README](README.md#start-without-hardware) walks through the synthetic demo. You can reproduce a trace, improve a fixture, review a source claim, or report a documentation problem without a BC-250.
+The [README](README.md#try-it-without-a-board) walks through the synthetic demo. You can reproduce a trace, improve a fixture, review a source claim, or report a documentation problem without a BC-250.
 
 ## Pick a change
 
